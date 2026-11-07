@@ -98,7 +98,7 @@ In imperial units, 70 kg is about 154.3 lb and 175 cm is about 5 ft 8.9 in. Ente
 
 ## Sources and scope
 
-MACROS publishes this guide. No medical reviewer checked it. MACROS checked the sources below on November 4, 2026, and last compared the calculator explanation with the app on November 6, 2026, after the presets changed.
+This guide is general information, not medical advice, and no doctor or dietitian reviewed it. Sources checked November 4, 2026. The calculator steps were last compared with the app on November 6, 2026, after the presets changed.
 
 - [National Academies, 2024 AMDR report, chapter 3 and Table 3-1](https://www.nationalacademies.org/read/27957/chapter/5): adult percentage ranges and their limits.
 - [National Academies, 2019 DRI summary tables, protein footnote b](https://www.nationalacademies.org/read/25353/chapter/28): adult protein RDA of 0.8 g/kg.
