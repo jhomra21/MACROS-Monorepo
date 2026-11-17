@@ -34,7 +34,7 @@ const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["
   <>
     <div style={{ position: "absolute", left: SAFE.left, top: 340, width: SAFE.right - SAFE.left, height: 58, textAlign: "center", fontSize: 48, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>#{product.rank}</div>
     <div style={{ position: "absolute", left: SAFE.left, top: 400, width: SAFE.right - SAFE.left, height: 135, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 56, fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.025em", textWrap: "balance" }}>
-      {product.name === "Starbucks Egg White & Roasted Red Pepper Egg Bites" ? <>Starbucks Egg White &amp;<br />Roasted Red Pepper Egg Bites</> : product.name}
+      {product.name}
     </div>
     <div style={{ ...cardStyle, left: 230, top: 550, width: 600, height: 600, padding: 28, boxSizing: "border-box" }}>
       <Img src={staticFile(`food/${product.image}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
@@ -52,6 +52,6 @@ export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
   return <AbsoluteFill style={{ background: slide.color, color: STYLE.text, fontFamily }}>
     {slide.kind === "cover" && <Cover slide={slide} />}
     {slide.kind === "product" && <Product product={slide.product} set={set} />}
-    {slide.kind === "end" && <EndSlide box={{ position: "absolute", left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top }} intro={slide.intro} />}
+    {slide.kind === "end" && <EndSlide box={{ position: "absolute", textAlign: "center", textWrap: "balance", left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top }} intro={slide.intro} />}
   </AbsoluteFill>;
 };

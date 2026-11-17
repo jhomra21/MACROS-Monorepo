@@ -34,7 +34,7 @@ const davidBar = product(3, "David Protein Bar", "03-david-protein-bar-front.jpg
 
 const oikosShake = product(4, "Oikos Pro 30g Protein Shake", "04-oikos-pro-30g-shake-front.jpg", "170 cal · 30 g protein", "per 1 bottle · 17.6 g protein per 100 cal");
 
-const oikosYogurt = product(5, "Oikos Triple Zero Greek Yogurt", "05-oikos-triple-zero-front.jpg", "90 cal · 15 g protein", "per 1 cup · 16.7 g protein per 100 cal");
+const oikosYogurt = product(5, "Oikos Triple Zero Greek Yogurt", "05-oikos-triple-zero-front.jpg", "90 cal · 15 g protein", "per 150 g cup · 16.7 g protein per 100 cal");
 
 const edamame = product(6, "The Only Bean Roasted Edamame", "06-only-bean-edamame-front.jpg", "120 cal · 14 g protein", "per 1/3 cup · 11.7 g protein per 100 cal");
 
@@ -43,7 +43,7 @@ const proteinBar = product(7, "Kirkland Signature Protein Bar", "07-kirkland-pro
 const beefStick = product(8, "Kirkland Signature Grass-Fed Beef Stick", "08-kirkland-beef-stick-front.jpg", "100 cal · 10 g protein", "per 1 stick · 10 g protein per 100 cal");
 
 const fastFood = [
-  product(1, "Chick-fil-A 8-ct Grilled Nuggets", "ff-cfa-grilled-nuggets-8ct.jpg", "130 cal · 25 g protein", "no sauce · 19.2 g protein per 100 cal"),
+  product(1, "Chick-fil-A Grilled Nuggets, 8 count", "ff-cfa-grilled-nuggets-8ct.jpg", "130 cal · 25 g protein", "no sauce · 19.2 g protein per 100 cal"),
   product(2, "Chick-fil-A Grilled Chicken Sandwich", "ff-cfa-grilled-chicken-sandwich.jpg", "390 cal · 28 g protein", "as served · 7.2 g protein per 100 cal"),
   product(3, "Starbucks Egg White & Roasted Red Pepper Egg Bites", "ff-sbux-egg-white-bites.jpg", "170 cal · 12 g protein", "2 bites · 7.1 g protein per 100 cal"),
   product(4, "Taco Bell Cantina Chicken Bowl", "ff-tb-cantina-chicken-bowl-crop.jpg", "580 cal · 26 g protein", "as served · 4.5 g protein per 100 cal"),
@@ -51,7 +51,7 @@ const fastFood = [
 
 const snacks = [
   product(1, "Kirkland Signature Chunk Chicken Breast", "01-kirkland-canned-chicken-front.jpg", "60 cal · 13 g protein", "per 2 oz"),
-  product(2, "Oikos Triple Zero Greek Yogurt", "05-oikos-triple-zero-front.jpg", "90 cal · 15 g protein", "per 1 cup"),
+  product(2, "Oikos Triple Zero Greek Yogurt", "05-oikos-triple-zero-front.jpg", "90 cal · 15 g protein", "per 150 g cup"),
   product(3, "Kirkland Signature Grass-Fed Beef Stick", "08-kirkland-beef-stick-front.jpg", "100 cal · 10 g protein", "per 1 stick"),
   product(4, "The Only Bean Roasted Edamame", "06-only-bean-edamame-front.jpg", "120 cal · 14 g protein", "per 1/3 cup"),
   product(5, "David Protein Bar", "03-david-protein-bar-front.jpg", "150 cal · 28 g protein", "per 1 bar"),
