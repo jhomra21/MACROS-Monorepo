@@ -10,28 +10,35 @@ const OUT_DIR = fromRoot("build/marketing/tiktok-food");
 
 const FRAME = 30;
 
+const crops = [
+  { source: "ff-tb-cantina-chicken-bowl.jpg", output: "ff-tb-cantina-chicken-bowl-crop.jpg", focalX: 0.18 },
+  { source: "cp-chicken-cup.png", output: "cp-chicken-cup-crop.png", focalX: 0.25 },
+  { source: "cp-double-protein-bowl.png", output: "cp-double-protein-bowl-crop.png", focalX: 0.25 },
+  { source: "cp-high-fiber-bowl.png", output: "cp-high-fiber-bowl-crop.png", focalX: 0.25 },
+  { source: "cp-low-calorie-bowl.png", output: "cp-low-calorie-bowl-crop.png", focalX: 0.25 },
+  { source: "cp-double-protein-burrito.png", output: "cp-double-protein-burrito-crop.png", focalX: 0.25 },
+  { source: "cp-high-protein-taco.png", output: "cp-high-protein-taco-crop.png", focalX: 0.25 },
+];
+
 mkdirSync(FOOD_DEST, { recursive: true });
-
-for (const image of new Set(FOOD_SETS.flatMap((set) => set.slides.flatMap((slide) =>
-  slide.kind === "cover" ? slide.images : slide.kind === "product" ? [slide.product.image] : [])))) {
-  if (image.endsWith("-crop.jpg")) continue;
-  copyFileSync(`${PICKS_SRC}/${image}`, `${FOOD_DEST}/${image}`);
-}
-
-// The source banner places the bowl in the left half. Crop a square centred on the bowl and its shadow.
-const cropSource = `${PICKS_SRC}/ff-tb-cantina-chicken-bowl.jpg`;
-
-const cropOutput = `${FOOD_DEST}/ff-tb-cantina-chicken-bowl-crop.jpg`;
-
-const cropScript = `from PIL import Image\nsrc=Image.open(r"${cropSource}")\nw,h=src.size\nside=h\nleft=max(0,min(w-side,round(w*0.18)))\nsrc.crop((left,0,left+side,h)).save(r"${cropOutput}",quality=95)\n`;
-
-const cropFile = `${OUT_DIR}/crop-food-photo.py`;
 
 mkdirSync(OUT_DIR, { recursive: true });
 
+for (const image of new Set(FOOD_SETS.flatMap((set) => set.slides.flatMap((slide) =>
+  slide.kind === "cover" ? slide.images : slide.kind === "product" ? [slide.product.image] : [])))) {
+  if (crops.some(({ output }) => output === image)) continue;
+  copyFileSync(`${PICKS_SRC}/${image}`, `${FOOD_DEST}/${image}`);
+}
+
+const cropScript = `import sys\nfrom PIL import Image\nsource, output, focal_x = sys.argv[1], sys.argv[2], float(sys.argv[3])\nimage = Image.open(source)\nw, h = image.size\nside = min(w, h)\nleft = max(0, min(w - side, round((w - side) * focal_x)))\ntop = (h - side) // 2\nimage = image.crop((left, top, left + side, top + side))\nif output.lower().endswith((".jpg", ".jpeg")):\n    image.convert("RGB").save(output, quality=95)\nelse:\n    image.save(output)\n`;
+
+const cropFile = `${OUT_DIR}/crop-food-photo.py`;
+
 writeFileSync(cropFile, cropScript);
 
-run(["py", cropFile]);
+for (const { source, output, focalX } of crops) {
+  run(["py", cropFile, `${PICKS_SRC}/${source}`, `${FOOD_DEST}/${output}`, String(focalX)]);
+}
 
 for (const [setIndex, set] of FOOD_SETS.entries()) {
   const setDir = `${OUT_DIR}/set-${setIndex + 1}-${set.slug}`;

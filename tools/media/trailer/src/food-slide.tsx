@@ -30,7 +30,7 @@ const Cover: React.FC<{ slide: Extract<FoodSlideData, { kind: "cover" }> }> = ({
   </>
 );
 
-const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["product"]; set: number }> = ({ product, set }) => (
+const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["product"]; servingFontSize: number }> = ({ product, servingFontSize }) => (
   <>
     <div style={{ position: "absolute", left: SAFE.left, top: 340, width: SAFE.right - SAFE.left, height: 58, textAlign: "center", fontSize: 48, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>#{product.rank}</div>
     <div style={{ position: "absolute", left: SAFE.left, top: 400, width: SAFE.right - SAFE.left, height: 135, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 56, fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.025em", textWrap: "balance" }}>
@@ -40,18 +40,19 @@ const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["
       <Img src={staticFile(`food/${product.image}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
     </div>
     <div style={{ position: "absolute", left: SAFE.left, top: 1170, width: SAFE.right - SAFE.left, height: 105, display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap", textAlign: "center", fontSize: 80, fontWeight: 700, letterSpacing: "-0.035em", fontVariantNumeric: "tabular-nums" }}>{product.numbers}</div>
-    <div style={{ position: "absolute", left: SAFE.left, top: 1290, width: SAFE.right - SAFE.left, height: 75, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: set === 1 ? 34 : 40, fontWeight: 500, lineHeight: 1.05 }}>{product.serving}</div>
+    <div style={{ position: "absolute", left: SAFE.left, top: 1290, width: SAFE.right - SAFE.left, height: 75, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: servingFontSize, fontWeight: 500, lineHeight: 1.05 }}>{product.serving}</div>
   </>
 );
 
 export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
-  const slide = FOOD_SETS[set - 1]?.slides[index - 1];
+  const foodSet = FOOD_SETS[set - 1];
+  const slide = foodSet?.slides[index - 1];
 
   if (!slide) throw new Error(`Unknown food slide set ${set}, index ${index}`);
 
   return <AbsoluteFill style={{ background: slide.color, color: STYLE.text, fontFamily }}>
     {slide.kind === "cover" && <Cover slide={slide} />}
-    {slide.kind === "product" && <Product product={slide.product} set={set} />}
+    {slide.kind === "product" && <Product product={slide.product} servingFontSize={foodSet.servingFontSize} />}
     {slide.kind === "end" && <EndSlide box={{ position: "absolute", textAlign: "center", textWrap: "balance", left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top }} intro={slide.intro} />}
   </AbsoluteFill>;
 };

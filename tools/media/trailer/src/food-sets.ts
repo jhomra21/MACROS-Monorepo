@@ -19,6 +19,7 @@ export type FoodSet = {
   slides: FoodSlideData[];
   caption: string;
   hashtags: string[];
+  servingFontSize: number;
 };
 
 const ring = [COLORS.protein, COLORS.carbs, COLORS.fat];
@@ -57,14 +58,14 @@ const snacks = [
   product(5, "David Protein Bar", "03-david-protein-bar-front.jpg", "150 cal · 28 g protein", "per 1 bar"),
 ];
 
-function makeSet(n: number, slug: string, title: string, headline: string, products: FoodProduct[], intro: string, caption: string, hashtags: string[]): FoodSet {
+function makeSet(n: number, slug: string, title: string, headline: string, products: FoodProduct[], intro: string, caption: string, hashtags: string[], servingFontSize = 40): FoodSet {
   const slides: FoodSlideData[] = [
     { kind: "cover", headline, images: products.slice(0, 4).map(({ image }) => image), color: ring[(n - 1) % ring.length] },
     ...products.map((item, i): FoodSlideData => ({ kind: "product", product: item, color: ring[(n + i) % ring.length] })),
     { kind: "end", intro, color: ring[(n + products.length) % ring.length] },
   ];
 
-  return { slug, title, slides, caption, hashtags };
+  return { slug, title, slides, caption, hashtags, servingFontSize };
 }
 
 export const FOOD_SETS: FoodSet[] = [
@@ -72,7 +73,7 @@ export const FOOD_SETS: FoodSet[] = [
     [tuna, kirklandChicken, davidBar, oikosShake, oikosYogurt, edamame, proteinBar, beefStick],
     "Scan any label. MACROS does the math.",
     "8 Costco finds ranked by protein per 100 calories. Every number is per serving, from the package's Nutrition Facts label. Save this for your next Costco run.",
-    ["#Costco", "#CostcoFinds", "#HighProtein", "#ProteinSnacks", "#MACROSapp"]),
+    ["#Costco", "#CostcoFinds", "#HighProtein", "#ProteinSnacks", "#MACROSapp"], 34),
   makeSet(2, "fast-food-protein", "Fast-food protein orders", "4 fast-food orders ranked by protein per calorie", fastFood,
     "Log your order in seconds. Works offline.",
     "4 fast-food orders ranked by protein per 100 calories, from each chain's own nutrition info. Sauces and drinks not included. Save this for your next drive-thru.",
@@ -81,4 +82,34 @@ export const FOOD_SETS: FoodSet[] = [
     "Weigh it, log it, done.",
     "5 snacks with 10 g or more protein for 150 calories or less. Numbers are per serving, from each package's Nutrition Facts label. Save this for later.",
     ["#HighProteinSnacks", "#LowCalorieSnacks", "#CalorieDeficit", "#ProteinSnacks", "#MACROSapp"]),
+  makeSet(4, "costco-protein-finds-2", "Costco protein finds, part 2", "6 Costco finds with best protein per calorie", [
+    product(1, "Core Power Chocolate Protein Shake", "c2-core-power-costco-1.jpg", "230 cal · 42 g protein", "14 fl oz · 18.3 g protein per 100 cal"),
+    product(2, "Prevail Original Turkey Jerky", "c2-prevail-turkey-front.jpg", "80 cal · 12 g protein", "1 oz · 15 g protein per 100 cal"),
+    product(3, "Chomps Chomplings Turkey Mini Stick", "c2-chomplings-turkey-1.jpg", "35 cal · 5 g protein", "1 mini stick · 14.3 g protein per 100 cal"),
+    product(4, "Chomps Original Beef Stick", "c2-chomps-beef-front.jpg", "100 cal · 10 g protein", "1 stick · 10 g protein per 100 cal"),
+    product(5, "Catalina Crunch Cinnamon Toast Cereal", "c2-catalina-costco-1.jpg", "150 cal · 11 g protein", "1/2 cup · 7.3 g protein per 100 cal"),
+    product(6, "Wilde Buffalo Chicken Protein Chips", "c2-wilde-costco-1.jpg", "160 cal · 10 g protein", "25 chips · 6.3 g protein per 100 cal"),
+  ], "Scan a label or barcode. No account needed.",
+  "6 Costco finds ranked by protein per 100 calories. Nutrition comes from package labels or the brands' own nutrition pages. Save this for your next Costco run.",
+  ["#Costco", "#CostcoFinds", "#HighProtein", "#CostcoSnacks", "#MACROSapp"], 34),
+  makeSet(5, "starbucks-protein", "Starbucks protein orders", "6 Starbucks picks by protein per calorie", [
+    product(1, "Vanilla Protein Latte", "sb-vanilla-protein-latte.jpg", "310 cal · 27 g protein", "Grande, 16 fl oz · 8.7 g per 100 cal"),
+    product(2, "Egg White & Roasted Red Pepper Egg Bites", "sb-egg-white-pepper-bites.jpg", "170 cal · 12 g protein", "1 serving, 130 g · 7.1 g per 100 cal"),
+    product(3, "Spinach, Feta & Egg White Wrap", "sb-spinach-feta-wrap.jpg", "290 cal · 20 g protein", "1 wrap, 159 g · 6.9 g per 100 cal"),
+    product(4, "Turkey Bacon, Cheddar & Egg White Sandwich", "sb-turkey-bacon-sandwich.jpg", "260 cal · 17 g protein", "1 sandwich, 142 g · 6.5 g per 100 cal"),
+    product(5, "Bacon & Gruyère Egg Bites", "sb-bacon-gruyere-bites.jpg", "300 cal · 19 g protein", "1 serving, 130 g · 6.3 g per 100 cal"),
+    product(6, "Potato, Cheddar & Chive Bakes", "sb-potato-cheddar-bakes.jpg", "240 cal · 12 g protein", "1 serving, 130 g · 5 g per 100 cal"),
+  ], "No account needed. Your food log stays on device.",
+  "6 Starbucks orders ranked by protein per 100 calories. Numbers are from Starbucks' official nutrition pages for the stated serving or drink size. Save this for your next coffee run.",
+  ["#Starbucks", "#StarbucksOrders", "#HighProtein", "#CoffeeRun", "#MACROSapp"], 34),
+  makeSet(6, "chipotle-protein", "Chipotle protein orders", "6 Chipotle orders ranked by protein per calorie", [
+    product(1, "High Protein Cup, Chicken", "cp-chicken-cup-crop.png", "180 cal · 32 g protein", "1 cup · 17.8 g protein per 100 cal"),
+    product(2, "Double High Protein Bowl", "cp-double-protein-bowl-crop.png", "760 cal · 81 g protein", "as listed · 10.7 g protein per 100 cal"),
+    product(3, "Double High Protein Burrito", "cp-double-protein-burrito-crop.png", "840 cal · 79 g protein", "as listed · 9.4 g protein per 100 cal"),
+    product(4, "High Protein-High Fiber Bowl", "cp-high-fiber-bowl-crop.png", "540 cal · 46 g protein", "as listed · 8.5 g protein per 100 cal"),
+    product(5, "High Protein Taco", "cp-high-protein-taco-crop.png", "190 cal · 15 g protein", "1 taco · 7.9 g protein per 100 cal"),
+    product(6, "High Protein-Low Calorie Bowl", "cp-low-calorie-bowl-crop.png", "470 cal · 36 g protein", "as listed · 7.7 g protein per 100 cal"),
+  ], "Log your meal offline. Your food stays on device.",
+  "6 Chipotle High Protein Menu picks ranked by protein per 100 calories. Calories and protein are listed on Chipotle's official menu page. Save this for your next order.",
+  ["#Chipotle", "#ChipotleOrder", "#HighProtein", "#FastFood", "#MACROSapp"], 34),
 ];
