@@ -60,14 +60,14 @@ const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ s
   const difference = (value: number, unit: string) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} ${unit}`;
 
   return <>
-    <div style={{ position: "absolute", left: SAFE.left, top: 338, width: SAFE.right - SAFE.left, height: 44, textAlign: "center", fontSize: 38, fontWeight: 600 }}>{slide.chain} · per item</div>
+    <div style={{ position: "absolute", left: SAFE.left, top: 338, width: SAFE.right - SAFE.left, height: 44, textAlign: "center", fontSize: 38, fontWeight: 600 }}>{slide.chain} · per order</div>
     {column(slide.usual, 125, "USUAL")}
     {column(slide.better, 585, "SWAP")}
     <div style={{ position: "absolute", left: 510, top: 770, width: 60, textAlign: "center", fontSize: 58, fontWeight: 700, color: STYLE.text }}>→</div>
     <div style={{ position: "absolute", left: SAFE.left, top: 1040, width: SAFE.right - SAFE.left, height: 120, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 50, fontWeight: 700, lineHeight: 1.05, fontVariantNumeric: "tabular-nums" }}>
       {difference(calories, "cal")} · {difference(protein, "g protein")}
     </div>
-    <div style={{ position: "absolute", left: SAFE.left, top: 1180, width: SAFE.right - SAFE.left, height: 100, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 40, fontWeight: 500 }}>Per listed item · values may vary</div>
+    <div style={{ position: "absolute", left: SAFE.left, top: 1180, width: SAFE.right - SAFE.left, height: 100, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 40, fontWeight: 500 }}>Per listed order · values may vary</div>
   </>;
 };
 

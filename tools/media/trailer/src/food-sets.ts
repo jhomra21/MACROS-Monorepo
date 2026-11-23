@@ -30,8 +30,6 @@ const ring = [COLORS.protein, COLORS.carbs, COLORS.fat];
 const swap = (chain: string, name: string, image: string, calories: number, protein: number): FoodSwapItem =>
   ({ chain, name, image, calories, protein });
 
-const grilledSandwich = swap("Chick-fil-A", "Grilled Chicken Sandwich", "sw-cfa-grilled-sandwich.png", 390, 28);
-
 const swapSlides = (items: [FoodSwapItem, FoodSwapItem][], colorAt: number): FoodSlideData[] =>
   items.map(([usual, better], index) => {
     if (usual.chain !== better.chain) throw new Error(`Swap must stay within one chain: ${usual.name} / ${better.name}`);
@@ -41,7 +39,7 @@ const swapSlides = (items: [FoodSwapItem, FoodSwapItem][], colorAt: number): Foo
 
 function makeSwapSet(n: number, slug: string, title: string, headline: string, pairs: [FoodSwapItem, FoodSwapItem][], intro: string, caption: string, hashtags: string[]): FoodSet {
   const slides: FoodSlideData[] = [
-    { kind: "cover", headline, images: [...new Set(pairs.flatMap(([usual, better]) => [usual.image, better.image]))].slice(0, 4), color: ring[(n - 1) % ring.length] },
+    { kind: "cover", headline, images: pairs.slice(0, 4).map(([usual]) => usual.image), color: ring[(n - 1) % ring.length] },
     ...swapSlides(pairs, n),
     { kind: "end", intro, color: ring[(n + pairs.length) % ring.length] },
   ];
@@ -81,6 +79,23 @@ const snacks = [
   product(3, "Kirkland Signature Grass-Fed Beef Stick", "08-kirkland-beef-stick-front.jpg", "100 cal · 10 g protein", "per 1 stick"),
   product(4, "The Only Bean Roasted Edamame", "06-only-bean-edamame-front.jpg", "120 cal · 14 g protein", "per 1/3 cup"),
   product(5, "David Protein Bar", "03-david-protein-bar-front.jpg", "150 cal · 28 g protein", "per 1 bar"),
+];
+
+const targetFinds = [
+  product(1, "Chobani Zero Sugar Vanilla Greek Yogurt", "tg-chobani-zero-sugar.png", "60 cal · 12 g protein", "per 5.3 oz (150 g) cup · 20 g protein per 100 cal"),
+  product(2, "Premier Protein Vanilla Shake", "tg-premier-vanilla.png", "160 cal · 30 g protein", "per 11 fl oz shake · 18.8 g protein per 100 cal"),
+  product(3, "Good Culture Simply Cottage Cheese, 2%", "tg-goodculture-cottage-cheese.png", "90 cal · 14 g protein", "per 1/2 cup (110 g) · 15.6 g protein per 100 cal"),
+  product(4, "siggi's Vanilla Nonfat Skyr", "tg-siggis-vanilla.png", "110 cal · 16 g protein", "per 5.3 oz (150 g) cup · 14.5 g protein per 100 cal"),
+  product(5, "Quest BBQ Protein Chips", "tg-quest-bbq.png", "140 cal · 19 g protein", "per 1 bag (32 g) · 13.6 g protein per 100 cal"),
+  product(6, "Kodiak Maple & Brown Sugar Oatmeal Power Cup", "tg-kodiak-oatmeal.png", "230 cal · 14 g protein", "per 1 cup · 6.1 g protein per 100 cal"),
+];
+
+const lowCalSnacks = [
+  product(1, "Kirkland Signature Chunk Chicken Breast", "01-kirkland-canned-chicken-front.jpg", "60 cal · 13 g protein", "per 2 oz · 21.7 g protein per 100 cal"),
+  product(2, "Chomps Original Turkey Stick", "sn-chomps-turkey.jpg", "80 cal · 12 g protein", "per 1 stick (1.15 oz) · 15 g protein per 100 cal"),
+  product(3, "Chomps Chomplings Original Turkey Mini Stick", "sn-chomplings-turkey.jpg", "35 cal · 5 g protein", "per 1 mini stick (0.5 oz) · 14.3 g protein per 100 cal"),
+  product(4, "Frigo Cheese Heads Light String Cheese", "sn-frigo-light-string-cheese.png", "50 cal · 6 g protein", "per 1 stick · 12 g protein per 100 cal"),
+  product(5, "Mini Babybel Reduced Fat Cheese", "sn-babybel-light.png", "50 cal · 5 g protein", "per 1 piece (20 g) · 10 g protein per 100 cal"),
 ];
 
 function makeSet(n: number, slug: string, title: string, headline: string, products: FoodProduct[], intro: string, caption: string, hashtags: string[], servingFontSize = 40): FoodSet {
@@ -137,32 +152,19 @@ export const FOOD_SETS: FoodSet[] = [
   ], "Log your meal offline. Your food stays on device.",
   "6 Chipotle High Protein Menu picks ranked by protein per 100 calories. Calories and protein are listed on Chipotle's official menu page. Save this for your next order.",
   ["#Chipotle", "#ChipotleOrder", "#HighProtein", "#FastFood", "#MACROSapp"], 34),
-  makeSwapSet(7, "fast-food-swaps", "Fast-food swaps", "Five fast-food swaps, five chains", [
-    [swap("Chick-fil-A", "Chicken Sandwich", "sw-cfa-original-sandwich.png", 420, 29), grilledSandwich],
-    [swap("Starbucks", "Bacon, Sausage & Egg Wrap", "sw-starbucks-bacon-sausage-wrap.jpg", 640, 27), swap("Starbucks", "Spinach, Feta & Egg White Wrap", "sb-spinach-feta-wrap.jpg", 290, 20)],
+  makeSwapSet(7, "fast-food-swaps", "Fast-food swaps", "Five fast-food swaps, four chains", [
+    [swap("Chick-fil-A", "Chicken Sandwich", "sw-cfa-original-sandwich.png", 420, 29), swap("Chick-fil-A", "12-ct Grilled Nuggets", "sw-cfa-grilled-nuggets.png", 200, 38)],
+    [swap("Starbucks", "Bacon, Sausage & Egg Wrap", "sw-starbucks-bacon-sausage-wrap.jpg", 640, 27), swap("Starbucks", "Egg Bites + Vanilla Protein Latte", "sw-starbucks-breakfast-combo.jpg", 480, 39)],
     [swap("Chipotle", "Double High Protein Burrito", "cp-double-protein-burrito-crop.png", 840, 79), swap("Chipotle", "Double High Protein Bowl", "cp-double-protein-bowl-crop.png", 760, 81)],
-    [swap("Taco Bell", "Cantina Chicken Burrito", "sw-tb-cantina-burrito-crop.jpg", 580, 24), swap("Taco Bell", "Cantina Chicken Soft Taco", "sw-tb-cantina-soft-taco-crop.jpg", 260, 12)],
-    [swap("McDonald's", "Quarter Pounder with Cheese", "sw-mcd-quarter-pounder.jpg", 520, 30), swap("McDonald's", "Hamburger", "sw-mcd-hamburger.jpg", 250, 12)],
+    [swap("McDonald's", "McChicken", "tg-mcd-mcchicken.png", 390, 14), swap("McDonald's", "Cheeseburger", "tg-mcd-cheeseburger.png", 300, 15)],
+    [swap("Chick-fil-A", "Spicy Chicken Sandwich", "sw-cfa-spicy-sandwich.png", 450, 28), swap("Chick-fil-A", "Grilled Chicken Sandwich", "sw-cfa-grilled-sandwich.png", 390, 28)],
   ], "Compare the full order, then log what you chose.",
-  "Five fast-food swaps, one each from Chick-fil-A, Starbucks, Chipotle, Taco Bell and McDonald's. Values are per listed item; Taco Bell protein is a third-party estimate, and its calories include the 50-calorie salsa packet.",
+  "Five chain-official swaps across four chains, each with fewer calories and at least as much protein. Starbucks compares one wrap with two egg bites plus one Grande Vanilla Protein Latte; all other comparisons are per entrée. Values use each chain's published nutrition info.",
   ["#FastFood", "#FastFoodSwaps", "#FoodSwaps", "#NutritionFacts", "#MACROSapp"]),
-  makeSet(8, "target-protein-finds", "Target protein finds", "6 Target finds ranked by protein per 100 calories", [
-    product(1, "Oikos Triple Zero Vanilla Greek Yogurt", "tg-oikos-triple-zero.png", "80 cal · 15 g protein", "per 150 g cup · 18.8 g protein per 100 cal"),
-    product(2, "David Gold Chocolate Chip Cookie Dough Bar", "tg-david-bar.webp", "150 cal · 28 g protein", "per 1 bar · 18.7 g protein per 100 cal"),
-    product(3, "Core Power Elite Chocolate Shake", "tg-core-power-elite.webp", "230 cal · 42 g protein", "per 14 fl oz bottle · 18.3 g protein per 100 cal"),
-    product(4, "Chomps Original Beef Stick", "tg-chomps-beef.jpg", "100 cal · 10 g protein", "per 1 stick · 10 g protein per 100 cal"),
-    product(5, "Catalina Crunch Cinnamon Toast Cereal", "tg-catalina-cereal.png", "150 cal · 11 g protein", "per 1/2 cup · 7.3 g protein per 100 cal"),
-    product(6, "WILDE Buffalo Chicken Protein Chips", "tg-wilde-chips.png", "160 cal · 10 g protein", "per 25 chips · 6.3 g protein per 100 cal"),
-  ], "Scan the label, then log the serving you actually ate.",
-  "6 protein finds sold at Target, ranked by protein per 100 calories. Nutrition is from each brand's label or official product page. Save this for your next Target run.",
+  makeSet(8, "target-protein-finds", "Target protein finds", "6 Target finds ranked by protein per 100 calories", targetFinds, "Scan the label, then log the serving you actually ate.",
+  "6 protein finds to look for at Target, ranked by protein per 100 calories. Nutrition and product photos come from official brand pages; Target search links are included for availability checks. Save this for your next Target run.",
   ["#TargetFinds", "#TargetHaul", "#HighProtein", "#ProteinSnacks", "#MACROSapp"], 34),
-  makeSet(9, "snacks-100-cal", "Protein snacks under 100 calories", "5 snacks, 100 calories or less, ranked by protein", [
-    product(1, "Oikos Triple Zero Vanilla Greek Yogurt", "sn-oikos-triple-zero.png", "80 cal · 15 g protein", "per 150 g cup · 18.8 g protein per 100 cal"),
-    product(2, "Chomps Original Turkey Stick", "sn-chomps-turkey.jpg", "80 cal · 12 g protein", "per 1 stick · 15 g protein per 100 cal"),
-    product(3, "Prevail Original Turkey Jerky", "sn-prevail-turkey.jpg", "80 cal · 12 g protein", "per 1 oz · 15 g protein per 100 cal"),
-    product(4, "Chomps Chomplings Original Turkey Mini Stick", "sn-chomplings-turkey.jpg", "35 cal · 5 g protein", "per mini stick · 14.3 g protein per 100 cal"),
-    product(5, "Chomps Original Beef Stick", "sn-chomps-beef.jpg", "100 cal · 10 g protein", "per 1 stick · 10 g protein per 100 cal"),
-  ], "Keep the serving on screen. Log what you ate.",
-  "5 snacks at 100 calories or less, ranked by protein per 100 calories. Numbers are for the label serving; check your package because flavors and sizes can differ.",
+  makeSet(9, "snacks-100-cal", "Protein snacks under 100 calories", "5 snacks, 100 calories or less, ranked by protein", lowCalSnacks, "Keep the serving on screen. Log what you ate.",
+  "5 snacks at 100 calories or less, ranked by protein per 100 calories. Numbers are for the stated serving; check your package because flavors and sizes can differ.",
   ["#LowCalorieSnacks", "#HighProteinSnacks", "#ProteinPerCalorie", "#SnackIdeas", "#MACROSapp"], 34),
 ];
