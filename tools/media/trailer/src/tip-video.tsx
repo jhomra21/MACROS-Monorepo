@@ -11,17 +11,26 @@ export type TipVideoProps = { video: string };
 
 const SAFE = { left: 120, right: 940, top: 330, bottom: 1480 };
 
-const END_FRAMES = 75;
+const END_FRAMES = 60;
 
 const TRANSITION_FRAMES = 12;
 
-const LABEL = { width: 610, height: 900, top: 510 };
+const LABEL = { width: 610, height: 800, top: 510 };
 
-const ZOOM_LABEL = { width: 796, height: 700, top: 590, left: 142 };
+const ZOOM_LABEL = { width: 796, height: 650, top: 590, left: 142 };
 
 const SOURCE = { width: 924, height: 1392 };
 
 const PILL_COLORS = { protein: "#0054AD", carbs: "#994B00", fat: "#B1295A" } as const;
+
+const DIMMED_HIGHLIGHTS = {
+  serving: { x: 420, y: 222, width: 246, height: 132 },
+  package: { x: 675, y: 222, width: 240, height: 132 },
+  protein: { x: 18, y: 950, width: 890, height: 77 },
+  carbs: { x: 18, y: 700, width: 890, height: 76 },
+  fat: { x: 18, y: 390, width: 890, height: 74 },
+  calories: { x: 420, y: 222, width: 246, height: 132 },
+} as const;
 
 const frames = (seconds: number) => Math.round(seconds * 30);
 
@@ -66,6 +75,33 @@ const Highlight: React.FC<{ beat: TipBeat; opacity: number }> = ({ beat, opacity
   return null;
 };
 
+const LabelDimmer: React.FC<{ beat: TipBeat }> = ({ beat }) => {
+  const highlight = beat.highlight ? DIMMED_HIGHLIGHTS[beat.highlight] : null;
+  const scale = ZOOM_LABEL.width / SOURCE.width;
+
+  const hole = highlight && {
+    x: highlight.x * scale,
+    y: highlight.y * scale - 20,
+    width: highlight.width * scale,
+    height: highlight.height * scale,
+  };
+
+  const path = hole
+    ? `M0 0H${ZOOM_LABEL.width}V${ZOOM_LABEL.height}H0Z M${hole.x} ${hole.y}H${hole.x + hole.width}V${hole.y + hole.height}H${hole.x}Z`
+    : `M0 0H${ZOOM_LABEL.width}V${ZOOM_LABEL.height}H0Z`;
+
+  return <svg
+    aria-hidden="true"
+    width="100%"
+    height="100%"
+    viewBox={`0 0 ${ZOOM_LABEL.width} ${ZOOM_LABEL.height}`}
+    preserveAspectRatio="none"
+    style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+  >
+    <path d={path} fill="rgba(16, 14, 12, 0.34)" fillRule="evenodd" />
+  </svg>;
+};
+
 const Count: React.FC<{ from: number; to: number }> = ({ from, to }) => {
   const frame = useCurrentFrame();
 
@@ -80,14 +116,14 @@ const RangeBar: React.FC = () => {
   const frame = useCurrentFrame();
   const progress = eased(frame - 12, 12);
 
-  return <div style={{ width: 640, marginTop: 40, color: STYLE.text }}>
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 36, fontWeight: 700 }}>
+  return <div style={{ width: 800, marginTop: 40, color: STYLE.text }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 46, fontWeight: 700 }}>
       <span>1.4 g/kg</span><span>2.0 g/kg</span>
     </div>
-    <div style={{ position: "relative", height: 20, marginTop: 14, borderRadius: 12, background: "rgba(20,20,20,0.22)" }}>
+    <div style={{ position: "relative", height: 30, marginTop: 14, borderRadius: 16, background: "rgba(20,20,20,0.22)" }}>
       <div style={{ width: `${progress * 100}%`, height: "100%", borderRadius: 12, background: "#fff" }} />
       <div style={{
-        position: "absolute", left: `${(1.6 - 1.4) / (2.0 - 1.4) * 100}%`, top: "50%", width: 34, height: 34,
+        position: "absolute", left: `${(1.6 - 1.4) / (2.0 - 1.4) * 100}%`, top: "50%", width: 42, height: 42,
         borderRadius: "50%", background: COLORS.protein, border: "4px solid white",
         transform: `translate(-50%, -50%) scale(${progress})`,
       }} />
@@ -138,7 +174,12 @@ const Beat: React.FC<{ beat: TipBeat; duration: number; sameImageBefore: boolean
   const transitionOpacity = Math.min(fadeIn, fadeOut);
   const travel = beat.image ? 18 : 250;
   const shiftY = (1 - fadeIn) * travel - (1 - fadeOut) * travel + (1 - enter) * 4;
-  const headlineSize = beat.headline.length > 31 ? 64 : beat.headline.length > 22 ? 70 : 78;
+  const baseHeadlineSize = beat.headline.length > 31 ? 64 : beat.headline.length > 22 ? 70 : 78;
+
+  const headlineSize = beat.id === "range" || beat.id === "example" || beat.id === "caveat"
+    ? Math.max(78, baseHeadlineSize)
+    : baseHeadlineSize;
+
   const imageTop = beat.zoom ? ZOOM_LABEL.top : LABEL.top;
   const imageWidth = beat.zoom ? ZOOM_LABEL.width : LABEL.width;
   const imageHeight = beat.zoom ? ZOOM_LABEL.height : LABEL.height;
@@ -161,7 +202,7 @@ const BeatHeadline: React.FC<{ beat: TipBeat }> = ({ beat }) => {
 
   if (beat.id !== "example") return <>{beat.headline}</>;
 
-  return <>Example: <Count from={0} to={176} /> lb = <Count from={0} to={80} /> kg</>;
+  return <>Example: <Count from={100} to={176} /> lb = <Count from={45} to={80} /> kg</>;
 };
 
 const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSize: number; shiftY: number }> = ({ beat, headline, headlineSize, shiftY }) => (
@@ -174,8 +215,8 @@ const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSiz
     <Reveal at={0} rise={20} style={{ width: "100%", fontSize: headlineSize, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.035em", textWrap: "balance" }}>{headline}</Reveal>
     {beat.detail && beat.id !== "example" && <div style={{ width: "100%", fontSize: 44, fontWeight: 500, lineHeight: 1.1, textWrap: "balance" }}>{beat.detail}</div>}
     {beat.id === "range" && <RangeBar />}
-    {beat.id === "example" && <div style={{ fontSize: 44, fontWeight: 600, lineHeight: 1.2 }}>
-      <Count from={0} to={80} /> × 1.6 = <Count from={0} to={128} /> g protein per day
+    {beat.id === "example" && <div style={{ fontSize: 72, fontWeight: 600, lineHeight: 1.1, textWrap: "balance" }}>
+      80 × 1.6 = 128 g protein per day
     </div>}
   </div>
 );
@@ -212,11 +253,11 @@ const ImageBeat: React.FC<{
         position: "absolute", width: imageWidth, height: imageWidth * SOURCE.height / SOURCE.width,
         maxWidth: "none", left: 0, top: beat.zoom ? -20 : 0, objectFit: "fill",
       }} />
-      {beat.zoom && <div style={{ position: "absolute", inset: 0, background: "rgba(16, 14, 12, 0.34)" }} />}
+      {beat.zoom && <LabelDimmer beat={beat} />}
       <Highlight beat={beat} opacity={opacity} />
     </div>
     {beat.detail && <div style={{
-      position: "absolute", left: SAFE.left, top: 1410, width: SAFE.right - SAFE.left, height: 60,
+      position: "absolute", left: SAFE.left, top: 1400, width: SAFE.right - SAFE.left, height: 60,
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
       fontSize: 44, fontWeight: 600, lineHeight: 1.05, textWrap: "balance", opacity,
     }}>{beat.detail}</div>}

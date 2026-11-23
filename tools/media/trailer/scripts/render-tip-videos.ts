@@ -11,8 +11,6 @@ const OUT_DIR = fromRoot("build/marketing/tiktok-food");
 
 const FPS = 30;
 
-const END_FRAMES = 75;
-
 const selectedVideos = process.argv[2]?.split(",");
 
 const remotion = (args: string[]) => run(["bunx", "remotion", ...args]);
@@ -39,18 +37,22 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
     "--overwrite", "--codec=h264", "--crf=18", "--pixel-format=yuv420p",
   ]);
 
-  let start = 0;
+  const durationFrames = tipVideoDuration(video);
+  run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", videoPath, "-vf", "fps=2", `${framesDir}/sample-%04d.png`]);
 
-  for (const [beatIndex, beat] of video.beats.entries()) {
-    const duration = Math.round(beat.duration * FPS);
-    const frame = start + Math.floor(duration / 2);
-    const still = `${framesDir}/beat-${String(beatIndex + 1).padStart(2, "0")}-${beat.id}.png`;
+  let cut = 0;
+
+  for (const beat of video.beats.slice(0, -1)) {
+    cut += Math.round(beat.duration * FPS) - 12;
+    const frame = cut + Math.floor(12 / 2);
+    const still = `${framesDir}/transition-${String(frame).padStart(4, "0")}-${(frame / FPS).toFixed(2)}s.png`;
     remotion(["still", "src/index.ts", `TipVideo${index + 1}`, still, `--frame=${frame}`, "--image-format=png", "--overwrite"]);
-    start += duration - 12;
   }
 
-  const endFrame = start + Math.floor((END_FRAMES + 12) / 2);
-  remotion(["still", "src/index.ts", `TipVideo${index + 1}`, `${framesDir}/beat-${String(video.beats.length + 1).padStart(2, "0")}-end-card.png`, `--frame=${endFrame}`, "--image-format=png", "--overwrite"]);
+  const finalBeat = video.beats[video.beats.length - 1];
+  const endTransitionFrame = cut + Math.round(finalBeat.duration * FPS) - 12 + Math.floor(12 / 2);
+  const endTransitionStill = `${framesDir}/transition-${String(endTransitionFrame).padStart(4, "0")}-${(endTransitionFrame / FPS).toFixed(2)}s.png`;
+  remotion(["still", "src/index.ts", `TipVideo${index + 1}`, endTransitionStill, `--frame=${endTransitionFrame}`, "--image-format=png", "--overwrite"]);
 
-  if (tipVideoDuration(video) / FPS < 12 || tipVideoDuration(video) / FPS > 20) throw new Error(`${video.id} duration must be 12–20 seconds`);
+  if (durationFrames / FPS > [12, 14, 11][index]) throw new Error(`${video.id} exceeds its requested duration`);
 }
