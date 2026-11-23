@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { fromRoot, run } from "./paths.ts";
 import { TIP_VIDEOS } from "../src/tip-videos.ts";
 import { tipVideoDuration } from "../src/tip-video.tsx";
@@ -31,6 +31,8 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   const prefix = `video-${index + 1}-${video.id}`;
   const videoPath = `${OUT_DIR}/${prefix}.mp4`;
   const framesDir = `${OUT_DIR}/${prefix}/frames`;
+
+  rmSync(framesDir, { recursive: true, force: true });
   mkdirSync(framesDir, { recursive: true });
   remotion([
     "render", "src/index.ts", `TipVideo${index + 1}`, videoPath,
@@ -44,10 +46,10 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
     const frame = start + Math.floor(duration / 2);
     const still = `${framesDir}/beat-${String(beatIndex + 1).padStart(2, "0")}-${beat.id}.png`;
     remotion(["still", "src/index.ts", `TipVideo${index + 1}`, still, `--frame=${frame}`, "--image-format=png", "--overwrite"]);
-    start += duration;
+    start += duration - 12;
   }
 
-  const endFrame = start + Math.floor(END_FRAMES / 2);
+  const endFrame = start + Math.floor((END_FRAMES + 12) / 2);
   remotion(["still", "src/index.ts", `TipVideo${index + 1}`, `${framesDir}/beat-${String(video.beats.length + 1).padStart(2, "0")}-end-card.png`, `--frame=${endFrame}`, "--image-format=png", "--overwrite"]);
 
   if (tipVideoDuration(video) / FPS < 12 || tipVideoDuration(video) / FPS > 20) throw new Error(`${video.id} duration must be 12–20 seconds`);
