@@ -10,7 +10,11 @@ const OUT_DIR = fromRoot("build/marketing/tiktok-food");
 
 const FRAME = 30;
 
+const requestedSets = process.argv[2]?.split(",").map(Number);
+
 const crops = [
+  { source: "sw-tb-cantina-burrito.jpg", output: "sw-tb-cantina-burrito-crop.jpg", focalX: 0.2 },
+  { source: "sw-tb-cantina-soft-taco.jpg", output: "sw-tb-cantina-soft-taco-crop.jpg", focalX: 0.2 },
   { source: "ff-tb-cantina-chicken-bowl.jpg", output: "ff-tb-cantina-chicken-bowl-crop.jpg", focalX: 0.18 },
   { source: "cp-chicken-cup.png", output: "cp-chicken-cup-crop.png", focalX: 0.25 },
   { source: "cp-double-protein-bowl.png", output: "cp-double-protein-bowl-crop.png", focalX: 0.25 },
@@ -25,7 +29,10 @@ mkdirSync(FOOD_DEST, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 
 for (const image of new Set(FOOD_SETS.flatMap((set) => set.slides.flatMap((slide) =>
-  slide.kind === "cover" ? slide.images : slide.kind === "product" ? [slide.product.image] : [])))) {
+  slide.kind === "cover" ? slide.images
+    : slide.kind === "product" ? [slide.product.image]
+      : slide.kind === "swap" ? [slide.usual.image, slide.better.image]
+        : [])))) {
   if (crops.some(({ output }) => output === image)) continue;
   copyFileSync(`${PICKS_SRC}/${image}`, `${FOOD_DEST}/${image}`);
 }
@@ -41,11 +48,15 @@ for (const { source, output, focalX } of crops) {
 }
 
 for (const [setIndex, set] of FOOD_SETS.entries()) {
-  const setDir = `${OUT_DIR}/set-${setIndex + 1}-${set.slug}`;
+  const setNumber = setIndex + 1;
+
+  if (requestedSets && !requestedSets.includes(setNumber)) continue;
+
+  const setDir = `${OUT_DIR}/set-${setNumber}-${set.slug}`;
   mkdirSync(setDir, { recursive: true });
   set.slides.forEach((_, slideIndex) => run([
     "bunx", "remotion", "still", "src/index.ts", "FoodSlide", `${setDir}/${slideIndex + 1}.png`,
-    `--frame=${FRAME}`, "--image-format=png", `--props=${JSON.stringify({ set: setIndex + 1, index: slideIndex + 1 })}`, "--overwrite",
+    `--frame=${FRAME}`, "--image-format=png", `--props=${JSON.stringify({ set: setNumber, index: slideIndex + 1 })}`, "--overwrite",
   ]));
 }
 

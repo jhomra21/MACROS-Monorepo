@@ -5,6 +5,8 @@ import { FoodSlide, type FoodSlideProps } from "./food-slide";
 import { FPS, TOTAL_FRAMES } from "./shots";
 import { LAYOUT, Slide, type SlideProps } from "./slide";
 import { Trailer, type Props } from "./trailer";
+import { TipVideoComposition, type TipVideoProps, tipVideoDuration } from "./tip-video";
+import { TIP_VIDEOS } from "./tip-videos";
 
 // The rings mark sweeps in over its first 0.6 s; stills are taken at frame 30, after it settles.
 const STILL_FRAMES = 31;
@@ -21,6 +23,12 @@ export const Root: React.FC = () => (
     <Composition id="Slide" component={Slide} width={1080} height={1920} fps={FPS} durationInFrames={STILL_FRAMES} defaultProps={slideProps}
       calculateMetadata={({ props }) => ({ width: 1080, height: LAYOUT[props.format].height, durationInFrames: STILL_FRAMES })} />
     <Composition id="FoodSlide" component={FoodSlide} width={1080} height={1920} fps={FPS} durationInFrames={STILL_FRAMES} defaultProps={foodSlideProps} />
+    {TIP_VIDEOS.map((video, index) => {
+      const props: TipVideoProps = { video: video.id };
+
+      return <Composition key={video.id} id={`TipVideo${index + 1}`} component={TipVideoComposition}
+        width={1080} height={1920} fps={FPS} durationInFrames={tipVideoDuration(video)} defaultProps={props} />;
+    })}
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={FPS} durationInFrames={STILL_FRAMES} />
   </>
 );

@@ -44,6 +44,33 @@ const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["
   </>
 );
 
+const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ slide }) => {
+  const column = (item: typeof slide.usual, x: number, label: string) => <>
+    <div style={{ position: "absolute", left: x, top: 390, width: 350, textAlign: "center", fontSize: 38, fontWeight: 700 }}>{label}</div>
+    <div style={{ ...cardStyle, left: x + 20, top: 445, width: 310, height: 290, padding: 16, boxSizing: "border-box" }}>
+      <Img src={staticFile(`food/${item.image}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+    </div>
+    <div style={{ position: "absolute", left: x, top: 755, width: 350, height: 120, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 44, fontWeight: 700, lineHeight: 1.02, textWrap: "balance" }}>{item.name}</div>
+    <div style={{ position: "absolute", left: x, top: 880, width: 350, height: 60, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: 44, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>{item.calories} cal</div>
+    <div style={{ position: "absolute", left: x, top: 940, width: 350, height: 60, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: 44, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>{item.protein} g protein</div>
+  </>;
+
+  const calories = slide.better.calories - slide.usual.calories;
+  const protein = slide.better.protein - slide.usual.protein;
+  const difference = (value: number, unit: string) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} ${unit}`;
+
+  return <>
+    <div style={{ position: "absolute", left: SAFE.left, top: 338, width: SAFE.right - SAFE.left, height: 44, textAlign: "center", fontSize: 38, fontWeight: 600 }}>{slide.chain} · per item</div>
+    {column(slide.usual, 125, "USUAL")}
+    {column(slide.better, 585, "SWAP")}
+    <div style={{ position: "absolute", left: 510, top: 770, width: 60, textAlign: "center", fontSize: 58, fontWeight: 700, color: STYLE.text }}>→</div>
+    <div style={{ position: "absolute", left: SAFE.left, top: 1040, width: SAFE.right - SAFE.left, height: 120, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 50, fontWeight: 700, lineHeight: 1.05, fontVariantNumeric: "tabular-nums" }}>
+      {difference(calories, "cal")} · {difference(protein, "g protein")}
+    </div>
+    <div style={{ position: "absolute", left: SAFE.left, top: 1180, width: SAFE.right - SAFE.left, height: 100, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 40, fontWeight: 500 }}>Per listed item · values may vary</div>
+  </>;
+};
+
 export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
   const foodSet = FOOD_SETS[set - 1];
   const slide = foodSet?.slides[index - 1];
@@ -53,6 +80,7 @@ export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
   return <AbsoluteFill style={{ background: slide.color, color: STYLE.text, fontFamily }}>
     {slide.kind === "cover" && <Cover slide={slide} />}
     {slide.kind === "product" && <Product product={slide.product} servingFontSize={foodSet.servingFontSize} />}
+    {slide.kind === "swap" && <Swap slide={slide} />}
     {slide.kind === "end" && <EndSlide box={{ position: "absolute", textAlign: "center", textWrap: "balance", left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top }} intro={slide.intro} />}
   </AbsoluteFill>;
 };
