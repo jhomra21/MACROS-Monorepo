@@ -3,11 +3,11 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remot
 import { EndCard } from "./end-card";
 import { fontFamily } from "./font";
 import { Device } from "./media";
-import { SHOTS, type Shot, type Variant } from "./shots";
+import { SHOTS, type Shot } from "./shots";
 import { TextBlock } from "./text";
 import { Backdrop } from "./transitions";
 
-export type Props = { variant: Variant; safeZones: boolean };
+export type Props = { safeZones: boolean };
 
 const SafeOverlay: React.FC = () => <AbsoluteFill style={{ pointerEvents: "none" }}>
   <div style={{ position: "absolute", left: 120, top: 380, width: 840, height: 1060, border: "2px solid #fff8" }} />
@@ -15,17 +15,18 @@ const SafeOverlay: React.FC = () => <AbsoluteFill style={{ pointerEvents: "none"
     <div key={i} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, border: `2px dashed ${["#ff5d5d", "#58d68d", "#5dade2"][i]}` }} />)}
 </AbsoluteFill>;
 
-const ShotView: React.FC<{ shot: Shot; variant: Variant }> = ({ shot, variant }) =>
-  shot.kind === "end" ? <EndCard variant={variant} /> : <TextBlock shot={shot} />;
+const ShotView: React.FC<{ shot: Shot }> = ({ shot }) =>
+  shot.kind === "end" ? <EndCard /> : <TextBlock shot={shot} />;
 
 // Back to front: colour field (its disc always grows behind the phone), phone, then every shot's text.
-export const Trailer: React.FC<Props> = ({ variant, safeZones }) => {
+export const Trailer: React.FC<Props> = ({ safeZones }) => {
   const { fps } = useVideoConfig();
+
   return <AbsoluteFill style={{ backgroundColor: "#0A0A0C", fontFamily, overflow: "hidden" }}>
     <Backdrop />
     <Device />
     {SHOTS.map((shot) => <Sequence key={shot.start} from={shot.start * fps} durationInFrames={(shot.end - shot.start) * fps}>
-      <ShotView shot={shot} variant={variant} />
+      <ShotView shot={shot} />
     </Sequence>)}
     {safeZones && <SafeOverlay />}
     <Audio src={staticFile("silence.wav")} volume={0} />

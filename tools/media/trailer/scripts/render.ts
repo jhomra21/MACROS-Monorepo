@@ -1,4 +1,4 @@
-// Renders the trailer MP4s and cover: bun run render <all | coming-soon | app-store | review | cover>
+// Renders the trailer MP4 and cover: bun run render <all | app-store | review | cover>
 import { OUT_DIR, run } from "./paths.ts";
 import { FPS, TOTAL_FRAMES } from "../src/shots.ts";
 import type { Props } from "../src/trailer.tsx";
@@ -17,20 +17,21 @@ function renderVideo(props: Props, name: string) {
 }
 
 function renderCover() {
-  const props: Props = { variant: "coming-soon", safeZones: false };
+  const props: Props = { safeZones: false };
   remotion(["still", "src/index.ts", "Trailer", `${OUT_DIR}/cover.png`, `--frame=${COVER_FRAME}`, "--image-format=png", `--props=${JSON.stringify(props)}`, "--overwrite"]);
 }
 
 const target = process.argv[2];
-const jobs: Record<string, () => void> = {
-  "coming-soon": () => renderVideo({ variant: "coming-soon", safeZones: false }, "coming-soon"),
-  "app-store": () => renderVideo({ variant: "app-store", safeZones: false }, "app-store"),
-  review: () => renderVideo({ variant: "coming-soon", safeZones: true }, "review"),
+
+const jobs = {
+  "app-store": () => renderVideo({ safeZones: false }, "app-store"),
+  review: () => renderVideo({ safeZones: true }, "review"),
   cover: renderCover,
-};
+} satisfies Record<string, () => void>;
+
 if (target === "all") Object.values(jobs).forEach((job) => job());
-else if (target in jobs) jobs[target]();
+else if (target === "app-store" || target === "review" || target === "cover") jobs[target]();
 else {
-  console.error("usage: bun run render all | coming-soon | app-store | review | cover");
+  console.error("usage: bun run render all | app-store | review | cover");
   process.exit(1);
 }

@@ -2,7 +2,7 @@
 
 This Remotion project renders the 29-second vertical MACROS trailer in one bold style: full-screen ring-colour fields, near-black 150 px headlines revealed word by word, small counters taken from the footage, and every app shot inside Apple's unmodified iPhone 18 Pro Max bezel at one fixed size and place. No push-ins, no bezel-free crops. Plan: `docs/plans/active/launch-trailer.md`. Evidence: `docs/evidence/trailer/`.
 
-Two end cards (`coming-soon`, `app-store`). Props: `variant`, `safeZones`.
+One launched end card. Props: `safeZones`.
 
 ## Studio and render
 
@@ -11,8 +11,8 @@ Run from `tools/media/trailer/`. Renders go to `build/marketing/trailer/` at the
 ```sh
 bun install --frozen-lockfile
 bun run studio                    # Remotion Studio; set props in the sidebar
-bun run render all                # coming-soon.mp4, app-store.mp4, review.mp4, cover.png
-bun run render app-store          # one render (coming-soon | app-store | review | cover)
+bun run render all                # app-store.mp4, review.mp4, cover.png
+bun run render app-store          # launched trailer
 bun run contrast                  # contrast ratios on the three colour fields
 ```
 
@@ -32,7 +32,7 @@ bun run render:slides:instagram --out=/absolute/dir   # 4:5, 1080 x 1350; defaul
 
 The Instagram carousel uses the same 25 slides at 1080 x 1350 (`format: 'instagram'` on the `Slide` composition). Its layout is `LAYOUT.instagram` in `src/slide.tsx`; see `docs/evidence/instagram-slides/README.md`.
 
-Slide 5 of each set is the end card: rings mark, MACROS, the CTA and macrosios.com, with no App Store badge until the app is live. Text and the phone stay in x 120-940, y 200-1480, clear of TikTok's photo-mode overlays (see `docs/evidence/tiktok-slides/README.md`). TikTok slides have no rings icon or `n/5` marker, because TikTok draws its own counter.
+Slide 5 of each set is the end card: rings mark, MACROS, the launched CTA and macrosios.com. The TikTok end card uses text only because no verified Apple App Store badge is bundled. Text and the phone stay in x 120-940, y 200-1480, clear of TikTok's photo-mode overlays (see `docs/evidence/tiktok-slides/README.md`). TikTok slides have no rings icon or `n/5` marker, because TikTok draws its own counter.
 
 ## Shot table
 
@@ -55,7 +55,6 @@ The other files are not tracked either. Copy them once:
 
 ```sh
 ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 30 -c:a pcm_s16le tools/media/trailer/public/silence.wav
-curl -L -o tools/media/trailer/public/app-store-badge.svg https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg
 ```
 
 Bezel: download `https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg`, accept Apple's license, mount it, and copy `PNG/iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png` to `tools/media/trailer/public/bezel.png`. The PNG is 1470 × 3000 with a 1320 × 2868 screen opening at (75, 66). Use it unmodified.
@@ -83,7 +82,7 @@ The grid is 120 BPM, so one beat is 0.5 s. Cuts land on it; the type recap words
 | 25.125 | "Done." |
 | 26.0 | End card: rings mark on a white tile (rings sweep in over 0.6 s) |
 | 26.5 | "MACROS" |
-| 27.0 | "Coming soon to iPhone" or the App Store badge |
+| 27.0 | "Out now on the App Store." |
 | 28.0 | `macrosios.com` |
 | 29.0 | End |
 

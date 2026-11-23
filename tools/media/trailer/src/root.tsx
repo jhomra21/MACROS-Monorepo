@@ -11,7 +11,7 @@ import { TIP_VIDEOS } from "./tip-videos";
 // The rings mark sweeps in over its first 0.6 s; stills are taken at frame 30, after it settles.
 const STILL_FRAMES = 31;
 
-const defaultProps: Props = { variant: "coming-soon", safeZones: false };
+const defaultProps: Props = { safeZones: false };
 
 const slideProps: SlideProps = { format: "tiktok", set: 1, index: 1, safeZones: false, copy: "short" };
 
