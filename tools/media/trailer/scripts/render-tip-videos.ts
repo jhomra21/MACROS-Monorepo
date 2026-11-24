@@ -8,7 +8,7 @@ const PICKS = fromRoot("build/marketing/assets/picks");
 const PUBLIC = fromRoot("tools/media/trailer/public/food");
 
 const OUT_DIR = fromRoot("build/marketing/tiktok-food");
-const REVIEW_DIR = fromRoot("build/marketing/tiktok-food/review-v4");
+const REVIEW_DIR = fromRoot("build/marketing/tiktok-food/review-v5");
 
 const FPS = 30;
 
@@ -30,7 +30,7 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   const prefix = `video-${index + 1}-${video.id}`;
   const videoPath = `${OUT_DIR}/${prefix}.mp4`;
   const framesDir = `${OUT_DIR}/${prefix}/frames`;
-  const transitionFrames = video.id === "wrong-column" ? 18 : 0;
+  const transitionFrames = 18;
 
   rmSync(framesDir, { recursive: true, force: true });
   mkdirSync(framesDir, { recursive: true });
@@ -61,6 +61,17 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   const reviewDir = `${REVIEW_DIR}/${video.id}`;
   mkdirSync(reviewDir, { recursive: true });
   copyFileSync(`${OUT_DIR}/${prefix}/contact-sheet.png`, `${reviewDir}/contact-sheet.png`);
+  let boundaryFrame = 0;
+  for (const [boundaryIndex, beat] of video.beats.entries()) {
+    boundaryFrame += Math.round(beat.duration * FPS) - transitionFrames;
+    const startSeconds = Math.max(0, boundaryFrame / FPS - 0.6);
+    const boundaryPath = `${reviewDir}/boundary-${boundaryIndex + 1}.png`;
+    run([
+      "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", startSeconds.toFixed(3), "-i", videoPath,
+      "-t", "1.2", "-vf", "fps=10,scale=180:320,tile=12x1:padding=6:margin=6",
+      "-frames:v", "1", boundaryPath,
+    ]);
+  }
   let beatStart = 0;
 
   for (const [beatIndex, beat] of video.beats.entries()) {

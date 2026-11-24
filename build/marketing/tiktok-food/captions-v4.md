@@ -8,7 +8,7 @@ https://macrosios.com
 
 ## Video 3: Protein and training
 
-Protein needs vary with your body and activity. MACROS helps you keep track, without promising one target fits everyone.
+Protein needs vary with your body and how much you train. MACROS sets a target that fits you.
 MACROS is out now on the App Store.
 https://macrosios.com
 

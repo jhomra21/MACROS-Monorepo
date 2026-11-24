@@ -16,7 +16,7 @@ const CONTENT = { left: 120, right: 950 };
 const END_FRAMES = 75;
 
 const TRANSITION_FRAMES = 18;
-const transitionFramesFor = (video: string) => video === "wrong-column" ? TRANSITION_FRAMES : 0;
+const transitionFramesFor = (_video: string) => TRANSITION_FRAMES;
 
 const LABEL = { width: 700, height: 795, top: 525 };
 
@@ -33,6 +33,17 @@ const frames = (seconds: number) => Math.round(seconds * 30);
 
 const eased = (frame: number, duration: number) =>
   interpolate(frame, [0, duration], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.2, 0.8, 0.2, 1) });
+
+const VisualEntrance: React.FC<{ children: React.ReactNode; duration: number; transitionFrames: number }> = ({ children, duration, transitionFrames }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const progress = spring({ frame: frame - 5, fps, config: { damping: 20, stiffness: 140, mass: 0.7 } });
+  const exit = eased(frame - duration + transitionFrames, transitionFrames);
+  return <AbsoluteFill style={{
+    opacity: Math.min(progress, 1 - exit),
+    transform: `translateY(${(1 - progress) * 18 - exit * 18}px) scale(${(0.96 + progress * 0.04) * (1 - exit * 0.04)})`,
+  }}>{children}</AbsoluteFill>;
+};
 
 const Highlight: React.FC<{ beat: TipBeat; opacity: number }> = ({ beat, opacity }) => {
   const frame = useCurrentFrame();
@@ -87,12 +98,14 @@ const LabelDimmer: React.FC<{ beat: TipBeat }> = ({ beat }) => {
   </svg>;
 };
 
-const Beat: React.FC<{ beat: TipBeat; duration: number; transitionFrames: number; legacyLayout: boolean; sameImageBefore: boolean; sameImageAfter: boolean }> = ({ beat, duration, transitionFrames, legacyLayout, sameImageBefore, sameImageAfter }) => {
+const hasVisual = (beat: TipBeat | undefined) => Boolean(beat && (beat.image || ["makeup", "rounding", "depends", "training", "scan", "target"].includes(beat.id)));
+
+const Beat: React.FC<{ beat: TipBeat; duration: number; transitionFrames: number; legacyLayout: boolean; sameImageBefore: boolean; sameImageAfter: boolean; visualBefore: boolean; visualAfter: boolean }> = ({ beat, duration, transitionFrames, legacyLayout, sameImageBefore, sameImageAfter, visualBefore, visualAfter }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 24, stiffness: 150, mass: 0.7 } });
-  const fadeIn = transitionFrames ? eased(frame, transitionFrames) : 1;
-  const fadeOut = transitionFrames ? 1 - eased(frame - duration + transitionFrames, transitionFrames) : 1;
+  const fadeIn = eased(frame, transitionFrames);
+  const fadeOut = 1 - eased(frame - duration + transitionFrames, transitionFrames);
   const transitionOpacity = Math.min(fadeIn, fadeOut);
   const travel = 18;
   const shiftY = (1 - fadeIn) * travel - (1 - fadeOut) * travel + (1 - enter) * 4;
@@ -107,11 +120,20 @@ const Beat: React.FC<{ beat: TipBeat; duration: number; transitionFrames: number
   const headline = <BeatHeadline beat={beat} />;
   const imageOpacity = sameImageBefore && sameImageAfter ? 1 : sameImageBefore ? fadeOut : sameImageAfter ? fadeIn : Math.min(fadeIn, fadeOut);
   const zoomProgress = beat.zoom && !sameImageBefore ? eased(frame, TRANSITION_FRAMES) : 1;
+  const visualTop = legacyLayout ? (beat.image ? 130 : 220) : 220;
+  const textTop = legacyLayout ? 675 : 810;
+  const currentTop = hasVisual(beat) ? visualTop : textTop;
+  const previousTop = visualBefore ? visualTop : textTop;
+  const nextTop = visualAfter ? visualTop : textTop;
+  const enterLayout = previousTop + (currentTop - previousTop) * spring({ frame: frame - 2, fps, config: { damping: 24, stiffness: 145, mass: 0.75 } });
+  const exitProgress = spring({ frame: frame - duration + transitionFrames, fps, config: { damping: 24, stiffness: 145, mass: 0.75 } });
+  const exitLayout = currentTop + (nextTop - currentTop) * exitProgress;
+  const headlineTop = frame < transitionFrames ? enterLayout : frame >= duration - transitionFrames ? exitLayout : currentTop;
 
   return <AbsoluteFill style={{ color: STYLE.text, fontFamily, opacity: beat.image ? 1 : transitionOpacity }}>
     {beat.image
-      ? <ImageBeat beat={beat} headline={headline} headlineSize={headlineSize} opacity={transitionOpacity} imageOpacity={imageOpacity} shiftY={shiftY} zoomProgress={zoomProgress} imageLeft={imageLeft} imageTop={imageTop} imageWidth={imageWidth} imageHeight={imageHeight} />
-      : <TextBeat beat={beat} headline={headline} headlineSize={headlineSize} shiftY={shiftY} legacyLayout={legacyLayout} />}
+      ? <ImageBeat beat={beat} headline={headline} headlineSize={headlineSize} opacity={transitionOpacity} imageOpacity={imageOpacity} fadeIn={fadeIn} fadeOut={fadeOut} shiftY={shiftY} zoomProgress={zoomProgress} imageLeft={imageLeft} imageTop={imageTop} imageWidth={imageWidth} imageHeight={imageHeight} headlineTop={headlineTop} />
+      : <TextBeat beat={beat} headline={headline} headlineSize={headlineSize} shiftY={shiftY} legacyLayout={legacyLayout} headlineTop={headlineTop} duration={duration} transitionFrames={transitionFrames} />}
   </AbsoluteFill>;
 };
 
@@ -119,21 +141,20 @@ const BeatHeadline: React.FC<{ beat: TipBeat }> = ({ beat }) => {
   return <>{beat.headline}</>;
 };
 
-const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSize: number; shiftY: number; legacyLayout: boolean }> = ({ beat, headline, headlineSize, shiftY, legacyLayout }) => (
+const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSize: number; shiftY: number; legacyLayout: boolean; headlineTop: number; duration: number; transitionFrames: number }> = ({ beat, headline, headlineSize, shiftY, legacyLayout, headlineTop, duration, transitionFrames }) => (
   <>
     <div style={{
-      position: "absolute", left: CONTENT.left,
-      top: legacyLayout ? 675 : beat.id === "makeup" || beat.id === "rounding" || beat.id === "depends" || beat.id === "training" ? 220 : 235,
+      position: "absolute", left: CONTENT.left, top: headlineTop,
       width: CONTENT.right - CONTENT.left, height: legacyLayout ? 270 : 300,
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
       fontSize: legacyLayout ? Math.max(124, headlineSize) : Math.max(96, headlineSize), fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.035em",
       textWrap: "balance", transform: `translateY(${shiftY}px)`,
     }}><Reveal at={0} rise={16}>{headline}</Reveal></div>
-    {beat.id === "makeup" && <MacroVisual />}
-    {beat.id === "rounding" && <RoundingVisual />}
-    {beat.id === "depends" && <ActivityVisual />}
-    {beat.id === "training" && <TrainingVisual />}
-    {(beat.id === "scan" || beat.id === "target") && <AppMoment kind={beat.id === "scan" ? "scan" : "targets"} />}
+    {beat.id === "makeup" && <VisualEntrance duration={duration} transitionFrames={transitionFrames}><MacroVisual /></VisualEntrance>}
+    {beat.id === "rounding" && <VisualEntrance duration={duration} transitionFrames={transitionFrames}><RoundingVisual /></VisualEntrance>}
+    {beat.id === "depends" && <VisualEntrance duration={duration} transitionFrames={transitionFrames}><ActivityVisual /></VisualEntrance>}
+    {beat.id === "training" && <VisualEntrance duration={duration} transitionFrames={transitionFrames}><TrainingVisual /></VisualEntrance>}
+    {(beat.id === "scan" || beat.id === "target") && <VisualEntrance duration={duration} transitionFrames={transitionFrames}><AppMoment kind={beat.id === "scan" ? "scan" : "targets"} /></VisualEntrance>}
   </>
 );
 
@@ -143,16 +164,19 @@ const ImageBeat: React.FC<{
   headlineSize: number;
   opacity: number;
   imageOpacity: number;
+  fadeIn: number;
+  fadeOut: number;
   shiftY: number;
   zoomProgress: number;
   imageLeft: number;
   imageTop: number;
   imageWidth: number;
   imageHeight: number;
-}> = ({ beat, headline, headlineSize, opacity, imageOpacity, shiftY, zoomProgress, imageLeft, imageTop, imageWidth, imageHeight }) => (
+  headlineTop: number;
+}> = ({ beat, headline, headlineSize, opacity, imageOpacity, fadeIn, fadeOut, shiftY, zoomProgress, imageLeft, imageTop, imageWidth, imageHeight, headlineTop }) => (
   <>
     <div style={{
-      position: "absolute", left: CONTENT.left, top: beat.zoom ? 130 : 120, width: CONTENT.right - CONTENT.left,
+      position: "absolute", left: CONTENT.left, top: headlineTop, width: CONTENT.right - CONTENT.left,
       height: beat.zoom ? 260 : 390, display: "flex", alignItems: "center", justifyContent: "center",
       textAlign: "center", fontSize: Math.max(124, headlineSize), fontWeight: 700, lineHeight: 1.05,
       letterSpacing: "-0.035em", textWrap: "balance", opacity,
@@ -161,7 +185,7 @@ const ImageBeat: React.FC<{
     <div style={{
       position: "absolute", left: imageLeft, top: imageTop, width: imageWidth, height: imageHeight,
       overflow: "hidden", background: "#fff", borderRadius: 28, opacity: imageOpacity,
-      transform: `translateY(${(1 - zoomProgress) * 12}px) scale(${0.88 + zoomProgress * 0.12})`,
+      transform: `translateY(${(1 - zoomProgress) * 12 + (1 - fadeIn) * 18 - (1 - fadeOut) * 18}px) scale(${(0.96 + fadeIn * 0.04) * (1 - (1 - fadeOut) * 0.04) * (0.88 + zoomProgress * 0.12)})`,
       transformOrigin: "center center",
       boxShadow: "0 14px 35px rgba(25, 22, 17, 0.15)",
     }}>
@@ -229,13 +253,15 @@ const ActivityVisual: React.FC = () => {
   const ringEnd = slide * 300;
   return <div style={{ position: "absolute", left: 120, top: 650, width: 840, height: 610, color: STYLE.text }}>
     <div style={{ display: "flex", justifyContent: "space-around", alignItems: "end", height: 250 }}>
-      <Figure active={false} />
-      <Figure active />
+      {[false, true].map((active, index) => {
+        const progress = spring({ frame: frame - index * 5, fps: 30, config: { damping: 19, stiffness: 120 } });
+        return <div key={String(active)} style={{ opacity: progress, transform: `translateY(${(1 - progress) * 22}px) scale(${0.92 + progress * 0.08})` }}><Figure active={active} /></div>;
+      })}
     </div>
-    <div style={{ position: "relative", margin: "28px 50px", height: 34, borderRadius: 20, background: "linear-gradient(90deg, #9CCBFF, #0054AD)" }}>
+    <div style={{ position: "relative", margin: "28px 50px", height: 34, borderRadius: 20, background: "linear-gradient(90deg, #9CCBFF, #0054AD)", opacity: spring({ frame: frame - 7, fps: 30, config: { damping: 19, stiffness: 120 } }) }}>
       <div style={{ position: "absolute", left: `${20 + slide * 60}%`, top: "50%", width: 44, height: 58, border: `8px solid ${STYLE.text}`, borderRadius: "50%", background: "#fff", transform: "translate(-50%,-50%)" }} />
     </div>
-    <div style={{ position: "relative", margin: "auto", width: 205, height: 205, borderRadius: "50%", background: `conic-gradient(${COLORS.protein} 0deg ${ringEnd}deg, rgba(10,10,12,.16) ${ringEnd}deg 360deg)` }}>
+    <div style={{ position: "relative", margin: "auto", width: 205, height: 205, borderRadius: "50%", background: `conic-gradient(${COLORS.protein} 0deg ${ringEnd}deg, rgba(10,10,12,.16) ${ringEnd}deg 360deg)`, opacity: spring({ frame: frame - 11, fps: 30, config: { damping: 19, stiffness: 120 } }), transform: `scale(${0.9 + slide * 0.1})` }}>
       <div style={{ position: "absolute", inset: 25, borderRadius: "50%", background: "#FFB638" }} />
       <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 33, fontWeight: 800 }}>Protein</div>
     </div>
@@ -308,16 +334,21 @@ export const TipVideoComposition: React.FC<TipVideoProps> = ({ video: videoId })
     const previousImage = video.beats[index - 1]?.image;
     const nextImage = video.beats[index + 1]?.image;
 
+    const previousBeat = video.beats[index - 1];
+    const nextBeat = video.beats[index + 1];
+
     return {
       beat, duration, from,
       sameImageBefore: Boolean(beat.image && previousImage === beat.image),
       sameImageAfter: Boolean(beat.image && nextImage === beat.image),
+      visualBefore: hasVisual(previousBeat),
+      visualAfter: hasVisual(nextBeat),
     };
   });
 
   return <AbsoluteFill style={{ background: COLORS.carbs, color: STYLE.text, fontFamily, overflow: "hidden" }}>
-    {beats.map(({ beat, duration, from, sameImageBefore, sameImageAfter }) => <Sequence key={beat.id} from={from} durationInFrames={duration}>
-      <Beat beat={beat} duration={duration} transitionFrames={transitionFrames} legacyLayout={videoId === "wrong-column"} sameImageBefore={sameImageBefore} sameImageAfter={sameImageAfter} />
+    {beats.map(({ beat, duration, from, sameImageBefore, sameImageAfter, visualBefore, visualAfter }) => <Sequence key={beat.id} from={from} durationInFrames={duration}>
+      <Beat beat={beat} duration={duration} transitionFrames={transitionFrames} legacyLayout={videoId === "wrong-column"} sameImageBefore={sameImageBefore} sameImageAfter={sameImageAfter} visualBefore={visualBefore} visualAfter={visualAfter} />
     </Sequence>)}
     <Sequence from={start} durationInFrames={END_FRAMES + transitionFrames}>
       <EndBeat />
@@ -330,7 +361,7 @@ const EndBeat: React.FC = () => {
 
   const progress = eased(frame, TRANSITION_FRAMES);
 
-  return <AbsoluteFill style={{ opacity: progress, transform: `translateY(${(1 - progress) * 12}px)` }}>
+  return <AbsoluteFill style={{ opacity: progress, transform: `translateY(${(1 - progress) * 18}px)` }}>
     <EndSlide box={{
       position: "absolute", left: SAFE.left, top: SAFE.top,
       width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top,

@@ -44,7 +44,7 @@ export const TIP_VIDEOS: TipVideo[] = [
       { id: "depends", duration: 4.1, headline: "It depends on your body and how much you move." },
       { id: "training", duration: 2.4, headline: "Training can change your protein needs." },
       { id: "target", duration: 3.2, headline: "MACROS sets your target for you." },
-      { id: "caveat", duration: 1.6, headline: "It's a range, not a rule." },
+      { id: "caveat", duration: 1.6, headline: "MACROS keeps your protein on track." },
     ],
   },
 ];
