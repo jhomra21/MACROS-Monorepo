@@ -5,7 +5,7 @@ export type TipBeat = {
   detail?: string;
   image?: string;
   zoom?: boolean;
-  highlight?: "serving" | "package" | "macros" | "calories";
+  highlight?: "serving" | "package";
 };
 
 export type TipVideo = {
@@ -31,20 +31,21 @@ export const TIP_VIDEOS: TipVideo[] = [
     title: "Why label calories don't add up.",
     beats: [
       { id: "hook", duration: 1.7, headline: "Why label calories don't add up." },
-      { id: "label", duration: 4.45, headline: "Per serving", detail: "10 g protein · 8 g carbs · 10 g fat", image: "v-wilde-225-label-panel.jpg" },
-      { id: "math", duration: 5.8, headline: "10 × 4 + 8 × 4 + 10 × 9 = 162", detail: "4-4-9 estimate", image: "v-wilde-225-label-panel.jpg", highlight: "macros" },
-      { id: "printed", duration: 5.65, headline: "Estimate: 162 kcal. Label: 160 kcal.", detail: "Above 50, calories round to nearest 10.", image: "v-wilde-225-label-panel.jpg", highlight: "calories" },
-      { id: "takeaway", duration: 1.7, headline: "Log the label's calorie number." },
+      { id: "makeup", duration: 4.1, headline: "Protein, carbs and fat make the calories." },
+      { id: "rounding", duration: 2.2, headline: "Labels round. A few calories off is normal." },
+      { id: "scan", duration: 3.3, headline: "Scan the label. MACROS logs it." },
+      { id: "close-enough", duration: 1.7, headline: "Close enough is the point." },
     ],
   },
   {
     id: "protein-for-muscle",
     title: "How much protein to build muscle?",
     beats: [
-      { id: "hook", duration: 2.1, headline: "How much protein to build muscle?" },
-      { id: "range", duration: 6.2, headline: "Exercise protein range" },
-      { id: "example", duration: 7.65, headline: "Example" },
-      { id: "caveat", duration: 1.7, headline: "It's a range, not a rule." },
+      { id: "hook", duration: 1.9, headline: "How much protein to build muscle?" },
+      { id: "depends", duration: 4.1, headline: "It depends on your body and how much you move." },
+      { id: "training", duration: 2.4, headline: "Training can change your protein needs." },
+      { id: "target", duration: 3.2, headline: "MACROS sets your target for you." },
+      { id: "caveat", duration: 1.6, headline: "It's a range, not a rule." },
     ],
   },
 ];

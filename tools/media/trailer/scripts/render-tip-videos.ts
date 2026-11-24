@@ -8,7 +8,7 @@ const PICKS = fromRoot("build/marketing/assets/picks");
 const PUBLIC = fromRoot("tools/media/trailer/public/food");
 
 const OUT_DIR = fromRoot("build/marketing/tiktok-food");
-const REVIEW_DIR = fromRoot("build/marketing/tiktok-food/review-v3");
+const REVIEW_DIR = fromRoot("build/marketing/tiktok-food/review-v4");
 
 const FPS = 30;
 
@@ -30,6 +30,7 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   const prefix = `video-${index + 1}-${video.id}`;
   const videoPath = `${OUT_DIR}/${prefix}.mp4`;
   const framesDir = `${OUT_DIR}/${prefix}/frames`;
+  const transitionFrames = video.id === "wrong-column" ? 18 : 0;
 
   rmSync(framesDir, { recursive: true, force: true });
   mkdirSync(framesDir, { recursive: true });
@@ -51,7 +52,7 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", videoPath, "-vf", "fps=4", `${framesDir}/sample-%04d.png`]);
   run([
     "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", videoPath,
-    "-vf", "fps=4,scale=270:480,tile=10x10:padding=8:margin=8", "-frames:v", "1",
+    "-vf", "fps=1,scale=216:384,tile=5x4:padding=8:margin=8", "-frames:v", "1",
     `${OUT_DIR}/${prefix}/contact-sheet.png`,
   ]);
 
@@ -59,24 +60,25 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
 
   const reviewDir = `${REVIEW_DIR}/${video.id}`;
   mkdirSync(reviewDir, { recursive: true });
+  copyFileSync(`${OUT_DIR}/${prefix}/contact-sheet.png`, `${reviewDir}/contact-sheet.png`);
   let beatStart = 0;
 
   for (const [beatIndex, beat] of video.beats.entries()) {
     const duration = Math.round(beat.duration * FPS);
     const frame = beatStart + Math.floor(duration / 2);
     remotion(["still", "src/index.ts", `TipVideo${index + 1}`, `${reviewDir}/beat-${beatIndex + 1}.png`, `--frame=${frame}`, "--image-format=png", "--overwrite"]);
-    beatStart += duration - 18;
+    beatStart += duration - transitionFrames;
   }
 
   for (const beat of video.beats.slice(0, -1)) {
-    cut += Math.round(beat.duration * FPS) - 18;
-    const frame = cut + Math.floor(18 / 2);
+    cut += Math.round(beat.duration * FPS) - transitionFrames;
+    const frame = cut + Math.floor(transitionFrames / 2);
     const still = `${framesDir}/transition-${String(frame).padStart(4, "0")}-${(frame / FPS).toFixed(2)}s.png`;
     remotion(["still", "src/index.ts", `TipVideo${index + 1}`, still, `--frame=${frame}`, "--image-format=png", "--overwrite"]);
   }
 
   const finalBeat = video.beats[video.beats.length - 1];
-  const endTransitionFrame = cut + Math.round(finalBeat.duration * FPS) - 18 + Math.floor(18 / 2);
+  const endTransitionFrame = cut + Math.round(finalBeat.duration * FPS) - transitionFrames + Math.floor(transitionFrames / 2);
   const endTransitionStill = `${framesDir}/transition-${String(endTransitionFrame).padStart(4, "0")}-${(endTransitionFrame / FPS).toFixed(2)}s.png`;
   remotion(["still", "src/index.ts", `TipVideo${index + 1}`, endTransitionStill, `--frame=${endTransitionFrame}`, "--image-format=png", "--overwrite"]);
   remotion(["still", "src/index.ts", `TipVideo${index + 1}`, `${reviewDir}/beat-${video.beats.length + 1}.png`, `--frame=${beatStart + Math.floor(75 / 2)}`, "--image-format=png", "--overwrite"]);

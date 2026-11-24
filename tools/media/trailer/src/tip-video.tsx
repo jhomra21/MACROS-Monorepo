@@ -16,6 +16,7 @@ const CONTENT = { left: 120, right: 950 };
 const END_FRAMES = 75;
 
 const TRANSITION_FRAMES = 18;
+const transitionFramesFor = (video: string) => video === "wrong-column" ? TRANSITION_FRAMES : 0;
 
 const LABEL = { width: 700, height: 795, top: 525 };
 
@@ -23,25 +24,12 @@ const ZOOM_LABEL = { width: 700, height: 650, top: 470, left: 190 };
 
 const SOURCE = { width: 924, height: 1392 };
 
-const PILL_COLORS = { protein: COLORS.protein, carbs: "#9C4A00", fat: COLORS.fat } as const;
-const PILL_TEXT_COLORS = { protein: STYLE.text, carbs: "#FFFFFF", fat: STYLE.text } as const;
-
 const DIMMED_HIGHLIGHTS = {
   serving: { x: 420, y: 222, width: 246, height: 132 },
   package: { x: 675, y: 222, width: 240, height: 132 },
-  calories: { x: 420, y: 222, width: 246, height: 132 },
 } as const;
 
-const MACRO_ROWS = [
-  { x: 0, y: 950, width: 924, height: 80, color: COLORS.protein },
-  { x: 0, y: 700, width: 924, height: 80, color: COLORS.carbs },
-  { x: 0, y: 390, width: 924, height: 80, color: COLORS.fat },
-] as const;
-
 const frames = (seconds: number) => Math.round(seconds * 30);
-
-// Math stages and macro rows share one step so the formula and its highlight stay in sync.
-const MATH_STEP_FRAMES = frames(1.45);
 
 const eased = (frame: number, duration: number) =>
   interpolate(frame, [0, duration], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.2, 0.8, 0.2, 1) });
@@ -50,8 +38,6 @@ const Highlight: React.FC<{ beat: TipBeat; opacity: number }> = ({ beat, opacity
   const frame = useCurrentFrame();
   const scale = beat.zoom ? ZOOM_LABEL.width / SOURCE.width : LABEL.width / SOURCE.width;
   const imageOffsetY = beat.zoom ? -20 : 0;
-  const macroStep = Math.floor(frame / MATH_STEP_FRAMES);
-
   const box = (x: number, y: number, width: number, height: number, color: string, delay = 12) => {
     const p = eased(frame - delay, 10);
 
@@ -64,19 +50,12 @@ const Highlight: React.FC<{ beat: TipBeat; opacity: number }> = ({ beat, opacity
     }} />;
   };
 
-  if (beat.highlight === "macros") {
-    const row = MACRO_ROWS[macroStep];
-    return row ? box(row.x, row.y, row.width, row.height, row.color, 0) : null;
-  }
-
   if (beat.highlight === "serving") return box(420, 222, 246, 132, COLORS.protein);
 
   if (beat.highlight === "package") return <>{box(675, 222, 240, 132, COLORS.protein)}<div style={{
     position: "absolute", left: 774 * scale, top: 337 * scale + imageOffsetY, width: 110 * scale,
     height: 7, borderRadius: 8, background: COLORS.protein, opacity: eased(frame - 12, 10) * opacity,
   }} /></>;
-
-  if (beat.highlight === "calories") return box(420, 222, 246, 132, "#101010");
 
   return null;
 };
@@ -87,12 +66,7 @@ const LabelDimmer: React.FC<{ beat: TipBeat }> = ({ beat }) => {
   const height = beat.zoom ? ZOOM_LABEL.height : LABEL.height;
   const scale = width / SOURCE.width;
   const imageOffsetY = beat.zoom ? -20 : 0;
-  const macroStep = Math.floor(frame / MATH_STEP_FRAMES);
-  const highlights = beat.highlight === "macros"
-    ? MACRO_ROWS[macroStep] ? [MACRO_ROWS[macroStep]] : []
-    : beat.highlight === "serving" || beat.highlight === "package" || beat.highlight === "calories"
-      ? [DIMMED_HIGHLIGHTS[beat.highlight]]
-      : [];
+  const highlights = beat.highlight ? [DIMMED_HIGHLIGHTS[beat.highlight]] : [];
 
   const holes = highlights.map(({ x, y, width, height }) => {
     const left = x * scale;
@@ -113,58 +87,18 @@ const LabelDimmer: React.FC<{ beat: TipBeat }> = ({ beat }) => {
   </svg>;
 };
 
-const MathHeadline: React.FC<{ beat: TipBeat }> = ({ beat }) => {
-  const frame = useCurrentFrame();
-  const focus = beat.highlight;
-
-  if (focus === "calories") return <div style={{
-    display: "flex", flexDirection: "column", alignItems: "center", gap: 0,
-    width: "100%", fontSize: 116, lineHeight: 1.05, whiteSpace: "nowrap",
-    transform: "scaleX(0.82)",
-  }}>
-    <span>Estimate: 162 kcal</span>
-    <span style={{ padding: "5px 12px", borderRadius: 14, background: "#101010", color: "#fff" }}>Label: 160 kcal</span>
-  </div>;
-
-  const step = Math.min(3, Math.floor(frame / MATH_STEP_FRAMES));
-  const pieces = [
-    { text: "10 × 4", color: COLORS.protein, kind: "protein", stage: 0 },
-    { text: " + ", color: STYLE.text, kind: "", stage: 1 },
-    { text: "8 × 4", color: COLORS.carbs, kind: "carbs", stage: 1 },
-    { text: " + ", color: STYLE.text, kind: "", stage: 2 },
-    { text: "10 × 9", color: COLORS.fat, kind: "fat", stage: 2 },
-    { text: " = 162", color: STYLE.text, kind: "result", stage: 3 },
-  ];
-
-  return <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
-    {pieces.map(({ text, color, kind, stage }) => {
-      const selected = kind === focus;
-      const macro = kind === "protein" || kind === "carbs" || kind === "fat";
-      const pillColor = macro ? PILL_COLORS[kind] : color;
-
-      return <span key={kind + text} style={{
-        padding: macro || selected ? "5px 12px" : 0, borderRadius: 14,
-        background: macro || selected ? pillColor : "transparent",
-        color: macro ? PILL_TEXT_COLORS[kind as keyof typeof PILL_TEXT_COLORS] : color,
-        opacity: stage === undefined || stage <= step ? 1 : 0,
-        boxShadow: selected ? "0 0 0 4px rgba(10, 10, 12, 0.18)" : "none",
-      }}>{text}</span>;
-    })}
-  </div>;
-};
-
-const Beat: React.FC<{ beat: TipBeat; duration: number; sameImageBefore: boolean; sameImageAfter: boolean }> = ({ beat, duration, sameImageBefore, sameImageAfter }) => {
+const Beat: React.FC<{ beat: TipBeat; duration: number; transitionFrames: number; legacyLayout: boolean; sameImageBefore: boolean; sameImageAfter: boolean }> = ({ beat, duration, transitionFrames, legacyLayout, sameImageBefore, sameImageAfter }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 24, stiffness: 150, mass: 0.7 } });
-  const fadeIn = eased(frame, TRANSITION_FRAMES);
-  const fadeOut = 1 - eased(frame - duration + TRANSITION_FRAMES, TRANSITION_FRAMES);
+  const fadeIn = transitionFrames ? eased(frame, transitionFrames) : 1;
+  const fadeOut = transitionFrames ? 1 - eased(frame - duration + transitionFrames, transitionFrames) : 1;
   const transitionOpacity = Math.min(fadeIn, fadeOut);
   const travel = 18;
   const shiftY = (1 - fadeIn) * travel - (1 - fadeOut) * travel + (1 - enter) * 4;
   const baseHeadlineSize = beat.headline.length > 31 ? 88 : beat.headline.length > 22 ? 92 : 100;
 
-  const headlineSize = beat.id === "math" ? 88 : beat.id === "printed" ? 88 : baseHeadlineSize;
+  const headlineSize = baseHeadlineSize;
 
   const imageTop = beat.zoom ? ZOOM_LABEL.top : LABEL.top;
   const imageWidth = beat.zoom ? ZOOM_LABEL.width : LABEL.width;
@@ -177,28 +111,29 @@ const Beat: React.FC<{ beat: TipBeat; duration: number; sameImageBefore: boolean
   return <AbsoluteFill style={{ color: STYLE.text, fontFamily, opacity: beat.image ? 1 : transitionOpacity }}>
     {beat.image
       ? <ImageBeat beat={beat} headline={headline} headlineSize={headlineSize} opacity={transitionOpacity} imageOpacity={imageOpacity} shiftY={shiftY} zoomProgress={zoomProgress} imageLeft={imageLeft} imageTop={imageTop} imageWidth={imageWidth} imageHeight={imageHeight} />
-      : <TextBeat beat={beat} headline={headline} headlineSize={headlineSize} shiftY={shiftY} />}
+      : <TextBeat beat={beat} headline={headline} headlineSize={headlineSize} shiftY={shiftY} legacyLayout={legacyLayout} />}
   </AbsoluteFill>;
 };
 
 const BeatHeadline: React.FC<{ beat: TipBeat }> = ({ beat }) => {
-  const isMath = beat.highlight === "macros" || beat.highlight === "calories";
-
-  if (isMath) return <MathHeadline beat={beat} />;
-
   return <>{beat.headline}</>;
 };
 
-const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSize: number; shiftY: number }> = ({ beat, headline, headlineSize, shiftY }) => (
+const TextBeat: React.FC<{ beat: TipBeat; headline: React.ReactNode; headlineSize: number; shiftY: number; legacyLayout: boolean }> = ({ beat, headline, headlineSize, shiftY, legacyLayout }) => (
   <>
     <div style={{
-      position: "absolute", left: CONTENT.left, top: beat.id === "range" || beat.id === "example" ? 270 : 675, width: CONTENT.right - CONTENT.left, height: 270,
+      position: "absolute", left: CONTENT.left,
+      top: legacyLayout ? 675 : beat.id === "makeup" || beat.id === "rounding" || beat.id === "depends" || beat.id === "training" ? 220 : 235,
+      width: CONTENT.right - CONTENT.left, height: legacyLayout ? 270 : 300,
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
-      fontSize: Math.max(124, headlineSize), fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.035em",
+      fontSize: legacyLayout ? Math.max(124, headlineSize) : Math.max(96, headlineSize), fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.035em",
       textWrap: "balance", transform: `translateY(${shiftY}px)`,
     }}><Reveal at={0} rise={16}>{headline}</Reveal></div>
-    {beat.id === "range" && <RangeBeat />}
-    {beat.id === "example" && <ExampleBeat />}
+    {beat.id === "makeup" && <MacroVisual />}
+    {beat.id === "rounding" && <RoundingVisual />}
+    {beat.id === "depends" && <ActivityVisual />}
+    {beat.id === "training" && <TrainingVisual />}
+    {(beat.id === "scan" || beat.id === "target") && <AppMoment kind={beat.id === "scan" ? "scan" : "targets"} />}
   </>
 );
 
@@ -245,59 +180,130 @@ const ImageBeat: React.FC<{
   </>
 );
 
-const RangeBeat: React.FC = () => {
+const MacroVisual: React.FC = () => {
   const frame = useCurrentFrame();
-  const reveal = eased(frame, 14);
-
-  return <div style={{ position: "absolute", left: 120, top: 730, width: 840, height: 390, textAlign: "center", color: STYLE.text }}>
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 92, fontSize: 88, fontWeight: 800, fontVariantNumeric: "tabular-nums", opacity: reveal, transform: `translateY(${(1 - reveal) * 8}px)` }}>
-      <span>1.4</span><span>2.0</span>
+  const appear = (delay: number) => spring({ frame: frame - delay, fps: 30, config: { damping: 18, stiffness: 105, mass: 0.8 } });
+  return <div style={{ position: "absolute", left: 130, top: 690, width: 820, height: 570, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
+    <div style={{ width: "100%", display: "flex", justifyContent: "center", gap: 18 }}>
+      {[["Protein", COLORS.protein], ["Carbs", COLORS.carbs], ["Fat", COLORS.fat]].map(([name, color], index) => {
+        const progress = appear(index * 7);
+        const pillColor = name === "Carbs" ? "#9C4A00" : color;
+        const textColor = name === "Carbs" ? "#FFFFFF" : STYLE.text;
+        return <div key={name} style={{ padding: "22px 30px", borderRadius: 30, background: pillColor, color: textColor, fontSize: 48, fontWeight: 700, opacity: progress, transform: `translateY(${(1 - progress) * 24}px) scale(${0.94 + progress * 0.06})` }}>{name}</div>;
+      })}
     </div>
-    <div style={{ position: "relative", height: 34, margin: "16px 24px 0", borderRadius: 18, background: "rgba(10, 10, 12, 0.22)" }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 18, background: STYLE.text, transform: `scaleX(${reveal})`, transformOrigin: "left" }} />
-      <div style={{ position: "absolute", left: "33.333%", top: "50%", width: 8, height: 48, background: "#0054AD", transform: `translate(-50%, -50%) scaleY(${reveal})` }} />
-      <div style={{ position: "absolute", left: "33.333%", top: 42, fontSize: 66, fontWeight: 800, color: "#0054AD", whiteSpace: "nowrap", transform: "translateX(-50%)", opacity: reveal }}>1.6 (example)</div>
+    <div style={{ position: "relative", width: 320, height: 320, borderRadius: "50%", background: `conic-gradient(${COLORS.protein} 0deg 145deg, ${COLORS.carbs} 145deg 260deg, ${COLORS.fat} 260deg 350deg, rgba(10,10,12,.16) 350deg 360deg)`, transform: `scale(${0.82 + appear(8) * 0.18})` }}>
+      <div style={{ position: "absolute", inset: 34, borderRadius: "50%", background: "#FFB638" }} />
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 45, fontWeight: 800 }}>Calories</div>
     </div>
-    <div style={{ marginTop: 86, fontSize: 76, fontWeight: 700, lineHeight: 1.2, opacity: reveal, transform: `translateY(${(1 - reveal) * 8}px)` }}>g per kg per day</div>
   </div>;
 };
 
-const ExampleBeat: React.FC = () => {
+const RoundingVisual: React.FC = () => {
   const frame = useCurrentFrame();
-  const lineOpacity = (delay: number) => eased(frame - delay, 12);
-  const lineStyle = (delay: number): React.CSSProperties => ({
-    position: "absolute", left: 0, width: "100%", height: 100, display: "flex",
-    alignItems: "center", justifyContent: "center", fontSize: 60, fontWeight: 650,
-    fontVariantNumeric: "tabular-nums", opacity: lineOpacity(delay),
-    transform: `translateY(${(1 - lineOpacity(delay)) * 10}px)`,
-  });
+  const pulse = 1 + Math.sin(frame * 0.14) * 0.025;
+  const highlightOpacity = 0.72 + (Math.sin(frame * 0.18) + 1) * 0.14;
+  const reveal = spring({ frame, fps: 30, config: { damping: 19, stiffness: 100 } });
+  return <div style={{ position: "absolute", left: 250, top: 710, width: 580, height: 390, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ position: "relative", width: 330, height: 330, borderRadius: "50%", background: `conic-gradient(from -280deg, ${COLORS.protein} 0deg 280deg, rgba(239,79,135,${highlightOpacity}) 280deg 283deg, rgba(10,10,12,.14) 283deg 360deg)`, transform: `scale(${pulse * (0.92 + reveal * 0.08)})` }}>
+      <div style={{ position: "absolute", inset: 26, borderRadius: "50%", background: "#FFB638" }} />
+      <div style={{ position: "absolute", top: 8, left: "50%", width: 7, height: 28, borderRadius: 5, background: STYLE.text, transform: "translateX(-50%)" }} />
+      <div style={{ position: "absolute", top: 108, left: "50%", transform: "translateX(-50%)", fontSize: 66, fontWeight: 800 }}>160</div>
+      <div style={{ position: "absolute", top: 186, left: 0, right: 0, textAlign: "center", fontSize: 30, fontWeight: 700 }}>label calories</div>
+    </div>
+  </div>;
+};
 
-  return <div style={{ position: "absolute", left: 120, top: 700, width: 840, height: 460, color: STYLE.text }}>
-    <div style={{ ...lineStyle(0), fontSize: 76 }}>176 lb → 80 kg</div>
-    <div style={{ ...lineStyle(16), top: 120, fontSize: 76 }}>80 kg × <span style={{ color: "#0054AD" }}>1.6</span> g = 128 g</div>
-    <div style={{
-      ...lineStyle(32), top: 260, height: 120, fontSize: 76, fontWeight: 800,
-      color: "#fff", background: "#0054AD", borderRadius: 30,
-      boxShadow: "0 8px 0 rgba(10, 10, 12, 0.16)",
-    }}>128 g protein a day</div>
+const Figure: React.FC<{ active: boolean }> = ({ active }) =>
+  <svg width="180" height="230" viewBox="0 0 180 230" aria-hidden="true" style={{ overflow: "visible" }}>
+    <circle cx="90" cy="30" r="20" fill={COLORS.protein} />
+    <path d="M90 56 L90 130 M90 130 L62 202 M90 130 L120 202" fill="none" stroke={active ? "#0054AD" : "#3675BD"} strokeWidth="16" strokeLinecap="round" />
+    <path d={active ? "M90 78 L54 54 L54 34 M90 78 L126 54 L126 34" : "M90 76 L52 106 M90 76 L128 105"}
+      fill="none" stroke={active ? "#0054AD" : "#3675BD"} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
+    {active && <path d="M38 32 H142 M54 23 V41 M126 23 V41" fill="none" stroke={COLORS.fat} strokeWidth="8" strokeLinecap="round" />}
+  </svg>;
+
+const ActivityVisual: React.FC = () => {
+  const frame = useCurrentFrame();
+  const slide = spring({ frame, fps: 30, config: { damping: 20, stiffness: 85, mass: 1 } });
+  const ringEnd = slide * 300;
+  return <div style={{ position: "absolute", left: 120, top: 650, width: 840, height: 610, color: STYLE.text }}>
+    <div style={{ display: "flex", justifyContent: "space-around", alignItems: "end", height: 250 }}>
+      <Figure active={false} />
+      <Figure active />
+    </div>
+    <div style={{ position: "relative", margin: "28px 50px", height: 34, borderRadius: 20, background: "linear-gradient(90deg, #9CCBFF, #0054AD)" }}>
+      <div style={{ position: "absolute", left: `${20 + slide * 60}%`, top: "50%", width: 44, height: 58, border: `8px solid ${STYLE.text}`, borderRadius: "50%", background: "#fff", transform: "translate(-50%,-50%)" }} />
+    </div>
+    <div style={{ position: "relative", margin: "auto", width: 205, height: 205, borderRadius: "50%", background: `conic-gradient(${COLORS.protein} 0deg ${ringEnd}deg, rgba(10,10,12,.16) ${ringEnd}deg 360deg)` }}>
+      <div style={{ position: "absolute", inset: 25, borderRadius: "50%", background: "#FFB638" }} />
+      <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 33, fontWeight: 800 }}>Protein</div>
+    </div>
+  </div>;
+};
+
+const TrainingVisual: React.FC = () => {
+  const frame = useCurrentFrame();
+  const grow = spring({ frame, fps: 30, config: { damping: 17, stiffness: 115 } });
+  const ringEnd = grow * 310;
+  return <div style={{ position: "absolute", left: 260, top: 710, width: 560, height: 430, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ width: 300, height: 300, borderRadius: "50%", background: `conic-gradient(${COLORS.protein} 0deg ${ringEnd}deg, rgba(10,10,12,.16) ${ringEnd}deg 360deg)`, transform: `scale(${0.75 + grow * 0.25})` }}>
+      <div style={{ margin: 28, width: 244, height: 244, borderRadius: "50%", background: "#FFB638", display: "grid", placeItems: "center", fontSize: 42, fontWeight: 800 }}>Protein</div>
+    </div>
+  </div>;
+};
+
+const AppMoment: React.FC<{ kind: "scan" | "targets" }> = ({ kind }) => {
+  const frame = useCurrentFrame();
+  const scale = 0.23;
+  const width = 1470 * scale;
+  const height = 3000 * scale;
+  return <div style={{
+    position: "absolute", left: (1080 - width) / 2, top: 570, width, height,
+    borderRadius: 76, background: "linear-gradient(135deg, #39393D, #080809 14%, #161619 86%, #444448)",
+    padding: 12, boxSizing: "border-box", boxShadow: "0 22px 52px rgba(25,22,17,.25)",
+  }}>
+    <div style={{ position: "absolute", inset: 23, borderRadius: 60, overflow: "hidden", background: "#000" }}>
+      {kind === "targets" ? <>
+        <Img src={staticFile("screens/app-home.png")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: "52%", bottom: 0, background: "#F2F2F7" }} />
+      </> : <div style={{
+          position: "absolute", inset: 0, background: "#F5F5F8", color: STYLE.text, fontFamily, fontWeight: 700,
+        }}>
+        <div style={{ position: "absolute", top: 42, left: 30, fontSize: 21 }}>Nutrition Facts</div>
+        <div style={{ position: "absolute", left: 26, right: 26, top: 125, padding: 20, background: "#fff", borderRadius: 18 }}>
+          <div style={{ fontSize: 18 }}>Nutrition Facts</div>
+          <div style={{ height: 7, marginTop: 16, background: STYLE.text }} />
+          {["Calories", "Protein", "Carbohydrates", "Fat"].map((label, index) => <div key={label} style={{
+            display: "flex", alignItems: "center", height: 48, borderBottom: "2px solid #D7D9DE", fontSize: 14,
+          }}><span>{label}</span><span style={{ marginLeft: "auto", width: `${34 + index * 7}px`, height: 8, borderRadius: 6, background: [STYLE.text, COLORS.protein, COLORS.carbs, COLORS.fat][index] }} /></div>)}
+        </div>
+        <div style={{
+          position: "absolute", left: 28, right: 28, top: `${22 + (frame % 90) / 90 * 56}%`,
+          height: 6, borderRadius: 8, background: COLORS.protein, boxShadow: `0 0 18px ${COLORS.protein}`,
+        }} />
+      </div>}
+    </div>
+    <div style={{ position: "absolute", top: 8, left: "50%", width: 100, height: 22, borderRadius: 16, background: "#060607", transform: "translateX(-50%)" }} />
   </div>;
 };
 
 export const tipVideoDuration = (video: (typeof TIP_VIDEOS)[number]) =>
   video.beats.reduce((total, beat) => total + frames(beat.duration), END_FRAMES) -
-  Math.max(0, video.beats.length - 1) * TRANSITION_FRAMES;
+  Math.max(0, video.beats.length - 1) * transitionFramesFor(video.id);
 
 export const TipVideoComposition: React.FC<TipVideoProps> = ({ video: videoId }) => {
   const video = TIP_VIDEOS.find(({ id }) => id === videoId);
 
   if (!video) throw new Error(`Unknown tip video: ${videoId}`);
 
+  const transitionFrames = transitionFramesFor(videoId);
   let start = 0;
 
   const beats = video.beats.map((beat, index) => {
     const duration = frames(beat.duration);
     const from = start;
-    start += duration - TRANSITION_FRAMES;
+    start += duration - transitionFrames;
 
     const previousImage = video.beats[index - 1]?.image;
     const nextImage = video.beats[index + 1]?.image;
@@ -311,9 +317,9 @@ export const TipVideoComposition: React.FC<TipVideoProps> = ({ video: videoId })
 
   return <AbsoluteFill style={{ background: COLORS.carbs, color: STYLE.text, fontFamily, overflow: "hidden" }}>
     {beats.map(({ beat, duration, from, sameImageBefore, sameImageAfter }) => <Sequence key={beat.id} from={from} durationInFrames={duration}>
-      <Beat beat={beat} duration={duration} sameImageBefore={sameImageBefore} sameImageAfter={sameImageAfter} />
+      <Beat beat={beat} duration={duration} transitionFrames={transitionFrames} legacyLayout={videoId === "wrong-column"} sameImageBefore={sameImageBefore} sameImageAfter={sameImageAfter} />
     </Sequence>)}
-    <Sequence from={start} durationInFrames={END_FRAMES + TRANSITION_FRAMES}>
+    <Sequence from={start} durationInFrames={END_FRAMES + transitionFrames}>
       <EndBeat />
     </Sequence>
   </AbsoluteFill>;
