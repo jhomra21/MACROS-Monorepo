@@ -15,3 +15,33 @@ const ratio = (a: string, b: string) => {
 for (const [name, color] of Object.entries(COLORS)) {
   console.log(`${name} ${color}: text ${STYLE.text} ${ratio(STYLE.text, color).toFixed(2)}:1, white ${ratio("#FFFFFF", color).toFixed(2)}:1`);
 }
+
+const tipFields = {
+  "tip orange background": "#FF9F0A",
+  "tip protein highlight": "#007AFF",
+  "tip carbs highlight": "#FF9F0A",
+  "tip fat highlight": "#EF4F87",
+};
+
+for (const [name, color] of Object.entries(tipFields)) {
+  const contrast = ratio(STYLE.text, color);
+  console.log(`${name} ${color}: near-black text ${contrast.toFixed(2)}:1 (AA ${contrast >= 4.5 ? "PASS" : "FAIL"})`);
+  if (contrast < 4.5) throw new Error(`${name} fails WCAG AA for normal text`);
+}
+
+const darkOutline = ratio("#0A0A0C", "#FFFFFF");
+const dimmedLabelPaper = "#A8A8A8";
+const dimmedLabelText = ratio(STYLE.text, dimmedLabelPaper);
+const proteinResult = ratio("#FFFFFF", "#0054AD");
+const carbsPillText = ratio("#FFFFFF", "#9C4A00");
+console.log(`tip near-black label text on dimmed paper ${dimmedLabelPaper}: ${dimmedLabelText.toFixed(2)}:1 (AA ${dimmedLabelText >= 4.5 ? "PASS" : "FAIL"})`);
+console.log(`tip white result text on blue ${proteinResult.toFixed(2)}:1 (AA ${proteinResult >= 4.5 ? "PASS" : "FAIL"})`);
+console.log(`tip white carbs text on dark orange ${carbsPillText.toFixed(2)}:1 (AA ${carbsPillText >= 4.5 ? "PASS" : "FAIL"})`);
+if (dimmedLabelText < 4.5 || proteinResult < 4.5 || carbsPillText < 4.5) throw new Error("Tip text fails WCAG AA");
+for (const [name, color] of Object.entries(COLORS)) {
+  const highlightText = ratio(STYLE.text, color);
+  console.log(`tip ${name} highlight with near-black text ${highlightText.toFixed(2)}:1 (AA ${highlightText >= 4.5 ? "PASS" : "FAIL"})`);
+  if (highlightText < 4.5) throw new Error(`Tip ${name} highlight fails text contrast`);
+}
+console.log(`tip black highlight outline on white label: ${darkOutline.toFixed(2)}:1 (non-text ${darkOutline >= 3 ? "PASS" : "FAIL"})`);
+if (darkOutline < 3) throw new Error("Tip highlight outline fails non-text contrast");

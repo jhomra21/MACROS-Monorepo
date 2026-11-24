@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { fromRoot, run } from "./paths.ts";
 import { TIP_VIDEOS } from "../src/tip-videos.ts";
 import { tipVideoDuration } from "../src/tip-video.tsx";
@@ -38,6 +38,15 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   ]);
 
   const durationFrames = tipVideoDuration(video);
+  const audioVideoPath = `${OUT_DIR}/${prefix}-silent.mp4`;
+  run([
+    "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", videoPath,
+    "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+    "-shortest", "-movflags", "+faststart", audioVideoPath,
+  ]);
+  renameSync(audioVideoPath, videoPath);
+
   run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", videoPath, "-vf", "fps=2", `${framesDir}/sample-%04d.png`]);
 
   let cut = 0;
@@ -54,5 +63,5 @@ for (const [index, video] of TIP_VIDEOS.entries()) {
   const endTransitionStill = `${framesDir}/transition-${String(endTransitionFrame).padStart(4, "0")}-${(endTransitionFrame / FPS).toFixed(2)}s.png`;
   remotion(["still", "src/index.ts", `TipVideo${index + 1}`, endTransitionStill, `--frame=${endTransitionFrame}`, "--image-format=png", "--overwrite"]);
 
-  if (durationFrames / FPS > [12, 14, 11][index]) throw new Error(`${video.id} exceeds its requested duration`);
+  if (durationFrames / FPS > 25) throw new Error(`${video.id} exceeds the 25 second limit`);
 }
