@@ -40,6 +40,9 @@ const MACRO_ROWS = [
 
 const frames = (seconds: number) => Math.round(seconds * 30);
 
+// Math stages and macro rows share one step so the formula and its highlight stay in sync.
+const MATH_STEP_FRAMES = frames(1.45);
+
 const eased = (frame: number, duration: number) =>
   interpolate(frame, [0, duration], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.2, 0.8, 0.2, 1) });
 
@@ -47,7 +50,7 @@ const Highlight: React.FC<{ beat: TipBeat; opacity: number }> = ({ beat, opacity
   const frame = useCurrentFrame();
   const scale = beat.zoom ? ZOOM_LABEL.width / SOURCE.width : LABEL.width / SOURCE.width;
   const imageOffsetY = beat.zoom ? -20 : 0;
-  const macroStep = Math.floor(frame / frames(1.6));
+  const macroStep = Math.floor(frame / MATH_STEP_FRAMES);
 
   const box = (x: number, y: number, width: number, height: number, color: string, delay = 12) => {
     const p = eased(frame - delay, 10);
@@ -84,7 +87,7 @@ const LabelDimmer: React.FC<{ beat: TipBeat }> = ({ beat }) => {
   const height = beat.zoom ? ZOOM_LABEL.height : LABEL.height;
   const scale = width / SOURCE.width;
   const imageOffsetY = beat.zoom ? -20 : 0;
-  const macroStep = Math.floor(frame / frames(1.6));
+  const macroStep = Math.floor(frame / MATH_STEP_FRAMES);
   const highlights = beat.highlight === "macros"
     ? MACRO_ROWS[macroStep] ? [MACRO_ROWS[macroStep]] : []
     : beat.highlight === "serving" || beat.highlight === "package" || beat.highlight === "calories"
@@ -123,7 +126,7 @@ const MathHeadline: React.FC<{ beat: TipBeat }> = ({ beat }) => {
     <span style={{ padding: "5px 12px", borderRadius: 14, background: "#101010", color: "#fff" }}>Label: 160 kcal</span>
   </div>;
 
-  const step = Math.min(3, Math.floor(frame / frames(1.6)));
+  const step = Math.min(3, Math.floor(frame / MATH_STEP_FRAMES));
   const pieces = [
     { text: "10 × 4", color: COLORS.protein, kind: "protein", stage: 0 },
     { text: " + ", color: STYLE.text, kind: "", stage: 1 },
