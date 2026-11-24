@@ -30,11 +30,11 @@ for (const [name, color] of Object.entries(tipFields)) {
 }
 
 const darkOutline = ratio("#0A0A0C", "#FFFFFF");
-const dimmedLabelPaper = "#A8A8A8";
-const dimmedLabelText = ratio(STYLE.text, dimmedLabelPaper);
+const dimmedLabelPaper = "#757575";
+const dimmedLabelText = ratio("#000000", dimmedLabelPaper);
 const proteinResult = ratio("#FFFFFF", "#0054AD");
 const carbsPillText = ratio("#FFFFFF", "#9C4A00");
-console.log(`tip near-black label text on dimmed paper ${dimmedLabelPaper}: ${dimmedLabelText.toFixed(2)}:1 (AA ${dimmedLabelText >= 4.5 ? "PASS" : "FAIL"})`);
+console.log(`tip printed black text on dimmed paper ${dimmedLabelPaper}: ${dimmedLabelText.toFixed(2)}:1 (AA ${dimmedLabelText >= 4.5 ? "PASS" : "FAIL"})`);
 console.log(`tip white result text on blue ${proteinResult.toFixed(2)}:1 (AA ${proteinResult >= 4.5 ? "PASS" : "FAIL"})`);
 console.log(`tip white carbs text on dark orange ${carbsPillText.toFixed(2)}:1 (AA ${carbsPillText >= 4.5 ? "PASS" : "FAIL"})`);
 if (dimmedLabelText < 4.5 || proteinResult < 4.5 || carbsPillText < 4.5) throw new Error("Tip text fails WCAG AA");

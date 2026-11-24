@@ -42,7 +42,7 @@ export const TIP_VIDEOS: TipVideo[] = [
     title: "How much protein to build muscle?",
     beats: [
       { id: "hook", duration: 3.6, headline: "How much protein to build muscle?" },
-      { id: "range", duration: 7.2, headline: "A range for people who exercise" },
+      { id: "range", duration: 7.2, headline: "Exercise protein range" },
       { id: "example", duration: 8.4, headline: "Example" },
       { id: "caveat", duration: 3.2, headline: "It's a range, not a rule." },
     ],
