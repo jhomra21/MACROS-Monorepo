@@ -132,7 +132,7 @@ const Beat: React.FC<{ beat: TipBeat; duration: number; transitionFrames: number
 
   return <AbsoluteFill style={{ color: STYLE.text, fontFamily, opacity: beat.image ? 1 : transitionOpacity }}>
     {beat.image
-      ? <ImageBeat beat={beat} headline={headline} headlineSize={headlineSize} opacity={transitionOpacity} imageOpacity={imageOpacity} fadeIn={fadeIn} fadeOut={fadeOut} shiftY={shiftY} zoomProgress={zoomProgress} imageLeft={imageLeft} imageTop={imageTop} imageWidth={imageWidth} imageHeight={imageHeight} headlineTop={headlineTop} />
+      ? <ImageBeat beat={beat} headline={headline} headlineSize={headlineSize} opacity={transitionOpacity} imageOpacity={imageOpacity} fadeIn={sameImageBefore ? 1 : fadeIn} fadeOut={sameImageAfter ? 1 : fadeOut} shiftY={shiftY} zoomProgress={zoomProgress} imageLeft={imageLeft} imageTop={imageTop} imageWidth={imageWidth} imageHeight={imageHeight} headlineTop={headlineTop} />
       : <TextBeat beat={beat} headline={headline} headlineSize={headlineSize} shiftY={shiftY} legacyLayout={legacyLayout} headlineTop={headlineTop} duration={duration} transitionFrames={transitionFrames} />}
   </AbsoluteFill>;
 };
