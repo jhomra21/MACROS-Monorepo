@@ -33,8 +33,7 @@ export const TIP_VIDEOS: TipVideo[] = [
       { id: "hook", duration: 1.7, headline: "Why label calories don't add up." },
       { id: "makeup", duration: 4.1, headline: "Protein, carbs and fat make the calories." },
       { id: "rounding", duration: 2.2, headline: "Labels round. A few calories off is normal." },
-      { id: "scan", duration: 3.3, headline: "Scan the label. MACROS logs it." },
-      { id: "close-enough", duration: 1.7, headline: "Close enough is the point." },
+      { id: "scan", duration: 3.6, headline: "Scan the label. MACROS logs it." },
     ],
   },
   {
