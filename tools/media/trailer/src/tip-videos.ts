@@ -32,7 +32,7 @@ export const TIP_VIDEOS: TipVideo[] = [
     beats: [
       { id: "hook", duration: 1.7, headline: "Why label calories don't add up." },
       { id: "makeup", duration: 4.1, headline: "Protein, carbs and fat make the calories." },
-      { id: "rounding", duration: 2.2, headline: "Labels round. A few calories off is normal." },
+      { id: "rounding", duration: 2.9, headline: "Labels round. A few calories off is normal." },
       { id: "scan", duration: 3.6, headline: "Scan the label. MACROS logs it." },
     ],
   },
@@ -43,8 +43,8 @@ export const TIP_VIDEOS: TipVideo[] = [
       { id: "hook", duration: 1.9, headline: "How much protein to build muscle?" },
       { id: "depends", duration: 4.1, headline: "It depends on your body and how much you move." },
       { id: "training", duration: 2.4, headline: "Training can change your protein needs." },
-      { id: "target", duration: 3.2, headline: "MACROS sets your target for you." },
-      { id: "caveat", duration: 1.6, headline: "MACROS keeps your protein on track." },
+      { id: "target", duration: 3.7, headline: "MACROS sets your target for you." },
+      { id: "caveat", duration: 2.1, headline: "MACROS keeps your protein on track." },
     ],
   },
 ];
