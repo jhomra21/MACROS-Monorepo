@@ -5,6 +5,7 @@ import { useLoader, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { COLORS } from "./shots";
 import { smooth3, type V3 } from "./three-motion";
+import { useScanTexture } from "./three-scan-screen";
 import { HOME_RINGS, ringHeadPx, useLiveHomeTexture, type LiveRings } from "./three-screen";
 
 export const roundedRect = (w: number, h: number, r: number) => {
@@ -221,7 +222,7 @@ export const mixScreens = (t: number, timeline: readonly (readonly [number, Scre
 
 export type Pose = { position: V3; rotation: V3; scale: number };
 
-const euler = (rotation: V3) => new THREE.Euler(rotation[0], rotation[1], rotation[2], "YXZ");
+export const euler = (rotation: V3) => new THREE.Euler(rotation[0], rotation[1], rotation[2], "YXZ");
 
 const useScreenTextures = () => {
   const { gl } = useThree();
@@ -251,11 +252,12 @@ export const toWorld = (pose: Pose, local: V3): V3 => {
   return [point.x + pose.position[0], point.y + pose.position[1], point.z + pose.position[2]];
 };
 
-export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; rings?: LiveRings; children?: React.ReactNode }> =
-  ({ pose, mix, wake = 1, rings, children }) => {
+export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; rings?: LiveRings; scan?: { t: number; opacity: number }; children?: React.ReactNode }> =
+  ({ pose, mix, wake = 1, rings, scan, children }) => {
     const { gl } = useThree();
     const sourceTextures = useScreenTextures();
     const homeTexture = useLiveHomeTexture(sourceTextures[0], rings, gl.capabilities.getMaxAnisotropy());
+    const scanTexture = useScanTexture(scan?.t, gl.capabilities.getMaxAnisotropy());
     const textures = useMemo(() => [homeTexture, ...sourceTextures.slice(1)], [homeTexture, sourceTextures]);
     const body = useMemo(() => slabGeometry(PHONE.w, PHONE.h, PHONE.d, 0.46, 0.05), []);
     const bezel = useMemo(() => flatGeometry(PHONE.sw + 0.1, PHONE.sh + 0.1, 0.43), []);
@@ -286,6 +288,9 @@ export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; rings?
       {SCREEN_ORDER.map((key, index) => mix[key] > 0.002 && <mesh key={key} geometry={screen} position={[0, 0, ZF + 0.006 + index * 0.0007]} renderOrder={index}>
         <meshBasicMaterial map={textures[index]} toneMapped={false} transparent opacity={mix[key] * wake} depthWrite={false} />
       </mesh>)}
+      {scan && scanTexture && scan.opacity > 0.002 && <mesh geometry={screen} position={[0, 0, ZF + 0.012]} renderOrder={6}>
+        <meshBasicMaterial map={scanTexture} toneMapped={false} transparent opacity={scan.opacity * wake} depthWrite={false} />
+      </mesh>}
       <mesh geometry={island} position={[0, PHONE.sh / 2 - 0.22, ZF + 0.012]} renderOrder={10}>
         <meshBasicMaterial color="#020203" toneMapped={false} />
       </mesh>

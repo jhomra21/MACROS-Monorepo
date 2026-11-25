@@ -8,7 +8,7 @@ Round 2 replaces the single static headline with 5 headline beats per video. Hea
 - **Screen:** unlit MeshBasicMaterial, no tone mapping, SRGB, max anisotropy, trilinear mipmaps, glass highlight cut to a faint left-edge strip.
 - **Foods:** procedural noise displacement and bump, grill-marked chicken, clumped rice grains, branching broccoli with dark tips, avocado half with flesh gradient and glossy pit, fried egg.
 - **Pacing:** one food per second, flights 1.1-1.2 s, headlines hold at least 1.5 s. Video 1 = 17.5 s story (20 s total): 0.5-3.5 Where does lunch go?, 3.5-6 Search it. Log it. (Add Food screen), 6-9 Three rings fill. (chicken 6.5, rice 7.5, avocado 8.5, egg 9.5, broccoli 10.5), 9-12 Bite by bite., 12-14.5 Your whole day., 14.5-16.9 One glance. Video 2 = 19 s story (21.5 s total), video 3 = 18 s story (20.5 s total).
-- Video 2's phone shows the Today dashboard throughout (diary at the end); video 3 reads "Every bite has a color."
+- Video 2's phone shows the Today dashboard throughout (diary at the end); 
 
 ## Video 1: Food catch (food-catch)
 
@@ -35,21 +35,17 @@ The label flip was deleted (the label read as pixelated and blurry). Story: **be
 
 Ring totals per ring add to exactly 1 (protein 0.15 + 0.25 + 0.6, carbs 0.5 + 0.3 + 0.2, fat 0.4 + 0.45 + 0.15).
 
-## Video 3: Plate to rings (plate-to-rings) — round 3
+## Video 3: Scan it (scan-bar) — round 4, replaces "Plate to rings"
 
-Centrepiece: each food flies into its own macro ring, one at a time, on the beat. The plate is now dark charcoal ceramic, the rice is creamy-golden and grainy, the avocado is deeper green with a dark pit, and a real key light throws shadows (ACES tone mapping at lower exposure, dim ambient).
+Over-the-shoulder shot. A bland matte-gray procedural person (shoulder, sleeved upper arm, bare forearm, a hand gripping the phone; no face) holds the same 3D phone. A procedural protein bar with an invented brand, **PEAK BAR** (flat navy wrapper, sun-yellow band, crimped foil ends, white barcode label on the top face), lies on the floor in front. The phone is built from the app's look: the real scan recording (`scan.mp4`) is not on this machine and the 720p demo cannot be cropped cleanly, so the viewfinder and result sheet are drawn live on a canvas texture (`src/three-scan-screen.tsx`) and the Today screen underneath uses the live ring overlay. Only one ring set ever shows. 17 s story + 2.5 s end card = 19.5 s.
 
 | Beat | Seconds | Headline | Action |
 | --- | --- | --- | --- |
-| 1 hook | 0.2-2.5 | Which part is protein? | Plate with chicken, rice, broccoli, avocado drops in and bounces. |
-| 2 | 2.5-5.0 | Every bite has a colour. | Each food lights up in its macro colour on a beat (3.0 chicken blue, 3.5 rice orange, 4.0 broccoli orange, 4.5 avocado pink): a coloured halo on the plate and a glow. The rings tile rises, empty. |
-| 3 | 5.0-9.0 | Watch it split. | One food per second flies on an arc into its ring (chicken 5.0, rice 6.0, broccoli 7.0, avocado 8.0); a ripple on landing and the ring fills. |
-| 4 round two | 9.0-12.9 | Next plate. | The empty plate shrinks away, a second plate pops in (egg, rice, broccoli, avocado). Same mechanic at half the spacing (10.5, 11.0, 11.5, 12.0). Rings fill further. |
-| 5 | 12.9-14.6 | Your day, logged. | Plate sinks away, the tile slides left, the phone flies in beside it. |
-
-Rings outside the phone are flat and matte (unlit, exact #007AFF / #FF9F0A / #EF4F87 on a light grey track, round caps), like the app icon. Same lighting and rings in video 1; its phone and tile no longer clip the left edge in "Your whole day."
-
-Headlines: Inter bold 120 px, centred on x = 540 in a 760 px column (x 160-920, clear of the right 15 %), top at y 170.
+| 1 hook | 0.5-3.5 | Scan it. | Bar pops in; the phone rises into the hand and shows Today. |
+| 2 | 3.5-6.5 | Aim at the barcode. | Phone lifts toward the bar; the screen fades to a camera viewfinder; a reticle roams and a scan line sweeps. |
+| 3 | 6.5-9.5 | Beep. Got it. | Reticle snaps onto the barcode and turns green at 7.0 with a ring pulse and short flash; the result sheet rises at 7.6: PEAK BAR, 1 bar, **20 g protein** as the only large number (carbs, fat and kcal small and dim); Log is tapped at 9.4 and reads Logged. |
+| 4 | 9.5-13.0 | Rings move. | Sheet fades to Today; the phone comes to face the camera, camera pushes in; the phone's rings fill. |
+| 5 payoff | 13.0-16.4 | Logged. | Hold on the filled rings; fades into the end card. |
 
 ## Timing and sound (TikTok research, 2026-11-25)
 

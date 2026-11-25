@@ -5,7 +5,8 @@ import { AbsoluteFill, Sequence, useCurrentFrame, useDelayRender, useVideoConfig
 import { EndCard } from "./end-card";
 import { fontFamily } from "./font";
 import { DayScene } from "./three-day-scene";
-import { FoodCatchScene, PlateRingsScene } from "./three-scenes";
+import { FoodCatchScene } from "./three-scenes";
+import { ScanBarScene } from "./three-scan-scene";
 import { Studio } from "./three-kit";
 import { FPS_3D, pop, ramp } from "./three-motion";
 
@@ -45,13 +46,13 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
       { from: 12.0, to: 16.0, text: "Dinner." },
       { from: 16.0, to: 18.4, text: "Closed. Every ring." },
     ] },
-  { id: "plate-to-rings", composition: "Marketing3D3", storySeconds: 18, durationSeconds: 18 + END_SECONDS, scene: PlateRingsScene,
+  { id: "scan-bar", composition: "Marketing3D3", storySeconds: 17, durationSeconds: 17 + END_SECONDS, scene: ScanBarScene,
     beats: [
-      { from: 0.2, to: 2.5, text: "Which part is protein?" },
-      { from: 2.5, to: 5.0, text: "Every bite has a color." },
-      { from: 5.0, to: 9.0, text: "Watch it split." },
-      { from: 9.0, to: 14.5, text: "Next plate." },
-      { from: 14.5, to: 17.4, text: "Your day, logged." },
+      { from: 0.5, to: 3.5, text: "Scan it." },
+      { from: 3.5, to: 6.5, text: "Aim at the barcode." },
+      { from: 6.5, to: 9.5, text: "Beep. Got it." },
+      { from: 9.5, to: 13.0, text: "Rings move." },
+      { from: 13.0, to: 16.4, text: "Logged." },
     ] },
 ];
 
