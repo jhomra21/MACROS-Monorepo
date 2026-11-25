@@ -57,6 +57,10 @@ The other files are not tracked either. Copy them once:
 ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 30 -c:a pcm_s16le tools/media/trailer/public/silence.wav
 ```
 
+## 3D marketing videos
+
+`bun run render:3d-videos` writes three vertical videos to `build/marketing/3d-videos/`. The phone is never 3D: it is Apple's unmodified iPhone 18 Pro Max bezel (the same `public/bezel.png` as the trailer) as a flat, face-on HTML layer over the three.js scene, with the app screen behind its opening (`src/flat-phone.tsx`). It only moves and scales; it has no tilt, shadow, glow or reflection, and nothing overlaps its screen edge. Foods, plates and the protein bar are 3D on the table around it and land beside it (`src/stage.ts` maps screen pixels to table points). The live rings drawn on the Today screen are in `src/home-rings.ts` (round caps, no gradient seam, overlapping end cap with a soft shadow past 100 %). Video 3 shows the screens in `public/screens/`; real scan captures go in `public/screens/scan/` (ignored) when available.
+
 Bezel: download `https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg`, accept Apple's license, mount it, and copy `PNG/iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png` to `tools/media/trailer/public/bezel.png`. The PNG is 1470 × 3000 with a 1320 × 2868 screen opening at (75, 66). Use it unmodified.
 
 ### Recording the takes

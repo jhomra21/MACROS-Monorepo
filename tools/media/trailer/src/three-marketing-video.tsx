@@ -4,9 +4,9 @@ import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
 import { EndCard } from "./end-card";
 import { fontFamily } from "./font";
-import { DayScene } from "./three-day-scene";
-import { FoodCatchScene } from "./three-scenes";
-import { ScanBarScene } from "./three-scan-scene";
+import { DayPhone, DayScene } from "./three-day-scene";
+import { FoodCatchPhone, FoodCatchScene } from "./three-scenes";
+import { ScanBarPhone, ScanBarScene } from "./three-scan-scene";
 import { Studio } from "./three-kit";
 import { FPS_3D, pop, ramp } from "./three-motion";
 
@@ -20,7 +20,10 @@ type Concept = {
   /** Story length; the end card cross-fades in over its last 0.5 s and then holds for 2.5 s. */
   storySeconds: number;
   durationSeconds: number;
+  /** Table, foods and props around the phone. */
   scene: React.FC<{ t: number }>;
+  /** The flat iPhone bezel layer, drawn above the 3D scene. */
+  phone: React.FC<{ t: number }>;
   beats: readonly Beat[];
 };
 
@@ -28,7 +31,7 @@ const END_SECONDS = 2.5;
 const CROSSFADE_SECONDS = 0.5;
 
 export const THREE_MARKETING_VIDEOS: Concept[] = [
-  { id: "food-catch", composition: "Marketing3D1", storySeconds: 17.5, durationSeconds: 17.5 + END_SECONDS, scene: FoodCatchScene,
+  { id: "food-catch", composition: "Marketing3D1", storySeconds: 17.5, durationSeconds: 17.5 + END_SECONDS, scene: FoodCatchScene, phone: FoodCatchPhone,
     beats: [
       { from: 0.5, to: 3.5, text: "Where does lunch go?" },
       { from: 3.5, to: 6.0, text: "Search it. Log it." },
@@ -37,7 +40,7 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
       { from: 12.0, to: 14.5, text: "Your whole day." },
       { from: 14.5, to: 16.9, text: "One glance." },
     ] },
-  { id: "day-in-three-meals", composition: "Marketing3D2", storySeconds: 19, durationSeconds: 19 + END_SECONDS, scene: DayScene,
+  { id: "day-in-three-meals", composition: "Marketing3D2", storySeconds: 19, durationSeconds: 19 + END_SECONDS, scene: DayScene, phone: DayPhone,
     beats: [
       { from: 0.2, to: 2.0, text: "Morning. Rings empty." },
       { from: 2.0, to: 5.0, text: "Breakfast." },
@@ -46,7 +49,7 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
       { from: 12.0, to: 16.0, text: "Dinner." },
       { from: 16.0, to: 18.4, text: "Closed. Every ring." },
     ] },
-  { id: "scan-bar", composition: "Marketing3D3", storySeconds: 17, durationSeconds: 17 + END_SECONDS, scene: ScanBarScene,
+  { id: "scan-bar", composition: "Marketing3D3", storySeconds: 17, durationSeconds: 17 + END_SECONDS, scene: ScanBarScene, phone: ScanBarPhone,
     beats: [
       { from: 0.5, to: 3.5, text: "Scan it." },
       { from: 3.5, to: 6.5, text: "Aim at the barcode." },
@@ -97,13 +100,15 @@ export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video 
   const storyFrames = concept.storySeconds * FPS_3D;
   const t = Math.min(frame, storyFrames - 1) / FPS_3D;
   const Scene = concept.scene;
+  const PhoneLayer = concept.phone;
   const endFrom = storyFrames - CROSSFADE_SECONDS * FPS_3D;
   const toOrange = ramp(frame / FPS_3D, concept.storySeconds - 0.6, concept.storySeconds - 0.05);
   return <AbsoluteFill style={{ background: "#F58A00", overflow: "hidden", fontFamily }}>
     <Sequence from={0} durationInFrames={storyFrames} layout="none">
-      <ThreeCanvas width={width} height={height} camera={{ position: [0, 4, 24], fov: 30 }} gl={{ alpha: true, antialias: true }} shadows>
+      <ThreeCanvas width={width} height={height} camera={{ position: [0, 14, 23], fov: 30 }} gl={{ alpha: true, antialias: true }} shadows>
         <Suspense fallback={<AssetHold />}><Studio /><Scene t={t} /><AssetsReady /></Suspense>
       </ThreeCanvas>
+      <PhoneLayer t={t} />
       {concept.beats.map((beat) => <Headline key={beat.text} beat={beat} t={t} />)}
     </Sequence>
     <AbsoluteFill style={{ background: "#FF9F0A", opacity: toOrange }} />
