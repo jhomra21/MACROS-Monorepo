@@ -12,25 +12,36 @@ Round 2 replaces the single static headline with 5 headline beats per video. Hea
 | 4 | 9.5-12.5 | Your whole day. | Push-in on the rings | Slow rotation of the rings tile, protein then carbs then fat pulse. |
 | 5 | 12.5-15 | One glance. | Pull back and up | Phone and rings sit side by side, camera drifts back and fades into the end card. |
 
-## Video 2: Label flip (label-flip)
+## Video 2: A day in three meals (day-in-three-meals) — round 3, replaces "Label flip"
 
-| Beat | Seconds | Headline | Camera | Action |
-| --- | --- | --- | --- | --- |
-| 1 hook | 0-3 | Is this the whole bag? | Straight on, slight push | A real nutrition label card whips in spinning and settles. Everything is soft except the heading. |
-| 2 | 3-6 | Serving size first. | Push-in on the top rows | The Serving Size row is the only crisp, outlined row. The card tilts to show its thickness. |
-| 3 | 6-9 | Then the calories. | Drift right, orbit | The focus moves to the Calories row. The card flips over like a card and back. |
-| 4 | 9-12 | Lift it. Scan it. | Pull back, phone enters | The Calories strip peels off the card and flies in an arc into the phone screen. The phone flies in from below with a spring. |
-| 5 | 12-15 | Logged. Done. | Slow orbit and pull-back | The screen flashes to the logged diary. The card fades away. Orbit and pull back to the end card. |
+The label flip was deleted (the label read as pixelated and blurry). Story: **beginning** (empty rings), **turn** (one ring is short), **payoff** (every ring closes). The phone stands next to the rings tile; a small plate slides in per meal, each food lights up in its macro colour and flies into its ring. No numbers on screen except what the app screenshot itself shows; no health claims.
 
-## Video 3: Plate to rings (plate-to-rings)
+| Beat | Seconds | Headline | Action |
+| --- | --- | --- | --- |
+| 1 beginning | 0.2-2.5 | Morning. Rings empty. | Phone and the rings tile fly in. Rings are empty tracks. |
+| 2 | 2.5-4.5 | Breakfast. | Plate with egg and avocado. Egg (blue halo) flies into the protein ring at 3.5, avocado (pink halo) into the fat ring at 4.0. Rings fill a little. |
+| 3 | 4.5-7.0 | Lunch. | Chicken, rice, broccoli, avocado fly out on 0.5 s beats (5.5, 6.0, 6.5, 7.0). Carbs and fat get close to full. |
+| 4 turn | 7.0-9.2 | Evening. One ring short. | Plate gone, camera pushes toward the tile. Carbs and fat are nearly closed; the blue protein ring is clearly behind and pings twice. |
+| 5 | 9.2-12.4 | Dinner. | New plate: broccoli (10.5) closes carbs, avocado (11.0) closes fat, chicken (11.5) flies last into the protein ring. |
+| 6 payoff | 12.4-14.6 | Closed. Every ring. | The last ring closes at about 13.4 with a pulse and a burst of dots in the ring colours; the phone screen switches to the diary. Pull back into the end card. |
 
-| Beat | Seconds | Headline | Camera | Action |
-| --- | --- | --- | --- | --- |
-| 1 hook | 0-3 | What is on your plate? | High, pushing down | Plate with chicken, rice, broccoli and avocado drops in and bounces on the studio floor. |
-| 2 | 3-6 | Every bite has a colour. | Orbit left | Chicken, rice and broccoli, and avocado lift off the plate with blue, orange and pink halos. The rings tile rises behind. |
-| 3 | 6-9.5 | Watch it split. | Orbit right, tracking | The three groups turn to glowing orbs and fly along arcs into the matching rings. |
-| 4 | 9.5-12.5 | Rings fill up. | Push-in on the rings | Each ring fills with a pulse as its orb lands. The plate sinks away. |
-| 5 | 12.5-15 | Your day, logged. | Pull back, phone enters | The phone flies in beside the tile showing the Today screen. Camera pulls back. |
+Ring totals per ring add to exactly 1 (protein 0.15 + 0.25 + 0.6, carbs 0.5 + 0.3 + 0.2, fat 0.4 + 0.45 + 0.15).
+
+## Video 3: Plate to rings (plate-to-rings) — round 3
+
+Centrepiece: each food flies into its own macro ring, one at a time, on the beat. The plate is now dark charcoal ceramic, the rice is creamy-golden and grainy, the avocado is deeper green with a dark pit, and a real key light throws shadows (ACES tone mapping at lower exposure, dim ambient).
+
+| Beat | Seconds | Headline | Action |
+| --- | --- | --- | --- |
+| 1 hook | 0.2-2.5 | Which part is protein? | Plate with chicken, rice, broccoli, avocado drops in and bounces. |
+| 2 | 2.5-5.0 | Every bite has a colour. | Each food lights up in its macro colour on a beat (3.0 chicken blue, 3.5 rice orange, 4.0 broccoli orange, 4.5 avocado pink): a coloured halo on the plate and a glow. The rings tile rises, empty. |
+| 3 | 5.0-9.0 | Watch it split. | One food per second flies on an arc into its ring (chicken 5.0, rice 6.0, broccoli 7.0, avocado 8.0); a ripple on landing and the ring fills. |
+| 4 round two | 9.0-12.9 | Next plate. | The empty plate shrinks away, a second plate pops in (egg, rice, broccoli, avocado). Same mechanic at half the spacing (10.5, 11.0, 11.5, 12.0). Rings fill further. |
+| 5 | 12.9-14.6 | Your day, logged. | Plate sinks away, the tile slides left, the phone flies in beside it. |
+
+Rings outside the phone are flat and matte (unlit, exact #007AFF / #FF9F0A / #EF4F87 on a light grey track, round caps), like the app icon. Same lighting and rings in video 1; its phone and tile no longer clip the left edge in "Your whole day."
+
+Headlines: Inter bold 120 px, centred on x = 540 in a 760 px column (x 160-920, clear of the right 15 %), top at y 170.
 
 ## Timing and sound (TikTok research, 2026-11-25)
 

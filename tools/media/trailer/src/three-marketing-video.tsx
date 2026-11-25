@@ -4,7 +4,8 @@ import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
 import { EndCard } from "./end-card";
 import { fontFamily } from "./font";
-import { FoodCatchScene, LabelFlipScene, PlateRingsScene } from "./three-scenes";
+import { DayScene } from "./three-day-scene";
+import { FoodCatchScene, PlateRingsScene } from "./three-scenes";
 import { Studio } from "./three-kit";
 import { FPS_3D, pop, ramp } from "./three-motion";
 
@@ -35,21 +36,22 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
       { from: 9.5, to: 12.5, text: "Your whole day." },
       { from: 12.5, to: 14.6, text: "One glance." },
     ] },
-  { id: "label-flip", composition: "Marketing3D2", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: LabelFlipScene,
+  { id: "day-in-three-meals", composition: "Marketing3D2", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: DayScene,
     beats: [
-      { from: 0.2, to: 3.0, text: "Is this the whole bag?" },
-      { from: 3.0, to: 6.0, text: "Serving size first." },
-      { from: 6.0, to: 9.0, text: "Then the calories." },
-      { from: 9.0, to: 12.0, text: "Lift it. Scan it." },
-      { from: 12.0, to: 14.6, text: "Logged. Done." },
+      { from: 0.2, to: 2.5, text: "Morning. Rings empty." },
+      { from: 2.5, to: 4.5, text: "Breakfast." },
+      { from: 4.5, to: 7.0, text: "Lunch." },
+      { from: 7.0, to: 9.2, text: "Evening. One ring short." },
+      { from: 9.2, to: 12.4, text: "Dinner." },
+      { from: 12.4, to: 14.6, text: "Closed. Every ring." },
     ] },
   { id: "plate-to-rings", composition: "Marketing3D3", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: PlateRingsScene,
     beats: [
-      { from: 0.2, to: 3.0, text: "Which part is protein?" },
-      { from: 3.0, to: 6.0, text: "Every bite has a colour." },
-      { from: 6.0, to: 9.5, text: "Watch it split." },
-      { from: 9.5, to: 12.5, text: "Rings fill up." },
-      { from: 12.5, to: 14.6, text: "Your day, logged." },
+      { from: 0.2, to: 2.5, text: "Which part is protein?" },
+      { from: 2.5, to: 5.0, text: "Every bite has a colour." },
+      { from: 5.0, to: 9.0, text: "Watch it split." },
+      { from: 9.0, to: 12.9, text: "Next plate." },
+      { from: 12.9, to: 14.6, text: "Your day, logged." },
     ] },
 ];
 
@@ -69,7 +71,8 @@ const AssetsReady: React.FC = () => {
   return null;
 };
 
-const HEADLINE = { size: 104, left: 60, width: 900, top: 190 };
+// Centred on x = 540; the 760 px column ends at x = 920, just inside the right-hand 15 % that TikTok covers.
+const HEADLINE = { size: 120, left: 160, width: 760, top: 170 };
 
 const Headline: React.FC<{ beat: Beat; t: number }> = ({ beat, t }) => {
   if (t < beat.from - 0.05 || t > beat.to + 0.05) return null;
@@ -97,7 +100,7 @@ export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video 
   const toOrange = ramp(frame / FPS_3D, concept.storySeconds - 0.6, concept.storySeconds - 0.05);
   return <AbsoluteFill style={{ background: "#F58A00", overflow: "hidden", fontFamily }}>
     <Sequence from={0} durationInFrames={storyFrames} layout="none">
-      <ThreeCanvas width={width} height={height} camera={{ position: [0, 4, 24], fov: 30 }} gl={{ alpha: true, antialias: true }} flat shadows>
+      <ThreeCanvas width={width} height={height} camera={{ position: [0, 4, 24], fov: 30 }} gl={{ alpha: true, antialias: true }} shadows>
         <Suspense fallback={<AssetHold />}><Studio /><Scene t={t} /><AssetsReady /></Suspense>
       </ThreeCanvas>
       {concept.beats.map((beat) => <Headline key={beat.text} beat={beat} t={t} />)}

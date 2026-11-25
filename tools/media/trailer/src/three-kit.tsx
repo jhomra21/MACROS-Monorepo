@@ -110,6 +110,9 @@ const Environment: React.FC = () => {
     const target = generator.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = target.texture;
     scene.environmentIntensity = 0.75;
+    // Phone and screens opt out of tone mapping (toneMapped={false}) so they stay as designed; foods, plate and tile get a filmic, lower-exposure look.
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = 0.78;
     return () => { scene.environment = null; target.dispose(); generator.dispose(); };
   }, [gl, scene]);
   return null;
@@ -120,18 +123,18 @@ export const Studio: React.FC = () => {
   useDisposed(cove);
   return <>
     <Environment />
-    <hemisphereLight args={["#fff1dc", "#ff9a2a", 0.7]} />
-    <directionalLight position={[5, 15, 9]} intensity={2.1} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
+    <hemisphereLight args={["#fff1dc", "#ff9a2a", 0.22]} />
+    <directionalLight position={[6, 15, 8]} intensity={2.6} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
       shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={14} shadow-camera-bottom={-10} shadow-camera-near={1} shadow-camera-far={45}
-      shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
-    <pointLight position={[-7, 5, -3]} color="#ffb04a" intensity={55} distance={30} />
-    <pointLight position={[7, 3, 6]} color="#ffe4c4" intensity={30} distance={30} />
+      shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={3} />
+    <pointLight position={[-7, 5, -3]} color="#ffb04a" intensity={30} distance={30} />
+    <pointLight position={[7, 3, 6]} color="#ffe4c4" intensity={10} distance={30} />
     <mesh geometry={cove} renderOrder={-10}>
       <meshBasicMaterial vertexColors transparent side={THREE.DoubleSide} toneMapped={false} />
     </mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow renderOrder={-9}>
       <planeGeometry args={[70, 70]} />
-      <shadowMaterial color="#5a2400" opacity={0.3} transparent depthWrite={false} />
+      <shadowMaterial color="#4a1c00" opacity={0.35} transparent depthWrite={false} />
     </mesh>
   </>;
 };
@@ -254,15 +257,15 @@ export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; glare?
     const bumpLens = useMemo(() => [[-0.3, 0.3], [-0.3, -0.3], [0.3, 0]] as const, []);
     return <group position={[...pose.position]} rotation={euler(pose.rotation)} scale={pose.scale}>
       <mesh geometry={body} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#8b8a86" metalness={1} roughness={0.3} clearcoat={0.3} clearcoatRoughness={0.25} envMapIntensity={1.5} />
+        <meshPhysicalMaterial toneMapped={false} color="#8b8a86" metalness={1} roughness={0.3} clearcoat={0.3} clearcoatRoughness={0.25} envMapIntensity={1.5} />
       </mesh>
       {[[-1, 0.9, 0.5], [-1, 0.2, 0.5], [-1, -0.45, 0.5], [1, 0.55, 0.7]].map(([side, y, len], index) =>
         <mesh key={index} position={[side * (PHONE.w / 2 + 0.012), y + 0.4, 0]}>
           <boxGeometry args={[0.06, len, 0.14]} />
-          <meshPhysicalMaterial color="#77767a" metalness={1} roughness={0.35} envMapIntensity={1.4} />
+          <meshPhysicalMaterial toneMapped={false} color="#77767a" metalness={1} roughness={0.35} envMapIntensity={1.4} />
         </mesh>)}
       <mesh geometry={bezel} position={[0, 0, ZF + 0.002]}>
-        <meshPhysicalMaterial color="#050506" roughness={0.18} metalness={0.2} />
+        <meshPhysicalMaterial toneMapped={false} color="#050506" roughness={0.18} metalness={0.2} />
       </mesh>
       {SCREEN_ORDER.map((key, index) => mix[key] > 0.002 && <mesh key={key} geometry={screen} position={[0, 0, ZF + 0.006 + index * 0.0007]} renderOrder={index}>
         <meshBasicMaterial map={textures[index]} toneMapped={false} transparent opacity={mix[key] * wake} depthWrite={false} />
@@ -280,16 +283,16 @@ export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; glare?
       <group position={[0, 0, ZF + 0.03]} renderOrder={13}>{children}</group>
       <mesh position={[0, 0, -ZF - 0.004]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[PHONE.w - 0.12, PHONE.h - 0.12]} />
-        <meshPhysicalMaterial color="#2b2c31" roughness={0.15} metalness={0.3} clearcoat={1} />
+        <meshPhysicalMaterial toneMapped={false} color="#2b2c31" roughness={0.15} metalness={0.3} clearcoat={1} />
       </mesh>
       <group position={[-0.55, PHONE.h / 2 - 0.95, -ZF - 0.04]} rotation={[0, Math.PI, 0]}>
         <mesh>
           <boxGeometry args={[1.15, 1.15, 0.07]} />
-          <meshPhysicalMaterial color="#3a3b41" roughness={0.2} metalness={0.4} clearcoat={0.8} />
+          <meshPhysicalMaterial toneMapped={false} color="#3a3b41" roughness={0.2} metalness={0.4} clearcoat={0.8} />
         </mesh>
         {bumpLens.map(([x, y], index) => <mesh key={index} position={[x * 0.9, y * 0.9, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.19, 0.19, 0.06, 32]} />
-          <meshPhysicalMaterial color="#0b0c10" roughness={0.1} metalness={0.9} clearcoat={1} />
+          <meshPhysicalMaterial toneMapped={false} color="#0b0c10" roughness={0.1} metalness={0.9} clearcoat={1} />
         </mesh>)}
       </group>
     </group>;
@@ -303,7 +306,7 @@ const OVERLAP = RING_D * 0.004;
 export const ringRadius = (index: number) => (RING_D - index * (LINE * 2 - OVERLAP)) / 2;
 export const TILE = 4.2;
 const RING_COLORS = [COLORS.protein, COLORS.carbs, COLORS.fat] as const;
-const TRACK_COLORS = ["#8CC3FF", "#FFD491", "#F8B0C9"] as const;
+const TRACK_COLOR = "#D4D4DA";
 
 const RingArc: React.FC<{ index: number; progress: number; pulse: number }> = ({ index, progress, pulse }) => {
   const radius = ringRadius(index);
@@ -314,15 +317,16 @@ const RingArc: React.FC<{ index: number; progress: number; pulse: number }> = ({
   useDisposed(geometry);
   useDisposed(track);
   const color = RING_COLORS[index];
-  const material = <meshPhysicalMaterial color={color} roughness={0.32} metalness={0.05} clearcoat={0.7} clearcoatRoughness={0.2} emissive={color} emissiveIntensity={0.08 + 0.35 * Math.max(0, pulse - 1) * 10} />;
+  // Flat like the app's rings: unlit, exact brand colours, no gloss and no glow.
+  const material = <meshBasicMaterial color={color} toneMapped={false} />;
   return <group position={[0, 0, 0.1]} scale={[-pulse, pulse, pulse]} rotation={[0, 0, -Math.PI / 2]}>
-    <mesh geometry={track} receiveShadow>
-      <meshStandardMaterial color={TRACK_COLORS[index]} roughness={0.55} />
+    <mesh geometry={track}>
+      <meshBasicMaterial color={TRACK_COLOR} toneMapped={false} />
     </mesh>
     {progress > 0.001 && <>
-      <mesh geometry={geometry} position={[0, 0, 0.012]} castShadow>{material}</mesh>
-      <mesh position={[radius, 0, 0.012]} castShadow><sphereGeometry args={[tube * 1.03, 24, 16]} />{material}</mesh>
-      <mesh position={[radius * Math.cos(arc), radius * Math.sin(arc), 0.012]} castShadow><sphereGeometry args={[tube * 1.03, 24, 16]} />{material}</mesh>
+      <mesh geometry={geometry} position={[0, 0, 0.012]}>{material}</mesh>
+      <mesh position={[radius, 0, 0.012]}><sphereGeometry args={[tube * 1.03, 24, 16]} />{material}</mesh>
+      <mesh position={[radius * Math.cos(arc), radius * Math.sin(arc), 0.012]}><sphereGeometry args={[tube * 1.03, 24, 16]} />{material}</mesh>
     </>}
   </group>;
 };
@@ -333,7 +337,7 @@ export const RingsTile: React.FC<{ pose: Pose; progress: V3; pulse?: V3 }> = ({ 
   useDisposed(tile);
   return <group position={[...pose.position]} rotation={euler(pose.rotation)} scale={pose.scale}>
     <mesh geometry={tile} castShadow receiveShadow>
-      <meshPhysicalMaterial color="#ffffff" roughness={0.38} clearcoat={0.5} clearcoatRoughness={0.3} />
+      <meshStandardMaterial color="#ececf0" roughness={0.9} metalness={0} envMapIntensity={0.3} toneMapped={false} />
     </mesh>
     <group position={[0, 0, 0.15]}>
       {[0, 1, 2].map((index) => <RingArc key={index} index={index} progress={progress[index]} pulse={pulse[index]} />)}

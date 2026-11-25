@@ -2,6 +2,9 @@ import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mulberry32 } from "./three-motion";
 
+/** Foods and plates sit under a dim environment so the key light and its shadows do the shaping. */
+const FOOD_ENV = 0.3;
+
 const useDisposed = (resource: { dispose(): void }) => useEffect(() => () => resource.dispose(), [resource]);
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -47,7 +50,7 @@ export const Chicken: React.FC = () => {
   const geometry = useMemo(buildChicken, []);
   useDisposed(geometry);
   return <mesh geometry={geometry} position={[0, 0.2, 0]} castShadow receiveShadow>
-    <meshPhysicalMaterial vertexColors roughness={0.5} clearcoat={0.3} clearcoatRoughness={0.45} />
+    <meshPhysicalMaterial vertexColors roughness={0.55} clearcoat={0.2} clearcoatRoughness={0.5} envMapIntensity={FOOD_ENV} />
   </mesh>;
 };
 
@@ -59,7 +62,7 @@ export const Rice: React.FC = () => {
     const list: THREE.Matrix4[] = [];
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 900; i++) {
       const theta = rand() * Math.PI * 2;
       const phi = Math.acos(rand() * 0.9 + 0.1);
       const radius = 0.78 + rand() * 0.06;
@@ -68,18 +71,18 @@ export const Rice: React.FC = () => {
       m.compose(p, q, new THREE.Vector3(1, 1, 1));
       list.push(m.clone());
     }
-    return { grain: new THREE.CapsuleGeometry(0.032, 0.1, 3, 6), dome: new THREE.SphereGeometry(0.78, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), matrices: list };
+    return { grain: new THREE.CapsuleGeometry(0.036, 0.12, 3, 6), dome: new THREE.SphereGeometry(0.78, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), matrices: list };
   }, []);
   useDisposed(grain);
   useDisposed(dome);
   return <group>
     <mesh geometry={dome} scale={[1, 0.72, 1]} castShadow receiveShadow>
-      <meshStandardMaterial color="#f1e6c6" roughness={0.7} />
+      <meshStandardMaterial color="#d9b872" roughness={0.8} envMapIntensity={FOOD_ENV} />
     </mesh>
     <instancedMesh args={[grain, undefined, matrices.length]} castShadow ref={(mesh) => {
       if (mesh) { matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix)); mesh.instanceMatrix.needsUpdate = true; }
     }}>
-      <meshStandardMaterial color="#f8efd4" roughness={0.42} />
+      <meshStandardMaterial color="#efd9a0" roughness={0.55} envMapIntensity={FOOD_ENV} />
     </instancedMesh>
   </group>;
 };
@@ -89,7 +92,7 @@ export const Rice: React.FC = () => {
 export const Broccoli: React.FC<{ seed?: number }> = ({ seed = 1 }) => {
   const florets = useMemo(() => {
     const rand = mulberry32(seed * 31);
-    const green = ["#2f7a35", "#3b8d3f", "#27692e", "#4a9a47"];
+    const green = ["#25692c", "#2f7a35", "#1d5a26", "#3b8a3d"];
     const list: { p: V; r: number; color: string }[] = [];
     for (let i = 0; i < 26; i++) {
       const theta = rand() * Math.PI * 2;
@@ -101,13 +104,13 @@ export const Broccoli: React.FC<{ seed?: number }> = ({ seed = 1 }) => {
     return list;
   }, [seed]);
   return <group>
-    <mesh position={[0, 0.28, 0]} castShadow>
+    <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
       <cylinderGeometry args={[0.1, 0.16, 0.56, 14]} />
-      <meshStandardMaterial color="#8fbf5c" roughness={0.6} />
+      <meshStandardMaterial color="#7fae4c" roughness={0.7} envMapIntensity={FOOD_ENV} />
     </mesh>
-    {florets.map((floret, index) => <mesh key={index} position={floret.p} castShadow>
+    {florets.map((floret, index) => <mesh key={index} position={floret.p} castShadow receiveShadow>
       <icosahedronGeometry args={[floret.r, 2]} />
-      <meshStandardMaterial color={floret.color} roughness={0.7} />
+      <meshStandardMaterial color={floret.color} roughness={0.8} envMapIntensity={FOOD_ENV} />
     </mesh>)}
   </group>;
 };
@@ -136,17 +139,17 @@ export const Avocado: React.FC = () => {
   [skin, flesh, ring].forEach(useDisposed);
   return <group position={[0, 0.52, 0]}>
     <mesh geometry={skin} castShadow receiveShadow>
-      <meshStandardMaterial color="#35502a" roughness={0.45} side={THREE.DoubleSide} />
+      <meshStandardMaterial color="#1f3a1a" roughness={0.6} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV} />
     </mesh>
     <mesh geometry={ring} position={[0, 0.002, 0]}>
-      <meshStandardMaterial color="#8fb23c" roughness={0.5} />
+      <meshStandardMaterial color="#5f9a1e" roughness={0.6} envMapIntensity={FOOD_ENV} />
     </mesh>
     <mesh geometry={flesh} position={[0, 0.006, 0]} scale={[0.86, 1, 0.86]}>
-      <meshStandardMaterial color="#d6e48a" roughness={0.4} />
+      <meshStandardMaterial color="#b6d24a" roughness={0.5} envMapIntensity={FOOD_ENV} />
     </mesh>
     <mesh position={[0, 0.06, -0.2]} scale={[1, 0.9, 1]} castShadow>
       <sphereGeometry args={[0.34, 32, 24]} />
-      <meshPhysicalMaterial color="#7c4a26" roughness={0.25} clearcoat={0.8} />
+      <meshPhysicalMaterial color="#4a2a14" roughness={0.35} clearcoat={0.6} envMapIntensity={FOOD_ENV} />
     </mesh>
   </group>;
 };
@@ -175,12 +178,46 @@ export const Plate: React.FC = () => {
   }, []);
   useDisposed(geometry);
   return <group>
-    <mesh geometry={geometry} castShadow>
-      <meshPhysicalMaterial color="#f2efe8" roughness={0.2} clearcoat={0.9} clearcoatRoughness={0.12} side={THREE.DoubleSide} />
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshPhysicalMaterial color="#2d333c" roughness={0.38} clearcoat={0.5} clearcoatRoughness={0.3} side={THREE.DoubleSide} envMapIntensity={0.5} />
     </mesh>
     <mesh position={[0, 0.235, 0]} rotation={[Math.PI / 2, 0, 0]}>
       <torusGeometry args={[2.27, 0.012, 8, 160]} />
-      <meshStandardMaterial color="#e3ddcf" roughness={0.4} />
+      <meshStandardMaterial color="#4b5461" roughness={0.5} envMapIntensity={FOOD_ENV} />
     </mesh>
   </group>;
 };
+
+// ---------------------------------------------------------------- egg
+
+export const Egg: React.FC = () => {
+  const white = useMemo(() => {
+    const geometry = new THREE.SphereGeometry(1, 56, 24);
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const y = position.getY(i);
+      const z = position.getZ(i);
+      const angle = Math.atan2(z, x);
+      const wobble = 1 + 0.1 * Math.sin(angle * 3 + 1) + 0.06 * Math.sin(angle * 5);
+      position.setXYZ(i, x * wobble, y > 0 ? y * 0.12 : y * 0.04, z * wobble * 0.88);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }, []);
+  useDisposed(white);
+  return <group position={[0, 0.06, 0]}>
+    <mesh geometry={white} castShadow receiveShadow>
+      <meshStandardMaterial color="#f7f2e6" roughness={0.45} envMapIntensity={FOOD_ENV} />
+    </mesh>
+    <mesh position={[0.1, 0.1, -0.05]} scale={[1, 0.75, 1]} castShadow>
+      <sphereGeometry args={[0.34, 32, 20]} />
+      <meshPhysicalMaterial color="#f0a312" roughness={0.3} clearcoat={0.5} envMapIntensity={FOOD_ENV} />
+    </mesh>
+  </group>;
+};
+
+export type FoodKind = "chicken" | "rice" | "broccoli" | "avocado" | "egg";
+
+export const FoodModel: React.FC<{ kind: FoodKind; seed?: number }> = ({ kind, seed }) =>
+  kind === "chicken" ? <Chicken /> : kind === "rice" ? <Rice /> : kind === "broccoli" ? <Broccoli seed={seed} /> : kind === "egg" ? <Egg /> : <Avocado />;
