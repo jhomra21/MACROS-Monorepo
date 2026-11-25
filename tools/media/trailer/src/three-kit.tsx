@@ -244,6 +244,8 @@ export const screenLocal = (px: number, py: number, lift = 0.03): V3 =>
 /** Local space of where ring `index`'s arc head sits on the Today screen at fill `p`. */
 export const ringHeadLocal = (index: number, p: number, lift = 0.03): V3 => screenLocal(...ringHeadPx(index, p), lift);
 
+export const ringCentre = (lift = 0.3): V3 => screenLocal(HOME_RINGS.cx, HOME_RINGS.cy, lift);
+
 export const toWorld = (pose: Pose, local: V3): V3 => {
   const point = new THREE.Vector3(...local).multiplyScalar(pose.scale).applyEuler(euler(pose.rotation));
   return [point.x + pose.position[0], point.y + pose.position[1], point.z + pose.position[2]];

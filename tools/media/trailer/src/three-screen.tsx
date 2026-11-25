@@ -59,7 +59,7 @@ export const drawHomeRings = (ctx: CanvasRenderingContext2D, { progress, pulse =
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#000";
   ctx.font = `700 124px ${fontFamily}`;
-  ctx.fillText(String(Math.round(KCAL_AT_FULL * ratio)), cx, 768);
+  ctx.fillText(String(Math.min(2200, Math.round(KCAL_AT_FULL * ratio))), cx, 768);
   ctx.fillStyle = "#8A8A8E";
   ctx.font = `500 42px ${fontFamily}`;
   ctx.fillText("of 2200 kcal", cx, 893);

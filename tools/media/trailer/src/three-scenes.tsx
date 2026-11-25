@@ -2,7 +2,7 @@ import React from "react";
 import { COLORS } from "./shots";
 import { FoodModel, Plate, type FoodKind } from "./three-foods";
 import { FoodFlight, flightArrival, type FlightSpec } from "./three-flight";
-import { BlobShadow, CameraRig, Glow, Phone, Reflect, Ripple, RingsTile, ringHeadLocal, ringRadius, toWorld, mixScreens, type Pose } from "./three-kit";
+import { BlobShadow, CameraRig, Glow, Phone, Reflect, Ripple, ringHeadLocal, toWorld, mixScreens, type Pose } from "./three-kit";
 import { HOME_FULL } from "./three-screen";
 import { bell, bezier, lerp, pop, ramp, smooth, type V3 } from "./three-motion";
 
@@ -80,8 +80,6 @@ export const FoodCatchScene: React.FC<{ t: number }> = ({ t }) => {
 // ============================================================ 3. plate to rings
 
 const PLATE_Z = 1.2;
-const TILE_POS: V3 = [0, 3.6, -1.6];
-const TILE_SCALE = 0.72;
 const RING_COLORS = [COLORS.protein, COLORS.carbs, COLORS.fat] as const;
 
 type Dish = { kind: FoodKind; x: number; z: number; s: number; rot?: number; seed?: number; ring: 0 | 1 | 2; halo: number; amount: number; light: number; start: number; seconds: number };
@@ -102,6 +100,17 @@ const ROUND_TWO: readonly Dish[] = [
 ];
 const PLATE_TWO_POP = 9.3;
 
+const platePhone = (t: number): Pose => {
+  const enter = pop(t, 0.3, { damping: 14, stiffness: 26 });
+  const inverse = 1 - enter;
+  const front = ramp(t, 15.0, 16.4);
+  const yaw = smooth(t, [[0, 0.1], [5, -0.08], [12, 0.12], [15, 0.05], [17, 0.18]]);
+  return {
+    position: [lerp(0.6, 0, front) + 5 * inverse, lerp(2.3, 3.75, front) + Math.sin(t * 1.3) * 0.05 + 8 * inverse, lerp(-3.2, -0.3, front)],
+    rotation: [0, yaw - 6 * inverse, 0.3 * inverse], scale: lerp(0.78, 1.05, front),
+  };
+};
+
 export const PlateRingsScene: React.FC<{ t: number }> = ({ t }) => {
   const drop = pop(t, 0.2, { damping: 9, stiffness: 100 });
   const plateOneScale = 1 - ramp(t, 8.7, 9.2);
@@ -109,44 +118,34 @@ export const PlateRingsScene: React.FC<{ t: number }> = ({ t }) => {
   const plateScale = t < 9.2 ? plateOneScale : plateTwoScale;
   const plateY = Math.abs(9 * (1 - drop)) * (t < 2 ? 1 : 0);
   const plate: Pose = { position: [0, plateY, PLATE_Z], rotation: [0.3 * (1 - drop), 0, 0.12 * (1 - drop)], scale: plateScale };
+  const phone = platePhone(t);
 
-  const tileIn = pop(t, 3.0, { damping: 12, stiffness: 75 });
-  const slide = ramp(t, 15.0, 16.0);
-  const tileSway = smooth(t, [[3.0, -0.5], [4.6, 0], [15.0, 0], [16.5, 0.25]]);
-  const tilePos: V3 = [lerp(TILE_POS[0], -1.6, slide), lerp(TILE_POS[1] - (1 - tileIn) * 0.8, 3.5, slide) + Math.sin(t * 1.3) * 0.05, lerp(TILE_POS[2], 0, slide)];
-  const tile: Pose = { position: tilePos, rotation: [0, tileSway, 0], scale: lerp(TILE_SCALE, 0.7, slide) * tileIn };
-  const target = (ring: number): V3 => [tilePos[0], tilePos[1] + ringRadius(ring) * TILE_SCALE, tilePos[2] + 0.34 * TILE_SCALE + 0.2];
-
-  const flights = [...ROUND_ONE.map((dish) => ({ dish, appear: 0.2, dropFrom: 0 })), ...ROUND_TWO.map((dish, i) => ({ dish, appear: PLATE_TWO_POP + 0.25 + i * 0.1, dropFrom: 6 }))]
-    .map(({ dish, appear, dropFrom }) => ({ dropFrom, dish, spec: {
-      kind: dish.kind, seed: dish.seed, scale: dish.s, rot: dish.rot, rest: [dish.x, 0.2, PLATE_Z + dish.z] as V3, appear, light: dish.light, start: dish.start,
-      seconds: dish.seconds, color: RING_COLORS[dish.ring], halo: dish.halo, target: target(dish.ring),
-    } satisfies FlightSpec }));
+  const all = [...ROUND_ONE.map((dish) => ({ dish, appear: 0.2, dropFrom: 0 })), ...ROUND_TWO.map((dish, i) => ({ dish, appear: PLATE_TWO_POP + 0.25 + i * 0.1, dropFrom: 6 }))];
+  const base = all.map(({ dish, appear, dropFrom }) => ({ dropFrom, dish, spec: {
+    kind: dish.kind, seed: dish.seed, scale: dish.s, rot: dish.rot, rest: [dish.x, 0.2, PLATE_Z + dish.z] as V3, appear, light: dish.light, start: dish.start,
+    seconds: dish.seconds, color: RING_COLORS[dish.ring], halo: dish.halo, target: [0, 0, 0] as V3,
+  } satisfies FlightSpec }));
+  // Foods fly to the head of their ring on the phone's own screen, where it stands once the food has landed.
+  const flights = base.map(({ dish, spec, dropFrom }) => {
+    const fillAfter = clamp01(base.filter((other) => other.dish.ring === dish.ring && flightArrival(other.spec) <= flightArrival(spec)).reduce((sum, other) => sum + other.dish.amount, 0));
+    return { dish, dropFrom, spec: { ...spec, target: toWorld(phone, ringHeadLocal(dish.ring, fillAfter, 0.3)) } };
+  });
   const progress = [0, 1, 2].map((ring) => clamp01(flights.filter(({ dish }) => dish.ring === ring)
     .reduce((sum, { dish, spec }) => sum + dish.amount * ramp(t, flightArrival(spec), flightArrival(spec) + 0.9), 0))) as unknown as V3;
   const pulse = [0, 1, 2].map((ring) => 1 + flights.filter(({ dish }) => dish.ring === ring)
     .reduce((sum, { spec }) => sum + 0.06 * bell(t, flightArrival(spec) + 0.1, 0.16), 0)) as unknown as V3;
-
-  const phoneIn = pop(t, 15.0, { damping: 11, stiffness: 55 });
-  const phoneInverse = 1 - phoneIn;
-  const phone: Pose = {
-    position: [1.6 + 3.4 * phoneInverse, 3.5 + Math.sin(t * 1.4 + 1) * 0.06 - 9 * phoneInverse, 2 * phoneInverse],
-    rotation: [0, -0.3 + 3.4 * phoneInverse + smooth(t, [[16, 0], [17, 0.2]]), 0], scale: 0.8 * clamp01(phoneIn * 4),
-  };
   const mix = mixScreens(t, [[0, "home"]]);
 
   return <>
     <CameraRig t={t}
-      position={[[0, [0, 12, 19]], [3, [-2.5, 8.5, 21.5]], [5, [-3, 6.8, 21.5]], [8.5, [3, 6.8, 21.5]], [10.5, [0.5, 6.2, 22]], [14.5, [0, 5.4, 21.5]], [15.8, [0.2, 4.8, 21]], [18, [0, 4.6, 24.5]]]}
-      target={[[0, [0, 2, 0]], [3, [0, 2.2, 0]], [8.5, [0, 2.6, -0.4]], [14.5, [0, 2.8, -0.4]], [15.8, [0, 3.7, 0]], [18, [0, 3.6, 0]]]} />
+      position={[[0, [0, 12, 19]], [3, [-2.5, 8.5, 21.5]], [5, [-3, 7.2, 22.5]], [8.5, [3, 7.2, 22.5]], [10.5, [0.5, 6.8, 23]], [14.5, [0, 6.2, 23]], [15.8, [0.2, 5.0, 22.5]], [18, [0, 4.8, 25.5]]]}
+      target={[[0, [0, 2, 0]], [3, [0, 2.6, 0]], [8.5, [0, 3.4, -0.4]], [14.5, [0, 3.6, -0.4]], [15.8, [0, 3.9, 0]], [18, [0, 3.7, 0]]]} />
     <BlobShadow position={[0, 0, PLATE_Z]} size={[3.3 * plateScale, 2.4 * plateScale, 1]} opacity={0.5 * plateScale * (plateY < 0.3 ? 1 : 0.4)} />
-    <BlobShadow position={[tilePos[0], 0, tilePos[2]]} size={[2.4 * tileIn, 1.2 * tileIn, 1]} opacity={0.3 * tileIn} />
-    <BlobShadow position={[phone.position[0], 0, phone.position[2]]} size={[2.1, 1.1, 1]} opacity={0.5 * clamp01(phoneIn)} />
+    <BlobShadow position={[phone.position[0], 0, phone.position[2]]} size={[2.4, 1.2, 1]} opacity={0.5 * clamp01(pop(t, 0.3, { damping: 14, stiffness: 26 }))} />
     <Reflect>
       <group position={[...plate.position]} rotation={[plate.rotation[0], 0, plate.rotation[2]]} scale={plateScale}><Plate /></group>
       {flights.map(({ spec, dropFrom }, index) => <FoodFlight key={index} spec={spec} t={t} yOffset={dropFrom === 0 ? plateY : 0} dropFrom={dropFrom} />)}
-      <RingsTile pose={tile} progress={progress} pulse={pulse} />
-      <Phone pose={phone} mix={mix} rings={{ progress, pulse }} />
+      <Phone pose={phone} mix={mix} wake={ramp(t, 0.9, 1.5)} rings={{ progress, pulse }} />
     </Reflect>
   </>;
 };

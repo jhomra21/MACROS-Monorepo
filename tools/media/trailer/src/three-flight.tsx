@@ -68,13 +68,13 @@ export const FoodFlight: React.FC<{ spec: FlightSpec; t: number; yOffset?: numbe
 };
 
 /** Flat dots flying outward from `centre` when the last ring closes. */
-export const Burst: React.FC<{ t: number; at: number; centre: V3; colors: readonly string[]; count?: number }> = ({ t, at, centre, colors, count = 30 }) => {
+export const Burst: React.FC<{ t: number; at: number; centre: V3; colors: readonly string[]; count?: number; reach?: number }> = ({ t, at, centre, colors, count = 30, reach: spread = 1 }) => {
   const age = (t - at) / 1.1;
   if (age < 0 || age > 1) return null;
   const out = 1 - (1 - age) ** 3;
   return <>{Array.from({ length: count }, (_, k) => {
     const angle = (k / count) * Math.PI * 2 + (k % 2) * 0.1;
-    const reach = 3.0 + (k % 3) * 0.7;
+    const reach = (3.0 + (k % 3) * 0.7) * spread;
     return <mesh key={k} position={[centre[0] + Math.cos(angle) * reach * out, centre[1] + Math.sin(angle) * reach * out, centre[2] + 0.5]} scale={0.14 * (1 - age) * (1 + (k % 3) * 0.3)}>
       <sphereGeometry args={[1, 12, 8]} />
       <meshBasicMaterial color={colors[k % colors.length]} toneMapped={false} />
