@@ -174,7 +174,7 @@ export const ProteinBarOverlay: React.FC<SceneProps> = ({ t }) => {
   const fill = ramp(t, 9.3, 10.2) * BAR_PROTEIN_PER_100;
     return <>
     <Card x={540} top={1090} width={640} opacity={vis(t, 0.8, 2.7)} style={panelStyle}>
-      <div style={{ fontSize: 34, fontWeight: 700, color: INK.muted, letterSpacing: "0.06em" }}>PEAK BAR</div>
+      <div style={{ fontSize: 34, fontWeight: 700, color: INK.muted, letterSpacing: "0.06em" }}>PROTEIN BAR</div>
       <div style={{ fontSize: 56, fontWeight: 700 }}>{PEAK_BAR.kcal} kcal · {PEAK_BAR.protein} g protein</div>
     </Card>
     {BAR_SOURCES.map((source, i) => {
@@ -187,12 +187,11 @@ export const ProteinBarOverlay: React.FC<SceneProps> = ({ t }) => {
         <div style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.05, whiteSpace: "nowrap" }}>{sourceKcal(source)} kcal</div>
       </Card>;
     })}
-    <Card x={540} top={1080} width={760} opacity={vis(t, 5.9, 7.0)}><span style={{ fontSize: 34, fontWeight: 500, color: INK.muted }}>Labels round, so parts add to 231</span></Card>
+    <Card x={540} top={1080} width={760} opacity={vis(t, 5.9, 7.0)}><span style={{ fontSize: 34, fontWeight: 500, color: INK.muted }}>Labels round, so parts add to 223</span></Card>
     <Card x={540} top={1130} width={760} opacity={vis(t, 7.0, 8.95)} style={panelStyle}>
       <div style={{ fontSize: 40, fontWeight: 500 }}>{PEAK_BAR.protein} g per {PEAK_BAR.kcal} kcal</div>
       <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", gap: 14 }}>
-        <span style={{ fontSize: 40, fontWeight: 500 }}>≈</span>
-        <span style={{ fontSize: 112, fontWeight: 700, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", color: INK.protein, lineHeight: 1 }}>{per.toFixed(1)}</span>
+                <span style={{ fontSize: 112, fontWeight: 700, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", color: INK.protein, lineHeight: 1 }}>{per.toFixed(1)}</span>
         <span style={{ fontSize: 40, fontWeight: 500 }}>g per 100 kcal</span>
       </div>
     </Card>
@@ -202,7 +201,7 @@ export const ProteinBarOverlay: React.FC<SceneProps> = ({ t }) => {
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: gaugeX(fill) - GAUGE.left, borderRadius: 18, background: COLORS.protein }} />
       </div>
       <div style={{ position: "absolute", left: gaugeX(HIGH_PROTEIN_PER_100) - 2.5, top: GAUGE.top - 30, width: 5, height: GAUGE.height + 60, background: "#FFFFFF", borderRadius: 3 }} />
-      <div style={{ position: "absolute", left: gaugeX(BAR_PROTEIN_PER_100) - 150, top: GAUGE.top + GAUGE.height + 38, width: 300, textAlign: "center", fontSize: 38, fontWeight: 700, color: INK.protein, opacity: ramp(t, 10.0, 10.3) }}>This bar: {BAR_PROTEIN_PER_100.toFixed(1)}</div>
+      <div style={{ position: "absolute", right: 28, top: GAUGE.top + GAUGE.height + 38, textAlign: "right", fontSize: 38, fontWeight: 700, color: INK.protein, opacity: ramp(t, 10.0, 10.3) }}>This bar: {BAR_PROTEIN_PER_100.toFixed(1)}. Meets it.</div>
     </Card>
     <Card x={540} top={1425} width={760} opacity={vis(t, 9.6, 11.0)}><span style={{ fontSize: 32, fontWeight: 500, color: INK.muted }}>Rule of thumb, not a label claim</span></Card>
   </>;

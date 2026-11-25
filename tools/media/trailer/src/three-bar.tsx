@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { fontFamily } from "./font";
 import { mulberry32 } from "./three-motion";
 
-/** A made-up brand: flat navy wrapper, sun-yellow band, cream type. */
-export const BAR = { navy: "#16295E", yellow: "#FFC83D", cream: "#FFF3D6", coral: "#FF5A4E", name: "PEAK BAR" } as const;
+/** A generic wrapper: flat navy, sun-yellow band, cream peaks, no name. */
+export const BAR = { navy: "#16295E", yellow: "#FFC83D", cream: "#FFF3D6", coral: "#FF5A4E" } as const;
 
 /** Local layout (px) of the wrapper face the barcode label sits on; shared by the 3D wrapper texture and the phone's viewfinder. */
 export const WRAPPER = { width: 1100, height: 420, label: { x: -520, y: -150, w: 330, h: 300 } } as const;
@@ -58,11 +57,6 @@ export const drawWrapper = (ctx: CanvasRenderingContext2D) => {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  ctx.fillStyle = BAR.navy;
-  ctx.font = `700 92px ${fontFamily}`;
-  ctx.textAlign = "right";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(BAR.name, width / 2 - 40, height / 2 - 40);
   drawBarcode(ctx, label.x, label.y, label.w, label.h);
 };
 

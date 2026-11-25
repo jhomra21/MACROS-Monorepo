@@ -56,14 +56,14 @@ export const proteinPer100 = (item: { kcal: number; protein: number }) => (item.
 
 // ---------------------------------------------------------------- video 3: protein bar
 
-/** The fictional PEAK BAR. Atwater factors: protein 4, carbs 4, fat 9 kcal per gram. */
-export const PEAK_BAR = { kcal: 210, protein: 20, carbs: 22, fat: 7 } as const;
+/** A generic protein bar with the label values logged in the scan recording. Atwater factors: protein 4, carbs 4, fat 9 kcal per gram. */
+export const PEAK_BAR = { kcal: 200, protein: 20, carbs: 20, fat: 7 } as const;
 export const BAR_SOURCES = [
   { key: "protein", label: "Protein", grams: PEAK_BAR.protein, factor: 4 },
   { key: "carbs", label: "Carbs", grams: PEAK_BAR.carbs, factor: 4 },
   { key: "fat", label: "Fat", grams: PEAK_BAR.fat, factor: 9 },
 ] as const;
 export const sourceKcal = (source: (typeof BAR_SOURCES)[number]) => source.grams * source.factor;
-/** 20 g per 210 kcal. */
+/** 20 g per 200 kcal. */
 export const BAR_PROTEIN_PER_100 = (PEAK_BAR.protein / PEAK_BAR.kcal) * 100;
 export const HIGH_PROTEIN_PER_100 = 10;

@@ -8,7 +8,7 @@ Supersedes every round below. Rule for every video: at most 15 s. Seconds 0-1 a 
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 Same 200 calories | `Marketing3D1` | 14.5 s (435 frames) | "200 calories. Not the same." | four foods, 200 kcal each, lit 2.7 / 4.6 / 6.5 / 8.4 s; line at 10.1 s "Same calories. Very different amounts." | 12.0 s | "Know what you eat." |
 | 2 Starbucks breakfast | `Marketing3D2` | 14.5 s (435 frames) | "The best Starbucks breakfast for protein" | five menu items drop in worst to best at 2.5 / 4.0 / 5.5 / 7.0 / 8.5 s with a g protein per 100 kcal counter; winner glows 9.5 s; line at 9.8 s "Egg bites: most protein per calorie." | 12.0 s | "Track your order in MACROS." |
-| 3 Protein bar rule | `Marketing3D3` | 14.9 s (447 frames) | "Is your protein bar actually high protein?" | PEAK BAR splits into protein / carbs / fat slabs sized by kcal (2.7 s), 20 g per 210 kcal = 9.5 g per 100 kcal (7.0 s), 10 g per 100 kcal gauge (9.0 s) | 11.0 s, real scan clip in the bezel from 11.4 s | "Scan it in MACROS." |
+| 3 Protein bar rule | `Marketing3D3` | 14.9 s (447 frames) | "Is your protein bar actually high protein?" | a generic protein bar (plain wrapper) splits into protein / carbs / fat slabs sized by kcal (2.7 s), 20 g per 200 kcal = 10.0 g per 100 kcal (7.0 s), 10 g per 100 kcal gauge, bar meets it (9.0 s) | 11.0 s, real scan clip in the bezel from 11.4 s | "Scan it in MACROS." |
 
 Starbucks names are text only: no logos, no cup, no store artwork. All food models are generic and procedural.
 
@@ -37,9 +37,9 @@ Everything is in `tools/media/trailer/src/lesson-data.ts`, which carries the sam
 
 "Most protein per calorie" was checked against the 23 food items on `https://www.starbucks.com/menu/food/breakfast` (sandwiches, wraps, egg bites, bakes, oatmeal, overnight oats, bagels, croissant, pull-apart, spreads, Ellenos yogurts). The runner-up is the Turkey Bacon, Cheddar & Egg White Sandwich (260 kcal, 17 g: 6.5). Menus change by region and over time; the numbers are the US menu on the fetch date.
 
-**Video 3: fictional PEAK BAR** (not a real product): 210 kcal, 20 g protein, 22 g carbs, 7 g fat. Calories by source use the Atwater factors 4 / 4 / 9 kcal per gram: protein 80, carbs 88, fat 63 kcal. These add to 231 because label values are rounded; the video says so. Protein density: 20 g / 210 kcal = 9.52, shown as "9.5 g per 100 kcal". "10 g protein per 100 kcal or more = high protein" is a rule of thumb from the brief, labelled "Rule of thumb, not a label claim" on screen. It is not a regulatory definition and has no USDA or FDA source.
+**Video 3: generic protein bar** (3D wrapper has no name) with the values logged in the scan recording: 200 kcal, 20 g protein, 20 g carbs, 7 g fat. Calories by source use the Atwater factors 4 / 4 / 9 kcal per gram: protein 80, carbs 80, fat 63 kcal. These add to 223 because label values are rounded; the video says so. Protein density: 20 g / 200 kcal = 10.0 g per 100 kcal, which meets the rule of thumb. "10 g protein per 100 kcal or more = high protein" is a rule of thumb from the brief, labelled "Rule of thumb, not a label claim" on screen. It is not a regulatory definition and has no USDA or FDA source. No headline, card or caption names the brand shown in the clip.
 
-**Ending clip (video 3):** the owner's real scan recording, `scan-ui/owner-bar-scan.mp4` on `origin/transfer/scan-ui-2026-11-25` (4.0 s, 496 x 1078, a Barebells Chocolate Dough Protein Bar). It plays from 0.0 s to 3.5 s inside Apple's unmodified bezel, never cropped (it has no "Scan it." label), and is copied to the git-ignored `public/screens/scan/`.
+**Ending clip (video 3):** the owner's real scan recording, `scan-ui/owner-bar-scan.mp4` on `origin/transfer/scan-ui-2026-11-25` (4.0 s, 496 x 1078, a protein bar logged at 200 kcal, P 20 / C 20 / F 7). It plays from 0.0 s to 3.5 s inside Apple's unmodified bezel, never cropped (it has no "Scan it." label), and is copied to the git-ignored `public/screens/scan/`.
 
 ---
 # Earlier rounds (superseded): round 2 beat sheets
