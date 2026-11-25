@@ -45,7 +45,7 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
     ] },
   { id: "plate-to-rings", composition: "Marketing3D3", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: PlateRingsScene,
     beats: [
-      { from: 0.2, to: 3.0, text: "What is on your plate?" },
+      { from: 0.2, to: 3.0, text: "Which part is protein?" },
       { from: 3.0, to: 6.0, text: "Every bite has a colour." },
       { from: 6.0, to: 9.5, text: "Watch it split." },
       { from: 9.5, to: 12.5, text: "Rings fill up." },

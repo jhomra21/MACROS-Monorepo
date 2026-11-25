@@ -21,9 +21,9 @@ const FOOD_DROPS = [
   { kind: "broccoli", x: -1.6, color: COLORS.carbs, scale: 1.25 },
   { kind: "avocado", x: 1.8, color: COLORS.fat, scale: 1.0 },
 ] as const;
-const DROP_START = 3.2;
-const DROP_GAP = 0.75;
-const DROP_SECONDS = 1.05;
+const DROP_START = 3.0;
+const DROP_GAP = 0.5;
+const DROP_SECONDS = 1;
 
 export const FoodCatchScene: React.FC<{ t: number }> = ({ t }) => {
   const enter = pop(t, 0.1, { damping: 10, stiffness: 42 });
@@ -35,7 +35,7 @@ export const FoodCatchScene: React.FC<{ t: number }> = ({ t }) => {
     position: [lerp(0, -1.3, shift) - 8 * inverse, 3.55 + bob + 9 * inverse, lerp(0, -1.3, shift) + 7 * inverse],
     rotation: [0.7 * inverse, yaw - 7.5 * inverse, 0.5 * inverse], scale: 1,
   };
-  const mix = mixScreens(t, [[0, "home"], [3.2, "add"], [6.8, "home"]]);
+  const mix = mixScreens(t, [[0, "home"], [3.0, "add"], [6.5, "home"]]);
 
   const tileIn = pop(t, 6.6, { damping: 12, stiffness: 70, mass: 0.9 });
   const tilePos = lerp3([-1.2, 3.6, -1.4], [1.05, 4.35 + Math.sin(t * 1.3) * 0.08, 1.2], tileIn);
@@ -94,7 +94,7 @@ export const LabelFlipScene: React.FC<{ t: number }> = ({ t }) => {
   const calories = ramp(t, 5.9, 6.5);
 
   const peelStart = 9.0;
-  const flight = ramp(t, 9.5, 10.7);
+  const flight = ramp(t, 9.5, 10.5);
   const phoneIn = pop(t, 8.8, { damping: 11, stiffness: 55 });
   const phoneInverse = 1 - phoneIn;
   const settle = ramp(t, 12.2, 13.6);
@@ -102,7 +102,7 @@ export const LabelFlipScene: React.FC<{ t: number }> = ({ t }) => {
     position: [lerp(1.25, 0, settle) + 3 * phoneInverse, 3.55 + Math.sin(t * 1.4) * 0.06 - 9 * phoneInverse, lerp(0, 0.3, settle) + 4 * phoneInverse],
     rotation: [0, smooth(t, [[8.8, -0.2], [10.6, -0.28], [13, 0.2], [15, -0.12]]) + 3.2 * phoneInverse, 0], scale: lerp(0.92, 1.06, settle) * clamp01(phoneIn * 4),
   };
-  const mix = mixScreens(t, [[0, "home"], [10.75, "history"]], 0.5);
+  const mix = mixScreens(t, [[0, "home"], [10.5, "history"]], 0.5);
 
   // The Calories strip: sits on the card until it peels, then flies to the phone's screen.
   const centre = stripCentre(STRIPS.calories);
@@ -111,7 +111,7 @@ export const LabelFlipScene: React.FC<{ t: number }> = ({ t }) => {
   const peel = ramp(t, peelStart, 9.5);
   const flightPos = bezier(lerp3(onCard, [onCard[0] + 0.3, onCard[1] + 0.2, onCard[2] + 1.4], peel), [onCard[0] + 1.5, onCard[1] + 2.8, 3.4], landing, flight);
   const strip: Pose = { position: flightPos, rotation: [lerp(0, -0.25, peel) * (1 - flight), lerp(0, 0.4, peel) * (1 - flight) + flight * phone.rotation[1], lerp(0, 0.2, peel) * (1 - flight)], scale: lerp(cardScale, 0.5, ramp(t, 9.3, 10.7)) };
-  const stripVisible = t >= peelStart && t < 10.85;
+  const stripVisible = t >= peelStart && t < 10.6;
 
   return <>
     <CameraRig t={t}
@@ -122,9 +122,9 @@ export const LabelFlipScene: React.FC<{ t: number }> = ({ t }) => {
     <Reflect>
       <LabelCard pose={card} serving={serving} calories={calories} showCalories={t < peelStart} />
       <Phone pose={phone} mix={mix} glare={phone.rotation[1] * 0.5}>
-        <group position={[0, 0.5, 0]}><Ripple age={(t - 10.7) / 0.7} color={COLORS.protein} size={1.4} /></group>
+        <group position={[0, 0.5, 0]}><Ripple age={(t - 10.5) / 0.7} color={COLORS.protein} size={1.4} /></group>
       </Phone>
-      {stripVisible && <FlyingStrip pose={strip} opacity={1 - ramp(t, 10.6, 10.85)} />}
+      {stripVisible && <FlyingStrip pose={strip} opacity={1 - ramp(t, 10.35, 10.55)} />}
     </Reflect>
   </>;
 };
@@ -150,7 +150,7 @@ const centreOf = (items: readonly Item[]): V3 => {
 };
 
 const FLIGHT_SECONDS = 1.5;
-const flightStart = (index: number) => 6.1 + index * 0.65;
+const flightStart = (index: number) => 6 + index * 0.5;
 
 export const PlateRingsScene: React.FC<{ t: number }> = ({ t }) => {
   const drop = pop(t, 0.2, { damping: 9, stiffness: 100 });

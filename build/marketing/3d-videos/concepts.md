@@ -32,6 +32,10 @@ Round 2 replaces the single static headline with 5 headline beats per video. Hea
 | 4 | 9.5-12.5 | Rings fill up. | Push-in on the rings | Each ring fills with a pulse as its orb lands. The plate sinks away. |
 | 5 | 12.5-15 | Your day, logged. | Pull back, phone enters | The phone flies in beside the tile showing the Today screen. Camera pulls back. |
 
+## Timing and sound (TikTok research, 2026-11-25)
+
+All beat cuts and key actions sit on a 0.5 s grid (120 BPM), so a typical upbeat track lines up. No music is embedded; the owner adds it in the TikTok app. Suggested Commercial Music Library "TikTok Viral" tracks: Video 1 "Ok I Like It" (Milky Chance); Video 2 "How You Like Me Now" (The Heavy) for the whip-in and peel; Video 3 "Sunset Lover" (Petit Biscuit) or "Drift" (Bonobo) for the calmer colour split. "Dance Monkey" and "FREAKED OUT" (0:14) also fit a 15 s cut. Hook framing follows the account's best performers (comparison and reveal): Video 2 asks "Is this the whole bag?" and Video 3 asks "Which part is protein?", each revealing one thing at a time with no arithmetic. Hashtag ideas from the same research: #healthyroutine, #healthhacks, #summerbodyloading.
+
 ## Shared rules
 
 - No arithmetic, operators or per-kg language. At most one plain number is a focus at a time: the label row or the app screen.
