@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------- video 1: same 200 calories
 
 export type SameCalorieFood = {
-  kind: "strawberries" | "rice" | "avocado" | "peanutButter";
+  kind: "strawberries" | "rice" | "peanutButter";
   name: string;
   /** Per 100 g from FDC. */
   kcal100: number;
@@ -18,10 +18,10 @@ export type SameCalorieFood = {
 
 export const SAME_KCAL = 200;
 
+/** Strawberries, rice and peanut butter only: three shapes keep the size gap readable. */
 export const SAME_CALORIE_FOODS: readonly SameCalorieFood[] = [
   { kind: "strawberries", name: "Strawberries", kcal100: 32, protein100: 0.67, fdcId: 167762 },
   { kind: "rice", name: "Cooked white rice", kcal100: 130, protein100: 2.69, fdcId: 168878 },
-  { kind: "avocado", name: "Avocado", kcal100: 160, protein100: 2, fdcId: 171705 },
   { kind: "peanutButter", name: "Peanut butter", kcal100: 598, protein100: 22.2, fdcId: 172470 },
 ];
 

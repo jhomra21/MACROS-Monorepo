@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { Avocado, FOOD_ENV, Rice, fbm, paint, smoothstep, useDisposed, useNoiseMap } from "./three-foods";
+import { FOOD_ENV, Rice, fbm, paint, smoothstep, useDisposed, useNoiseMap } from "./three-foods";
 import { mulberry32 } from "./three-motion";
 import type { SameCalorieFood, StarbucksItem } from "./lesson-data";
 
@@ -116,21 +116,13 @@ const buildDollop = () => {
   return paint(geometry, (x, y, z) => new THREE.Color("#b97a3d").lerp(new THREE.Color("#d79a58"), smoothstep(-0.2, 0.9, y) * 0.7 + fbm(x * 3, y * 3, z * 3) * 0.2));
 };
 
-/** A tablespoon of smooth peanut butter lying on the table, about 2.6 units long. */
+/** A dollop of smooth peanut butter standing on the table, about 0.6 units in radius at scale 1. */
 export const PeanutButter: React.FC = () => {
   const dollop = useMemo(buildDollop, []);
-  const bowl = useMemo(() => new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), []);
-  [dollop, bowl].forEach(useDisposed);
-  const steel = <meshStandardMaterial color="#cfd3da" metalness={0.9} roughness={0.28} side={THREE.DoubleSide} envMapIntensity={0.9} />;
-  return <group rotation={[0, 0.3, 0]}>
-    <mesh geometry={bowl} position={[0, 0.2, 0.55]} scale={[0.56, 0.2, 0.78]} castShadow receiveShadow>{steel}</mesh>
-    <mesh position={[0, 0.2, -0.95]} rotation={[-0.08, 0, 0]} castShadow>
-      <boxGeometry args={[0.15, 0.05, 1.3]} />{steel}
-    </mesh>
-    <mesh geometry={dollop} position={[0, 0.26, 0.52]} scale={[0.5, 0.5, 0.5]} castShadow receiveShadow>
-      <meshPhysicalMaterial vertexColors roughness={0.42} clearcoat={0.35} clearcoatRoughness={0.4} envMapIntensity={0.5} />
-    </mesh>
-  </group>;
+  useDisposed(dollop);
+  return <mesh geometry={dollop} position={[0, 0.16, 0]} scale={[0.5, 0.5, 0.5]} castShadow receiveShadow>
+    <meshPhysicalMaterial vertexColors roughness={0.42} clearcoat={0.35} clearcoatRoughness={0.4} envMapIntensity={0.5} />
+  </mesh>;
 };
 
 // ---------------------------------------------------------------- croissant
@@ -272,7 +264,7 @@ export const EggBites: React.FC = () => {
 // ---------------------------------------------------------------- registry
 
 export const SameCalorieModel: React.FC<{ kind: SameCalorieFood["kind"] }> = ({ kind }) =>
-  kind === "strawberries" ? <Strawberries /> : kind === "rice" ? <group scale={1.1}><Rice /></group> : kind === "avocado" ? <group scale={0.8}><Avocado /></group> : <PeanutButter />;
+  kind === "strawberries" ? <Strawberries /> : kind === "rice" ? <Rice /> : <PeanutButter />;
 
 export const StarbucksModel: React.FC<{ kind: StarbucksItem["kind"] }> = ({ kind }) =>
   kind === "croissant" ? <Croissant /> : kind === "sandwichSausage" ? <Sandwich filling="sausage" /> : kind === "sandwichBacon" ? <Sandwich filling="bacon" /> : kind === "wrap" ? <Wrap /> : <EggBites />;

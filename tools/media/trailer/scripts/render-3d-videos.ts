@@ -3,7 +3,7 @@ import { fromRoot, run } from "./paths.ts";
 import { THREE_MARKETING_VIDEOS } from "../src/three-marketing-video.tsx";
 
 const outputDir = fromRoot("build/marketing/3d-videos");
-const reviewDir = `${outputDir}/review-v6`;
+const reviewDir = `${outputDir}/review-v6b`;
 const silentDir = `${outputDir}/.silent`;
 const remotion = (args: string[]) => run(["bunx", "remotion", ...args]);
 

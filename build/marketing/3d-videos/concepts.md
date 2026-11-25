@@ -6,9 +6,11 @@ Supersedes every round below. Rule for every video: at most 15 s. Seconds 0-1 a 
 
 | Video | Composition | Length | Hook (0.0-2.3 s) | Lesson | End card (starts) | CTA |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 Same 200 calories | `Marketing3D1` | 14.5 s (435 frames) | "200 calories. Not the same." | four foods, 200 kcal each, lit 2.7 / 4.6 / 6.5 / 8.4 s; line at 10.1 s "Same calories. Very different amounts." | 12.0 s | "Know what you eat." |
+| 1 Same 200 calories | `Marketing3D1` | 14.5 s (435 frames) | "200 calories. Not the same." | three foods (strawberries, rice, peanut butter) drawn in proportion to their volume, 200 kcal each, labelled 2.7 / 5.0 / 7.3 s; line at 10.1 s "Same calories. Very different amounts." | 12.0 s | "Know what you eat." |
 | 2 Starbucks breakfast | `Marketing3D2` | 14.5 s (435 frames) | "The best Starbucks breakfast for protein" | five menu items drop in worst to best at 2.5 / 4.0 / 5.5 / 7.0 / 8.5 s with a g protein per 100 kcal counter; winner glows 9.5 s; line at 9.8 s "Egg bites: most protein per calorie." | 12.0 s | "Track your order in MACROS." |
 | 3 Protein bar rule | `Marketing3D3` | 14.9 s (447 frames) | "Is your protein bar actually high protein?" | a generic protein bar (plain wrapper) splits into protein / carbs / fat slabs sized by kcal (2.7 s), 20 g per 200 kcal = 10.0 g per 100 kcal (7.0 s), 10 g per 100 kcal gauge, bar meets it (9.0 s) | 11.0 s, real scan clip in the bezel from 11.4 s | "Scan it in MACROS." |
+
+Round 6b: scenes scaled to fill y 260-1450, no floor rings or halos (highlight by lift, scale, label border and colour), counters never show intermediate values (values pop in whole), video 3 end card starts at 11.4 s with a 960 px bezel and the clip already on the live camera view. Avocado was dropped from video 1.
 
 Starbucks names are text only: no logos, no cup, no store artwork. All food models are generic and procedural.
 
@@ -22,7 +24,6 @@ Everything is in `tools/media/trailer/src/lesson-data.ts`, which carries the sam
 | --- | --- | --- | --- | --- |
 | Strawberries, raw | [167762](https://fdc.nal.usda.gov/food-details/167762/nutrients) | 32 | 0.67 g | 625 g, 4.2 g protein |
 | Rice, white, long-grain, regular, enriched, cooked | [168878](https://fdc.nal.usda.gov/food-details/168878/nutrients) | 130 | 2.69 g | 154 g, 4.1 g protein |
-| Avocados, raw, all commercial varieties | [171705](https://fdc.nal.usda.gov/food-details/171705/nutrients) | 160 | 2 g | 125 g, 2.5 g protein |
 | Peanut butter, smooth style, without salt | [172470](https://fdc.nal.usda.gov/food-details/172470/nutrients) | 598 | 22.2 g | 33 g (33.4 g exact, 197 kcal as shown), 7.4 g protein |
 
 **Video 2: starbucks.com** product nutrition pages (US menu, fetched 2026-11-25), URL pattern `https://www.starbucks.com/menu/product/<id>/single/nutrition`. Protein per 100 kcal = protein / kcal x 100, shown to one decimal.

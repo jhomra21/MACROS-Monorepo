@@ -26,7 +26,7 @@ type Concept = {
   overlay: React.FC<{ t: number }>;
   beats: readonly Beat[];
   /** Real scan recording shown in the bezel on the end card (video 3 only). */
-  clip?: { src: string; startsAt: number };
+  clip?: { src: string };
 };
 
 const CROSSFADE_SECONDS = 0.4;
@@ -36,20 +36,20 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
   { id: "same-200-calories", composition: "Marketing3D1", durationSeconds: 14.5, endFrom: 12.0, cta: "Know what you eat.", scene: SameCaloriesScene, overlay: SameCaloriesOverlay,
     beats: [
       { from: 0.0, to: 2.3, text: "200 calories. Not the same.", size: 104 },
-      { from: 10.1, to: 11.9, text: "Same calories. Very different amounts.", size: 76 },
+      { from: 10.1, to: 11.9, text: "Same calories. Very different amounts.", size: 84 },
     ] },
   { id: "starbucks-breakfast-protein", composition: "Marketing3D2", durationSeconds: 14.5, endFrom: 12.0, cta: "Track your order in MACROS.", scene: StarbucksScene, overlay: StarbucksOverlay,
     beats: [
       { from: 0.0, to: 2.3, text: "The best Starbucks breakfast for protein", size: 96 },
-      { from: 9.8, to: 11.9, text: "Egg bites: most protein per calorie.", size: 72 },
+      { from: 9.8, to: 11.9, text: "Egg bites: most protein per calorie.", size: 84 },
     ] },
-  { id: "protein-bar-rule", composition: "Marketing3D3", durationSeconds: 14.9, endFrom: 11.0, cta: "Scan it in MACROS.", scene: ProteinBarScene, overlay: ProteinBarOverlay,
-    clip: { src: "screens/scan/owner-bar-scan.mp4", startsAt: 11.4 },
+  { id: "protein-bar-rule", composition: "Marketing3D3", durationSeconds: 14.9, endFrom: 11.4, cta: "Scan it in MACROS.", scene: ProteinBarScene, overlay: ProteinBarOverlay,
+    clip: { src: "screens/scan/owner-bar-scan.mp4" },
     beats: [
       { from: 0.0, to: 2.3, text: "Is your protein bar actually high protein?", size: 92 },
       { from: 2.5, to: 6.5, text: "Split it by calories.", size: 100 },
       { from: 6.6, to: 8.9, text: "Protein per 100 kcal", size: 100 },
-      { from: 9.0, to: 10.95, text: "Rule of thumb: 10 g per 100 kcal.", size: 76 },
+      { from: 9.0, to: 11.2, text: "Rule of thumb: 10 g per 100 kcal.", size: 84 },
     ] },
 ];
 
@@ -103,7 +103,7 @@ export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video 
     <Sequence from={endFrom} durationInFrames={total - endFrom} layout="none">
       <AbsoluteFill style={{ background: "#FF9F0A", opacity: ramp((frame - endFrom) / FPS_3D, 0, CROSSFADE_SECONDS) }}>
         <LessonEndCard cta={concept.cta}>
-          {concept.clip && <Sequence from={Math.round((concept.clip.startsAt - concept.endFrom) * FPS_3D)} layout="none"><BezelClip src={concept.clip.src} top={640} height={840} /></Sequence>}
+          {concept.clip && <BezelClip src={concept.clip.src} top={520} height={960} />}
         </LessonEndCard>
       </AbsoluteFill>
     </Sequence>
