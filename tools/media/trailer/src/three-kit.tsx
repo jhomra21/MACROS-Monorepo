@@ -92,12 +92,6 @@ export const Studio: React.FC = () => {
   </>;
 };
 
-/** Renders the hero objects again mirrored under the floor; the floor's baked alpha lets a faint copy through. */
-export const Reflect: React.FC<{ children: React.ReactNode }> = ({ children }) => <>
-  {children}
-  <group scale={[1, -1, 1]}>{children}</group>
-</>;
-
 export const CameraRig: React.FC<{ t: number; position: readonly (readonly [number, V3])[]; target: readonly (readonly [number, V3])[]; fov?: number }> =
   ({ t, position, target, fov = 30 }) => {
     const { camera } = useThree();

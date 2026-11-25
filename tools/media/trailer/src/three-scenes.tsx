@@ -3,7 +3,7 @@ import type { FoodKind } from "./three-foods";
 import { FoodHop, hopArrival, type HopSpec } from "./three-flight";
 import { FlatPhone, mixScreens, type PhoneBox } from "./flat-phone";
 import { HOME_FULL } from "./home-rings";
-import { CameraRig, Reflect } from "./three-kit";
+import { CameraRig } from "./three-kit";
 import { TABLE_CAMERA, inAir, onTable } from "./stage";
 import { bell, pop, ramp, type V3 } from "./three-motion";
 
@@ -52,5 +52,5 @@ export const FoodCatchPhone: React.FC<{ t: number }> = ({ t }) => {
 
 export const FoodCatchScene: React.FC<{ t: number }> = ({ t }) => <>
   <CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} />
-  <Reflect>{SPECS.map((spec, index) => <FoodHop key={index} spec={spec} t={t} />)}</Reflect>
+  {SPECS.map((spec, index) => <FoodHop key={index} spec={spec} t={t} />)}
 </>;

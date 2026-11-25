@@ -4,10 +4,9 @@ import type { V3 } from "./three-motion";
 /** Where the Today screen's rings sit in app-home.png (1320 x 2868 px), measured from the screenshot. */
 export const HOME_RINGS = { width: 1320, height: 2868, cx: 661.5, cy: 807, outer: 433, thick: 63 } as const;
 
-/** Ring fill and totals the screenshot itself shows (95 of 150 g, 162 of 240 g, 34 of 70 g, 1310 of 2200 kcal). */
+/** Ring fill and totals the screenshot itself shows (95 of 150 g, 162 of 240 g, 34 of 70 g). */
 export const HOME_FULL: V3 = [95 / 150, 162 / 240, 34 / 70];
 const GOALS = [150, 240, 70] as const;
-const KCAL_AT_FULL = 1310;
 
 const BG = "#F2F2F7";
 const TRACKS = ["#CDDDF5", "#E7CEA7", "#EABECD"] as const;
@@ -30,9 +29,10 @@ const disc = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: numbe
 };
 
 /**
- * One ring: a light track, then an arc that starts at 12 o'clock with a round cap. The colour ramp is drawn as many butt-capped
- * pieces (no conic gradient, so no seam where it wraps); the two caps are discs. Once the head reaches the start the head cap
- * sits on top of the start cap with a soft shadow on the overlapped side, like Apple's Activity rings.
+ * One ring: a light track, then an arc from 12 o'clock with a round start cap and a round end cap. `progress` is a fraction of the goal
+ * and may pass 1. The colour ramp is drawn as many butt-capped pieces (no conic gradient, so no seam where it wraps); both caps are discs,
+ * so nothing is clipped at 12 o'clock. Past 100% the ramp spans the full circle and the overflow's end cap sits on top of the ring with a
+ * soft shadow, like Apple's Activity rings. Just under 100% the end cap gets the same shadow where it meets the start cap.
  */
 const drawRing = (ctx: CanvasRenderingContext2D, index: number, progress: number, pulse: number) => {
   const { cx, cy, outer, thick } = HOME_RINGS;
@@ -44,22 +44,27 @@ const drawRing = (ctx: CanvasRenderingContext2D, index: number, progress: number
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, TAU);
   ctx.stroke();
-  const fill = Math.min(1, progress);
-  if (fill < 0.002) return;
+  if (progress < 0.002) return;
   const [dark, light] = GRADIENTS[index];
-  const sweep = fill * TAU;
-  const steps = Math.max(2, Math.ceil(fill * 240));
+  const wraps = progress >= 1;
+  const covered = Math.min(1, progress);
+  const over = wraps ? progress - Math.floor(progress) : 0;
+  const rampAt = (u: number) => mix(dark, light, wraps ? u : u / covered);
+  const steps = Math.max(2, Math.ceil(covered * 240));
   for (let i = 0; i < steps; i++) {
-    ctx.strokeStyle = mix(dark, light, (i + 0.5) / steps);
+    const from = (covered * i) / steps;
+    const to = (covered * (i + 1)) / steps;
+    ctx.strokeStyle = rampAt((from + to) / 2);
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, TOP + (sweep * i) / steps, TOP + (sweep * (i + 1)) / steps + (i < steps - 1 ? 0.012 : 0));
+    ctx.arc(cx, cy, radius, TOP + from * TAU, TOP + to * TAU + (i < steps - 1 ? 0.012 : 0));
     ctx.stroke();
   }
   disc(ctx, cx, cy - radius, width / 2, dark);
-  const headAngle = TOP + sweep;
-  const headX = cx + radius * Math.cos(headAngle);
-  const headY = cy + radius * Math.sin(headAngle);
-  const overlap = Math.min(1, Math.max(0, 1 - (1 - fill) / (width / (TAU * radius))));
+  const headFraction = wraps ? over : covered;
+  const headAngle = TOP + headFraction * TAU;
+  const capTurn = width / (TAU * radius);
+  const overlap = wraps ? Math.min(1, 0.4 + (over / capTurn) * 0.6) : Math.min(1, Math.max(0, 1 - (1 - covered) / capTurn));
+  const headColor = wraps ? rampAt(headFraction) : light;
   ctx.save();
   if (overlap > 0) {
     ctx.beginPath();
@@ -71,8 +76,19 @@ const drawRing = (ctx: CanvasRenderingContext2D, index: number, progress: number
     ctx.shadowOffsetX = Math.cos(headAngle) * width * 0.16;
     ctx.shadowOffsetY = Math.sin(headAngle) * width * 0.16;
   }
-  disc(ctx, headX, headY, width / 2, light);
+  disc(ctx, cx + radius * Math.cos(headAngle), cy + radius * Math.sin(headAngle), width / 2, headColor);
   ctx.restore();
+};
+
+/** The three rings on the Today screen, drawn in their own coordinates (the caller positions the canvas). */
+export const drawRings = (ctx: CanvasRenderingContext2D, progress: V3, pulse: V3 = [1, 1, 1]) => {
+  for (const index of [0, 1, 2]) drawRing(ctx, index, progress[index], pulse[index]);
+};
+
+/** Every number on screen comes from the ring fractions: grams are goal x fraction, kcal is 4 P + 4 C + 9 F. */
+export const readout = (progress: V3) => {
+  const grams = [0, 1, 2].map((i) => Math.round(GOALS[i] * progress[i]));
+  return { grams, kcal: 4 * grams[0] + 4 * grams[1] + 9 * grams[2] };
 };
 
 /** Redraws only the ring block and the three macro numbers over the untouched screenshot underneath. */
@@ -82,18 +98,18 @@ export const drawHomeRings = (ctx: CanvasRenderingContext2D, { progress, pulse =
   ctx.fillStyle = BG;
   ctx.fillRect(170, 345, 980, 915);
   ctx.fillRect(110, 1268, 1100, 98);
-  for (const index of [0, 1, 2]) drawRing(ctx, index, progress[index], pulse[index]);
-  const ratio = (progress[0] / HOME_FULL[0] + progress[1] / HOME_FULL[1] + progress[2] / HOME_FULL[2]) / 3;
+  drawRings(ctx, progress, pulse);
+  const { grams, kcal } = readout(progress);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#000";
   ctx.font = `700 124px ${fontFamily}`;
-  ctx.fillText(String(Math.min(2200, Math.round(KCAL_AT_FULL * ratio))), cx, 768);
+  ctx.fillText(String(kcal), cx, 768);
   ctx.fillStyle = "#8A8A8E";
   ctx.font = `500 42px ${fontFamily}`;
   ctx.fillText("of 2200 kcal", cx, 893);
   ctx.fillStyle = "#000";
   ctx.font = `700 62px ${fontFamily}`;
-  NUMBER_COLUMNS.forEach((x, index) => ctx.fillText(String(Math.round(GOALS[index] * Math.min(1, progress[index]))), x, 1318));
+  NUMBER_COLUMNS.forEach((x, index) => ctx.fillText(String(grams[index]), x, 1318));
   ctx.restore();
 };

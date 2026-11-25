@@ -2,7 +2,7 @@ import React from "react";
 import { ProteinBar } from "./three-bar";
 import { FlatPhone, mixScreens, type PhoneBox } from "./flat-phone";
 import { HOME_FULL } from "./home-rings";
-import { CameraRig, Reflect } from "./three-kit";
+import { CameraRig } from "./three-kit";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { pop, ramp, type V3 } from "./three-motion";
 
@@ -28,8 +28,6 @@ export const ScanBarScene: React.FC<{ t: number }> = ({ t }) => {
   const barIn = Math.min(1.04, pop(t, 0.2, { damping: 11, stiffness: 70 }));
   return <>
     <CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} />
-    <Reflect>
-      <group position={[BAR_AT[0], 0, BAR_AT[2]]} rotation={[0, 0.2, 0]} scale={0.62 * barIn}><ProteinBar /></group>
-    </Reflect>
+    <group position={[BAR_AT[0], 0, BAR_AT[2]]} rotation={[0, 0.2, 0]} scale={0.62 * barIn}><ProteinBar /></group>
   </>;
 };
