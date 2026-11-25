@@ -7,6 +7,7 @@ import { LAYOUT, Slide, type SlideProps } from "./slide";
 import { Trailer, type Props } from "./trailer";
 import { TipVideoComposition, type TipVideoProps, tipVideoDuration } from "./tip-video";
 import { TIP_VIDEOS } from "./tip-videos";
+import { ThreeMarketingVideo, type ThreeMarketingVideoProps, THREE_MARKETING_VIDEOS } from "./three-marketing-video";
 
 // The rings mark sweeps in over its first 0.6 s; stills are taken at frame 30, after it settles.
 const STILL_FRAMES = 31;
@@ -28,6 +29,12 @@ export const Root: React.FC = () => (
 
       return <Composition key={video.id} id={`TipVideo${index + 1}`} component={TipVideoComposition}
         width={1080} height={1920} fps={FPS} durationInFrames={tipVideoDuration(video)} defaultProps={props} />;
+    })}
+    {THREE_MARKETING_VIDEOS.map((video) => {
+      const props: ThreeMarketingVideoProps = { video: video.id };
+
+      return <Composition key={video.id} id={video.composition} component={ThreeMarketingVideo}
+        width={1080} height={1920} fps={FPS} durationInFrames={video.durationSeconds * FPS} defaultProps={props} />;
     })}
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={FPS} durationInFrames={STILL_FRAMES} />
   </>
