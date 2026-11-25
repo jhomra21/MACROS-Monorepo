@@ -25,33 +25,33 @@ type Concept = {
 
 const END_SECONDS = 2.5;
 const CROSSFADE_SECONDS = 0.5;
-const STORY_SECONDS = 15;
 
 export const THREE_MARKETING_VIDEOS: Concept[] = [
-  { id: "food-catch", composition: "Marketing3D1", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: FoodCatchScene,
+  { id: "food-catch", composition: "Marketing3D1", storySeconds: 17.5, durationSeconds: 17.5 + END_SECONDS, scene: FoodCatchScene,
     beats: [
-      { from: 0.2, to: 3.0, text: "Where does lunch go?" },
-      { from: 3.0, to: 6.5, text: "Search it. Log it." },
-      { from: 6.5, to: 9.5, text: "Three rings fill." },
-      { from: 9.5, to: 12.5, text: "Your whole day." },
-      { from: 12.5, to: 14.6, text: "One glance." },
+      { from: 0.5, to: 3.5, text: "Where does lunch go?" },
+      { from: 3.5, to: 6.0, text: "Search it. Log it." },
+      { from: 6.0, to: 9.0, text: "Three rings fill." },
+      { from: 9.0, to: 12.0, text: "Bite by bite." },
+      { from: 12.0, to: 14.5, text: "Your whole day." },
+      { from: 14.5, to: 16.9, text: "One glance." },
     ] },
-  { id: "day-in-three-meals", composition: "Marketing3D2", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: DayScene,
+  { id: "day-in-three-meals", composition: "Marketing3D2", storySeconds: 19, durationSeconds: 19 + END_SECONDS, scene: DayScene,
     beats: [
-      { from: 0.2, to: 2.5, text: "Morning. Rings empty." },
-      { from: 2.5, to: 4.5, text: "Breakfast." },
-      { from: 4.5, to: 7.0, text: "Lunch." },
-      { from: 7.0, to: 9.2, text: "Evening. One ring short." },
-      { from: 9.2, to: 12.4, text: "Dinner." },
-      { from: 12.4, to: 14.6, text: "Closed. Every ring." },
+      { from: 0.2, to: 2.0, text: "Morning. Rings empty." },
+      { from: 2.0, to: 5.0, text: "Breakfast." },
+      { from: 5.0, to: 10.0, text: "Lunch." },
+      { from: 10.0, to: 12.0, text: "Evening. One ring short." },
+      { from: 12.0, to: 16.0, text: "Dinner." },
+      { from: 16.0, to: 18.4, text: "Closed. Every ring." },
     ] },
-  { id: "plate-to-rings", composition: "Marketing3D3", storySeconds: STORY_SECONDS, durationSeconds: STORY_SECONDS + END_SECONDS, scene: PlateRingsScene,
+  { id: "plate-to-rings", composition: "Marketing3D3", storySeconds: 18, durationSeconds: 18 + END_SECONDS, scene: PlateRingsScene,
     beats: [
       { from: 0.2, to: 2.5, text: "Which part is protein?" },
-      { from: 2.5, to: 5.0, text: "Every bite has a colour." },
+      { from: 2.5, to: 5.0, text: "Every bite has a color." },
       { from: 5.0, to: 9.0, text: "Watch it split." },
-      { from: 9.0, to: 12.9, text: "Next plate." },
-      { from: 12.9, to: 14.6, text: "Your day, logged." },
+      { from: 9.0, to: 14.5, text: "Next plate." },
+      { from: 14.5, to: 17.4, text: "Your day, logged." },
     ] },
 ];
 

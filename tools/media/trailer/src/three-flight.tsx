@@ -53,7 +53,7 @@ export const FoodFlight: React.FC<{ spec: FlightSpec; t: number; yOffset?: numbe
         <torusGeometry args={[spec.halo, 0.07, 8, 72]} />
         <meshBasicMaterial color={color} transparent opacity={lit} toneMapped={false} />
       </mesh>
-      <Glow position={[rest[0], rest[1] + yOffset + 0.7, rest[2] - 0.5]} color={color} size={spec.halo * 2.8 * lit} opacity={0.45} />
+      <Glow position={[rest[0], rest[1] + yOffset + 0.7, rest[2] - 0.5]} color={color} size={spec.halo * 2.8 * lit} opacity={0.28} />
     </>}
     {orb > 0.01 && [0, 1, 2, 3, 4].map((k) => {
       const p = bezier(lifted, ctrl, target, clamp01(e - k * 0.05));

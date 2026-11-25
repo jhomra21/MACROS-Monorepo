@@ -5,6 +5,7 @@ import { useLoader, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { COLORS } from "./shots";
 import { smooth3, type V3 } from "./three-motion";
+import { HOME_RINGS, ringHeadPx, useLiveHomeTexture, type LiveRings } from "./three-screen";
 
 export const roundedRect = (w: number, h: number, r: number) => {
   const shape = new THREE.Shape();
@@ -226,34 +227,47 @@ const useScreenTextures = () => {
   const { gl } = useThree();
   const textures = useLoader(THREE.TextureLoader, SCREEN_ORDER.map((key) => staticFile(SCREEN_FILES[key])));
   return useMemo(() => {
-    textures.forEach((texture) => { texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = gl.capabilities.getMaxAnisotropy(); });
+    textures.forEach((texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = gl.capabilities.getMaxAnisotropy();
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+    });
     return textures;
   }, [textures, gl]);
 };
 
-export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; glare?: number; children?: React.ReactNode }> =
-  ({ pose, mix, wake = 1, glare = 0, children }) => {
-    const textures = useScreenTextures();
+/** A point on the glass in the phone's local space, from a pixel of the 1320 x 2868 screenshot; lifted by `lift` off the surface. */
+export const screenLocal = (px: number, py: number, lift = 0.03): V3 =>
+  [(px / HOME_RINGS.width - 0.5) * PHONE.sw, (0.5 - py / HOME_RINGS.height) * PHONE.sh, ZF + lift];
+
+/** Local space of where ring `index`'s arc head sits on the Today screen at fill `p`. */
+export const ringHeadLocal = (index: number, p: number, lift = 0.03): V3 => screenLocal(...ringHeadPx(index, p), lift);
+
+export const toWorld = (pose: Pose, local: V3): V3 => {
+  const point = new THREE.Vector3(...local).multiplyScalar(pose.scale).applyEuler(euler(pose.rotation));
+  return [point.x + pose.position[0], point.y + pose.position[1], point.z + pose.position[2]];
+};
+
+export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; rings?: LiveRings; children?: React.ReactNode }> =
+  ({ pose, mix, wake = 1, rings, children }) => {
+    const { gl } = useThree();
+    const sourceTextures = useScreenTextures();
+    const homeTexture = useLiveHomeTexture(sourceTextures[0], rings, gl.capabilities.getMaxAnisotropy());
+    const textures = useMemo(() => [homeTexture, ...sourceTextures.slice(1)], [homeTexture, sourceTextures]);
     const body = useMemo(() => slabGeometry(PHONE.w, PHONE.h, PHONE.d, 0.46, 0.05), []);
     const bezel = useMemo(() => flatGeometry(PHONE.sw + 0.1, PHONE.sh + 0.1, 0.43), []);
     const screen = useMemo(() => flatGeometry(PHONE.sw, PHONE.sh, 0.4), []);
     const island = useMemo(() => flatGeometry(0.86, 0.25, 0.125), []);
-    const glareMap = useMemo(() => canvasTexture([256, 512], (ctx, w, h) => {
+    const glareMap = useMemo(() => canvasTexture([64, 512], (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      ctx.translate(w / 2, h / 2);
-      ctx.rotate(-0.42);
-      for (const [x, width, alpha] of [[-30, 70, 0.9], [60, 22, 0.55]] as const) {
-        const gradient = ctx.createLinearGradient(x - width, 0, x + width, 0);
-        gradient.addColorStop(0, "rgba(255,255,255,0)");
-        gradient.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
-        gradient.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(x - width, -h, width * 2, h * 2);
-      }
+      const gradient = ctx.createLinearGradient(0, 0, w, 0);
+      gradient.addColorStop(0, "rgba(255,255,255,1)");
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
     }), []);
     [body, bezel, screen, island, glareMap].forEach(useDisposed);
-    glareMap.wrapS = THREE.RepeatWrapping;
-    glareMap.offset.set(glare, 0);
     const bumpLens = useMemo(() => [[-0.3, 0.3], [-0.3, -0.3], [0.3, 0]] as const, []);
     return <group position={[...pose.position]} rotation={euler(pose.rotation)} scale={pose.scale}>
       <mesh geometry={body} castShadow receiveShadow>
@@ -278,7 +292,7 @@ export const Phone: React.FC<{ pose: Pose; mix: ScreenMix; wake?: number; glare?
         <meshBasicMaterial color="#141a2a" toneMapped={false} />
       </mesh>
       <mesh geometry={screen} position={[0, 0, ZF + 0.02]} renderOrder={12}>
-        <meshBasicMaterial map={glareMap} transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial map={glareMap} transparent opacity={0.07} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>
       <group position={[0, 0, ZF + 0.03]} renderOrder={13}>{children}</group>
       <mesh position={[0, 0, -ZF - 0.004]} rotation={[0, Math.PI, 0]}>

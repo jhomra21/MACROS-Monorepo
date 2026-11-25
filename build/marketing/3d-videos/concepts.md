@@ -2,6 +2,14 @@
 
 Round 2 replaces the single static headline with 5 headline beats per video. Headlines are Inter bold at 112 px, centred in x 90-910 and y 170-470, at most six words, and change at each beat. The phone uses sharp app screenshots (no blur), a rounded titanium frame, glass reflection and a Dynamic Island. The rings are three concentric thick tori on light tracks with round caps (protein #007AFF, carbs #FF9F0A, fat #EF4F87), sitting on a white icon-style tile. The backdrop is a curved orange studio cove with soft contact shadows and a faint floor reflection. Camera moves are keyframed through a smooth spline (no snaps). All videos: 15 s story + 2.5 s end card crossfaded in over the last 0.5 s of the story (17.5 s total).
 
+## Round 4 changes (supersede the tables below where they differ)
+
+- **One set of rings in video 1.** The external ring tile is gone. The phone's Today screen is a live canvas texture: the screenshot with the ring block and the four numbers (kcal and the three macro grams) redrawn on top (`src/three-screen.tsx`). Each food lands on the head of its own ring; the arc fills on landing. Videos 2 and 3 drive the phone's rings with the same progress as their tile.
+- **Screen:** unlit MeshBasicMaterial, no tone mapping, SRGB, max anisotropy, trilinear mipmaps, glass highlight cut to a faint left-edge strip.
+- **Foods:** procedural noise displacement and bump, grill-marked chicken, clumped rice grains, branching broccoli with dark tips, avocado half with flesh gradient and glossy pit, fried egg.
+- **Pacing:** one food per second, flights 1.1-1.2 s, headlines hold at least 1.5 s. Video 1 = 17.5 s story (20 s total): 0.5-3.5 Where does lunch go?, 3.5-6 Search it. Log it. (Add Food screen), 6-9 Three rings fill. (chicken 6.5, rice 7.5, avocado 8.5, egg 9.5, broccoli 10.5), 9-12 Bite by bite., 12-14.5 Your whole day., 14.5-16.9 One glance. Video 2 = 19 s story (21.5 s total), video 3 = 18 s story (20.5 s total).
+- Video 2's phone shows the Today dashboard throughout (diary at the end); video 3 reads "Every bite has a color."
+
 ## Video 1: Food catch (food-catch)
 
 | Beat | Seconds | Headline | Camera | Action |
