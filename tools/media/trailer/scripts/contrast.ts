@@ -1,6 +1,6 @@
 // Prints WCAG contrast ratios for the trailer's near-black text on each colour field.
 import { COLORS } from "../src/shots.ts";
-import { STYLE } from "../src/styles.ts";
+import { INK, STYLE } from "../src/styles.ts";
 
 const channel = (v: number) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 const luminance = (hex: string) => {
@@ -45,3 +45,13 @@ for (const [name, color] of Object.entries(COLORS)) {
 }
 console.log(`tip black highlight outline on white label: ${darkOutline.toFixed(2)}:1 (non-text ${darkOutline >= 3 ? "PASS" : "FAIL"})`);
 if (darkOutline < 3) throw new Error("Tip highlight outline fails non-text contrast");
+
+for (const [name, color] of Object.entries({ text: INK.text, muted: INK.muted, protein: INK.protein, carbs: INK.carbs, fat: INK.fat })) {
+  const onStudio = ratio(color, "#050609");
+  const onPanel = ratio(color, INK.panel);
+  console.log(`lesson ${name} ${color}: dark studio ${onStudio.toFixed(2)}:1, label panel ${onPanel.toFixed(2)}:1 (AA ${Math.min(onStudio, onPanel) >= 4.5 ? "PASS" : "FAIL"})`);
+  if (Math.min(onStudio, onPanel) < 4.5) throw new Error(`Lesson text ${name} fails WCAG AA`);
+}
+const endCardText = ratio(STYLE.text, "#FF9F0A");
+console.log(`lesson end card near-black on #FF9F0A: ${endCardText.toFixed(2)}:1 (AA ${endCardText >= 4.5 ? "PASS" : "FAIL"})`);
+if (endCardText < 4.5) throw new Error("Lesson end card text fails WCAG AA");

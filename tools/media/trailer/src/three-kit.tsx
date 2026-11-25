@@ -27,8 +27,8 @@ const buildCove = () => {
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const deep = new THREE.Color("#E87600");
-  const light = new THREE.Color("#FFB838");
+  const deep = new THREE.Color("#050609");
+  const light = new THREE.Color("#1B1F2B");
   const tint = new THREE.Color();
   for (let r = 0; r < profile.length; r++) {
     for (let c = 0; c <= columns; c++) {
@@ -76,18 +76,18 @@ export const Studio: React.FC = () => {
   useDisposed(cove);
   return <>
     <Environment />
-    <hemisphereLight args={["#fff1dc", "#ff9a2a", 0.22]} />
+    <hemisphereLight args={["#dfe6ff", "#10131c", 0.22]} />
     <directionalLight position={[6, 15, 8]} intensity={2.6} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
       shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={14} shadow-camera-bottom={-10} shadow-camera-near={1} shadow-camera-far={45}
       shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={3} />
-    <pointLight position={[-7, 5, -3]} color="#ffb04a" intensity={30} distance={30} />
-    <pointLight position={[7, 3, 6]} color="#ffe4c4" intensity={10} distance={30} />
+    <pointLight position={[-7, 5, -3]} color="#9fb4ff" intensity={22} distance={30} />
+    <pointLight position={[7, 3, 6]} color="#fff0dc" intensity={10} distance={30} />
     <mesh geometry={cove} renderOrder={-10}>
       <meshBasicMaterial vertexColors transparent side={THREE.DoubleSide} toneMapped={false} />
     </mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow renderOrder={-9}>
       <planeGeometry args={[70, 70]} />
-      <shadowMaterial color="#4a1c00" opacity={0.35} transparent depthWrite={false} />
+      <shadowMaterial color="#000000" opacity={0.55} transparent depthWrite={false} />
     </mesh>
   </>;
 };

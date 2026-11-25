@@ -3,7 +3,7 @@ import { fromRoot, run } from "./paths.ts";
 import { THREE_MARKETING_VIDEOS } from "../src/three-marketing-video.tsx";
 
 const outputDir = fromRoot("build/marketing/3d-videos");
-const reviewDir = `${outputDir}/review`;
+const reviewDir = `${outputDir}/review-v6`;
 const silentDir = `${outputDir}/.silent`;
 const remotion = (args: string[]) => run(["bunx", "remotion", ...args]);
 
@@ -26,11 +26,11 @@ for (const [index, video] of THREE_MARKETING_VIDEOS.entries()) {
     "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", rawVideo,
     "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
     "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
-    "-shortest", "-movflags", "+faststart", output,
+    "-t", String(video.durationSeconds), "-shortest", "-movflags", "+faststart", output,
   ]);
   run([
     "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", output,
-    "-vf", "fps=2,scale=144:256,tile=10x4:padding=8:margin=8",
+    "-vf", "fps=1,scale=180:320,tile=8x2:padding=8:margin=8",
     "-frames:v", "1", frames,
   ]);
   console.log(`${name}: ${video.durationSeconds}s, ${output}, ${frames}`);

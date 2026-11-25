@@ -4,13 +4,13 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { mulberry32 } from "./three-motion";
 
 /** Foods and plates sit under a dim environment so the key light and its shadows do the shaping. */
-const FOOD_ENV = 0.3;
+export const FOOD_ENV = 0.3;
 
 type V = [number, number, number];
 
-const useDisposed = (resource: { dispose(): void }) => useEffect(() => () => resource.dispose(), [resource]);
+export const useDisposed = (resource: { dispose(): void }) => useEffect(() => () => resource.dispose(), [resource]);
 
-const smoothstep = (a: number, b: number, x: number) => {
+export const smoothstep = (a: number, b: number, x: number) => {
   const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return u * u * (3 - 2 * u);
 };
@@ -38,12 +38,12 @@ const noise3 = (x: number, y: number, z: number) => {
 };
 
 /** Three octaves of value noise, 0..1. */
-const fbm = (x: number, y: number, z: number) => noise3(x, y, z) * 0.57 + noise3(x * 2.1, y * 2.1, z * 2.1) * 0.29 + noise3(x * 4.3, y * 4.3, z * 4.3) * 0.14;
+export const fbm = (x: number, y: number, z: number) => noise3(x, y, z) * 0.57 + noise3(x * 2.1, y * 2.1, z * 2.1) * 0.29 + noise3(x * 4.3, y * 4.3, z * 4.3) * 0.14;
 
 let noiseMap: THREE.CanvasTexture | null = null;
 
 /** A tileable soft-noise height map shared by every food: surface bump without a texture file. */
-const useNoiseMap = () => useMemo(() => {
+export const useNoiseMap = () => useMemo(() => {
   if (noiseMap) return noiseMap;
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -72,7 +72,7 @@ const useNoiseMap = () => useMemo(() => {
   return noiseMap;
 }, []);
 
-const paint = (geometry: THREE.BufferGeometry, colorAt: (x: number, y: number, z: number, index: number) => THREE.Color) => {
+export const paint = (geometry: THREE.BufferGeometry, colorAt: (x: number, y: number, z: number, index: number) => THREE.Color) => {
   const position = geometry.attributes.position;
   const colors = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
@@ -367,7 +367,3 @@ export const Egg: React.FC = () => {
   </group>;
 };
 
-export type FoodKind = "chicken" | "rice" | "broccoli" | "avocado" | "egg";
-
-export const FoodModel: React.FC<{ kind: FoodKind; seed?: number }> = ({ kind, seed }) =>
-  kind === "chicken" ? <Chicken /> : kind === "rice" ? <Rice /> : kind === "broccoli" ? <Broccoli seed={seed} /> : kind === "egg" ? <Egg /> : <Avocado />;

@@ -86,7 +86,7 @@ const faceTexture = () => {
 
 const BODY = { w: 4.4, h: 1.7, d: 0.5 };
 
-const rounded = (w: number, h: number, d: number) => {
+export const rounded = (w: number, h: number, d: number) => {
   const shape = new THREE.Shape();
   const r = 0.16;
   shape.moveTo(-w / 2 + r, -h / 2);

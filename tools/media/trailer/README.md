@@ -57,9 +57,11 @@ The other files are not tracked either. Copy them once:
 ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 30 -c:a pcm_s16le tools/media/trailer/public/silence.wav
 ```
 
-## 3D marketing videos
+## 3D lesson videos
 
-`bun run render:3d-videos` writes three vertical videos to `build/marketing/3d-videos/`. The phone is never 3D: it is Apple's unmodified iPhone 18 Pro Max bezel (the same `public/bezel.png` as the trailer) as a flat, face-on HTML layer over the three.js scene, with the app screen behind its opening (`src/flat-phone.tsx`). It only moves and scales; it has no tilt, shadow, glow or reflection, and nothing overlaps its screen edge. Foods, plates and the protein bar are 3D on the table around it and land beside it (`src/stage.ts` maps screen pixels to table points). The live rings drawn on the Today screen are in `src/home-rings.ts` (round caps, no gradient seam, overlapping end cap with a soft shadow past 100 %). Video 3 shows the screens in `public/screens/`; real scan captures go in `public/screens/scan/` (ignored) when available.
+`bun run render:3d-videos` writes three vertical videos of at most 15 s to `build/marketing/3d-videos/`, each a short lesson in a dark studio (hook headline in the first second, one lesson with 3D food, MACROS end card with a short call to action in the last 2.5 s). Compositions: `Marketing3D1` "Same 200 calories" (14.5 s), `Marketing3D2` Starbucks breakfast ranked by protein per 100 kcal (14.5 s), `Marketing3D3` protein bar rule of thumb (14.9 s). Every number lives in `src/lesson-data.ts` with its USDA FoodData Central or starbucks.com source; the list with URLs is in `build/marketing/3d-videos/concepts.md`. Timings and copy are in `src/three-marketing-video.tsx` (beats) and `src/lesson-scenes.tsx` (scenes and labels); food models are in `src/lesson-foods.tsx` and `src/three-foods.tsx`.
+
+No app UI appears before the end card. The phone is Apple's unmodified iPhone 18 Pro Max bezel as a flat, face-on layer (`src/bezel-clip.tsx`) and appears only in video 3's ending, with the owner's real scan recording (`public/screens/scan/owner-bar-scan.mp4`, from `scan-ui/owner-bar-scan.mp4` on `transfer/scan-ui-2026-11-25`; ignored with the rest of `public/screens/`) playing inside its screen opening. `src/home-rings.ts` and `ring-test.tsx` stay as the round-cap ring component.
 
 Bezel: download `https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg`, accept Apple's license, mount it, and copy `PNG/iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png` to `tools/media/trailer/public/bezel.png`. The PNG is 1470 × 3000 with a 1320 × 2868 screen opening at (75, 66). Use it unmodified.
 

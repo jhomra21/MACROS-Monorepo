@@ -1,4 +1,48 @@
-# MACROS 3D short-form videos: round 2 beat sheets
+# MACROS 3D short-form videos
+
+## Round 6 (current): 15-second lesson videos
+
+Supersedes every round below. Rule for every video: at most 15 s. Seconds 0-1 a hook headline naming a problem. The middle is one lesson shown with 3D food in a dark studio (one object lit at a time, labels beside it). Only the last 2.5-3.5 s is the MACROS end card with a short call to action. No app UI and no phone before the end card; video 3 alone shows the bezel, inside its end card. Headlines are on screen at least 1.8 s, at most 8 words per card; text stays in x 140-930, y 200-1480.
+
+| Video | Composition | Length | Hook (0.0-2.3 s) | Lesson | End card (starts) | CTA |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Same 200 calories | `Marketing3D1` | 14.5 s (435 frames) | "200 calories. Not the same." | four foods, 200 kcal each, lit 2.7 / 4.6 / 6.5 / 8.4 s; line at 10.1 s "Same calories. Very different amounts." | 12.0 s | "Know what you eat." |
+| 2 Starbucks breakfast | `Marketing3D2` | 14.5 s (435 frames) | "The best Starbucks breakfast for protein" | five menu items drop in worst to best at 2.5 / 4.0 / 5.5 / 7.0 / 8.5 s with a g protein per 100 kcal counter; winner glows 9.5 s; line at 9.8 s "Egg bites: most protein per calorie." | 12.0 s | "Track your order in MACROS." |
+| 3 Protein bar rule | `Marketing3D3` | 14.9 s (447 frames) | "Is your protein bar actually high protein?" | PEAK BAR splits into protein / carbs / fat slabs sized by kcal (2.7 s), 20 g per 210 kcal = 9.5 g per 100 kcal (7.0 s), 10 g per 100 kcal gauge (9.0 s) | 11.0 s, real scan clip in the bezel from 11.4 s | "Scan it in MACROS." |
+
+Starbucks names are text only: no logos, no cup, no store artwork. All food models are generic and procedural.
+
+### Numbers and sources
+
+Everything is in `tools/media/trailer/src/lesson-data.ts`, which carries the same source comment. Nothing is estimated.
+
+**Video 1: USDA FoodData Central** (SR Legacy, per 100 g, read from the FDC API on 2026-11-25). Grams = 200 / kcal per 100 g x 100; protein = protein per 100 g x grams / 100.
+
+| Food | FDC | kcal / 100 g | protein / 100 g | Shown for 200 kcal |
+| --- | --- | --- | --- | --- |
+| Strawberries, raw | [167762](https://fdc.nal.usda.gov/food-details/167762/nutrients) | 32 | 0.67 g | 625 g, 4.2 g protein |
+| Rice, white, long-grain, regular, enriched, cooked | [168878](https://fdc.nal.usda.gov/food-details/168878/nutrients) | 130 | 2.69 g | 154 g, 4.1 g protein |
+| Avocados, raw, all commercial varieties | [171705](https://fdc.nal.usda.gov/food-details/171705/nutrients) | 160 | 2 g | 125 g, 2.5 g protein |
+| Peanut butter, smooth style, without salt | [172470](https://fdc.nal.usda.gov/food-details/172470/nutrients) | 598 | 22.2 g | 33 g (33.4 g exact, 197 kcal as shown), 7.4 g protein |
+
+**Video 2: starbucks.com** product nutrition pages (US menu, fetched 2026-11-25), URL pattern `https://www.starbucks.com/menu/product/<id>/single/nutrition`. Protein per 100 kcal = protein / kcal x 100, shown to one decimal.
+
+| Item (official name) | Product id | kcal | protein | g protein / 100 kcal |
+| --- | --- | --- | --- | --- |
+| Butter Croissant | [1033](https://www.starbucks.com/menu/product/1033/single/nutrition) | 250 | 5 g | 2.0 |
+| Sausage, Cheddar & Egg Sandwich | [367](https://www.starbucks.com/menu/product/367/single/nutrition) | 480 | 18 g | 3.8 (3.75) |
+| Bacon, Gouda & Egg Sandwich | [369](https://www.starbucks.com/menu/product/369/single/nutrition) | 360 | 18 g | 5.0 |
+| Spinach, Feta & Egg White Wrap | [371](https://www.starbucks.com/menu/product/371/single/nutrition) | 290 | 20 g | 6.9 (6.90) |
+| Egg White & Roasted Red Pepper Egg Bites | [2122117](https://www.starbucks.com/menu/product/2122117/single/nutrition) | 170 | 12 g | 7.1 (7.06) |
+
+"Most protein per calorie" was checked against the 23 food items on `https://www.starbucks.com/menu/food/breakfast` (sandwiches, wraps, egg bites, bakes, oatmeal, overnight oats, bagels, croissant, pull-apart, spreads, Ellenos yogurts). The runner-up is the Turkey Bacon, Cheddar & Egg White Sandwich (260 kcal, 17 g: 6.5). Menus change by region and over time; the numbers are the US menu on the fetch date.
+
+**Video 3: fictional PEAK BAR** (not a real product): 210 kcal, 20 g protein, 22 g carbs, 7 g fat. Calories by source use the Atwater factors 4 / 4 / 9 kcal per gram: protein 80, carbs 88, fat 63 kcal. These add to 231 because label values are rounded; the video says so. Protein density: 20 g / 210 kcal = 9.52, shown as "9.5 g per 100 kcal". "10 g protein per 100 kcal or more = high protein" is a rule of thumb from the brief, labelled "Rule of thumb, not a label claim" on screen. It is not a regulatory definition and has no USDA or FDA source.
+
+**Ending clip (video 3):** the owner's real scan recording, `scan-ui/owner-bar-scan.mp4` on `origin/transfer/scan-ui-2026-11-25` (4.0 s, 496 x 1078, a Barebells Chocolate Dough Protein Bar). It plays from 0.0 s to 3.5 s inside Apple's unmodified bezel, never cropped (it has no "Scan it." label), and is copied to the git-ignored `public/screens/scan/`.
+
+---
+# Earlier rounds (superseded): round 2 beat sheets
 
 Round 2 replaces the single static headline with 5 headline beats per video. Headlines are Inter bold at 112 px, centred in x 90-910 and y 170-470, at most six words, and change at each beat. The phone uses sharp app screenshots (no blur), a rounded titanium frame, glass reflection and a Dynamic Island. The rings are three concentric thick tori on light tracks with round caps (protein #007AFF, carbs #FF9F0A, fat #EF4F87), sitting on a white icon-style tile. The backdrop is a curved orange studio cove with soft contact shadows and a faint floor reflection. Camera moves are keyframed through a smooth spline (no snaps). All videos: 15 s story + 2.5 s end card crossfaded in over the last 0.5 s of the story (17.5 s total).
 
