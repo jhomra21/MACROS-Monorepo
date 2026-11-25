@@ -6,6 +6,7 @@ import { fromRoot } from "./paths.ts";
 
 const reels: Record<number, string> = {
   3: "A-snacks-150",
+  6: "E-chipotle-protein",
   7: "B-fastfood-swaps",
   8: "C-target-protein",
   9: "D-snacks-100",
