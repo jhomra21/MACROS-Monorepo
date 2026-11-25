@@ -1,3 +1,48 @@
+# MACROS 3D short-form videos: round 2 beat sheets
+
+Round 2 replaces the single static headline with 5 headline beats per video. Headlines are Inter bold at 112 px, centred in x 90-910 and y 170-470, at most six words, and change at each beat. The phone uses sharp app screenshots (no blur), a rounded titanium frame, glass reflection and a Dynamic Island. The rings are three concentric thick tori on light tracks with round caps (protein #007AFF, carbs #FF9F0A, fat #EF4F87), sitting on a white icon-style tile. The backdrop is a curved orange studio cove with soft contact shadows and a faint floor reflection. Camera moves are keyframed through a smooth spline (no snaps). All videos: 15 s story + 2.5 s end card crossfaded in over the last 0.5 s of the story (17.5 s total).
+
+## Video 1: Food catch (food-catch)
+
+| Beat | Seconds | Headline | Camera | Action |
+| --- | --- | --- | --- | --- |
+| 1 hook | 0-3 | Where does lunch go? | Low wide, slow push forward | The dark phone flies in rotating 1.5 turns and settles with a spring. Screen wakes to the Today screen. |
+| 2 | 3-6.5 | Search it. Log it. | Orbit left 20 degrees | Chicken, rice, broccoli and avocado drop one by one above the phone, then dip into the screen with a flash. Screen cross-fades to Add Food. |
+| 3 | 6.5-9.5 | Three rings fill. | Orbit right, rise | The icon tile with the three rings rises out of the phone and the rings fill empty to full in sequence. |
+| 4 | 9.5-12.5 | Your whole day. | Push-in on the rings | Slow rotation of the rings tile, protein then carbs then fat pulse. |
+| 5 | 12.5-15 | One glance. | Pull back and up | Phone and rings sit side by side, camera drifts back and fades into the end card. |
+
+## Video 2: Label flip (label-flip)
+
+| Beat | Seconds | Headline | Camera | Action |
+| --- | --- | --- | --- | --- |
+| 1 hook | 0-3 | Is this the whole bag? | Straight on, slight push | A real nutrition label card whips in spinning and settles. Everything is soft except the heading. |
+| 2 | 3-6 | Serving size first. | Push-in on the top rows | The Serving Size row is the only crisp, outlined row. The card tilts to show its thickness. |
+| 3 | 6-9 | Then the calories. | Drift right, orbit | The focus moves to the Calories row. The card flips over like a card and back. |
+| 4 | 9-12 | Lift it. Scan it. | Pull back, phone enters | The Calories strip peels off the card and flies in an arc into the phone screen. The phone flies in from below with a spring. |
+| 5 | 12-15 | Logged. Done. | Slow orbit and pull-back | The screen flashes to the logged diary. The card fades away. Orbit and pull back to the end card. |
+
+## Video 3: Plate to rings (plate-to-rings)
+
+| Beat | Seconds | Headline | Camera | Action |
+| --- | --- | --- | --- | --- |
+| 1 hook | 0-3 | What is on your plate? | High, pushing down | Plate with chicken, rice, broccoli and avocado drops in and bounces on the studio floor. |
+| 2 | 3-6 | Every bite has a colour. | Orbit left | Chicken, rice and broccoli, and avocado lift off the plate with blue, orange and pink halos. The rings tile rises behind. |
+| 3 | 6-9.5 | Watch it split. | Orbit right, tracking | The three groups turn to glowing orbs and fly along arcs into the matching rings. |
+| 4 | 9.5-12.5 | Rings fill up. | Push-in on the rings | Each ring fills with a pulse as its orb lands. The plate sinks away. |
+| 5 | 12.5-15 | Your day, logged. | Pull back, phone enters | The phone flies in beside the tile showing the Today screen. Camera pulls back. |
+
+## Shared rules
+
+- No arithmetic, operators or per-kg language. At most one plain number is a focus at a time: the label row or the app screen.
+- Key content stays in the upper two thirds, out of the right 15% and bottom 20%.
+- Only procedural geometry and the repo's own screenshots and label image. No audio apart from the silent track.
+- Contrast: near-black #0A0A0C on orange fields (`bun run contrast`).
+
+---
+
+# Round 1 (superseded)
+
 # MACROS 3D short-form video concepts
 
 All three are vertical 9:16, 30 fps, 1080 × 1920 drafts. The stories are designed for 15–17.5 seconds before a 2.5-second MACROS end card, for total runtimes of 17.5–20 seconds. Use large 2D type in the upper portion of the frame; keep the lower CTA and right-side action column clear. There is no on-screen arithmetic. If a label or app screen shows a number, show only one at a time and only as a direct read from that source. The app does the math.

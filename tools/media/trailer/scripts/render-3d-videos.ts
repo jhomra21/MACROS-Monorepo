@@ -1,17 +1,13 @@
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { fromRoot, run } from "./paths.ts";
 import { THREE_MARKETING_VIDEOS } from "../src/three-marketing-video.tsx";
 
-const publicDir = fromRoot("tools/media/trailer/public/sources");
 const outputDir = fromRoot("build/marketing/3d-videos");
 const reviewDir = `${outputDir}/review`;
-const recording = fromRoot("web/public/media/macros-demo.d72c87d2.mp4");
 const silentDir = `${outputDir}/.silent`;
 const remotion = (args: string[]) => run(["bunx", "remotion", ...args]);
 
-mkdirSync(publicDir, { recursive: true });
 mkdirSync(reviewDir, { recursive: true });
-copyFileSync(recording, `${publicDir}/macros-demo.mp4`);
 
 for (const [index, video] of THREE_MARKETING_VIDEOS.entries()) {
   const slug = video.id;
@@ -34,7 +30,7 @@ for (const [index, video] of THREE_MARKETING_VIDEOS.entries()) {
   ]);
   run([
     "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", output,
-    "-vf", "fps=2,scale=144:256,tile=6x7:padding=8:margin=8",
+    "-vf", "fps=2,scale=144:256,tile=10x4:padding=8:margin=8",
     "-frames:v", "1", frames,
   ]);
   console.log(`${name}: ${video.durationSeconds}s, ${output}, ${frames}`);
