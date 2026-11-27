@@ -12,7 +12,7 @@ import { FPS_3D, pop, ramp } from "./three-motion";
 
 export type ThreeMarketingVideoProps = { video: string };
 
-type Beat = { from: number; to: number; text: string; size: number };
+type Beat = { from: number; to: number; text: string; size: number; /** Fully drawn from the first frame, with no word-by-word reveal. */ instant?: boolean };
 
 type Concept = {
   id: string;
@@ -35,7 +35,8 @@ const CROSSFADE_SECONDS = 0.4;
 export const THREE_MARKETING_VIDEOS: Concept[] = [
   { id: "same-200-calories", composition: "Marketing3D1", durationSeconds: 14.5, endFrom: 12.0, cta: "Know what you eat.", scene: SameCaloriesScene, overlay: SameCaloriesOverlay,
     beats: [
-      { from: 0.0, to: 2.3, text: "200 calories. Not the same.", size: 104 },
+      { from: 0.0, to: 2.9, text: "Which one is 200 calories?", size: 104, instant: true },
+      { from: 3.0, to: 4.4, text: "All of them.", size: 130 },
       { from: 10.1, to: 11.9, text: "Same calories. Very different amounts.", size: 84 },
     ] },
   { id: "starbucks-breakfast-protein", composition: "Marketing3D2", durationSeconds: 14.5, endFrom: 12.0, cta: "Track your order in MACROS.", scene: StarbucksScene, overlay: StarbucksOverlay,
@@ -78,7 +79,7 @@ const Headline: React.FC<{ beat: Beat; t: number }> = ({ beat, t }) => {
   return <div style={{ position: "absolute", left: HEADLINE.left, top: HEADLINE.top, width: HEADLINE.width, textAlign: "center", textWrap: "balance", fontFamily,
     fontSize: beat.size, lineHeight: 1.04, fontWeight: 700, letterSpacing: "-0.04em", color: "#FFFFFF", opacity: 1 - exit, transform: `translateY(${-exit * 22}px)` }}>
     {beat.text.split(" ").map((word, index) => {
-      const p = Math.min(1, pop(t, beat.from + index * 0.06, { damping: 16, stiffness: 190 }));
+      const p = beat.instant ? 1 : Math.min(1, pop(t, beat.from + index * 0.06, { damping: 16, stiffness: 190 }));
       return <span key={index} style={{ display: "inline-block", marginRight: "0.26em", opacity: p, transform: `translateY(${(1 - p) * 40}px)`, filter: `blur(${(1 - p) * 8}px)` }}>{word}</span>;
     })}
   </div>;

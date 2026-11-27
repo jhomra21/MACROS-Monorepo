@@ -9,9 +9,15 @@ const remotion = (args: string[]) => run(["bunx", "remotion", ...args]);
 
 mkdirSync(reviewDir, { recursive: true });
 
+/** Optional comma-separated concept ids: `bun run render:3d-videos same-200-calories`. */
+const selected = process.argv[2]?.split(",");
+/** `-v2` is appended to the file name when set by the second argument, so a rework never overwrites the queued video. */
+const suffix = process.argv[3] ?? "";
+
 for (const [index, video] of THREE_MARKETING_VIDEOS.entries()) {
+  if (selected && !selected.includes(video.id)) continue;
   const slug = video.id;
-  const name = `video-3d-${index + 1}-${slug}`;
+  const name = `video-3d-${index + 1}-${slug}${suffix}`;
   const rawVideo = `${silentDir}/${name}-raw.mp4`;
   const output = `${outputDir}/${name}.mp4`;
   const frames = `${reviewDir}/${name}-contact-sheet.png`;

@@ -47,8 +47,9 @@ const SLOTS_1: Record<string, Slot1> = {
   rice: { x: 330, y: 1175, scale: 1.1, card: { x: 330, top: 1245, width: 380 } },
   peanutButter: { x: 740, y: 1175, scale: 0.75, card: { x: 740, top: 1245, width: 380 } },
 };
-const APPEAR_1 = [0.15, 0.4, 0.65] as const;
-const LIT_1 = [2.7, 5.0, 7.3] as const;
+/** Negative start: the foods are already settled on frame 0, so the quiz question and all three foods are on screen from the first frame. */
+const APPEAR_1 = [-3, -3, -3] as const;
+const LIT_1 = [4.6, 6.4, 8.2] as const;
 const LIT_SECONDS = 2.2;
 
 export const SameCaloriesScene: React.FC<SceneProps> = ({ t }) => <>
@@ -63,7 +64,7 @@ export const SameCaloriesScene: React.FC<SceneProps> = ({ t }) => <>
 </>;
 
 export const SameCaloriesOverlay: React.FC<SceneProps> = ({ t }) => <>
-  <Pill top={235} opacity={vis(t, 2.3, 10.0)} size={56}>{SAME_KCAL} kcal each</Pill>
+  <Pill top={235} opacity={vis(t, 4.4, 10.0)} size={56}>{SAME_KCAL} kcal each</Pill>
   {SAME_CALORIE_FOODS.map((food, i) => {
     const { grams, protein } = sameCaloriePortion(food);
     const { card } = SLOTS_1[food.kind];
