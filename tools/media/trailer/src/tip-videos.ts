@@ -57,7 +57,7 @@ const SERVING_COLUMN: Rect = { x: 420, y: 222, w: 246, h: 132 };
 const BAG_COLUMN: Rect = { x: 675, y: 222, w: 240, h: 132 };
 const SERVINGS_LINE: Rect = { x: 20, y: 108, w: 490, h: 50 };
 
-const BAR = { kind: "label", image: "07-kirkland-protein-bar-label.jpg", aspect: 1, viewWidth: 1024, crop: { x: 112, y: 40, w: 366, h: 640 }, width: 480 } as const;
+const BAR = { kind: "label", image: "07-kirkland-protein-bar-label.jpg", aspect: 1, viewWidth: 1200, crop: { x: 125, y: 45, w: 440, h: 740 }, width: 540 } as const;
 
 export const TIP_VIDEOS: TipVideo[] = [
   {
@@ -75,7 +75,7 @@ export const TIP_VIDEOS: TipVideo[] = [
     title: "This label's math is off. On purpose.",
     beats: [
       { id: "hook", duration: 3.0, headline: "This label's math is off. On purpose.", top: 600,
-        visual: { ...BAR, highlights: [{ x: 372, y: 240, w: 90, h: 58 }] } },
+        visual: { ...BAR, highlights: [{ x: 140, y: 270, w: 400, h: 85 }] } },
       { id: "add", duration: 3.0, headline: "Add it up: 4 × protein + 4 × carbs + 9 × fat.", top: 700,
         visual: { kind: "math", rows: [
           { label: "Protein 21 g × 4", value: "84" },
@@ -83,7 +83,7 @@ export const TIP_VIDEOS: TipVideo[] = [
           { label: "Fat 6 g × 9", value: "54" },
           { label: "Total", value: "226", strong: true },
         ], verdict: { text: "Label says 190", at: 1.2 } } },
-      { id: "fiber", duration: 3.4, headline: "Fiber counts about half. Erythritol counts zero.", top: 700,
+      { id: "fiber", duration: 3.4, headline: "Fiber counts half. Erythritol counts zero.", top: 700,
         visual: { kind: "math", rows: [
           { label: "Protein 21 g × 4", value: "84" },
           { label: "Digestible carbs 10 g × 4", value: "40" },

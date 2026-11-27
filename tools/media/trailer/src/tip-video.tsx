@@ -82,9 +82,9 @@ const Stat: React.FC<{ visual: Extract<TipBeat["visual"], { kind: "stat" }>; top
 const TRACK = { left: 130, width: 820, min: 0.4, max: 1.2 };
 const at = (value: number) => TRACK.left + ((value - TRACK.min) / (TRACK.max - TRACK.min)) * TRACK.width;
 
-const Scale: React.FC<{ focus: "hook" | "plateau" | "upper"; top: number }> = ({ focus, top }) => {
+const Scale: React.FC<{ focus: "hook" | "plateau" | "upper"; top: number; first: boolean }> = ({ focus, top, first }) => {
   const frame = useCurrentFrame();
-  const p = grow(frame, 0.1, 0.35);
+  const p = first ? 1 : grow(frame, 0, 0.25);
   const upperOn = focus === "upper" || focus === "hook";
   const plateauOn = focus === "plateau" || focus === "hook";
   const marker = (value: number, label: string, on: boolean) => <div style={{ position: "absolute", left: at(value) - 150, top: 0, width: 300, textAlign: "center", opacity: on ? 1 : 0.35 }}>
@@ -99,9 +99,10 @@ const Scale: React.FC<{ focus: "hook" | "plateau" | "upper"; top: number }> = ({
       <div style={{ position: "absolute", left: at(0.7) - TRACK.left, top: 0, bottom: 0, width: (at(1.0) - at(0.7)) * p, background: "repeating-linear-gradient(135deg, rgba(10,10,12,0.55) 0 14px, rgba(10,10,12,0.25) 14px 28px)", opacity: upperOn ? 1 : 0.4 }} />
     </div>
     {[0.7, 1.0].map((v) => <div key={v} style={{ position: "absolute", left: at(v) - 4, top: 226, width: 8, height: 112, borderRadius: 4, background: INK }} />)}
-    <div style={{ position: "absolute", left: TRACK.left, top: 356, width: TRACK.width, fontSize: 38, fontWeight: 600, display: "flex", justifyContent: "space-between" }}>
-      <span>0.4</span><span>grams of protein per lb of body weight per day</span><span>1.2</span>
+    <div style={{ position: "absolute", left: TRACK.left, top: 340, width: TRACK.width, fontSize: 38, fontWeight: 600, display: "flex", justifyContent: "space-between" }}>
+      <span>0.4</span><span>1.2</span>
     </div>
+    <div style={{ position: "absolute", left: 0, top: 400, width: 1080, textAlign: "center", fontSize: 42, fontWeight: 600 }}>grams of protein per lb per day</div>
   </div>;
 };
 
@@ -113,7 +114,7 @@ const Visual: React.FC<{ beat: TipBeat; first: boolean }> = ({ beat, first }) =>
     {visual.kind === "label" && <Label visual={visual} top={top} first={first} />}
     {visual.kind === "math" && <Math_ visual={visual} top={top} />}
     {visual.kind === "stat" && <Stat visual={visual} top={top} />}
-    {visual.kind === "scale" && <Scale focus={visual.focus} top={top} />}
+    {visual.kind === "scale" && <Scale focus={visual.focus} top={top} first={first} />}
     {caption}
   </>;
 };
