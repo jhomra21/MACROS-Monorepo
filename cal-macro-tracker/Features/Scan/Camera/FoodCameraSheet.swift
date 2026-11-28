@@ -818,14 +818,14 @@ struct FoodCameraSheet: View {
     }
 
     private func mealPhotoFallbackCopy(_ message: MealPhotoMessage) -> String {
-        switch message.title {
-        case "No food found":
+        switch message.fallbackReason {
+        case .notFood:
             "No meal found. Enter food manually or try another photo."
-        case "Couldn't tell what's here":
+        case .unclear:
             "Couldn't identify the meal. Enter foods manually or try another photo."
-        case "This looks like packaged food":
+        case .packaged:
             "This looks packaged. Scan its barcode or nutrition label with the camera."
-        default:
+        case .other:
             "Meal photo scan didn't work. Enter foods manually or try another photo."
         }
     }

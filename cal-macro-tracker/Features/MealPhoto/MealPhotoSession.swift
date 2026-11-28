@@ -3,8 +3,22 @@ import SwiftUI
 import UIKit
 
 struct MealPhotoMessage: Equatable {
+    enum FallbackReason: Equatable {
+        case notFood
+        case unclear
+        case packaged
+        case other
+    }
+
     let title: String
     let detail: String
+    let fallbackReason: FallbackReason
+
+    init(title: String, detail: String, fallbackReason: FallbackReason = .other) {
+        self.title = title
+        self.detail = detail
+        self.fallbackReason = fallbackReason
+    }
 
     static func scanFailed(_ error: MealPhotoError) -> Self {
         Self(title: "Scan didn't work", detail: error.errorDescription ?? "")
@@ -19,15 +33,22 @@ struct MealPhotoMessage: Equatable {
         case .ok:
             nil
         case .notFood:
-            Self(title: "No food found", detail: "Try a photo with the meal in view, or search for the foods instead.")
+            Self(
+                title: "No food found",
+                detail: "Try a photo with the meal in view, or search for the foods instead.",
+                fallbackReason: .notFood
+            )
         case .unclear:
             Self(
-                title: "Couldn't tell what's here", detail: "Try a closer, brighter photo, or search for the foods instead.",
+                title: "Couldn't tell what's here",
+                detail: "Try a closer, brighter photo, or search for the foods instead.",
+                fallbackReason: .unclear
             )
         case .packaged:
             Self(
                 title: "This looks like packaged food",
-                detail: "Scan its barcode or nutrition label with Camera for exact values."
+                detail: "Scan its barcode or nutrition label with Camera for exact values.",
+                fallbackReason: .packaged
             )
         }
     }
