@@ -21,11 +21,11 @@ xcrun simctl runtime list
 xcrun simctl list devices
 ```
 
-Observed 2026-11-05, read-only: active `/Applications/Xcode-26.4.1.app/Contents/Developer` reports Xcode 27.0 (27A266a). `/Applications/Xcode.app` reports Xcode 26.4 (17E192). Select per command with DEVELOPER_DIR rather than changing the system default.
+Since 2026-11-28 the Mac has one Xcode: `/Applications/Xcode.app` is Xcode 27.0 (27A266a), and `xcode-select -p` points to it. Xcode 26.4 was removed (moved to the Trash), and the old `/Applications/Xcode-26.4.1.app` path no longer exists; older docs and evidence that name it mean this same Xcode 27.0.
 
 The only simulator runtime is iOS 27.0 (24A434), image `9BCFD3EA-65E8-4996-BD4E-218799C1F30F`, 7.5 GiB. The owner-approved deletion of iOS 26.5 (23F77) completed on 2026-11-05; it had no devices and neither Xcode could use it.
 
-Xcode 26.4 lists no iOS simulator destinations: it asks for the iOS 26.4 runtime, which was deleted on 2026-10-30. Run simulator builds and tests with Xcode 27.0 (`DEVELOPER_DIR=/Applications/Xcode-26.4.1.app/Contents/Developer`), which sees the iPad runner and all five iPhones.
+Run simulator builds and tests with Xcode 27.0 (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, also the system default), which sees the iPad runner and all five iPhones.
 
 All observed devices below were Shutdown on iOS 27.0. Rediscover before use.
 
