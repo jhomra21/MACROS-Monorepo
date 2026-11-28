@@ -42,6 +42,8 @@ struct FoodCameraResultPanel: View {
     let onSearch: () -> Void
     var showSettings: Bool = false
     var onSettings: () -> Void = {}
+    var showsMealPhotoPaywallOffer = false
+    var onMealPhotoPaywall: () -> Void = {}
     var showsActions = true
     var showsServings = true
     var showsActionButtons = true
@@ -345,6 +347,9 @@ struct FoodCameraResultPanel: View {
             if showSettings {
                 wideButton("Open Settings", action: onSettings)
             }
+            if showsMealPhotoPaywallOffer {
+                wideButton("Meal Photo with Pro", prominent: false, action: onMealPhotoPaywall)
+            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     wideButton("Search", prominent: false, action: onSearch)
@@ -355,7 +360,7 @@ struct FoodCameraResultPanel: View {
                     wideButton("Enter manually", prominent: false, action: onManual)
                 }
             }
-            Text("Or photograph the nutrition label instead.").font(.footnote).foregroundStyle(.secondary)
+            Text("Or scan a barcode or nutrition label with the camera.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 }

@@ -9,6 +9,8 @@ struct FoodCameraFlow: Sendable {
         case library
         case showingBarcode
         case showingLabel
+        case estimatingMeal
+        case showingMealPhoto
         case recovering
         case dismissed
     }
@@ -29,6 +31,9 @@ struct FoodCameraFlow: Sendable {
         case captureFailed
         case ocrFinished
         case ocrFailed
+        case ocrUnusable
+        case mealEstimateUnavailable(String)
+        case mealEstimateFinished
         case photoCaptured
         case imageBarcodeMissing
         case logTapped
@@ -53,6 +58,7 @@ struct FoodCameraFlow: Sendable {
         case scanImage
         case capturePhoto
         case readLabel
+        case estimateMeal
         case log(servings: Double)
         case content(FoodCameraResultPanel.Content)
         case recoveryDestination(BarcodeScanLogFoodDestination?)
@@ -65,6 +71,7 @@ struct FoodCameraFlow: Sendable {
     private var torchIsOn = false
     private var libraryPausedScanning = false
     private var phaseBeforeLibrary: Phase = .scanning
+    private var didNavigateAway = false
 
     mutating func reduce(_ event: Event) -> [Effect] {
         guard phase != .dismissed else { return [] }
@@ -156,9 +163,22 @@ struct FoodCameraFlow: Sendable {
         case .ocrFinished:
             return []
         case .ocrFailed where phase == .readingLabel || phase == .capturing:
-            phase = .recovering
-            return [.recoveryDestination(nil)]
+            return requestMealEstimate()
         case .ocrFailed:
+            return []
+        case .ocrUnusable where phase == .readingLabel:
+            return requestMealEstimate()
+        case .ocrUnusable:
+            return []
+        case .mealEstimateUnavailable(let message) where phase == .estimatingMeal && !didNavigateAway:
+            phase = .recovering
+            return [.recoveryDestination(nil), .content(.error(message))]
+        case .mealEstimateUnavailable:
+            return []
+        case .mealEstimateFinished where phase == .estimatingMeal && !didNavigateAway:
+            phase = .showingMealPhoto
+            return []
+        case .mealEstimateFinished:
             return []
         case .scannerFailed where phase != .dismissed:
             phase = .recovering
@@ -198,9 +218,16 @@ struct FoodCameraFlow: Sendable {
             return [.stopScanning, .torchOff]
         case .sceneActive:
             isInactive = false
+            if didNavigateAway && phase == .estimatingMeal {
+                didNavigateAway = false
+                phase = .recovering
+                return [.content(.error("Meal scan stopped. Enter foods manually or try another photo."))]
+            }
+            didNavigateAway = false
             return phase == .scanning ? [.startScanning] : []
         case .navigationAway:
             isInactive = true
+            didNavigateAway = true
             return [.stopScanning, .cancelWork, .torchOff]
         case .dismissed:
             phase = .dismissed
@@ -211,6 +238,11 @@ struct FoodCameraFlow: Sendable {
 
     private var isIdleCapturePhase: Bool {
         phase == .scanning || phase == .recovering || phase == .showingBarcode || phase == .showingLabel
+    }
+
+    private mutating func requestMealEstimate() -> [Effect] {
+        phase = .estimatingMeal
+        return [.recoveryDestination(nil), .estimateMeal]
     }
 
 }

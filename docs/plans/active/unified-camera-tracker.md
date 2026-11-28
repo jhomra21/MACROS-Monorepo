@@ -37,6 +37,31 @@
 | Save failure in camera review | Keep the current unlogged result, including edited label name and servings, and show an alert so Log can be retried. |
 | Long camera review result | Keep the result panel scrollable at regular and accessibility sizes, bounded to 440 points. |
 
+## Camera meal-photo integration failure modes
+
+| Failure mode | Required behavior and coverage |
+| --- | --- |
+| Photo contains both recognizable food and a barcode or nutrition label | Preserve current image barcode lookup, then nutrition-label OCR ordering; only estimate after both paths conclude no usable result. Cover ordered reducer transitions and a UI fixture containing label content. |
+| Image barcode scan has no result | Continue to nutrition-label OCR before requesting an estimate. Cover the explicit missing-barcode transition. |
+| Nutrition-label OCR returns partial or unusable values | Keep partial reads with any required macro in the existing editable label review. If all four required macros are missing, request a meal estimate; never replace a usable label result. Cover parser, reducer, and camera fixture paths. |
+| OCR fails | Route the same image to the estimate path when eligible; preserve the no-label editable fallback when estimation is unavailable or fails. Cover success/failure reducer events and UI fallback. |
+| Estimate request is in flight when the camera is dismissed, backgrounded, or navigated away | Cancel/ignore stale completion, do not show review over a different screen, and do not consume a second trial on a stale retry. Cover inactive and terminal reducer transitions. |
+| Shutter is tapped twice or barcode callbacks arrive during image processing | Accept one capture and ignore duplicate work while capturing, OCR, or estimating. Cover duplicate-event reducer tests. |
+| Library picker is cancelled | Keep camera usable and do not estimate or consume a trial. Cover picker-cancel reducer test and UI interaction. |
+| Free-trial allowance reaches zero before estimation | Do not call the estimator or consume a trial; show the existing editable no-label path and a clear meal-photo-context paywall offer. Cover exhausted-trial UI fixture. |
+| Network is offline, slow, or returns an error | Show the existing no-label editable draft with brief feedback; no automatic logging. Cover estimator error reducer/UI fixture; avoid timing-sensitive sleeps. |
+| Estimate says `not_food` or unclear | Use the no-label editable manual draft and short message, not meal-photo review. Cover UI fixtures and reducer result routing. |
+| Estimate identifies packaged food | Use editable fallback and suggest scanning its barcode or nutrition label. Cover packaged fixture. |
+| User retakes after an estimate or returns from review | Clear prior estimate and image-specific state; the next image follows barcode/OCR/estimate order once. Cover retake and replacement-image reducer tests. |
+| Accessibility text is enlarged | Keep camera hint, loading, fallback, review, and paywall actions reachable without overlap or clipping. Cover simulator UI inspection at default and accessibility sizes where feasible. |
+
+### Implementation and coverage
+
+- The no-label seam is `NutritionLabelParser.parse(...).missingRequiredNutrients`: the parser always returns a draft, including for empty OCR. If all four required macros are missing, OCR found no usable nutrition data and the same image enters meal estimation. Partial label data still opens the existing editable label review.
+- The reducer's `estimatingMeal` phase and estimate-ready/unavailable events guard repeat, stale, cancellation, and fallback transitions. `FoodCameraFlowTests` cover OCR miss/failure, partial-label retention, success/failure, duplicate image events, background completion, navigation cancellation, and late results after dismissal.
+- `MealPhotoUITests` covers typical-plate review/edit/oil/log, volume-only quantity confirmation, not-food and unclear manual fallback, packaged-food camera guidance, estimate error, free-trial eligibility, and exhausted-trial paywall. The UI fixture photo is imported through Camera's existing Choose a Photo action.
+- `CameraDetailsPerformanceUITests` imports a nutrition-label photo through the same library action to preserve the OCR/edit regression path.
+
 ## Progress
 
 - [x] Verify the glass-preserving dashboard Camera pill-origin zoom; exact native onset evidence is in `build/camera-zoom-glass-fix-2026-10-28/QA.md`. Follow-up confirms downward swipe returns to Today, Add Food Barcode/Label X dismissal returns to Add Food, and a recognized scanner deep link opens from History and returns to the same History date. Swipe landing on the exact pill, Add Food morph classification, Reduce Motion, and actual Home Screen Quick Action remain unverified.

@@ -16,7 +16,6 @@ struct MealPhotoScanScreen: View {
         }
     }
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var modelContext
     @Environment(AppEntitlements.self) private var entitlements
@@ -26,9 +25,10 @@ struct MealPhotoScanScreen: View {
     let capture: MealPhotoCapture
     let loggingDay: CalendarDay?
     let onFoodLogged: () -> Void
+    let onScanSucceeded: () -> Void
+    let onScanUnavailable: (MealPhotoMessage) -> Void
 
     @State private var session = MealPhotoSession()
-    @State private var attempt = 0
     @State private var pickerTarget: PickerTarget?
     @State private var isOilPromptPresented = false
     @State private var errorMessage: String?
@@ -45,9 +45,13 @@ struct MealPhotoScanScreen: View {
         content
             .navigationTitle("Scan a Meal")
             .inlineNavigationTitle()
-            .task(id: attempt) {
+            .task {
                 await session.scan(capture.image, matcher: matcher) {
                     trialScansUsed = MealPhotoTrial.used(afterSuccessfulScan: trialScansUsed, hasPro: entitlements.hasPro)
+                    onScanSucceeded()
+                }
+                if case let .message(message) = session.phase {
+                    onScanUnavailable(message)
                 }
             }
             .onDisappear { session.finish() }
@@ -62,35 +66,10 @@ struct MealPhotoScanScreen: View {
             ProgressView("Looking at your meal…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityIdentifier("meal-photo-analyzing")
-        case let .message(message):
-            messageView(message)
+        case .message:
+            EmptyView()
         case .review:
             review
-        }
-    }
-
-    private func messageView(_ message: MealPhotoMessage) -> some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.largeTitle)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Text(message.title)
-                    .font(.title3.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                Text(message.detail)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                if message.canRetry {
-                    Button("Try Again") { attempt += 1 }
-                        .buttonStyle(.glassProminent)
-                }
-                Button("Search Instead") { dismiss() }
-                    .buttonStyle(.glass)
-            }
-            .padding(24)
-            .frame(maxWidth: .infinity)
         }
     }
 
