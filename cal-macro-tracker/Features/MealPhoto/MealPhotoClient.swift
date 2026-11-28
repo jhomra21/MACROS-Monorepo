@@ -31,7 +31,12 @@ struct MealPhotoClient {
 
     func estimate(jpeg: Data) async throws -> MealPhotoEstimate {
         #if DEBUG
-        if let fixture = MealPhotoMockFixtures.requestedName { return try MealPhotoMockFixtures.response(named: fixture) }
+        if let fixture = MealPhotoMockFixtures.requestedName {
+            let delay = UserDefaults.standard.integer(forKey: "MealPhotoMockDelayMilliseconds")
+            // A bounded fixture-only delay lets UI tests capture the estimating state deterministically.
+            if delay > 0 { try await Task.sleep(for: .milliseconds(delay)) }
+            return try MealPhotoMockFixtures.response(named: fixture)
+        }
         #endif
         var request = try jsonClient.makeProxyRequest(
             pathComponents: ["v1", "meal-photo", "estimate"],

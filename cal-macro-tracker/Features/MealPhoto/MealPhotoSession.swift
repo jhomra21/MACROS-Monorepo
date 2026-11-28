@@ -5,14 +5,13 @@ import UIKit
 struct MealPhotoMessage: Equatable {
     let title: String
     let detail: String
-    let canRetry: Bool
 
     static func scanFailed(_ error: MealPhotoError) -> Self {
-        Self(title: "Scan didn't work", detail: error.errorDescription ?? "", canRetry: error.canRetry)
+        Self(title: "Scan didn't work", detail: error.errorDescription ?? "")
     }
 
     static func unreadablePhoto() -> Self {
-        Self(title: "Couldn't read this photo", detail: "Try another photo, or search for the foods instead.", canRetry: false)
+        Self(title: "Couldn't read this photo", detail: "Try another photo, or search for the foods instead.")
     }
 
     static func forStatus(_ status: MealPhotoEstimate.Status) -> Self? {
@@ -20,15 +19,16 @@ struct MealPhotoMessage: Equatable {
         case .ok:
             nil
         case .notFood:
-            Self(title: "No food found", detail: "Try a photo with the meal in view, or search for the foods instead.", canRetry: false)
+            Self(title: "No food found", detail: "Try a photo with the meal in view, or search for the foods instead.")
         case .unclear:
             Self(
                 title: "Couldn't tell what's here", detail: "Try a closer, brighter photo, or search for the foods instead.",
-                canRetry: false)
+            )
         case .packaged:
             Self(
                 title: "This looks like packaged food",
-                detail: "Scan its barcode or nutrition label with Camera for exact values.", canRetry: false)
+                detail: "Scan its barcode or nutrition label with Camera for exact values."
+            )
         }
     }
 }
@@ -73,6 +73,7 @@ final class MealPhotoSession {
             phase = .message(.unreadablePhoto())
             return
         }
+        guard !Task.isCancelled else { return }
         do {
             let estimate = try await client.estimate(jpeg: jpeg)
             guard !Task.isCancelled else { return }

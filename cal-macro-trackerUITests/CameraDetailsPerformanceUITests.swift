@@ -84,6 +84,12 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
         let camera = app.buttons["Camera"]
         XCTAssertTrue(camera.waitForExistence(timeout: 30), "Home did not load")
         camera.tap()
+        let more = app.buttons["More camera options"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.tap()
+        let photo = app.buttons["Choose a Photo"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 10))
+        photo.tap()
         return app
     }
 

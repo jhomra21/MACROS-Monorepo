@@ -2,7 +2,7 @@
 import Foundation
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
-/// `-MealPhotoMockResponse <typical-plate|not-food|volume-only-drink|error>`.
+/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|volume-only-drink|error>`.
 enum MealPhotoMockFixtures {
     static var requestedName: String? {
         UserDefaults.standard.string(forKey: "MealPhotoMockResponse")
@@ -22,6 +22,12 @@ enum MealPhotoMockFixtures {
         """,
         "not-food": """
         {"requestId":"mock-not-food","model":"gemini-3.5-flash-lite","status":"not_food","foods":[]}
+        """,
+        "unclear": """
+        {"requestId":"mock-unclear","model":"gemini-3.5-flash-lite","status":"unclear","foods":[]}
+        """,
+        "packaged": """
+        {"requestId":"mock-packaged","model":"gemini-3.5-flash-lite","status":"packaged","foods":[]}
         """,
         "volume-only-drink": """
         {"requestId":"mock-drink","model":"gemini-3.5-flash-lite","status":"ok","foods":[
