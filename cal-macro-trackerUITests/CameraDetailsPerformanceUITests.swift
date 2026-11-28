@@ -69,11 +69,15 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
     }
 
     /// On phone the inline editor is a fixed-height list: nutrient rows below the fold are not
-    /// in the accessibility tree until scrolled into view. Scroll before the measured block.
+    /// in the accessibility tree until scrolled into view. Wait for each scroll to settle.
     private func revealProtein(_ protein: XCUIElement, in editor: XCUIElement) {
-        for _ in 0..<10 where !protein.exists {
+        for _ in 0..<10 {
+            if protein.waitForExistence(timeout: 1) {
+                return
+            }
             editor.swipeUp(velocity: .slow)
         }
+        XCTAssertTrue(protein.waitForExistence(timeout: 10), "Protein field did not appear after scrolling")
     }
 
     private func launchCameraWithLabelPhoto() -> XCUIApplication {
