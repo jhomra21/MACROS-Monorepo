@@ -44,30 +44,49 @@ const Product: React.FC<{ product: Extract<FoodSlideData, { kind: "product" }>["
   </>
 );
 
-const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ slide }) => {
-  const column = (item: typeof slide.usual, x: number, label: string) => <>
-    <div style={{ position: "absolute", left: x, top: 390, width: 350, textAlign: "center", fontSize: 38, fontWeight: 700 }}>{label}</div>
-    <div style={{ ...cardStyle, left: x + 20, top: 445, width: 310, height: 290, padding: 16, boxSizing: "border-box" }}>
+const LOGOS = {
+  "Chick-fil-A": "chick-fil-a.svg",
+  "Starbucks": "starbucks.svg",
+  "Chipotle": "chipotle.svg",
+  "McDonald's": "mcdonalds.svg",
+} as const satisfies Record<string, string>;
+
+const LOGO_BY_CHAIN = new Map<string, string>(Object.entries(LOGOS));
+
+// Every swap frame shares these boxes so crossfades only change content. The stack is centred in SAFE (y 330-1480).
+const SWAP = { headerTop: 445, cardTop: 565, card: 360, nameTop: 950, nameHeight: 110, calTop: 1070, resultTop: 1215, resultHeight: 150 };
+
+const centered: React.CSSProperties = { position: "absolute", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" };
+
+const signed = (value: number, unit: string) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value)} ${unit}`;
+
+const SwapColumn: React.FC<{ item: Extract<FoodSlideData, { kind: "swap" }>["usual"]; x: number; muted: boolean }> = ({ item, x, muted }) => (
+  <div>
+    <div style={{ ...cardStyle, opacity: muted ? 0.6 : 1, left: x, top: SWAP.cardTop, width: SWAP.card, height: SWAP.card, padding: 24, boxSizing: "border-box" }}>
       <Img src={staticFile(`food/${item.image}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
     </div>
-    <div style={{ position: "absolute", left: x, top: 755, width: 350, height: 120, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 44, fontWeight: 700, lineHeight: 1.02, textWrap: "balance" }}>{item.name}</div>
-    <div style={{ position: "absolute", left: x, top: 880, width: 350, height: 60, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: 44, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>{item.calories} cal</div>
-    <div style={{ position: "absolute", left: x, top: 940, width: 350, height: 60, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", whiteSpace: "nowrap", fontSize: 44, fontWeight: 650, fontVariantNumeric: "tabular-nums" }}>{item.protein} g protein</div>
-  </>;
+    <div style={{ ...centered, left: x - 10, top: SWAP.nameTop, width: SWAP.card + 20, height: SWAP.nameHeight, fontSize: 44, fontWeight: 700, lineHeight: 1.05, textWrap: "balance" }}>{item.name}</div>
+    <div style={{ ...centered, left: x, top: SWAP.calTop, width: SWAP.card, height: 80, whiteSpace: "nowrap", fontSize: 60, fontWeight: muted ? 500 : 700, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{item.calories} cal</div>
+  </div>
+);
 
-  const calories = slide.better.calories - slide.usual.calories;
-  const protein = slide.better.protein - slide.usual.protein;
-  const difference = (value: number, unit: string) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} ${unit}`;
+const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ slide }) => {
+  const leftX = SAFE.left;
+  const rightX = SAFE.right - SWAP.card;
+  const arrowSize = 76;
+  const result = `${signed(slide.better.calories - slide.usual.calories, "cal")}, ${signed(slide.better.protein - slide.usual.protein, "g protein")}`;
 
   return <>
-    <div style={{ position: "absolute", left: SAFE.left, top: 338, width: SAFE.right - SAFE.left, height: 44, textAlign: "center", fontSize: 38, fontWeight: 600 }}>{slide.chain} · per order</div>
-    {column(slide.usual, 125, "USUAL")}
-    {column(slide.better, 585, "SWAP")}
-    <div style={{ position: "absolute", left: 510, top: 770, width: 60, textAlign: "center", fontSize: 58, fontWeight: 700, color: STYLE.text }}>→</div>
-    <div style={{ position: "absolute", left: SAFE.left, top: 1040, width: SAFE.right - SAFE.left, height: 120, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 50, fontWeight: 700, lineHeight: 1.05, fontVariantNumeric: "tabular-nums" }}>
-      {difference(calories, "cal")} · {difference(protein, "g protein")}
+    <div style={{ ...centered, left: SAFE.left, top: SWAP.headerTop, width: SAFE.right - SAFE.left, height: 100, gap: 24 }}>
+      <div style={{ width: 100, height: 100, borderRadius: 28, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Img src={staticFile(`food/logos/${LOGO_BY_CHAIN.get(slide.chain)}`)} style={{ width: 68, height: 68, objectFit: "contain" }} />
+      </div>
+      <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>{slide.chain}</div>
     </div>
-    <div style={{ position: "absolute", left: SAFE.left, top: 1180, width: SAFE.right - SAFE.left, height: 100, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 40, fontWeight: 500 }}>Per listed order · values may vary</div>
+    <SwapColumn item={slide.usual} x={leftX} muted />
+    <SwapColumn item={slide.better} x={rightX} muted={false} />
+    <div style={{ ...centered, left: 540 - arrowSize / 2, top: SWAP.cardTop + SWAP.card / 2 - arrowSize / 2, width: arrowSize, height: arrowSize, borderRadius: arrowSize / 2, background: STYLE.text, color: "#fff", fontSize: 46, fontWeight: 700, paddingBottom: 6, boxSizing: "border-box" }}>{"\u2192"}</div>
+    <div style={{ ...centered, left: SAFE.left, top: SWAP.resultTop, width: SAFE.right - SAFE.left, height: SWAP.resultHeight, borderRadius: 56, background: STYLE.text, color: "#fff", whiteSpace: "nowrap", fontSize: 68, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{result}</div>
   </>;
 };
 

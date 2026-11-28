@@ -154,8 +154,8 @@ export const FOOD_SETS: FoodSet[] = [
   ["#Chipotle", "#ChipotleOrder", "#HighProtein", "#FastFood", "#MACROSapp"], 34),
   makeSwapSet(7, "fast-food-swaps", "Fast-food swaps", "Five fast-food swaps, four chains", [
     [swap("Chick-fil-A", "Chicken Sandwich", "sw-cfa-original-sandwich.png", 420, 29), swap("Chick-fil-A", "12-ct Grilled Nuggets", "sw-cfa-grilled-nuggets.png", 200, 38)],
-    [swap("Starbucks", "Bacon, Sausage & Egg Wrap", "sw-starbucks-bacon-sausage-wrap.jpg", 640, 27), swap("Starbucks", "Egg Bites + Vanilla Protein Latte", "sw-starbucks-breakfast-combo.jpg", 480, 39)],
-    [swap("Chipotle", "Double High Protein Burrito", "cp-double-protein-burrito-crop.png", 840, 79), swap("Chipotle", "Double High Protein Bowl", "cp-double-protein-bowl-crop.png", 760, 81)],
+    [swap("Starbucks", "Bacon Sausage Egg Wrap", "sw-starbucks-bacon-sausage-wrap.jpg", 640, 27), swap("Starbucks", "Egg Bites + Protein Latte", "sw-starbucks-breakfast-combo.jpg", 480, 39)],
+    [swap("Chipotle", "Double Protein Burrito", "cp-double-protein-burrito-crop.png", 840, 79), swap("Chipotle", "Double Protein Bowl", "cp-double-protein-bowl-crop.png", 760, 81)],
     [swap("McDonald's", "McChicken", "tg-mcd-mcchicken.png", 390, 14), swap("McDonald's", "Cheeseburger", "tg-mcd-cheeseburger.png", 300, 15)],
     [swap("Chick-fil-A", "Spicy Chicken Sandwich", "sw-cfa-spicy-sandwich.png", 450, 28), swap("Chick-fil-A", "Grilled Chicken Sandwich", "sw-cfa-grilled-sandwich.png", 390, 28)],
   ], "Compare the full order, then log what you chose.",

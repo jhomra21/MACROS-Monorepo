@@ -49,7 +49,9 @@ const textLength = (index: number) => {
 const durations = slideFiles.map((_, index) => {
   const slide = foodSet.slides[index];
 
-  return index === 0 ? 2 : slide?.kind === "swap" || textLength(index) > 36 ? 3.2 : 2.6;
+  if (slide?.kind === "swap") return 2.2;
+
+  return index === 0 ? 1.8 : textLength(index) > 36 ? 3.2 : 2.6;
 });
 const expectedDuration = durations.reduce((total, duration) => total + duration, 0) - fadeSeconds * (durations.length - 1);
 const args: string[] = [];
