@@ -11,7 +11,7 @@ export type FoodProduct = {
 export type FoodSwapItem = { chain: string; name: string; image: string; calories: number; protein: number };
 
 export type FoodSlideData =
-  | { kind: "cover"; headline: string; images: string[]; color: string }
+  | { kind: "cover"; headline: string; images: string[]; chains?: string[]; color: string }
   | { kind: "product"; product: FoodProduct; color: string }
   | { kind: "swap"; chain: string; usual: FoodSwapItem; better: FoodSwapItem; color: string }
   | { kind: "end"; intro: string; color: string };
@@ -39,7 +39,7 @@ const swapSlides = (items: [FoodSwapItem, FoodSwapItem][], colorAt: number): Foo
 
 function makeSwapSet(n: number, slug: string, title: string, headline: string, pairs: [FoodSwapItem, FoodSwapItem][], intro: string, caption: string, hashtags: string[]): FoodSet {
   const slides: FoodSlideData[] = [
-    { kind: "cover", headline, images: pairs.slice(0, 4).map(([usual]) => usual.image), color: ring[(n - 1) % ring.length] },
+    { kind: "cover", headline, images: pairs.slice(0, 4).map(([usual]) => usual.image), chains: pairs.slice(0, 4).map(([usual]) => usual.chain), color: ring[(n - 1) % ring.length] },
     ...swapSlides(pairs, n),
     { kind: "end", intro, color: ring[(n + pairs.length) % ring.length] },
   ];
@@ -152,12 +152,12 @@ export const FOOD_SETS: FoodSet[] = [
   ], "Log your meal offline. Your food stays on device.",
   "6 Chipotle High Protein Menu picks ranked by protein per 100 calories. Calories and protein are listed on Chipotle's official menu page. Save this for your next order.",
   ["#Chipotle", "#ChipotleOrder", "#HighProtein", "#FastFood", "#MACROSapp"], 34),
-  makeSwapSet(7, "fast-food-swaps", "Fast-food swaps", "Five fast-food swaps, four chains", [
-    [swap("Chick-fil-A", "Chicken Sandwich", "sw-cfa-original-sandwich.png", 420, 29), swap("Chick-fil-A", "12-ct Grilled Nuggets", "sw-cfa-grilled-nuggets.png", 200, 38)],
-    [swap("Starbucks", "Bacon Sausage Egg Wrap", "sw-starbucks-bacon-sausage-wrap.jpg", 640, 27), swap("Starbucks", "Egg Bites + Protein Latte", "sw-starbucks-breakfast-combo.jpg", 480, 39)],
-    [swap("Chipotle", "Double Protein Burrito", "cp-double-protein-burrito-crop.png", 840, 79), swap("Chipotle", "Double Protein Bowl", "cp-double-protein-bowl-crop.png", 760, 81)],
-    [swap("McDonald's", "McChicken", "tg-mcd-mcchicken.png", 390, 14), swap("McDonald's", "Cheeseburger", "tg-mcd-cheeseburger.png", 300, 15)],
-    [swap("Chick-fil-A", "Spicy Chicken Sandwich", "sw-cfa-spicy-sandwich.png", 450, 28), swap("Chick-fil-A", "Grilled Chicken Sandwich", "sw-cfa-grilled-sandwich.png", 390, 28)],
+  makeSwapSet(7, "fast-food-swaps", "Fast-food swaps", "Same chain, fewer calories", [
+    [swap("Chick-fil-A", "Chicken Sandwich", "cut-sw-cfa-original-sandwich.png", 420, 29), swap("Chick-fil-A", "12-ct Grilled Nuggets", "cut-sw-cfa-grilled-nuggets.png", 200, 38)],
+    [swap("Starbucks", "Bacon Sausage Egg Wrap", "cut-sw-starbucks-bacon-sausage-wrap.png", 640, 27), swap("Starbucks", "Egg Bites + Protein Latte", "cut-sw-starbucks-breakfast-combo.png", 480, 39)],
+    [swap("Chipotle", "Double Protein Burrito", "cut-cp-double-protein-burrito.png", 840, 79), swap("Chipotle", "Double Protein Bowl", "cut-cp-double-protein-bowl.png", 760, 81)],
+    [swap("McDonald's", "McChicken", "cut-tg-mcd-mcchicken.png", 390, 14), swap("McDonald's", "Cheeseburger", "cut-tg-mcd-cheeseburger.png", 300, 15)],
+    [swap("Chick-fil-A", "Spicy Chicken Sandwich", "cut-sw-cfa-spicy-sandwich.png", 450, 28), swap("Chick-fil-A", "Grilled Chicken Sandwich", "cut-sw-cfa-grilled-sandwich.png", 390, 28)],
   ], "Compare the full order, then log what you chose.",
   "Five chain-official swaps across four chains, each with fewer calories and at least as much protein. Starbucks compares one wrap with two egg bites plus one Grande Vanilla Protein Latte; all other comparisons are per entrée. Values use each chain's published nutrition info.",
   ["#FastFood", "#FastFoodSwaps", "#FoodSwaps", "#NutritionFacts", "#MACROSapp"]),
