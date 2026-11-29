@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { FOOD_SETS } from "../src/food-sets.ts";
+import { fileURLToPath } from "node:url";
+import { APP_SCAN_FRAME, FOOD_SETS } from "../src/food-sets.ts";
 import { fromRoot, run } from "./paths.ts";
 
 const PICKS_SRC = fromRoot("build/marketing/assets/picks");
@@ -24,6 +25,21 @@ const crops = [
   { source: "cp-high-protein-taco.png", output: "cp-high-protein-taco-crop.png", focalX: 0.25 },
 ];
 
+const cutouts = [
+  { source: "sw-cfa-original-sandwich.png", flags: [] },
+  { source: "sw-cfa-grilled-nuggets.png", flags: [] },
+  { source: "sw-cfa-spicy-sandwich.png", flags: [] },
+  { source: "sw-cfa-grilled-sandwich.png", flags: [] },
+  { source: "sw-starbucks-bacon-sausage-wrap.jpg", flags: ["--key-green"] },
+  { source: "sw-starbucks-breakfast-combo.jpg", flags: ["--key-green"] },
+  // The Chipotle photos carry a baked-in "NNg PROTEIN" caption in the upper right.
+  { source: "cp-double-protein-burrito.png", flags: ["--whiten", "0.75", "0", "1", "0.3"] },
+  { source: "cp-double-protein-bowl.png", flags: ["--whiten", "0.78", "0", "1", "0.29"] },
+  { source: "tg-mcd-mcchicken.png", flags: [] },
+  // The source photo carries a "Protein 15g" badge in its top 300 px.
+  { source: "tg-mcd-cheeseburger.png", flags: ["--clear-top", "300"] },
+].map((entry) => ({ ...entry, output: `cut-${entry.source.replace(/\.[^.]+$/, "")}.png` }));
+
 mkdirSync(FOOD_DEST, { recursive: true });
 
 mkdirSync(OUT_DIR, { recursive: true });
@@ -33,7 +49,7 @@ for (const image of new Set(FOOD_SETS.flatMap((set) => set.slides.flatMap((slide
     : slide.kind === "product" ? [slide.product.image]
       : slide.kind === "swap" ? [slide.usual.image, slide.better.image]
         : [])))) {
-  if (crops.some(({ output }) => output === image)) continue;
+  if (crops.some(({ output }) => output === image) || cutouts.some(({ output }) => output === image)) continue;
   copyFileSync(`${PICKS_SRC}/${image}`, `${FOOD_DEST}/${image}`);
 }
 
@@ -45,6 +61,16 @@ writeFileSync(cropFile, cropScript);
 
 for (const { source, output, focalX } of crops) {
   run(["py", cropFile, `${PICKS_SRC}/${source}`, `${FOOD_DEST}/${output}`, String(focalX)]);
+}
+
+/** 2.4 s into the real scan recording: the product card over the camera view. The recording is a local, untracked asset. */
+run([
+  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "2.4", "-i", fromRoot("tools/media/trailer/public/screens/scan/owner-bar-scan.mp4"),
+  "-frames:v", "1", `${FOOD_DEST}/${APP_SCAN_FRAME}`,
+]);
+
+for (const { source, output, flags } of cutouts) {
+  run(["py", fileURLToPath(new URL("swap-cutout.py", import.meta.url)), `${PICKS_SRC}/${source}`, `${FOOD_DEST}/${output}`, ...flags]);
 }
 
 for (const [setIndex, set] of FOOD_SETS.entries()) {
