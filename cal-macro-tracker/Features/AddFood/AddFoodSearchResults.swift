@@ -16,6 +16,7 @@ enum SearchFoodSpacing {
 struct LocalFoodSearchResult: Identifiable {
     let id: UUID
     let name: String
+    let brand: String?
     let calories: Double
     let protein: Double
     let carbs: Double
@@ -26,6 +27,7 @@ struct LocalFoodSearchResult: Identifiable {
     nonisolated init(food: FoodItem) {
         id = food.id
         name = food.name
+        brand = food.brand
         imageKey = food.imageKey
         calories = food.caloriesPerServing
         protein = food.proteinPerServing

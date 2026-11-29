@@ -4,6 +4,12 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-11-29 Brand display
+
+Brand formatting must handle: language-tag prefixes leaking into UI (`xx:ferrero`); multiple comma-separated tags; empty values and case-insensitive duplicates; lowercase brands that need readable capitalization; already-cased brands such as `KIND`, `McDonald's`, and `Chick-fil-A` losing their casing; canonical restaurant names being rendered inconsistently; and stale saved/barcode brands bypassing normalization. Formatting must not alter product names or persisted values.
+
+Open Food Facts `brands` (search and barcode), USDA `brandOwner`/`brandName`, and bundled restaurant menu chain labels now share a pure Worker formatter. Swift applies an equivalent formatter at app display boundaries for local and remote search, food editing/details, camera previews, saved foods, and logged entries; existing persisted strings are not migrated. Examples: `xx:ferrero, xx:nutella` → `Ferrero, Nutella`, `chick-fil-a` → `Chick-fil-A`, and `KIND` stays `KIND`. Validation: Worker 117/117, app unit 391/391, food-search UI 3/3, format/build/typecheck pass; `make lint-js` still reports 302 existing errors elsewhere, while changed Worker formatter/provider files pass Oxlint.
+
 ## 2026-11-29 Food images
 
 Open Food Facts search results, barcode scans, saved foods and logged entries show the product photo: a 44 pt thumbnail on every food row (an emoji tile when there is no photo, including USDA, restaurant and meal rows) and a large photo at the top of the food detail screen with the credit "Photo: Open Food Facts contributors, CC BY-SA 4.0". Vision lifts the product off its background on device when the result passes a coverage check, and the credit then adds "Background removed"; otherwise the original photo shows. Photos for saved foods and logged entries are kept on the device (excluded from backup, removed when nothing references them); search-only photos sit in a 50 MB cache. The Worker has a `/v2/foods/images/:size/*` route with its own rate limiter and returns an `imageKey` for Open Food Facts foods. It deployed to production on 2026-11-29 as version `1cf243fd`. See [the tracker](docs/plans/active/food-images-tracker.md).

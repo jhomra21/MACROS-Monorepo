@@ -19,16 +19,18 @@ struct LogEntryRow: View {
 
     private var subtitle: String {
         let prefix = entry.isMealLog ? "Meal • " : ""
-        return "\(prefix)\(entry.quantitySummary) • \(entry.dateLogged.timeTitle)"
+        let brand = FoodBrandDisplay.format(entry.brand).map { "\($0) • " } ?? ""
+        return "\(prefix)\(brand)\(entry.quantitySummary) • \(entry.dateLogged.timeTitle)"
     }
 
     private var accessibilityLabel: String {
         let kind = entry.isMealLog ? "Meal" : "Food"
+        let brand = FoodBrandDisplay.format(entry.brand).map { ", \($0)" } ?? ""
         let nutrition =
             "\(Int(entry.caloriesConsumed.rounded())) calories, "
             + "\(Int(entry.proteinConsumed.rounded())) grams protein, "
             + "\(Int(entry.carbsConsumed.rounded())) grams carbs, "
             + "\(Int(entry.fatConsumed.rounded())) grams fat"
-        return "\(kind), \(entry.foodName), \(entry.quantitySummary), \(entry.dateLogged.timeTitle), \(nutrition)"
+        return "\(kind), \(entry.foodName)\(brand), \(entry.quantitySummary), \(entry.dateLogged.timeTitle), \(nutrition)"
     }
 }

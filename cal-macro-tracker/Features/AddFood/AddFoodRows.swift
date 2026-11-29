@@ -42,7 +42,7 @@ struct LocalFoodSearchResultRow: View {
     var body: some View {
         FoodNutritionRow(
             name: result.name,
-            subtitle: nil,
+            subtitle: FoodBrandDisplay.format(result.brand),
             calories: result.calories,
             protein: result.protein,
             carbs: result.carbs,
@@ -84,7 +84,7 @@ struct RemoteFoodRow: View {
         if let nutrition = result.nutritionPreview {
             FoodNutritionRow(
                 name: result.name,
-                subtitle: result.brand,
+                subtitle: FoodBrandDisplay.format(result.brand),
                 calories: nutrition.calories,
                 protein: nutrition.protein,
                 carbs: nutrition.carbs,
@@ -99,7 +99,7 @@ struct RemoteFoodRow: View {
                     Text(result.name)
                         .font(.headline)
                         .foregroundStyle(.primary)
-                    if let brand = result.brand {
+                    if let brand = FoodBrandDisplay.format(result.brand) {
                         Text(brand)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

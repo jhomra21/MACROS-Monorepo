@@ -204,7 +204,7 @@ struct FoodDraftFormSections: View {
                     .focused(focusedField, equals: .name)
                     .id(FoodDraftField.name)
                     .onAppear { onFieldAppear?(.name) }
-                TextField(configuration.brandPrompt, text: $draft.brand)
+                TextField(configuration.brandPrompt, text: brandDisplayBinding)
                     .focused(focusedField, equals: .brand)
                     .id(FoodDraftField.brand)
                     .onAppear { onFieldAppear?(.brand) }
@@ -260,6 +260,13 @@ struct FoodDraftFormSections: View {
         .onChange(of: configuration.nutritionPresentation?.multiplier) { _, _ in
             numericText.invalidatePresentedNutrientValues()
         }
+    }
+
+    private var brandDisplayBinding: Binding<String> {
+        Binding(
+            get: { FoodBrandDisplay.format(draft.brand) ?? "" },
+            set: { draft.brand = $0 }
+        )
     }
 
     private var additionalNutritionToggle: some View {
