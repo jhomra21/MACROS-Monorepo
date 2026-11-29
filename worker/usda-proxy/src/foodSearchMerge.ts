@@ -36,6 +36,7 @@ function rank(
 export async function mergeFoodResults(items: NormalizedFood[], query: string, seen: string[]) {
   // Only a query that names a chain puts its bundled menu ahead of everything else.
   const prioritizeRestaurantMenus = detectRestaurantChain(query) != null
+
   // The bundled source returns its items already ordered by closeness; keep that order when the other keys tie.
   const ranked = items.map((item, index) => ({
     item,
@@ -46,6 +47,7 @@ export async function mergeFoodResults(items: NormalizedFood[], query: string, s
       item.source === 'restaurantMenus' ? items.length - index : 0,
     ),
   }))
+
   ranked.sort((a, b) => {
     for (let i = 0; i < a.rank.length; i += 1) {
       if (a.rank[i] !== b.rank[i]) return b.rank[i]! - a.rank[i]!

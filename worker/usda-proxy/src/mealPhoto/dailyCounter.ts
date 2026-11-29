@@ -16,6 +16,7 @@ export class MealPhotoDaily extends DurableObject<Env> {
         'SELECT day, count FROM meal_photo_daily WHERE id = ?',
         installID,
       ).toArray()[0]
+
       return result == null || result.day !== utcDay || result.count < DAILY_LIMIT
     })
   }

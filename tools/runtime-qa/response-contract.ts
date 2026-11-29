@@ -14,6 +14,17 @@ const runtimeResponseBodySchema = z.object({
   hasMore: z.boolean().optional(),
   resolvedProvider: z.string().optional(),
   product: z.object({ code: z.string().optional() }).passthrough().nullable().optional(),
+  foods: z.array(z.object({
+    name: z.string(),
+    grams: z.number().nullable(),
+    foodKey: z.string().optional(),
+    match: z.object({
+      source: z.string(),
+      fdcId: z.number(),
+      description: z.string(),
+      per100g: z.record(z.string(), z.number()),
+    }).nullable().optional(),
+  }).passthrough()).optional(),
 }).passthrough();
 
 export type RuntimeResponseBody = z.infer<typeof runtimeResponseBodySchema>;

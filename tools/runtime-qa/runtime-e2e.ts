@@ -330,42 +330,52 @@ try {
       MEAL_PHOTO_DAILY: { className: "MealPhotoDaily", useSQLite: true },
     },
   });
+
   const mealPhotoPath = "/v1/meal-photo/estimate";
+
   const missingInstall = await request(mealPhoto.url, mealPhotoPath, {
     method: "POST", headers: { "content-type": "image/jpeg" }, body: new Uint8Array([1]),
   });
+
   assert.equal(missingInstall.status, 400);
   assert.deepEqual(responseBody(missingInstall), { error: "missing_install_id" });
+
   const unsupportedImage = await request(mealPhoto.url, mealPhotoPath, {
     method: "POST", headers: { "content-type": "image/png", "x-macros-install-id": "00000000-0000-4000-8000-000000000001" }, body: new Uint8Array([1]),
   });
+
   assert.equal(unsupportedImage.status, 415);
+
   const estimate = await request(mealPhoto.url, mealPhotoPath, {
     method: "POST",
     headers: { "content-type": "image/jpeg", "x-macros-install-id": "00000000-0000-4000-8000-000000000001" },
     body: new Uint8Array([0xff, 0xd8, 0xff]),
   });
+
   assert.equal(estimate.status, 200);
   assert.equal(estimate.headers.get("Cache-Control"), "no-store");
-  const mealPhotoBody = responseBody(estimate) as { foods: { grams: number; foodKey?: string }[] };
-  assert.equal(mealPhotoBody.foods[0].grams, 3000);
-  assert.equal("foodKey" in mealPhotoBody.foods[0], false);
+  const mealPhotoFoods = responseBody(estimate).foods;
+  assert(Array.isArray(mealPhotoFoods));
+  assert.equal(mealPhotoFoods[0]?.grams, 3000);
+  assert.equal("foodKey" in mealPhotoFoods[0]!, false);
   pass("meal photo rejects missing/unsupported input and sanitizes a mocked Gemini estimate");
 
   // Ways generic matching can fail, written before the matcher: wrong food family (lemon -> lemon cookie),
   // sweet vs savory (cherry tomato -> cherry pie), plural/singular (tomatoes/tomato, fries/fry),
   // preparation mismatch (grilled vs fried, raw vs cooked produce), qualifier-only match (spaghetti sauce for spaghetti),
   // empty/unknown/very long names, and punctuation or markup in model text.
-  type MealMatch = { source: string; fdcId: number; description: string; per100g: Record<string, number> } | null;
-  type MealFood = { name: string; grams: number | null; preparation: string | null; match: MealMatch };
-  const geminiFoods = (foods: Record<string, unknown>[]) => ({
+  type GeminiFood = { name: string; genericName: string | null; grams: number; lowGrams: null; highGrams: null; preparation: string | null; hiddenFatLikely: false; volumeMl: null; foodKey: null };
+
+  const geminiFoods = (foods: GeminiFood[]) => ({
     statusCode: 200,
     data: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ status: "ok", foods }) }] } }] }),
     responseOptions: { headers: { "content-type": "application/json" } },
   });
-  const plate = (name: string, genericName: string | null, preparation: string | null, grams = 100) => (
+
+  const plate = (name: string, genericName: string | null, preparation: string | null, grams = 100): GeminiFood => (
     { name, genericName, grams, lowGrams: null, highGrams: null, preparation, hiddenFatLikely: false, volumeMl: null, foodKey: null }
   );
+
   // [name, genericName, preparation, expected family, min kcal/100 g, max kcal/100 g]
   const plateExpectations: [string, string, string | null, RegExp, number, number][] = [
     ["Lemon wedge", "Lemon, raw", null, /^Lemon, raw/, 20, 40],
@@ -383,6 +393,7 @@ try {
     ["Grilled chicken breast", "Chicken breast, grilled", "grilled", /^Chicken breast/, 150, 230],
     ["Steamed broccoli", "Broccoli, steamed", "steamed", /^Broccoli, (?:NS as to form, )?cooked/, 20, 80],
   ];
+
   const plateEdgeCases = [
     plate("Lemon wedge", null, null),
     plate("Zzyzx blorp", "Zzyzx blorp", null),
@@ -391,12 +402,15 @@ try {
     plate("Grilled seasoned golden crispy ".repeat(4).slice(0, 120), null, null),
     plate("Cookie", "Lemon, raw", null),
   ];
+
   let geminiCalls = 0;
   const matchMock = createFetchMock(); matchMock.disableNetConnect(); mocks.push(matchMock);
   matchMock.get("https://gemini.qa.invalid").intercept({ path: /.*/, method: "POST" }).reply(() => {
     geminiCalls += 1;
+
     return geminiFoods(geminiCalls === 1 ? plateExpectations.map(([name, genericName, preparation]) => plate(name, genericName, preparation)) : plateEdgeCases);
   }).times(2);
+
   const matchRuntime = await runtime("worker/usda-proxy/src/index.ts", {
     fetchMock: matchMock,
     bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local", GEMINI_API_KEY: "qa-only", GEMINI_BASE_URL: "https://gemini.qa.invalid" },
@@ -411,14 +425,17 @@ try {
       MEAL_PHOTO_DAILY: { className: "MealPhotoDaily", useSQLite: true },
     },
   });
+
   const estimatePhoto = () => request(matchRuntime.url, mealPhotoPath, {
     method: "POST",
     headers: { "content-type": "image/jpeg", "x-macros-install-id": "00000000-0000-4000-8000-000000000002" },
     body: new Uint8Array([0xff, 0xd8, 0xff]),
   });
+
   const plateResponse = await estimatePhoto();
   assert.equal(plateResponse.status, 200);
-  const plateFoods = (responseBody(plateResponse) as { foods: MealFood[] }).foods;
+  const plateFoods = responseBody(plateResponse).foods;
+  assert(Array.isArray(plateFoods));
   assert.equal(plateFoods.length, plateExpectations.length);
   plateExpectations.forEach(([name, , preparation, family, minKcal, maxKcal], index) => {
     const food = plateFoods[index]!;
@@ -432,11 +449,13 @@ try {
     assert.match(match.description, family, `${name} matched ${match.description}`);
     const kcal = match.per100g.calories;
     assert.equal(kcal >= minKcal && kcal <= maxKcal, true, `${name} (${match.description}) ${kcal} kcal/100 g outside ${minKcal}-${maxKcal}`);
+
     for (const key of ["protein", "carbs", "fat"]) assert.equal(Number.isFinite(match.per100g[key]), true, `${name} ${key}`);
   });
   pass("meal photo attaches a USDA FNDDS generic match in the expected food family and calorie range for 14 plate foods");
 
-  const edgeFoods = (responseBody(await estimatePhoto()) as { foods: MealFood[] }).foods;
+  const edgeFoods = responseBody(await estimatePhoto()).foods;
+  assert(Array.isArray(edgeFoods));
   assert.match(edgeFoods[0]!.match?.description ?? "", /^Lemon, raw/, "null genericName falls back to the plain name");
   assert.equal(edgeFoods[1]!.match, null, "unknown food has no match");
   assert.match(edgeFoods[2]!.match?.description ?? "", /^Lemon, raw/, "punctuation and markup do not break matching");
