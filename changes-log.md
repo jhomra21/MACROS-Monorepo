@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-11-29 Version 1.3, build 50
+
+Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.
+
 ## 2026-11-29 Brand display
 
 Brand formatting must handle: language-tag prefixes leaking into UI (`xx:ferrero`); multiple comma-separated tags; empty values and case-insensitive duplicates; lowercase brands that need readable capitalization; already-cased brands such as `KIND`, `McDonald's`, and `Chick-fil-A` losing their casing; canonical restaurant names being rendered inconsistently; and stale saved/barcode brands bypassing normalization. Formatting must not alter product names or persisted values.
