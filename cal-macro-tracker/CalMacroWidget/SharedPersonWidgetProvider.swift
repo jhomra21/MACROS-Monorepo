@@ -255,6 +255,9 @@ nonisolated struct SharedPersonWidgetProvider: AppIntentTimelineProvider, Sendab
                 day: SharedPersonWidgetClock.dayKey(for: .now), calories: 1840, protein: 132, carbs: 176, fat: 58,
                 entryCount: 4, updatedAt: Date.now.timeIntervalSince1970 * 1000,
                 calorieGoal: 2100, proteinGoal: 145, carbsGoal: 230, fatGoal: 65
+            ),
+            recognition: SharedRecognition(
+                day: SharedPersonWidgetClock.dayKey(for: .now), badgeDays: 30, streakDays: 34
             )
         )
     }

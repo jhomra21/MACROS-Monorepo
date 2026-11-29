@@ -116,6 +116,28 @@ private struct FixtureSharingRemote: SharingRemote {
         Just(dashboardValue).setFailureType(to: Error.self).eraseToAnyPublisher()
     }
 
+    func personDay(profileId: String, day: CalendarDay) -> AnyPublisher<SharingPersonDay, Error> {
+        let value = SharingPersonDay(
+            snapshot: SharedDailySnapshot(
+                day: day.sharingDayKey,
+                timeZoneId: TimeZone.current.identifier,
+                calories: 1_840,
+                protein: 132,
+                fat: 58,
+                carbs: 176,
+                entryCount: 4,
+                updatedAt: Date.now.timeIntervalSince1970 * 1_000,
+                calorieGoal: 2_100,
+                proteinGoal: 145,
+                carbsGoal: 230,
+                fatGoal: 65
+            ),
+            foods: [],
+            recognition: SharedRecognition(day: day.sharingDayKey, badgeDays: 30, streakDays: 34)
+        )
+        return Just(value).setFailureType(to: Error.self).eraseToAnyPublisher()
+    }
+
     func updateDisplayName(_ displayName: String) async throws {}
     func upsertDailySnapshot(_ payload: SharingDailySnapshotPayload) async throws {}
     func createInvite(tokenHash: String) async throws -> (inviteId: String, expiresAt: Date) {

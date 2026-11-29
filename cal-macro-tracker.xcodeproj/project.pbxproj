@@ -105,6 +105,13 @@
 			);
 			target = 1A111111111111111111111B /* CalMacroWidget */;
 		};
+		4E0000000000000000000002 /* Test specification exclusion */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				GoalCalculatorTests.md,
+			);
+			target = 3D0000000000000000000004 /* cal-macro-trackerTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -135,6 +142,9 @@
 			sourceTree = "<group>";
 		};
 		3D0000000000000000000002 /* cal-macro-trackerTests */ = {
+			exceptions = (
+				4E0000000000000000000002 /* Test specification exclusion */,
+			);
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "cal-macro-trackerTests";
 			sourceTree = "<group>";

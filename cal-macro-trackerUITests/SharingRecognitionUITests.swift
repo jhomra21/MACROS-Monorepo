@@ -23,6 +23,9 @@ final class SharingRecognitionUITests: XCTestCase {
         let line = app.descendants(matching: .any)["person-recognition"]
         XCTAssertTrue(line.waitForExistence(timeout: 10), "Person screen has no streak section")
         XCTAssertEqual(line.label, "30-day badge, 34-day streak")
+        let protein = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Protein, 132 grams")).firstMatch
+        XCTAssertTrue(protein.waitForExistence(timeout: 10), "Today's shared macros never loaded")
+        save(app, "shared-person-today")
     }
 
     func testPersonScreenStaysReadableAtAccessibilitySize() {
@@ -98,5 +101,12 @@ final class SharingRecognitionUITests: XCTestCase {
         openDashboard(app)
         app.buttons["Open sharing settings"].tap()
         XCTAssertTrue(app.switches["Sharing"].waitForExistence(timeout: 10), "Sharing settings did not open")
+    }
+
+    private func save(_ app: XCUIApplication, _ name: String) {
+        guard let directory = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"] else { return }
+        let url = URL(fileURLWithPath: directory, isDirectory: true).appending(path: "\(name).png")
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? app.screenshot().pngRepresentation.write(to: url)
     }
 }
