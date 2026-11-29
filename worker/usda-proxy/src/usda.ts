@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { HTTPFetcher, USDAProxyFoodResult, USDAProxySearchResponse } from './types'
 import { matchesSearchTokens, normalizedSearchText, searchTokens } from './searchText'
 import { normalizeUSDAFood } from './normalizedFood'
+import { foodDisplayBrand } from './foodDisplayText'
 
 const USDA_SEARCH_URL = 'https://api.nal.usda.gov/fdc/v1/foods/search'
 
@@ -232,7 +233,7 @@ export function usdaSourceFood(food: USDAFood) {
 
   return {
     id: `usda:${id}`, fdcId: id, name,
-    brand: firstNonEmpty(food.brandOwner, food.brandName),
+    brand: foodDisplayBrand(firstNonEmpty(food.brandOwner, food.brandName)),
     servingDescription,
     gramsPerServing,
     caloriesPerServing: perServing(NUTRIENT_IDS.calories),

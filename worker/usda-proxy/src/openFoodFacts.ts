@@ -5,6 +5,7 @@ import type {
 } from './types'
 import { z } from 'zod'
 import { imageKeyFromOpenFoodFactsURL } from './foodImageKey'
+import { foodDisplayBrand } from './foodDisplayText'
 import { matchesSearchTokens, normalizedSearchText, searchTokens } from './searchText'
 
 const OPEN_FOOD_FACTS_LEGACY_SEARCH_URLS = [
@@ -410,7 +411,7 @@ function makeProxyProduct(product: OpenFoodFactsRawProduct): OpenFoodFactsProxyP
     externalProductID: makeExternalProductID(product),
     code: trimmedText(product.code),
     product_name: trimmedText(product.product_name),
-    brands: trimmedText(joinText(product.brands)),
+    brands: foodDisplayBrand(trimmedText(joinText(product.brands))),
     serving_size: trimmedText(product.serving_size),
     serving_quantity: product.serving_quantity,
     serving_quantity_unit: trimmedText(product.serving_quantity_unit),

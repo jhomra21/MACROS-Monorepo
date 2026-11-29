@@ -32,6 +32,8 @@ final class FoodImagesUITests: XCTestCase {
         var app = launch()
         search(app, "zzq")
         XCTAssertTrue(app.staticTexts["Hazelnut spread"].waitForExistence(timeout: 15), "Photo result missing")
+        XCTAssertTrue(app.staticTexts["Ferrero, Nutella"].exists, "Tagged brands should be formatted in search rows")
+        XCTAssertTrue(app.staticTexts["Chick-fil-A"].exists, "Known restaurant brands should use official casing")
         XCTAssertTrue(app.staticTexts["Chicken breast, roasted"].exists, "Result without a photo key missing")
         // The seeded Today entries already pinned the hazelnut photo, so only the granola photo lands in the cache.
         XCTAssertTrue(waitForFiles("cache", named: "thumb.jpg", count: 1), "The unpinned photo result should fetch a thumbnail")
@@ -49,6 +51,9 @@ final class FoodImagesUITests: XCTestCase {
 
         app.buttons["Log Food"].tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20), "Did not return to Today")
+        let loggedBrand = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Chick-fil-A")).firstMatch
+        XCTAssertTrue(loggedBrand.exists, "Logged food should display its formatted brand")
         XCTAssertTrue(
             waitForFiles("pinned", named: "thumb.jpg", count: pinnedBefore + 1), "Logging should keep the photo on the device")
 

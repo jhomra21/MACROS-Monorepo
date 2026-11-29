@@ -1,5 +1,6 @@
 import type { FoodNutrition, FoodSource, NormalizedFood, ReviewNutrient } from '../foodSearchTypes'
 import { normalizedSearchText } from '../searchText'
+import { foodDisplayBrand } from '../foodDisplayText'
 import {
   chainEntries,
   type ChainEntry,
@@ -236,7 +237,7 @@ function toNormalizedFood(record: MenuRecord): NormalizedFood {
     sourceURL: row[12] ?? chain.menu.sourceURL,
     retrievedAt: chain.menu.retrievedAt,
     name,
-    brand: chain.menu.chain,
+    brand: foodDisplayBrand(chain.menu.chain),
     servingDescription: serving,
     nutrition,
     requiredReviewNutrients: REVIEW_FIELDS.flatMap(([nutrient, index]) => row[index] == null ? [nutrient] : []),

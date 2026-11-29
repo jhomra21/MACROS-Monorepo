@@ -861,7 +861,7 @@ describe('fetchUSDAFood', () => {
     expect(response.query).toBe('Wendy’s nuggets')
     expect(response.results[0]).toMatchObject({
       name: 'Wendys Chicken Nuggets',
-      brand: 'Wendys',
+      brand: 'WENDYS',
     })
   })
 
@@ -1001,7 +1001,7 @@ describe('fetchUSDAFood', () => {
     const { calories, protein, fat, carbs, sodium } = v2.nutrition
 
     // 240 ml is 2.4 × the per-100 ml values: 100.8 → 101 kcal, 25.44 → 25.4 g carbs, 9.6 mg sodium.
-    expect(v1Key(details)).toEqual(['Fizz Cola', 'Fizz Beverage', '240 ml', undefined, 101, 0, 0, 25.4, 9.6])
+    expect(v1Key(details)).toEqual(['Fizz Cola', 'FIZZ BEVERAGE', '240 ml', undefined, 101, 0, 0, 25.4, 9.6])
     expect(v1Key(search.results[0]!)).toEqual(v1Key(details))
     expect([v2.name, v2.brand, v2.servingDescription, v2.gramsPerServing, calories, protein, fat, carbs, sodium]).toEqual(v1Key(details))
   })
@@ -1103,7 +1103,7 @@ describe('fetchUSDAFood', () => {
     const v1Key = (food: typeof details) => [food.name, food.brand, food.servingDescription, food.gramsPerServing, food.caloriesPerServing, food.proteinPerServing, food.fatPerServing, food.carbsPerServing]
     const { calories, protein, fat, carbs } = v2.nutrition
 
-    expect(v1Key(details)).toEqual(['Nutella with Breadsticks', 'Ferrero U.S.A., Incorporated', '52 g', 52, 270, 4, 14, 34])
+    expect(v1Key(details)).toEqual(['Nutella with Breadsticks', 'FERRERO U.S.A., INCORPORATED', '52 g', 52, 270, 4, 14, 34])
     expect(v1Key(search.results[0]!)).toEqual(v1Key(details))
     expect([v2.name, v2.brand, v2.servingDescription, v2.gramsPerServing, calories, protein, fat, carbs]).toEqual(v1Key(details))
   })

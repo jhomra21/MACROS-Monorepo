@@ -373,6 +373,11 @@ private struct SavedFoodRow: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(food.name)
                 .font(.headline)
+            if let brand = FoodBrandDisplay.format(food.brand) {
+                Text(brand)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
             Text("\(food.caloriesPerServing.roundedForDisplay) kcal • \(food.servingDescription)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

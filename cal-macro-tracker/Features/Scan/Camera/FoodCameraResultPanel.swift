@@ -215,8 +215,8 @@ struct FoodCameraResultPanel: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     foodTitle(draft, isLabel: isLabel)
-                    if isLabel == false, draft.brand.isEmpty == false {
-                        Text(draft.brand).font(.subheadline).foregroundStyle(.secondary)
+                    if isLabel == false, let brand = FoodBrandDisplay.format(draft.brand) {
+                        Text(brand).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
