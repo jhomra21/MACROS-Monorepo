@@ -106,25 +106,27 @@ extension FoodCameraSheet {
             foundBarcode(barcode, fromImage: true)
         } catch {
             guard ScanCancellation.isCancellation(error) == false, Task.isCancelled == false else { return }
-            pendingImageHadNoBarcode = true
             send(.imageBarcodeMissing)
         }
     }
 
     func readPendingLabel() async {
         guard let image = pendingImage else { return }
-        await readLabel(image, barcodeWasNotFound: pendingImageHadNoBarcode)
+        await readLabel(image)
         pendingImage = nil
-        pendingImageHadNoBarcode = false
     }
 
-    func readLabel(_ image: UIImage, barcodeWasNotFound: Bool = false) async {
+    func readLabel(_ image: UIImage) async {
         do {
             async let recognizedText = labelRecognizer.recognizeText(in: image)
             async let jpegData = ImageJPEGEncoder.jpegData(from: image, compressionQuality: 0.9)
             let parsed = NutritionLabelParser.parse(recognizedText: try await recognizedText)
             let encodedImage = await jpegData
             try Task.checkCancellation()
+            guard parsed.missingRequiredNutrients.count < 4 else {
+                send(.ocrUnusable)
+                return
+            }
             captureImageData = encodedImage
             labelInitialDraft = parsed.draft
             send(.ocrFinished)
@@ -140,13 +142,6 @@ extension FoodCameraSheet {
         } catch {
             guard ScanCancellation.isCancellation(error) == false, Task.isCancelled == false else { return }
             send(.ocrFailed)
-            send(
-                .contentChanged(
-                    .error(
-                        barcodeWasNotFound
-                            ? "No barcode or readable nutrition label was found. Scan again, search, or photograph the nutrition label."
-                            : "Couldn’t read a nutrition label from this image. Retake the photo or enter the food manually."
-                    )))
         }
     }
 
@@ -272,7 +267,7 @@ extension FoodCameraSheet {
         // The simulator has no live preview. Hardware keeps the still until startScanner succeeds.
         if !canLiveScan { frozenImage = nil }
         send(.recoveryDestinationChanged(nil))
-        send(.contentChanged(.hint("Point at a barcode, or photograph the nutrition label.")))
+        send(.contentChanged(.hint("Scan a barcode or label, or snap your meal.")))
     }
 
     func showError(_ message: String) {
@@ -306,15 +301,6 @@ extension FoodCameraSheet {
             showError(error.localizedDescription)
         }
     }
-
-    #if DEBUG
-    func importFixtureImage() {
-        guard let path = UITestFixture.current?.cameraImagePath, let image = UIImage(contentsOfFile: path) else { return }
-        send(.libraryOpened)
-        pendingImage = image
-        send(.imagePicked)
-    }
-    #endif
 
     func openSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }

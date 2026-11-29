@@ -28,6 +28,11 @@ struct FoodSearchClient {
         guard normalizedQuery.count >= Self.minimumQueryLength else {
             throw FoodSearchClientError.unavailable
         }
+        #if DEBUG
+        if let page = UITestFixture.current?.foodImages.flatMap({ try? Data(contentsOf: $0.searchPageURL) }) {
+            return try JSONDecoder().decode(FoodSearchPage.self, from: page)
+        }
+        #endif
         let request = try jsonClient.makeProxyRequest(
             pathComponents: ["v2", "foods", "search"],
             queryItems: [

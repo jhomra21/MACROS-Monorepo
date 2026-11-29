@@ -422,3 +422,42 @@ Milestone 1 smoke criteria:
 - Verified destructive dialogs are centered native alerts for Revoke Invite, Remove Person, Stop Sharing My Data, and Delete Sharing Profile.
 - Finding fixed during QA: repeated/open-app sharing routes now carry a request id so a new invite deep link rebuilds `SharingScreen` with the latest invite input instead of reusing stale navigation state.
 - Simulator note: use the explicit simulator UUID with `xcrun simctl openurl`; `booted` targeted a different booted simulator in this session.
+
+## Badges and streaks (next update after 1.2)
+
+Owner decisions: people in a sharing circle see each other's chosen streak badge and logging streak in the circle list rows, the person screen and the friend widget. Each user picks which earned badge the circle sees (or None) and has a separate switch to hide the streak count. The daily share card (post an image) has an optional earned-badge picker, default None. Free for everyone. Defaults: once someone shares, their highest earned badge and their streak show; both are editable.
+
+### Design
+
+- **Data.** Two values per person, computed on device from `LoggingStreakSummary` (flex day and 48-hour rules unchanged) and the persisted highest earned badge: `badgeDays` (one of 7, 30, 90, 180, 365, or none) and `streakDays` (current streak, or none when hidden). Plus `day`, the owner-local day they were computed for. Food logs never leave the device.
+- **Transport.** A new mutation `sharing:setMyRecognition({ day, badgeDays?, streakDays? })` (an omitted value means none or hidden) called from the same upload drain right after the daily totals upsert. It is a separate mutation on purpose: Convex rejects unknown fields in a mutation's args, so adding fields to `syncMyDay` would make every upload from a new app fail against a backend that has not been deployed yet. A separate best-effort call degrades to "no badge shown" instead.
+- **Storage.** Optional `badgeDays`, `streakDays`, `recognitionDay` on `profiles` (not `dailySnapshots`), so the value survives days without a snapshot and carries its own as-of day.
+- **Read.** `sharingDashboard` and `personDay` add an optional `recognition: { badgeDays?, streakDays?, day }` to a person only when the viewer's incoming grant makes that person's macros visible (same gate as the snapshot). Absent when the owner has nothing to show. Old clients ignore the extra key (their decoders ignore unknown keys).
+- **Server validation.** `badgeDays` must be one of the five thresholds. `streakDays` must be an integer 0 to 3660. `day` must be within one UTC day of now, the same rule as snapshots. **Limit:** the server holds no log history, so it cannot verify a streak or that a badge was earned (badges are permanent and survive a lower current streak, so `badge <= streak` would be wrong too). A modified client can claim any threshold badge. The impact is cosmetic and limited to people who accepted that person's invite; the bound stops garbage, not a lie. Documented here and in the report.
+- **Staleness.** The viewer compares `day` with its own today. Same day: "34-day streak". Older: "34-day streak as of Nov 26", never implying today. The badge is permanent, so it carries no date. The widget only shows the line while it shows today's totals.
+- **UI.** Row and person screen reuse `StreakMedallionView` (moved to `Shared/` with `StreakBadge` so the widget can draw it). Sharing settings gets a "Badge and streak" section: badge picker (Highest earned, each earned badge, None) and a "Show my streak" switch. Share sheet gets a "Badge" picker (None, earned badges) rendered into the exported card.
+- **Free.** No `PaidFeatureGate` and no entitlement check on any of it.
+
+### Failure modes and covering tests
+
+| # | Failure mode | Handling | Test |
+| --- | --- | --- | --- |
+| 1 | Old client against new backend | Old clients never call `setMyRecognition`; `syncMyDay` and `upsertMyDailySnapshot` args unchanged; new response keys are optional | Convex `old client calls and old-shape responses are unchanged`; Swift `testDashboardWithoutRecognitionDecodes` |
+| 2 | New client against old backend (before deploy) | Totals upload is untouched. `setMyRecognition` fails with "function not found"; the drain swallows it, does not mark it sent and does not retry the same payload in the session (no loop) | Swift `testRecognitionFailureDoesNotFailTotalsOrLoop`, `testBackendWithoutTheFunctionIsNotAskedAgainForTheSamePayload` |
+| 3 | Streak hidden, then re-shown | Hidden omits `streakDays`, server clears it; re-showing changes the payload hash and pushes again | Convex `hiding clears and re-showing restores`; Swift `testHidingAndReshowingStreakPushesEachChangeWithoutATotalsChange` |
+| 4 | Badge chosen, then "lost" | Badges are permanent (`StreakBadge.earned` uses the persisted highest). A choice that is not earned (restored settings, edited defaults) falls back to the highest earned. A broken streak never removes a badge | Swift `testChoiceNotEarnedFallsBackToHighest`, `testBrokenStreakKeepsTheEarnedBadge` |
+| 5 | No badges earned yet | Payload badge is none; settings picker shows only None and a note; share picker shows only None; rows show only the streak | Swift `testNoBadgesEarnedSendsNoBadgeButStillTheStreak`; UI `testSettingsPickerListsEarnedBadgesAndNone` |
+| 6 | Offline sync | Recognition push needs the same authenticated drain; offline leaves it unsent (in-memory hash not advanced) and a later drain pushes it; totals status is unaffected | Swift `testOfflineRecognitionPushesOnNextDrain` |
+| 7 | Stale data across midnight and time zones | Payload includes the owner-local `day`, so a new day always re-pushes. Viewer shows "as of" when `day` is not its today. The server accepts `day` within one UTC day (covers UTC-12 to UTC+14) | Swift `testFreshAndStaleStreakText`, `testNewDayChangesThePayloadSoTheAsOfDayMoves`; Convex `rejects days outside the window`, `older day is returned as is` |
+| 8 | Person removed, sharing stopped, profile deleted | Recognition is returned only under the same visibility gate as totals; `deleteMySharingProfile` clears the fields | Convex `recognition follows grant visibility`, `profile deletion clears recognition` |
+| 9 | Widget timeline with missing fields | `recognition` is optional in the widget day decoder and cache; old cache files decode; the line shows only with a snapshot | Swift `testWidgetDayDecodesWithAndWithoutRecognition`, `testWidgetCacheWithoutRecognitionStillDecodes` |
+| 10 | Dynamic Type incl. AX sizes | Medallion is a fixed small size capped at AX2, text wraps, rows combine into one accessibility element | UI `testPersonScreenStaysReadableAtAccessibilitySize`; screenshots |
+| 11 | Multiple circles | One profile, one recognition value for every person who can see it. There is no per-circle choice; the badge picker is global. Noted in settings copy | Convex `two viewers see the same value` |
+| 12 | Hostile or garbage values | Server rejects unknown thresholds, fractions, negatives, NaN, huge values, bad days. Client decoder drops unknown badge or out-of-range streak instead of crashing | Convex `rejects values the app never sends`, bun `assertValidRecognition`; Swift `testDecoderDropsInvalidValuesInsteadOfFailingTheDashboard` |
+| 13 | Quota abuse | Reuses `snapshotUpserts` quota (200/day) | Convex `counts against the daily write quota` |
+| 14 | Share card with a badge | Default None; the exported image includes the medallion only when chosen; sizes and pixel dimensions unchanged | UI `testShareCardExportsWithChosenBadge` |
+| 15 | Sharing disabled or identity replaced | In-memory sent hash resets in `disableLocalSharing` so a new profile gets a fresh push | Swift `testDisableResetsRecognitionSentState` |
+
+### Privacy label and copy
+
+The existing "Sharing" disclosure already covers daily totals sent to people the user chooses. Two additions are needed (listed in the task report, not edited in App Store Connect): the optional chosen badge and logging streak count are "Other User Content" / "Fitness" data linked to the user's sharing profile (no account), used for App Functionality, not tracking. The in-app Sharing explanation and the review notes get the same sentence.

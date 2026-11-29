@@ -116,6 +116,8 @@ struct DailyMacroWidgetContentView: View {
     let entry: DailyMacroWidgetEntry
     var personName: String? = nil
     var freshness: String? = nil
+    var recognition: SharedRecognition? = nil
+    var today = ""
 
     var body: some View {
         Group {
@@ -161,9 +163,20 @@ struct DailyMacroWidgetContentView: View {
 
             VStack(spacing: personName == nil ? 8 : 3) {
                 if let personName {
-                    Text(personName)
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(personName)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                        if let recognition {
+                            Spacer(minLength: 0)
+                            SharedRecognitionWidgetBadge(
+                                recognition: recognition, today: today, palette: entry.customRingPalette ?? .standard,
+                                showsStreakText: false
+                            )
+                            .layoutPriority(1)
+                        }
+                    }
+                    .frame(width: availableWidth)
                 }
                 // WidgetKit delegates Liquid Glass to the system, so glassEffect would not render here.
                 MacroRingSetView(
@@ -210,10 +223,16 @@ struct DailyMacroWidgetContentView: View {
 
             VStack(alignment: .leading, spacing: personName == nil ? 0 : 4) {
                 if let personName {
-                    HStack {
+                    HStack(spacing: 6) {
                         Text(personName)
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
+                        if let recognition {
+                            SharedRecognitionWidgetBadge(
+                                recognition: recognition, today: today, palette: entry.customRingPalette ?? .standard,
+                                showsStreakText: true
+                            )
+                        }
                         Spacer(minLength: 4)
                         if let freshness {
                             Text(freshness)
@@ -388,5 +407,37 @@ struct DailyMacroWidgetBackground: View {
         case nil:
             Rectangle().fill(.fill.tertiary)
         }
+    }
+}
+
+/// A person's chosen badge and streak beside their name. A streak last synced before today shows only the badge,
+/// since the widget must not imply the streak is as of today. Small widgets show the count, medium ones the words.
+private struct SharedRecognitionWidgetBadge: View {
+    let recognition: SharedRecognition
+    let today: String
+    let palette: MacroRingPalette
+    let showsStreakText: Bool
+
+    var body: some View {
+        let isCurrent = !recognition.isStale(today: today)
+        HStack(spacing: 3) {
+            if let badge = recognition.badge {
+                StreakMedallionView(badge: badge, palette: palette, diameter: showsStreakText ? 22 : 20)
+                    .widgetAccentable()
+            }
+            if isCurrent, let streak = recognition.streakDays {
+                Text(showsStreakText ? "\(streak)-day streak" : "\(streak)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            isCurrent
+                ? recognition.accessibilityLabel(today: today)
+                : SharedRecognition(day: recognition.day, badgeDays: recognition.badgeDays, streakDays: nil)
+                    .accessibilityLabel(today: today)
+        )
     }
 }

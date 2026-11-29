@@ -75,6 +75,75 @@ final class FoodCameraFlowTests: XCTestCase {
         XCTAssertEqual(ocrFlow.phase, .showingLabel)
     }
 
+    func testUnusableOrFailedOCRRequestsOneMealEstimate() {
+        for event in [FoodCameraFlow.Event.ocrUnusable, .ocrFailed] {
+            var flow = FoodCameraFlow()
+            _ = flow.reduce(.libraryOpened)
+            _ = flow.reduce(.imagePicked)
+            XCTAssertEqual(flow.reduce(event), [.recoveryDestination(nil), .estimateMeal])
+            XCTAssertEqual(flow.phase, .estimatingMeal)
+            XCTAssertEqual(flow.reduce(event), [])
+            XCTAssertEqual(flow.phase, .estimatingMeal)
+        }
+    }
+
+    func testPartialLabelOCRKeepsEditableLabelReview() {
+        var flow = FoodCameraFlow()
+        _ = flow.reduce(.libraryOpened)
+        _ = flow.reduce(.imagePicked)
+        XCTAssertEqual(flow.reduce(.ocrFinished), [])
+        XCTAssertEqual(flow.phase, .showingLabel)
+        XCTAssertEqual(flow.reduce(.ocrUnusable), [])
+        XCTAssertEqual(flow.phase, .showingLabel)
+    }
+
+    func testMealEstimateSuccessAndFailureAreAcceptedOnlyWhileEstimating() {
+        var success = flow(in: .estimatingMeal)
+        XCTAssertEqual(success.reduce(.mealEstimateFinished), [])
+        XCTAssertEqual(success.phase, .showingMealPhoto)
+        XCTAssertEqual(success.reduce(.mealEstimateUnavailable("offline")), [])
+        XCTAssertEqual(success.phase, .showingMealPhoto)
+
+        var failure = flow(in: .estimatingMeal)
+        XCTAssertEqual(
+            failure.reduce(.mealEstimateUnavailable("offline")),
+            [.recoveryDestination(nil), .content(.error("offline"))]
+        )
+        XCTAssertEqual(failure.phase, .recovering)
+        XCTAssertEqual(failure.reduce(.mealEstimateFinished), [])
+        XCTAssertEqual(failure.phase, .recovering)
+    }
+
+    func testMealEstimateBackgroundCompletionRetakeAndDuplicateImageEvents() {
+        var flow = FoodCameraFlow()
+        _ = flow.reduce(.libraryOpened)
+        XCTAssertEqual(flow.reduce(.imagePicked), [.scanImage])
+        XCTAssertEqual(flow.reduce(.imagePicked), [])
+        XCTAssertEqual(flow.reduce(.ocrUnusable), [.recoveryDestination(nil), .estimateMeal])
+        XCTAssertEqual(flow.reduce(.sceneInactive), [.stopScanning, .torchOff])
+        XCTAssertEqual(flow.reduce(.mealEstimateFinished), [])
+        XCTAssertEqual(flow.phase, .showingMealPhoto)
+        XCTAssertEqual(flow.reduce(.sceneActive), [])
+        XCTAssertEqual(flow.reduce(.scanAgain), [.cancelWork, .torchOff, .startScanning])
+        XCTAssertEqual(flow.phase, .scanning)
+    }
+
+    func testMealEstimateCancellationAndDismissalIgnoreLateResults() {
+        var cancelled = flow(in: .estimatingMeal)
+        XCTAssertEqual(cancelled.reduce(.navigationAway), [.stopScanning, .cancelWork, .torchOff])
+        XCTAssertEqual(cancelled.reduce(.mealEstimateFinished), [])
+        XCTAssertEqual(cancelled.phase, .estimatingMeal)
+        XCTAssertEqual(
+            cancelled.reduce(.sceneActive),
+            [.content(.error("Meal scan stopped. Enter foods manually or try another photo."))]
+        )
+        XCTAssertEqual(cancelled.phase, .recovering)
+        XCTAssertEqual(cancelled.reduce(.mealEstimateFinished), [])
+        XCTAssertEqual(cancelled.phase, .recovering)
+        XCTAssertEqual(cancelled.reduce(.dismissed), [.stopScanning, .cancelWork, .torchOff])
+        XCTAssertEqual(cancelled.reduce(.mealEstimateUnavailable("late")), [])
+    }
+
     func testShutterCaptureOrderAndRecoveryShutter() {
         var flow = FoodCameraFlow()
         XCTAssertEqual(flow.reduce(.shutterTapped), [.capturePhoto])
@@ -307,8 +376,8 @@ final class FoodCameraFlowTests: XCTestCase {
             [.recoveryDestination(barcodeDestination)]
         )
         XCTAssertEqual(flow.phase, .readingLabel)
-        XCTAssertEqual(flow.reduce(.ocrFailed), [.recoveryDestination(nil)])
-        XCTAssertEqual(flow.phase, .recovering)
+        XCTAssertEqual(flow.reduce(.ocrFailed), [.recoveryDestination(nil), .estimateMeal])
+        XCTAssertEqual(flow.phase, .estimatingMeal)
     }
 
     func testDismissedFlowRejectsEventsAndContent() {
@@ -317,7 +386,8 @@ final class FoodCameraFlowTests: XCTestCase {
             .barcodeRecognized("123"), .barcodeFromImage("123"), .shutterTapped,
             .libraryOpened, .libraryCancelled, .imagePicked, .lookupFinished,
             .lookupFailed("123"), .scannerFailed, .importFailed, .captureFailed,
-            .ocrFinished, .ocrFailed, .photoCaptured, .imageBarcodeMissing,
+            .ocrFinished, .ocrFailed, .ocrUnusable, .mealEstimateUnavailable("late"), .mealEstimateFinished,
+            .photoCaptured, .imageBarcodeMissing,
             .logTapped, .logFinished, .scanAgain, .servingsChanged(2),
             .sceneInactive, .sceneActive, .navigationAway,
             .contentChanged(.message("late")), .recoveryDestinationChanged(nil)
@@ -385,6 +455,15 @@ final class FoodCameraFlowTests: XCTestCase {
             _ = flow.reduce(.libraryOpened)
             _ = flow.reduce(.imagePicked)
             _ = flow.reduce(.ocrFinished)
+        case .estimatingMeal:
+            _ = flow.reduce(.libraryOpened)
+            _ = flow.reduce(.imagePicked)
+            _ = flow.reduce(.ocrFailed)
+        case .showingMealPhoto:
+            _ = flow.reduce(.libraryOpened)
+            _ = flow.reduce(.imagePicked)
+            _ = flow.reduce(.ocrFailed)
+            _ = flow.reduce(.mealEstimateFinished)
         case .recovering:
             _ = flow.reduce(.barcodeRecognized("123"))
             _ = flow.reduce(.lookupFailed("123"))
@@ -405,6 +484,8 @@ private extension FoodCameraFlow.Phase {
             .library,
             .showingBarcode,
             .showingLabel,
+            .estimatingMeal,
+            .showingMealPhoto,
             .recovering,
             .dismissed
         ]

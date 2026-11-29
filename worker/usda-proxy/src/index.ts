@@ -24,6 +24,8 @@ import { withTimeout } from './http'
 import { clientKey, enforceRateLimit } from './rateLimit'
 import { createFoodSearchApp } from './foodSearchRoute'
 import { foodSearchDependencies } from './foodSourceRegistry'
+import { registerMealPhotoRoutes } from './mealPhoto'
+import { createFoodImageApp } from './foodImageRoute'
 
 import {
   packagedFoodSearchLogContext,
@@ -32,6 +34,7 @@ import {
 import type { PackagedFoodSearchLogContext, PackagedFoodSearchLogMetadata } from './packagedFoodSearchLogging'
 
 export { UsdaBudget } from './usdaBudget'
+export { MealPhotoDaily } from './mealPhoto/dailyCounter'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -39,6 +42,17 @@ app.route('/v2/foods', createFoodSearchApp(
   foodSearchDependencies,
   (c) => enforceRateLimit(c.env.PACKAGED_SEARCH_LIMITER, clientKey(c.req.raw)),
 ))
+
+app.route('/v2/foods/images', createFoodImageApp(async (c) => ({
+  cache: await caches.open('food-images-v1'),
+  // Workers throw "Illegal invocation" when fetch is called as a method of another object.
+  fetcher: (input, init) => fetch(input, init),
+  limiter: c.env.FOOD_IMAGE_LIMITER,
+  userAgent: c.env.OPEN_FOOD_FACTS_USER_AGENT,
+  clientKey: clientKey(c.req.raw),
+})))
+
+registerMealPhotoRoutes(app)
 
 const CACHE_TTL_SECONDS = 86_400
 

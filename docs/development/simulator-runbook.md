@@ -27,6 +27,8 @@ The only simulator runtime is iOS 27.0 (24A434), image `9BCFD3EA-65E8-4996-BD4E-
 
 Run simulator builds and tests with Xcode 27.0 (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, also the system default), which sees the iPad runner and all five iPhones.
 
+Xcode 27 has no `Simulator.app`; simulators open in Device Hub at `/Applications/Xcode.app/Contents/Applications/DeviceHub.app`. Tools that hard-code `Simulator.app` need updates.
+
 All observed devices below were Shutdown on iOS 27.0. Rediscover before use.
 
 | Device | UDID | Role |

@@ -41,6 +41,11 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
     deletedAt: v.optional(v.number()),
+    // Optional streak badge and logging streak the owner chose to show people who can see their macros.
+    // recognitionDay is the owner-local day they were computed for, so viewers can show them "as of".
+    badgeDays: v.optional(v.number()),
+    streakDays: v.optional(v.number()),
+    recognitionDay: v.optional(v.string()),
   }).index("by_profile_key", ["profileKey"]),
 
   profileQuotas: defineTable({

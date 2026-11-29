@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
   assertCurrentDayKey,
+  assertValidRecognition,
   assertValidSnapshot,
   canonicalPairKey,
   closeIntervalEndDay,
@@ -113,5 +114,35 @@ describe("sharing input validation", () => {
     expect(() => assertCurrentDayKey("2026-05-07", now)).not.toThrow();
     expect(() => assertCurrentDayKey("2026-05-08", now)).not.toThrow();
     expect(() => assertCurrentDayKey("2026-05-05", now)).toThrow("Dashboard is current-day only.");
+  });
+});
+
+describe("recognition validation", () => {
+  const day = "2026-11-28";
+
+  it("accepts every known badge, streaks at the bounds, and either field alone", () => {
+    for (const badgeDays of [7, 30, 90, 180, 365]) expect(() => assertValidRecognition({ day, badgeDays })).not.toThrow();
+    expect(() => assertValidRecognition({ day, streakDays: 0 })).not.toThrow();
+    expect(() => assertValidRecognition({ day, streakDays: 3660 })).not.toThrow();
+    expect(() => assertValidRecognition({ day })).not.toThrow();
+  });
+
+  it("allows a badge above the current streak because badges outlive a broken streak", () => {
+    expect(() => assertValidRecognition({ day, badgeDays: 365, streakDays: 3 })).not.toThrow();
+  });
+
+  it("rejects unknown badges and unbounded or non-integer streaks", () => {
+    for (const badgeDays of [0, 1, 8, 31, 366, -7, 7.5, Number.NaN, Infinity]) {
+      expect(() => assertValidRecognition({ day, badgeDays })).toThrow("badgeDays");
+    }
+
+    for (const streakDays of [-1, 3661, 1.5, Number.NaN, Infinity, 1e12]) {
+      expect(() => assertValidRecognition({ day, streakDays })).toThrow("streakDays");
+    }
+  });
+
+  it("rejects malformed days", () => {
+    expect(() => assertValidRecognition({ day: "2026-02-30", streakDays: 1 })).toThrow("Day must be");
+    expect(() => assertValidRecognition({ day: "today", streakDays: 1 })).toThrow("Day must be");
   });
 });

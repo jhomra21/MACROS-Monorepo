@@ -4,11 +4,99 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-11-29 Food images
+
+Open Food Facts search results, barcode scans, saved foods and logged entries show the product photo: a 44 pt thumbnail on every food row (an emoji tile when there is no photo, including USDA, restaurant and meal rows) and a large photo at the top of the food detail screen with the credit "Photo: Open Food Facts contributors, CC BY-SA 4.0". Vision lifts the product off its background on device when the result passes a coverage check, and the credit then adds "Background removed"; otherwise the original photo shows. Photos for saved foods and logged entries are kept on the device (excluded from backup, removed when nothing references them); search-only photos sit in a 50 MB cache. The Worker has a `/v2/foods/images/:size/*` route with its own rate limiter and returns an `imageKey` for Open Food Facts foods. It deployed to production on 2026-11-29 as version `1cf243fd`. See [the tracker](docs/plans/active/food-images-tracker.md).
+
+## 2026-11-29 Version 1.3, build 49
+
+Adds Open Food Facts product photos to food rows and food details; photos are fetched through the production Worker image route, deployed 2026-11-29 as version `1cf243fd`. Validation: format and quality build passed; unit suite 388/388, full UI suite 37/37, and live production image smoke passed on iPhone 17e. TestFlight only. Before 1.3 App Review, the privacy page still needs a line about product photos being fetched through our server.
+
+## 2026-11-28 Badges and streaks in Sharing
+
+People in a sharing circle see each other's chosen streak badge and logging streak in the Sharing list rows, the person screen and the shared-person widget. Sharing settings has a "Badge and Streak" section: pick any earned badge, Highest earned (default) or None, and a switch to hide the streak count. The daily share image has an optional Badge picker (earned badges, default None) drawn into the exported card. Free for everyone. The badge and streak travel through a new best-effort Convex mutation, `sharing:setMyRecognition`, stored on the sharing profile with its own as-of day; the existing totals mutations are unchanged, so an app ahead of the backend deploy keeps syncing totals and simply shows no badges. A streak older than today reads "as of Nov 26", and the widget shows only the badge when stale. The server cannot verify a streak or earned badge, so a modified client could claim any threshold badge (cosmetic). Needs a production Convex deploy and App Store privacy label update (see the sharing tracker). Validation: format/build pass, unit 365 tests, UI 33 tests (the camera performance test and the share-sheet preview height check, relaxed for the new badge row, passed on rerun), Convex 24 bun and 82 integration tests on iPhone 17e.
+
+## 2026-11-28 Camera meal-photo scan
+
+Meal photos now use the existing Camera shutter or library picker. Barcode lookup remains first, and OCR keeps partial label reads in the editable label review; images with no required nutrition values estimate through the existing meal-photo review and logging flow. Estimation checks Pro/free-scan access only when requested; exhausted trials retain manual entry and offer the meal-photo paywall. Add Food no longer has a separate meal-scan row. Camera reducer coverage and camera-based UI fixtures cover estimate success, failure, not-food, packaged, volume-only, manual fallback, and exhausted-trial paywall. Validation: format/build pass, 337/337 unit tests, 30/30 UI tests, and 26 changed-document links pass on iPhone 17e.
+
+## 2026-11-28 Version 1.2, build 47
+
+Routes meal photos through the Camera flow. Build number increased to 47.
+
+## 2026-11-28 Version 1.3, build 48
+
+Adds optional streak badge and logging streak sharing across people, person screens, shared-person widgets, settings, and exported share cards. Recognition is sent through the best-effort `sharing:setMyRecognition` mutation; production Convex was deployed around 21:24 CST (the CLI did not print a completion timestamp). Validation: formatting, quality build, Convex checks (24 unit, 82 integration), iPhone 17e unit suite (365/365) and UI suite (34/34) passed. App Store privacy labels and description still need the optional badge/streak data added before 1.3 App Review; this upload is TestFlight only.
+
+## 2026-11-27 Meal photo scanning (app side)
+
+Add Food has a "Scan a meal" entry (camera or photo library; Pro badge and free scans left for people without Pro). The photo is shrunk to a 1024 px JPEG and sent to the planned `/v1/meal-photo/estimate` route with a random per-install ID. A pure parser validates the reply, a matcher maps each suggested food to the on-device catalog first and then the existing remote search, and a review screen lets the user change the match, edit grams (volume-only items must be confirmed), remove or add foods, answer the oil prompt, and log through the normal path. Nutrition is always matched food data times grams. Non-Pro people get 5 lifetime scans counted on the device, then the Pro paywall. After logging (or leaving the review screen) one counts-only accuracy report goes to `/v1/meal-photo/feedback`. A DEBUG launch argument (`-MealPhotoMockResponse typical-plate|not-food|volume-only-drink|error`) stands in for the Worker, which is not deployed yet. Validation: unit suite 330/330 and UI suite 25 tests (24 passed, then the one camera performance failure passed alone) on iPhone 17e.
+
+## 2026-11-27 Version 1.2, build 44
+
+Meal photo scanning is a Pro feature with 5 free trial scans. Open Add Food > Scan a meal; suggested foods match USDA generic foods on the server and can be reviewed and edited before logging, with an optional oil prompt. The share caption stays above the pinned button.
+
+## 2026-11-27 Version 1.2, build 45
+
+One-screen MACROS Pro paywall with a short feature list, three side-by-side plans, and a one-line renewal note. Everything else is as in build 44.
+
+## 2026-11-27 Version 1.2, build 46
+
+The MACROS Pro plan picker now presents three compact stacked rows. Build number increased to 46.
+
+## 2026-11-26 Version 1.2, build 42
+
+Includes the dashboard tutorial redesign, contextual Pro cards and optional onboarding Pro step, permanent streak badges with the 48-hour rule and weekly flex day, in-app support requests, and updated App Store rating prompt timing.
+
+## 2026-11-26 Version 1.2, build 43
+
+The Insights streak card keeps its seven weekday markers within the available card width at accessibility text sizes. Nutrition-label OCR now rejects values that overflow `Double`, and display rounding checks the rounded value before converting to `Int`; malformed OCR values could otherwise propagate infinity into the camera preview and a large finite value could still trap during integer conversion.
+
+The image-sharing sheet reserves two more points beside its preview so the Copy caption control clears the pinned Share button. Validation: UI suite 18/18 on iPhone 17e after restoring its content size to Medium.
+
+## 2026-11-25 Streak milestones, phase 1 (on device)
+
+Free for everyone, no backend. A pure `LoggingStreakSummary` gives current and best streak, total logged days and four weeks of day states. A day counts only if an entry was created by the end of the following day (late food is saved but does not count). Each Monday-to-Sunday week has one flex day, marked ahead or used automatically on the first settled miss; it bridges the streak without adding to it. Badges at 7, 30, 90, 180 and 365 days are permanent (a persisted highest threshold survives deletions). New: ring-style medallions, a rosette on the Today streak line, a Milestones card in Insights with a flex day menu, a celebration sheet after a log save, and an onboarding screen before the Pro step. Flex marks and badge state use UserDefaults and ride in backups; `createdAt` is non-optional and preserved by backup, so restored history is not wiped. Validation: `make quality-build` and `make quality-format-check` pass; the macOS ImageRenderer confirms distinct 180- and 365-day medallions. Simulator XCTest attempts ended at `BUILD INTERRUPTED` before tests ran; the iPhone 17 remained locked by another task and repaired iPhone Air also could not execute tests, so the XCTest and E2E screenshot checks remain open. Convex sharing, leaderboard and privacy copy are phase 2.
+
+## 2026-11-25 Dashboard tutorial finish redesign
+
+The completion recap now sits directly on the dimmed scrim above a pinned Done action, which morphs from the two tutorial controls. The finish message scrolls independently at accessibility sizes; Done retains VoiceOver focus and success feedback. Build and format checks pass; unit tests pass 263/263 with StoreKit excluded.
+
+## 2026-11-25 Dashboard tutorial redesign, round 7
+
+Step captions and both actions now share one inset Liquid Glass panel. Completion grows that same panel into the recap card, with the actions merging into its Done button. Accessibility-size content scrolls inside the panel while actions stay pinned; spotlight positioning, gestures, skips, success feedback, and Done focus remain intact.
+
+## 2026-11-25 In-app support and rating timing
+
+Added a Settings support form that sends only its category, message, optional reply email, app/build, iOS version, and device model; failed sends preserve the draft. Added a support Worker with strict validation, 16 KiB request limit, five-per-hour IP rate limit, and email delivery, plus the website privacy disclosure and App Store privacy-label guidance. Rating requests now also qualify after three consecutive logging days while retaining the existing usage, version, spacing, idle, and paywall gates. Cloudflare deployment and DNS remain owner steps. Build, format, worker checks (5/5), web check, links, and targeted Worker lint pass; simulator tests stalled before reporting a test result.
+
+## 2026-11-24 MACROS Pro feature cards
+- Paired feature cards now share the tallest card’s row height, including context-reordered rows.
+
+- Replaced the Pro benefits list with contextual feature cards and small SwiftUI chart/ring visuals. Added the same purchase experience as an optional onboarding step after goals and before reminders; existing Pro users skip it and free users can continue without purchasing.
+- Validation: quality build and formatting passed, 263 non-StoreKit unit tests passed, and PurchaseStoreStoreKitTests passed 24/24 on both release and feature branches; real-price UI captures verified onboarding, contextual/general paywalls, dark mode, and AX XXXL.
+
+## 2026-11-24 Dashboard tutorial redesign, round 5
+
+The completion card now fits its standard-size content and stays above the safe area. At AX XXXL, completion details scroll inside the card while Done stays pinned; step captions sit clear of their active spotlight. Verified on iPhone Air and 17e with six UI capture flows, frame assertions, build, format, and 263/263 unit tests (StoreKit excluded). Screenshots are on `transfer/tutorial-redesign-2026-11-24` under `tutorial-redesign-r5/`.
+
+## 2026-11-24 Dashboard tutorial redesign, round 3
+
+The first-run tutorial now uses only two dashboard-matched floating controls, Skip Tutorial and Skip Step. Spotlighted gestures and taps advance the walkthrough directly; the Sharing return step spotlights Back. The recap animates in with its own full-width Done button and VoiceOver focus. AX XXXL macro steps focus Protein, Carbs, and Fat individually. Final light/gesture, skip-step, dark, and AX XXXL capture flows passed on iPhone Air and iPhone 17e. Build and format checks pass, with 263/263 unit tests passing (StoreKit tests excluded).
+
 ## 2026-11-23 App Store creative assets
 
 Prepared fresh build-39 creative assets and a six-image screenshot set for later App Store use. The screenshot set uses a consistent pale background, large benefit caption, and enlarged phone screen bleeding off the bottom. Apple-safe header/search formats and screenshot sizes were checked with sips; full-size exports and captures are in ignored `build/evidence/2026-11-23-appstore-creative/`. Captures use synthetic data. The 1.0 listing was not changed or uploaded; the share-choice screen was omitted because no synthetic connected participant was available without remote writes.
 
 The six-image screenshot set was recaptured separately from current `origin/main` as Debug version 1.1 (40) on iPhone Air at 9:41, with the sixth beat showing Daily Goals in Settings. Exports use 1260 × 2736 and 1179 × 2556; the build-39 header and search creative above remain unchanged. App Store Connect was not accessed.
+## 2026-11-23 Version 1.1, build 40 preparation
+
+- Prepared the 1.1 release from current `main`, with version 1.1/build 40 on the app and widget and build 40 on test targets.
+- What's New highlights unified food search, saved meals, scan review, saved-food Undo, weight units, share-card formats, per-person food sharing, and shared-person widgets. The copy is in [the listing draft](docs/app-store/listing.md).
+- Verified the 1.0 hotfix's IAP-loading changes are already present in `main`; no port was needed. The reviewed `PurchaseStore` retry behavior is retained, with later main changes limited to server-verified purchase submission and UI-test fixture integration.
+- Validation: Swift format, StoreKit catalog, Debug and Release builds, Markdown links, and 287/287 unit tests passed. The full UI suite had 17/18 pass; the camera test passed once in isolation on iPhone 17, but a later full run lost the app during a measured swipe, and an isolated iPhone 17e run failed before measurement because the inline editor did not appear. UI coverage remains unresolved. Story export passed after scoping OCR to the macro row, avoiding a full-height Vision false negative.
+- Archived version 1.1/build 40 from the release worktree on 2026-11-23 and uploaded it to App Store Connect for TestFlight; Xcode reported “Upload succeeded” and “Uploaded package is processing.” Archive: `~/Library/Developer/Xcode/Archives/2026-11-23/MACROS-build40.xcarchive`. No App Review submission was made. The exact-build submission check remains pending.
+- Build 41 replaces build 40 with the updated rings app icon; archived at `/Users/juan/Library/Developer/Xcode/Archives/2026-11-23/MACROS-build41.xcarchive` and uploaded successfully to App Store Connect for TestFlight (“Uploaded package is processing”). No App Review submission was made.
 
 ## 2026-11-11 App Review IAP product loading
 

@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import type { FoodSearchDependencies, SourcePage } from './foodSearchTypes'
 import { createOpenFoodFactsSource } from './foodSources/openFoodFacts'
+import { createRestaurantMenusSource } from './foodSources/restaurantMenus'
 import { createUSDASource } from './foodSources/usda'
 import { awaitWithAbort } from './http'
 import type { HTTPFetcher } from './types'
@@ -11,7 +12,7 @@ export async function foodSearchDependencies(
   const milliseconds = Number.parseInt(c.env.REQUEST_DEADLINE_MS, 10) || 8000
   const signal = AbortSignal.any([AbortSignal.timeout(milliseconds), c.req.raw.signal])
   const deadline = { signal, expiresAt: Date.now() + milliseconds }
-  const cache = await caches.open('food-search-v2')
+  const cache = await caches.open('food-search-v3')
   const budget = c.env.USDA_BUDGET
   const upstreamCalls: Record<string, number> = {}
 
@@ -38,6 +39,7 @@ export async function foodSearchDependencies(
     deadline,
     // This is the only registry: add/remove adapters here, never in the app.
     sources: [
+      createRestaurantMenusSource(),
       createOpenFoodFactsSource({
         userAgent: c.env.OPEN_FOOD_FACTS_USER_AGENT,
         fetcher: sourceFetcher('openFoodFacts'),

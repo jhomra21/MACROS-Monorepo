@@ -64,11 +64,23 @@ nonisolated struct SharedWidgetPersonDay: Decodable, Sendable {
     }
     let visibility: Visibility
     let snapshot: SharedWidgetSnapshot?
+    let recognition: SharedRecognition?
+
+    private enum CodingKeys: String, CodingKey { case visibility, snapshot, recognition }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        visibility = try container.decode(Visibility.self, forKey: .visibility)
+        snapshot = try container.decodeIfPresent(SharedWidgetSnapshot.self, forKey: .snapshot)
+        recognition = SharedRecognition.decoded(from: container, forKey: .recognition)
+    }
 }
 
 nonisolated struct SharedPersonWidgetCache: Codable, Sendable {
     let snapshot: SharedWidgetSnapshot
     let fetchedAt: Date
+    /// Added after the first cache files shipped, so a file without it still decodes.
+    var recognition: SharedRecognition? = nil
 }
 
 nonisolated enum SharedPersonWidgetClock {

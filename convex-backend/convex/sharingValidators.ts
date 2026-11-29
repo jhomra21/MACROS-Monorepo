@@ -38,16 +38,20 @@ export const scopeName = v.union(v.literal("off"), v.literal("macros"), v.litera
 
 export const snapshotResult = v.object({ snapshotId: v.id("dailySnapshots") });
 
+export const recognitionDTO = v.object({
+  badgeDays: v.optional(v.number()), streakDays: v.optional(v.number()), day: v.string(),
+});
+
 export const dashboardResult = v.object({
   people: v.array(v.object({
     relationshipId: v.id("shareRelationships"), profileId: v.id("profiles"), displayName: v.string(),
     incomingActive: v.boolean(), outgoingActive: v.boolean(), scope: v.object({ macros: v.boolean() }),
     snapshot: v.union(snapshotDTO, v.null()), foodsShared: v.boolean(),
-    outgoingScope: scopeName, connectionPaused: v.boolean(),
+    outgoingScope: scopeName, connectionPaused: v.boolean(), recognition: v.optional(recognitionDTO),
   })),
 });
 
 export const personDayResult = v.object({
   visibility: v.union(v.literal("shared"), v.literal("notShared"), v.literal("paused")),
-  snapshot: v.union(snapshotDTO, v.null()), foods: v.array(foodInput),
+  snapshot: v.union(snapshotDTO, v.null()), foods: v.array(foodInput), recognition: v.optional(recognitionDTO),
 });

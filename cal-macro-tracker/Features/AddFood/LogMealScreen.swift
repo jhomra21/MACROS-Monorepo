@@ -50,6 +50,7 @@ struct LogMealScreen: View {
                     carbs: scaledNutrients.carbs,
                     fat: scaledNutrients.fat
                 )
+                .leading { FoodThumbnailView(imageKey: nil, name: meal.name, isMeal: true) }
             }
 
             Section("Quantity") {
@@ -77,6 +78,7 @@ struct LogMealScreen: View {
                             carbs: component.nutrients.carbs * servingsAmount,
                             fat: component.nutrients.fat * servingsAmount
                         )
+                        .leading { FoodThumbnailView(imageKey: component.food.imageKey, name: component.food.name) }
                     }
                 } else {
                     HStack {

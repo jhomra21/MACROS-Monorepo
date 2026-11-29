@@ -37,6 +37,8 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
             options: options
         ) {
             if hasTypedText {
+                revealProtein(protein, in: editor)
+                protein.tap()
                 protein.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5))
                 app.buttons["Done"].tap()
                 XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10), "Keyboard did not dismiss")
@@ -54,8 +56,8 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
             protein.typeText("12345")
             typeTimes.append(Date().timeIntervalSince(clock))
             mark("typed")
-            app.swipeUp()
-            app.swipeDown()
+            editor.swipeUp(velocity: .slow)
+            editor.swipeDown(velocity: .slow)
             mark("end")
         }
         print("PERF_FOCUS \(focusTimes.map { String(format: "%.3f", $0) })")
@@ -67,11 +69,15 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
     }
 
     /// On phone the inline editor is a fixed-height list: nutrient rows below the fold are not
-    /// in the accessibility tree until scrolled into view. Scroll before the measured block.
+    /// in the accessibility tree until scrolled into view. Wait for each scroll to settle.
     private func revealProtein(_ protein: XCUIElement, in editor: XCUIElement) {
-        for _ in 0..<10 where !protein.exists {
+        for _ in 0..<10 {
+            if protein.waitForExistence(timeout: 1) {
+                return
+            }
             editor.swipeUp(velocity: .slow)
         }
+        XCTAssertTrue(protein.waitForExistence(timeout: 10), "Protein field did not appear after scrolling")
     }
 
     private func launchCameraWithLabelPhoto() -> XCUIApplication {
@@ -82,6 +88,12 @@ final class CameraDetailsPerformanceUITests: XCTestCase {
         let camera = app.buttons["Camera"]
         XCTAssertTrue(camera.waitForExistence(timeout: 30), "Home did not load")
         camera.tap()
+        let more = app.buttons["More camera options"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        more.tap()
+        let photo = app.buttons["Choose a Photo"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 10))
+        photo.tap()
         return app
     }
 

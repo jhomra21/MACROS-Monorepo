@@ -13,12 +13,15 @@ export interface NormalizedFood {
   externalProductID: string
   sourceName?: string
   sourceURL?: string
+  retrievedAt?: string
   name: string
   brand?: string
   barcode?: string
   servingDescription: string
   gramsPerServing?: number
   nutrition: FoodNutrition
+  /** Opaque Open Food Facts front-photo key; the app fetches bytes through /v2/foods/images. */
+  imageKey?: string
   requiredReviewNutrients: ReviewNutrient[]
 }
 
@@ -34,6 +37,8 @@ export interface SourcePage {
 
 export interface FoodSource {
   id: string
+  /** False for sources answered from bundled data: a cached page could only serve stale results. */
+  cacheable?: boolean
   search(query: string, cursor: string | null, deadline: SearchDeadline): Promise<SourcePage>
 }
 

@@ -50,7 +50,9 @@ struct RemoteSearchSelectionScreen: View {
 
         do {
             if let cachedFood = try result.cachedFood(using: foodRepository) {
-                draft = FoodDraft(foodItem: cachedFood, saveAsCustomFood: true)
+                var cachedDraft = FoodDraft(foodItem: cachedFood, saveAsCustomFood: true)
+                cachedDraft.imageKey = cachedDraft.imageKey ?? result.imageKey
+                draft = cachedDraft
                 return
             }
 

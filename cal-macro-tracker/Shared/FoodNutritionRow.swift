@@ -9,6 +9,7 @@ struct FoodNutritionRow<Title: View>: View {
     let fat: Double
     var verticalPadding: CGFloat = 16
     var isStacked: Bool = false
+    private var leadingView: AnyView?
 
     init(
         subtitle: String?,
@@ -30,7 +31,24 @@ struct FoodNutritionRow<Title: View>: View {
         self.isStacked = isStacked
     }
 
+    /// Adds a view before the name, such as a thumbnail. It stays beside the name when the row stacks.
+    func leading<Leading: View>(@ViewBuilder _ content: () -> Leading) -> Self {
+        var row = self
+        row.leadingView = AnyView(content())
+        return row
+    }
+
     var body: some View {
+        HStack(alignment: isStacked ? .top : .center, spacing: 12) {
+            leadingView
+            rowContent
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, verticalPadding)
+        .contentShape(Rectangle())
+    }
+
+    private var rowContent: some View {
         Group {
             if isStacked {
                 VStack(alignment: .leading, spacing: 8) {
@@ -46,8 +64,6 @@ struct FoodNutritionRow<Title: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, verticalPadding)
-        .contentShape(Rectangle())
     }
 
     private func nutritionContent(alignment: HorizontalAlignment) -> some View {

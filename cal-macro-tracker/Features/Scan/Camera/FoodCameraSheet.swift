@@ -23,7 +23,9 @@ struct FoodCameraSheet: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SharingSyncService.self) var sharingSyncService
+    @Environment(AppEntitlements.self) private var entitlements
     @Query private var goals: [DailyGoals]
+    @AppStorage(AppStorageKeys.mealPhotoTrialScansUsed) private var trialScansUsed = 0
 
     let loggingDay: CalendarDay?
     let onFoodLogged: () -> Void
@@ -40,7 +42,7 @@ struct FoodCameraSheet: View {
     @State var importingPhoto = false
     @State var showingLibraryPicker = false
     @State var panelContent: FoodCameraResultPanel.Content = .hint(
-        "Point at a barcode, or photograph the nutrition label."
+        "Scan a barcode or label, or snap your meal."
     )
     @State var labelInitialDraft: FoodDraft?
     @State var flow = FoodCameraFlow()
@@ -50,7 +52,6 @@ struct FoodCameraSheet: View {
     @State var captureImageData: Data?
     @State var pendingImage: UIImage?
     @State var frozenImage: UIImage?
-    @State var pendingImageHadNoBarcode = false
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
     @State var scannerSuspendedForDetails = false
@@ -59,6 +60,9 @@ struct FoodCameraSheet: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State var storedRecoveryDestination: BarcodeScanLogFoodDestination?
     @State var route: FoodCameraRoute?
+    @State var mealPhotoCapture: MealPhotoCapture?
+    @State private var isMealPhotoPaywallPresented = false
+    @State private var offersMealPhotoPaywall = false
     @State var feedbackToken = 0
     @State var detectionFeedbackToken = 0
     @State var permissionDenied = false
@@ -70,6 +74,9 @@ struct FoodCameraSheet: View {
     @State var torchIsOn = false
     @State private var isCameraOptionsExpanded = false
     @Namespace private var optionsNamespace
+    private var canEstimateMeal: Bool {
+        MealPhotoTrial.canScan(hasPro: entitlements.canUse(.mealPhotoScan), used: trialScansUsed)
+    }
 
     var result: FoodCameraResultPanel.Content { panelContent }
 
@@ -108,6 +115,26 @@ struct FoodCameraSheet: View {
                 case .search:
                     AddFoodScreen(loggingDay: loggingDay)
                 }
+            }
+            .sheet(item: $mealPhotoCapture) { capture in
+                NavigationStack {
+                    MealPhotoScanScreen(
+                        capture: capture,
+                        loggingDay: loggingDay,
+                        onFoodLogged: onFoodLogged,
+                        onScanSucceeded: { send(.mealEstimateFinished) },
+                        onScanUnavailable: { message in
+                            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+                            mealPhotoCapture = nil
+                        }
+                    )
+                }
+            }
+            .onChange(of: mealPhotoCapture) { oldValue, newValue in
+                guard oldValue != nil, newValue == nil,
+                    flow.phase == .estimatingMeal || flow.phase == .showingMealPhoto
+                else { return }
+                send(.scanAgain)
             }
             .sheet(isPresented: $useStillCamera) {
                 CameraImagePicker(onImagePicked: { image in
@@ -171,14 +198,14 @@ struct FoodCameraSheet: View {
             }
             .onAppear {
                 if flow.phase != .dismissed { send(.sceneActive) }
-                #if DEBUG
-                importFixtureImage()
-                #endif
             }
             .onDisappear { send(.navigationAway) }
             .sensoryFeedback(.success, trigger: feedbackToken)
             .sensoryFeedback(.impact(weight: .medium), trigger: detectionFeedbackToken)
             .photosPicker(isPresented: $showingLibraryPicker, selection: $selectedPhoto, matching: .images)
+            .sheet(isPresented: $isMealPhotoPaywallPresented) {
+                ProPaywallSheet(context: .mealPhoto)
+            }
         }
         .background { Color.black.ignoresSafeArea() }
         .bottomPinnedKeyboardVisibility($isKeyboardVisible)
@@ -268,6 +295,8 @@ struct FoodCameraSheet: View {
             onSearch: { route = .search },
             showSettings: permissionDenied,
             onSettings: openSettings,
+            showsMealPhotoPaywallOffer: offersMealPhotoPaywall,
+            onMealPhotoPaywall: { isMealPhotoPaywallPresented = true },
             showsActionButtons: !hasDetailsActions,
             gramsAmount: detailsEditor?.quantityMode == .grams ? detailsEditor?.gramsAmount : nil,
             headerTrailingInset: detailsExpanded && !separateDetailsHeader ? detailsButtonSize.width + 12 : 0
@@ -405,7 +434,7 @@ struct FoodCameraSheet: View {
             return .barcode(editor.previewDraft, servings: amount, logged: false)
         }
         if canLiveScan == false, case .hint = result {
-            return .hint("Camera unavailable. Choose a photo to scan a barcode or nutrition label.")
+            return .hint("Camera unavailable. Choose a photo of a barcode or label, or a meal.")
         }
         return result
     }
@@ -617,7 +646,18 @@ struct FoodCameraSheet: View {
                                     guard busy == false else { return }
                                     isCameraOptionsExpanded = false
                                     send(.libraryOpened)
+                                    #if DEBUG
+                                    if let path = UITestFixture.current?.cameraImagePath,
+                                        let image = UIImage(contentsOfFile: path)
+                                    {
+                                        pendingImage = image
+                                        send(.imagePicked)
+                                    } else {
+                                        showingLibraryPicker = true
+                                    }
+                                    #else
                                     showingLibraryPicker = true
+                                    #endif
                                 }
                                 cameraOptionButton(
                                     id: "torch",
@@ -721,6 +761,20 @@ struct FoodCameraSheet: View {
                 guard pendingImage != nil else { continue }
                 send(.contentChanged(.message("Reading label…")))
                 startProcessing { await readPendingLabel() }
+            case .estimateMeal:
+                guard let image = pendingImage else { continue }
+                offersMealPhotoPaywall = false
+                guard canEstimateMeal else {
+                    offersMealPhotoPaywall = true
+                    send(
+                        .mealEstimateUnavailable(
+                            "Meal photo estimates need Pro or an available free scan. You can still enter foods manually."
+                        ))
+                    continue
+                }
+                send(.contentChanged(.message("Estimating your meal…")))
+                mealPhotoCapture = MealPhotoCapture(image: image)
+                self.pendingImage = nil
             case .log(let servings):
                 logBarcode(servings: servings)
             }
@@ -760,7 +814,20 @@ struct FoodCameraSheet: View {
 
     var busy: Bool {
         flow.phase == .lookingUp || flow.phase == .capturing || flow.phase == .readingLabel
-            || flow.phase == .library || flow.isSaving
+            || flow.phase == .library || flow.phase == .estimatingMeal || flow.isSaving
+    }
+
+    private func mealPhotoFallbackCopy(_ message: MealPhotoMessage) -> String {
+        switch message.fallbackReason {
+        case .notFood:
+            "No meal found. Enter food manually or try another photo."
+        case .unclear:
+            "Couldn't identify the meal. Enter foods manually or try another photo."
+        case .packaged:
+            "This looks packaged. Scan its barcode or nutrition label with the camera."
+        case .other:
+            "Meal photo scan didn't work. Enter foods manually or try another photo."
+        }
     }
 
     private var hasActionableResult: Bool {

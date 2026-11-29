@@ -11,6 +11,7 @@ import { clearFoodsWithoutRecipients, openGrantBetween, syncDay } from "./foodSh
 import { dashboardResult, foodInput, okResult, personDayResult, scopeName, snapshotFields, snapshotInput, snapshotResult } from "./sharingValidators";
 import {
   assertCurrentDayKey,
+  assertValidRecognition,
   MACROS_SCOPE,
   assertDayKey,
   assertTokenHash,
@@ -280,6 +281,24 @@ export const syncMyDay = mutation({
   handler: async (ctx, args) => syncDay(ctx, (await requireCurrentProfile(ctx))._id, args.snapshot, args.foods),
 });
 
+export const setMyRecognition = mutation({
+  args: { day: v.string(), badgeDays: v.optional(v.number()), streakDays: v.optional(v.number()) },
+  returns: okResult,
+  handler: async (ctx, args) => {
+    assertValidRecognition(args);
+    assertCurrentDayKey(args.day);
+    const profile = await requireCurrentProfile(ctx);
+    const recognitionDay = args.badgeDays === undefined && args.streakDays === undefined ? undefined : args.day;
+
+    if (profile.badgeDays === args.badgeDays && profile.streakDays === args.streakDays &&
+      profile.recognitionDay === recognitionDay) return { ok: true };
+    await consumeProfileQuota(ctx, profile._id, "snapshotUpserts");
+    await ctx.db.patch(profile._id, { badgeDays: args.badgeDays, streakDays: args.streakDays, recognitionDay });
+
+    return { ok: true };
+  },
+});
+
 export const deleteMySharingProfile = mutation({
   args: {},
   returns: okResult,
@@ -288,6 +307,7 @@ export const deleteMySharingProfile = mutation({
     const now = Date.now();
     await ctx.db.patch(profile._id, {
       displayName: "Deleted sharing profile", secretHash: `deleted:${profile._id}`, deletedAt: now, updatedAt: now,
+      badgeDays: undefined, streakDays: undefined, recognitionDay: undefined,
     });
     await recomputeProfile(ctx, profile._id);
     await ctx.scheduler.runAfter(0, internal.profileDeletion.deleteBatch, { profileId: profile._id, stage: 0 });
@@ -361,6 +381,7 @@ export const sharingDashboard = query({
           connectionPaused: !active,
           outgoingScope,
           snapshot: snapshot == null ? null : snapshotDTO(snapshot),
+          ...(visible && recognitionDTO(other)),
         };
       }),
     );
@@ -409,9 +430,23 @@ export const personDay = query({
       visibility: "shared" as const,
       snapshot: snapshot == null ? null : snapshotDTO(snapshot),
       foods: (foodDay?.foods ?? []).slice().sort((a, b) => a.sortIndex - b.sortIndex),
+      ...recognitionDTO(other),
     };
   },
 });
+
+/** The `recognition` key to spread into a result, or nothing when the owner has no badge or streak to show. */
+function recognitionDTO(profile: { badgeDays?: number; streakDays?: number; recognitionDay?: string }) {
+  if (profile.recognitionDay == null || (profile.badgeDays == null && profile.streakDays == null)) return {};
+
+  return {
+    recognition: {
+      day: profile.recognitionDay,
+      ...(profile.badgeDays != null && { badgeDays: profile.badgeDays }),
+      ...(profile.streakDays != null && { streakDays: profile.streakDays })
+    }
+  };
+}
 
 function snapshotDTO(snapshot: {
   day: string;

@@ -46,6 +46,7 @@ nonisolated struct SharedPersonWidgetEntry: TimelineEntry, Sendable {
     var person: SharedWidgetPerson?
     var status: SharedPersonWidgetStatus
     var snapshot: SharedWidgetSnapshot?
+    var recognition: SharedRecognition?
     var offline = false
     var isPlaceholder = false
     var layoutEntry: DailyMacroWidgetEntry?
@@ -103,6 +104,7 @@ nonisolated struct SharedPersonWidgetProvider: AppIntentTimelineProvider, Sendab
         var newDay = entry
         newDay.date = midnight
         newDay.snapshot = nil
+        newDay.recognition = nil
         newDay.offline = false
         if entry.status == .shared { newDay.status = .noData }
         newDay = await newDay.prepared(includesAppearance: includesAppearance)
@@ -180,10 +182,11 @@ nonisolated struct SharedPersonWidgetProvider: AppIntentTimelineProvider, Sendab
                 switch value.visibility {
                 case .shared:
                     entry.snapshot = value.snapshot
+                    entry.recognition = value.recognition
                     entry.status = value.snapshot == nil ? .noData : .shared
                     if let snapshot = value.snapshot {
                         try? storage.writeCache(
-                            SharedPersonWidgetCache(snapshot: snapshot, fetchedAt: .now),
+                            SharedPersonWidgetCache(snapshot: snapshot, fetchedAt: .now, recognition: value.recognition),
                             generation: control.generation, profileId: person.id, day: day
                         )
                     } else {
@@ -209,6 +212,7 @@ nonisolated struct SharedPersonWidgetProvider: AppIntentTimelineProvider, Sendab
                     entry.status = .locked
                 } else if let cached = try? storage.loadCache(generation: control.generation, profileId: person.id, day: day) {
                     entry.snapshot = cached.snapshot
+                    entry.recognition = cached.recognition
                     entry.offline = true
                     entry.status = .shared
                 } else {
@@ -251,6 +255,9 @@ nonisolated struct SharedPersonWidgetProvider: AppIntentTimelineProvider, Sendab
                 day: SharedPersonWidgetClock.dayKey(for: .now), calories: 1840, protein: 132, carbs: 176, fat: 58,
                 entryCount: 4, updatedAt: Date.now.timeIntervalSince1970 * 1000,
                 calorieGoal: 2100, proteinGoal: 145, carbsGoal: 230, fatGoal: 65
+            ),
+            recognition: SharedRecognition(
+                day: SharedPersonWidgetClock.dayKey(for: .now), badgeDays: 30, streakDays: 34
             )
         )
     }

@@ -116,6 +116,7 @@ struct AddFoodScreen: View {
             }
         )
         .accessibilityLabel("Camera")
+        .accessibilityIdentifier("add-food-camera")
         .frame(maxWidth: .infinity)
     }
 

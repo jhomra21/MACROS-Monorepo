@@ -16,6 +16,7 @@ export interface OpenFoodFactsProxyProduct {
   quantity?: string
   nutriments?: OpenFoodFactsProxyNutriments
   url?: string
+  imageKey?: string
 }
 
 export interface OpenFoodFactsProxyNutriments {

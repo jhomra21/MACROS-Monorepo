@@ -17,6 +17,14 @@ struct UITestFixture {
     let cameraImagePath: String?
     /// Rendering a share image takes milliseconds, too fast for a test to see the busy state.
     let holdsShareRender: Bool
+    /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
+    let mealPhotoTrialScansUsed: Int
+    /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
+    let highestBadgeDays: Int
+    /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
+    let seedsSharedWidget: Bool
+    /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
+    let foodImages: FoodImageFixture?
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -27,17 +35,64 @@ struct UITestFixture {
             isRemoteOffline: environment["MACROS_FIXTURE_REMOTE"] == "offline",
             exportDirectory: environment["MACROS_EXPORT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) },
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
-            holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1"
+            holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
+            mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
+            highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
+            seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
+            foodImages: FoodImageFixture(environment: environment)
         )
     }()
 
     func apply(to entitlements: AppEntitlements) {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
+        UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
+        UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
         entitlements.update(
             EntitlementResolution(
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false
             )
         )
+        if seedsSharedWidget {
+            seedSharedWidget()
+        }
+    }
+
+    private func seedSharedWidget() {
+        let storage = SharedPersonWidgetStorage.shared
+        let people = [
+            SharedWidgetPerson(id: "fixtureAlex", name: "Alex"),
+            SharedWidgetPerson(id: "fixtureSam", name: "Sam")
+        ]
+        var control = SharedPersonWidgetControl(enabled: isSharingOn)
+        control.defaultProfileId = people.first?.id
+        control.people = people
+        try? storage.writeControl(control)
+
+        let snapshot = SharedWidgetSnapshot(
+            day: SharedPersonWidgetClock.dayKey(for: .now),
+            calories: 1_840,
+            protein: 132,
+            carbs: 176,
+            fat: 58,
+            entryCount: 4,
+            updatedAt: Date.now.timeIntervalSince1970 * 1_000,
+            calorieGoal: 2_100,
+            proteinGoal: 145,
+            carbsGoal: 230,
+            fatGoal: 65
+        )
+        for (person, badgeDays, streakDays) in [(people[0], 30, 34), (people[1], 7, 12)] {
+            let recognition = SharedRecognition(
+                day: snapshot.day, badgeDays: badgeDays, streakDays: streakDays
+            )
+            try? storage.writeCache(
+                SharedPersonWidgetCache(snapshot: snapshot, fetchedAt: .now, recognition: recognition),
+                generation: control.generation,
+                profileId: person.id,
+                day: snapshot.day
+            )
+        }
+        WidgetTimelineReloader.reloadSharedPersonWidgets()
     }
 
     func makeSharingSyncService() -> SharingSyncService {
@@ -66,6 +121,54 @@ struct UITestFixture {
     #endif
 }
 
+/// Food photos for UI tests. `MACROS_FIXTURE_FOOD_IMAGE_DIR` holds `<key with / as ->.jpg` files and a `search.json`;
+/// `MACROS_FIXTURE_FOOD_IMAGE_ROOT` keeps the pinned and cached files, so a relaunch can prove offline behavior.
+/// The network counts as off when `MACROS_FIXTURE_FOOD_IMAGES=offline` or the flag file named by
+/// `MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG` exists.
+struct FoodImageFixture {
+    let directory: URL
+    let root: URL
+    let offlineFlag: URL?
+    let isOffline: Bool
+
+    init?(environment: [String: String]) {
+        guard let directory = environment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] else { return nil }
+        self.directory = URL(fileURLWithPath: directory, isDirectory: true)
+        root = URL(
+            fileURLWithPath: environment["MACROS_FIXTURE_FOOD_IMAGE_ROOT"] ?? NSTemporaryDirectory() + "FoodImageFixture",
+            isDirectory: true)
+        offlineFlag = environment["MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG"].map { URL(fileURLWithPath: $0) }
+        isOffline = environment["MACROS_FIXTURE_FOOD_IMAGES"] == "offline"
+    }
+
+    var searchPageURL: URL { directory.appending(path: "search.json") }
+
+    var client: FoodImageClient {
+        let directory = directory
+        let offlineFlag = offlineFlag
+        let isOffline = isOffline
+        return FoodImageClient { key, _ in
+            if isOffline || offlineFlag.map({ FileManager.default.fileExists(atPath: $0.path) }) == true {
+                throw URLError(.notConnectedToInternet)
+            }
+            let file = directory.appending(path: key.rawValue.replacingOccurrences(of: "/", with: "-") + ".jpg")
+            return try Data(contentsOf: file)
+        }
+    }
+}
+
+extension UITestFixture {
+    func makeFoodImageStore() -> FoodImageStore? {
+        guard let foodImages else { return nil }
+        return FoodImageStore(
+            locations: .init(
+                pinned: foodImages.root.appending(path: "pinned", directoryHint: .isDirectory),
+                cache: foodImages.root.appending(path: "cache", directoryHint: .isDirectory)),
+            client: foodImages.client
+        )
+    }
+}
+
 private struct FixtureCredentialCleanup: SharingCredentialCleanup {
     func clearLocalIdentity() async throws {}
 }
@@ -76,7 +179,14 @@ private struct FixtureSharingRemote: SharingRemote {
     private var dashboardValue: SharingDashboard {
         SharingDashboard(
             people: ["Alex", "Sam"].map { name in
-                SharingPerson(
+                let today = CalendarDay(date: .now)
+                // Alex synced today. Sam last synced two days ago, to show a streak dated "as of".
+                let recognition =
+                    name == "Alex"
+                    ? SharedRecognition(day: today.sharingDayKey, badgeDays: 30, streakDays: 34)
+                    : SharedRecognition(
+                        day: today.advanced(byDays: -2)?.sharingDayKey ?? today.sharingDayKey, badgeDays: 7, streakDays: 12)
+                return SharingPerson(
                     relationshipId: "fixture-\(name)",
                     profileId: "fixture-profile-\(name)",
                     displayName: name,
@@ -86,7 +196,8 @@ private struct FixtureSharingRemote: SharingRemote {
                     snapshot: nil,
                     foodsShared: false,
                     outgoingScope: .macros,
-                    connectionPaused: false
+                    connectionPaused: false,
+                    recognition: recognition
                 )
             }
         )
@@ -98,6 +209,28 @@ private struct FixtureSharingRemote: SharingRemote {
 
     func dashboard(for day: CalendarDay) -> AnyPublisher<SharingDashboard, Error> {
         Just(dashboardValue).setFailureType(to: Error.self).eraseToAnyPublisher()
+    }
+
+    func personDay(profileId: String, day: CalendarDay) -> AnyPublisher<SharingPersonDay, Error> {
+        let value = SharingPersonDay(
+            snapshot: SharedDailySnapshot(
+                day: day.sharingDayKey,
+                timeZoneId: TimeZone.current.identifier,
+                calories: 1_840,
+                protein: 132,
+                fat: 58,
+                carbs: 176,
+                entryCount: 4,
+                updatedAt: Date.now.timeIntervalSince1970 * 1_000,
+                calorieGoal: 2_100,
+                proteinGoal: 145,
+                carbsGoal: 230,
+                fatGoal: 65
+            ),
+            foods: [],
+            recognition: SharedRecognition(day: day.sharingDayKey, badgeDays: 30, streakDays: 34)
+        )
+        return Just(value).setFailureType(to: Error.self).eraseToAnyPublisher()
     }
 
     func updateDisplayName(_ displayName: String) async throws {}

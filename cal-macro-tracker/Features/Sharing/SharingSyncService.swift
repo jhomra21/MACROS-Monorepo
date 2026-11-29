@@ -35,6 +35,9 @@ final class SharingSyncService {
     }
 
     private var lastUploadedSnapshotHash: String?
+    private var lastSentRecognition: SharingRecognitionPayload?
+    /// Set when the backend has no `setMyRecognition` yet (an app update ahead of the deploy), so it is not asked again.
+    private var unsupportedRecognition: SharingRecognitionPayload?
     private var uploadTask: Task<Void, Error>?
     private var uploadAttemptId: UUID?
     private var uploadRequest: UploadRequest?
@@ -108,6 +111,10 @@ final class SharingSyncService {
         _ = requestUpload(UploadRequest(container: container, date: nil, calendar: nil))
     }
 
+    func syncAfterRecognitionSettingsChange(container: ModelContainer) {
+        syncAfterDailyTotalsChange(container: container)
+    }
+
     func enableSharing(displayName: String, container: ModelContainer) async throws {
         if let profileDeletionTask { try await profileDeletionTask.value }
         try await finishPendingCredentialCleanup()
@@ -179,6 +186,8 @@ final class SharingSyncService {
 
     private func drainUpload(generation: UUID) async throws {
         var authenticated = false
+        // Whatever was tried in this drain is never retried in it, so a failing call cannot loop.
+        var attemptedRecognition = unsupportedRecognition
         // Every successful write reloads local state. Only new changes drive another
         // iteration; errors settle and require an explicit request to retry.
         while uploadDirty, let request = uploadRequest {
@@ -196,8 +205,21 @@ final class SharingSyncService {
                 calendar: calendar,
                 includeFoods: shouldShareFoods
             )
+            let recognition = try? uploadCoordinator.recognition(
+                container: request.container,
+                date: date,
+                calendar: calendar,
+                defaults: localStateStore.defaults,
+                choice: localStateStore.badgeChoice,
+                hidesStreak: localStateStore.hidesStreak
+            ).ifNeedsSending(
+                sent: lastSentRecognition,
+                attempted: attemptedRecognition,
+                mayBeOnServer: localStateStore.mayHaveRecognitionOnServer
+            )
             let hash = payload.stableHash
-            guard hash != lastUploadedSnapshotHash else {
+            let totalsChanged = hash != lastUploadedSnapshotHash
+            guard totalsChanged || recognition != nil else {
                 uploadErrorMessage = nil
                 if lastUploadStatus == .failed { setLastUploadStatus(.succeeded) }
                 return
@@ -210,19 +232,42 @@ final class SharingSyncService {
                 uploadDirty = true
                 continue
             }
-            setLastUploadStatus(.uploading)
-            try await remoteClient.upsertDailySnapshot(payload)
-            try checkIdentity(generation)
-            // Cancellation cannot undo a committed remote write. It only prevents
-            // acknowledgment or new writes under a disabled/replaced identity.
-            lastUploadedSnapshotHash = hash
-            localStateStore.lastUploadedSnapshotHash = hash
-            setLastUploadDate(.now)
-            uploadErrorMessage = nil
-            setLastUploadStatus(.succeeded)
+            if totalsChanged {
+                setLastUploadStatus(.uploading)
+                try await remoteClient.upsertDailySnapshot(payload)
+                try checkIdentity(generation)
+                // Cancellation cannot undo a committed remote write. It only prevents
+                // acknowledgment or new writes under a disabled/replaced identity.
+                lastUploadedSnapshotHash = hash
+                localStateStore.lastUploadedSnapshotHash = hash
+                setLastUploadDate(.now)
+                uploadErrorMessage = nil
+                setLastUploadStatus(.succeeded)
+            }
+            if let recognition {
+                attemptedRecognition = recognition
+                await sendRecognition(recognition, generation: generation)
+            }
             // Also reload when no caller marked dirty: edits may have happened during await.
             uploadDirty = true
         }
+    }
+
+    /// Best effort and independent of the totals upload: a failed badge must never fail the macros people came for.
+    /// Network errors are retried by the next upload. A backend that does not know the function yet is not asked
+    /// again for this payload until the app restarts or the payload changes.
+    private func sendRecognition(_ recognition: SharingRecognitionPayload, generation: UUID) async {
+        if !recognition.isEmpty { localStateStore.mayHaveRecognitionOnServer = true }
+        do {
+            try await remoteClient.upsertRecognition(recognition)
+            try checkIdentity(generation)
+        } catch {
+            // Convex words this "Could not find public function for 'sharing:setMyRecognition'".
+            if String(describing: error).contains("Could not find") { unsupportedRecognition = recognition }
+            return
+        }
+        lastSentRecognition = recognition
+        localStateStore.mayHaveRecognitionOnServer = !recognition.isEmpty
     }
 
     private func checkIdentity(_ generation: UUID) throws {
@@ -392,7 +437,11 @@ final class SharingSyncService {
             guard let person = dashboard.people.first(where: { $0.profileId == key.profileId }),
                 person.incomingActive, !person.connectionPaused
             else { return nil }
-            return (key, person.foodsShared ? value : SharingPersonDay(snapshot: value.snapshot, foods: []))
+            return (
+                key,
+                person.foodsShared
+                    ? value : SharingPersonDay(snapshot: value.snapshot, foods: [], recognition: value.recognition)
+            )
         }
         let result = Dictionary(uniqueKeysWithValues: pruned)
         if personDays != result { personDays = result }
@@ -538,6 +587,8 @@ final class SharingSyncService {
 
     private func disableLocalSharing() {
         localStateStore.isDeviceSharingEnabled = false
+        lastSentRecognition = nil
+        unsupportedRecognition = nil
         widgetControl.people = []
         widgetControl.defaultProfileId = nil
         deniedWidgetProfileIds = []

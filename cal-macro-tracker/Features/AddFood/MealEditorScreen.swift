@@ -79,6 +79,7 @@ struct MealEditorScreen: View {
                     carbs: aggregateNutrients.carbs,
                     fat: aggregateNutrients.fat
                 )
+                .leading { FoodThumbnailView(imageKey: nil, name: "Meal", isMeal: true) }
             }
 
             Section {
@@ -103,6 +104,7 @@ struct MealEditorScreen: View {
                                 carbs: component.nutrients.carbs,
                                 fat: component.nutrients.fat
                             )
+                            .leading { FoodThumbnailView(imageKey: component.food.imageKey, name: component.food.name) }
                         }
                     }
                     .onDelete(perform: deleteComponents)

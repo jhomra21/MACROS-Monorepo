@@ -63,8 +63,11 @@ extension Double {
     }
 
     var roundedForDisplay: String {
-        if abs(self.rounded() - self) < 0.01 {
-            return String(Int(self.rounded()))
+        guard isFinite else { return "N/A" }
+
+        let rounded = self.rounded()
+        if abs(rounded - self) < 0.01, rounded >= Double(Int.min), rounded < Double(Int.max) {
+            return String(Int(rounded))
         }
 
         return String(format: "%.1f", self)

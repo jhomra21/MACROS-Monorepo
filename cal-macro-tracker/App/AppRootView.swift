@@ -51,6 +51,7 @@ struct AppRootView: View {
     @State private var path: [Route] = []
     @State private var sheetDestination: AppRootSheetDestination?
     @State private var isDashboardShareUIUp = false
+    @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
 
     init(pendingOpenRequest: Binding<AppOpenRequest?> = .constant(nil)) {
@@ -89,16 +90,6 @@ struct AppRootView: View {
                     SharingDashboardScreen {
                         open(.sharing(inviteInput: nil, requestId: 0))
                     }
-                    .overlay(alignment: .bottom) {
-                        if tutorial.step == .returnFromSharing {
-                            TutorialCaptionCard(step: .returnFromSharing) {
-                                guard path.last == .sharingDashboard else { return }
-                                path.removeLast()
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.bottom, 16)
-                        }
-                    }
                 case let .sharing(inviteInput, _):
                     SharingScreen(initialInviteInput: inviteInput)
                 case let .sharingPerson(profileId):
@@ -107,11 +98,25 @@ struct AppRootView: View {
             }
         }
         .overlay {
-            if let step = tutorial.step, step != .returnFromSharing, path.isEmpty, sheetDestination == nil {
-                GeometryReader { proxy in
-                    DashboardTutorialOverlay(step: step, origin: proxy.frame(in: .global).origin, size: proxy.size)
+            if let step = tutorial.step,
+                (path.isEmpty && step != .returnFromSharing || path.last == .sharingDashboard && step == .returnFromSharing),
+                sheetDestination == nil
+            {
+                GeometryReader { safeAreaProxy in
+                    GeometryReader { proxy in
+                        DashboardTutorialOverlay(
+                            step: step,
+                            origin: proxy.frame(in: .global).origin,
+                            size: proxy.size,
+                            safeAreaInsets: safeAreaProxy.safeAreaInsets,
+                            onSkipStep: {
+                                tutorial.skipStep()
+                                if path.last == .sharingDashboard { path.removeLast() }
+                            }
+                        )
+                    }
+                    .ignoresSafeArea()
                 }
-                .ignoresSafeArea()
             }
         }
         .environment(tutorial)
@@ -141,11 +146,9 @@ struct AppRootView: View {
             applyPendingOpenRequest(pendingOpenRequest)
             await AppWarmupCoordinator.warmUpAfterFirstRender()
         }
-        .modifier(
-            ReviewPromptModifier(
-                isTodayIdle: path.isEmpty && sheetDestination == nil && tutorial.step == nil && !isDashboardShareUIUp
-            )
-        )
+        .modifier(StreakCelebrationModifier(isTodayIdle: isTodayIdle, celebration: $streakCelebration))
+        // The review prompt waits while the milestone sheet is up, so the two never stack.
+        .modifier(ReviewPromptModifier(isTodayIdle: isTodayIdle && streakCelebration == nil))
     }
 
     @ViewBuilder
@@ -172,6 +175,10 @@ struct AppRootView: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+    }
+
+    private var isTodayIdle: Bool {
+        path.isEmpty && sheetDestination == nil && tutorial.step == nil && !isDashboardShareUIUp
     }
 
     private var canStartTutorial: Bool {

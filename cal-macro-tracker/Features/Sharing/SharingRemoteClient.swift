@@ -20,6 +20,7 @@ protocol SharingRemote {
     func authenticate(displayName: String) async throws
     func updateDisplayName(_ displayName: String) async throws
     func upsertDailySnapshot(_ payload: SharingDailySnapshotPayload) async throws
+    func upsertRecognition(_ payload: SharingRecognitionPayload) async throws
     func dashboard(for day: CalendarDay) -> AnyPublisher<SharingDashboard, Error>
     func personDay(profileId: String, day: CalendarDay) -> AnyPublisher<SharingPersonDay, Error>
     func createInvite(tokenHash: String) async throws -> (inviteId: String, expiresAt: Date)
@@ -34,6 +35,8 @@ protocol SharingRemote {
 }
 
 extension SharingRemote {
+    func upsertRecognition(_ payload: SharingRecognitionPayload) async throws {}
+
     func personDay(profileId: String, day: CalendarDay) -> AnyPublisher<SharingPersonDay, Error> {
         Empty(completeImmediately: true).eraseToAnyPublisher()
     }
@@ -68,6 +71,13 @@ struct SharingRemoteClient: SharingRemote {
     func upsertDailySnapshot(_ payload: SharingDailySnapshotPayload) async throws {
         let _: UpsertDailySnapshotResponse = try await authService.client.mutation(
             "sharing:syncMyDay",
+            with: payload.convexArguments
+        )
+    }
+
+    func upsertRecognition(_ payload: SharingRecognitionPayload) async throws {
+        let _: SharingMutationStatus = try await authService.client.mutation(
+            "sharing:setMyRecognition",
             with: payload.convexArguments
         )
     }
