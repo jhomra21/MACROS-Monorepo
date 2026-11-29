@@ -90,6 +90,7 @@ export function normalizeOpenFoodFactsFood(
     servingDescription: basis.servingDescription,
     gramsPerServing: basis.gramsPerServing,
     nutrition,
+    imageKey: product.imageKey,
     requiredReviewNutrients: required.filter((key) => nutrition[key] == null),
   }
 }

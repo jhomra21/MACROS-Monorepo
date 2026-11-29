@@ -9,6 +9,7 @@ struct FoodDraftImportedData: Hashable {
     var externalProductID: String? = nil
     var sourceName: String? = nil
     var sourceURL: String? = nil
+    var imageKey: String? = nil
     var servingDescription: String
     var gramsPerServing: Double? = nil
     var caloriesPerServing: Double
@@ -31,6 +32,7 @@ struct FoodDraftImportedData: Hashable {
         externalProductID: String? = nil,
         sourceName: String? = nil,
         sourceURL: String? = nil,
+        imageKey: String? = nil,
         servingDescription: String,
         gramsPerServing: Double? = nil,
         caloriesPerServing: Double,
@@ -52,6 +54,7 @@ struct FoodDraftImportedData: Hashable {
         self.externalProductID = externalProductID
         self.sourceName = sourceName
         self.sourceURL = sourceURL
+        self.imageKey = imageKey
         self.servingDescription = servingDescription
         self.gramsPerServing = gramsPerServing
         self.caloriesPerServing = caloriesPerServing
@@ -75,6 +78,7 @@ struct FoodDraftImportedData: Hashable {
         externalProductID: String? = nil,
         sourceName: String? = nil,
         sourceURL: String? = nil,
+        imageKey: String? = nil,
         servingDescription: String,
         gramsPerServing: Double? = nil,
         perServingNutrition: PerServingNutritionValues
@@ -88,6 +92,7 @@ struct FoodDraftImportedData: Hashable {
             externalProductID: externalProductID,
             sourceName: sourceName,
             sourceURL: sourceURL,
+            imageKey: imageKey,
             servingDescription: servingDescription,
             gramsPerServing: gramsPerServing,
             caloriesPerServing: perServingNutrition.calories,
@@ -113,6 +118,7 @@ protocol FoodDraftImportedDataConvertible {
     var externalProductID: String? { get }
     var sourceName: String? { get }
     var sourceURL: String? { get }
+    var imageKey: String? { get }
     var servingDescription: String { get }
     var gramsPerServing: Double? { get }
     var caloriesPerServing: Double { get }
@@ -134,6 +140,7 @@ extension FoodDraftImportedDataConvertible {
     var externalProductID: String? { nil }
     var sourceName: String? { nil }
     var sourceURL: String? { nil }
+    var imageKey: String? { nil }
 
     var importedData: FoodDraftImportedData {
         FoodDraftImportedData(convertible: self)
@@ -151,6 +158,7 @@ extension FoodDraftImportedData {
             externalProductID: convertible.externalProductID,
             sourceName: convertible.sourceName,
             sourceURL: convertible.sourceURL,
+            imageKey: convertible.imageKey,
             servingDescription: convertible.servingDescription,
             gramsPerServing: convertible.gramsPerServing,
             caloriesPerServing: convertible.caloriesPerServing,

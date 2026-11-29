@@ -11,6 +11,7 @@ extension FoodItem {
             externalProductID: importedData.externalProductID,
             sourceName: importedData.sourceName,
             sourceURL: importedData.sourceURL,
+            imageKey: importedData.imageKey,
             servingDescription: importedData.servingDescription,
             gramsPerServing: importedData.gramsPerServing,
             caloriesPerServing: importedData.perServingNutritionValues.calories,

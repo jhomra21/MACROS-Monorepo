@@ -27,6 +27,7 @@ extension FoodItemRepository {
             throw NSError(domain: "FoodItemRepository", code: 1, userInfo: [NSLocalizedDescriptionKey: "Unable to load saved food."])
         }
 
+        FoodImageStore.pinInBackground(savedFood.imageKey)
         return savedFood
     }
 
@@ -203,6 +204,10 @@ extension FoodItemRepository {
             persistedDraft.sourceURL = existingFood.sourceURL ?? ""
         }
 
+        if persistedDraft.imageKey == nil {
+            persistedDraft.imageKey = existingFood.imageKey
+        }
+
         return persistedDraft
     }
 
@@ -257,6 +262,7 @@ extension FoodItemRepository {
         food.externalProductID = draft.externalProductIDOrNil
         food.sourceName = draft.sourceNameOrNil
         food.sourceURL = draft.sourceURLOrNil
+        food.imageKey = draft.imageKey
         food.servingDescription = draft.servingDescription
         food.gramsPerServing = draft.gramsPerServing
         food.caloriesPerServing = perServingNutrition.calories

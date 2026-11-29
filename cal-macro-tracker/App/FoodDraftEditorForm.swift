@@ -93,6 +93,13 @@ struct FoodDraftEditorForm<QuantitySection: View, FooterSections: View>: View {
 
     private func form(onFocusRequest: ((FoodDraftField) -> Void)? = nil) -> some View {
         Form {
+            if let imageKey = FoodImageKey.sanitized(draft.imageKey) {
+                Section {
+                    FoodHeroImageView(imageKey: imageKey, name: draft.name)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                        .listRowBackground(Color.clear)
+                }
+            }
             leadingSections
                 .listRowBackground(rowBackground)
             FoodDraftFormSections(

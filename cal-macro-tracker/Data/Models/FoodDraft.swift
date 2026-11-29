@@ -12,6 +12,7 @@ struct FoodDraft: Identifiable, Hashable {
     var externalProductID: String = ""
     var sourceName: String = ""
     var sourceURL: String = ""
+    var imageKey: String?
     var servingDescription: String = FoodDraft.defaultServingDescription
     var gramsPerServing: Double?
     var caloriesPerServing: Double = 0
@@ -60,6 +61,7 @@ struct FoodDraft: Identifiable, Hashable {
         self.externalProductID = importedData.externalProductID ?? ""
         self.sourceName = importedData.sourceName ?? ""
         self.sourceURL = importedData.sourceURL ?? ""
+        self.imageKey = importedData.imageKey
         self.servingDescription = importedData.servingDescription
         self.gramsPerServing = importedData.gramsPerServing
         self.caloriesPerServing = importedData.caloriesPerServing
@@ -88,6 +90,7 @@ extension FoodItem {
             externalProductID: externalProductID,
             sourceName: sourceName,
             sourceURL: sourceURL,
+            imageKey: imageKey,
             servingDescription: servingDescription,
             gramsPerServing: gramsPerServing,
             perServingNutrition: perServingNutritionValues
@@ -107,6 +110,7 @@ extension LogEntry {
             externalProductID: externalProductIDOrNil,
             sourceName: sourceNameOrNil,
             sourceURL: sourceURLOrNil,
+            imageKey: imageKey,
             servingDescription: servingDescription,
             gramsPerServing: gramsPerServing,
             perServingNutrition: perServingNutritionValues

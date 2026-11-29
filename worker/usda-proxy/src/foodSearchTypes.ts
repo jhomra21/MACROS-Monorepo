@@ -20,6 +20,8 @@ export interface NormalizedFood {
   servingDescription: string
   gramsPerServing?: number
   nutrition: FoodNutrition
+  /** Opaque Open Food Facts front-photo key; the app fetches bytes through /v2/foods/images. */
+  imageKey?: string
   requiredReviewNutrients: ReviewNutrient[]
 }
 

@@ -23,6 +23,8 @@ struct UITestFixture {
     let highestBadgeDays: Int
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
     let seedsSharedWidget: Bool
+    /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
+    let foodImages: FoodImageFixture?
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -36,7 +38,8 @@ struct UITestFixture {
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
-            seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1"
+            seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
+            foodImages: FoodImageFixture(environment: environment)
         )
     }()
 
@@ -116,6 +119,54 @@ struct UITestFixture {
         try? data.write(to: exportDirectory.appending(path: name))
     }
     #endif
+}
+
+/// Food photos for UI tests. `MACROS_FIXTURE_FOOD_IMAGE_DIR` holds `<key with / as ->.jpg` files and a `search.json`;
+/// `MACROS_FIXTURE_FOOD_IMAGE_ROOT` keeps the pinned and cached files, so a relaunch can prove offline behavior.
+/// The network counts as off when `MACROS_FIXTURE_FOOD_IMAGES=offline` or the flag file named by
+/// `MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG` exists.
+struct FoodImageFixture {
+    let directory: URL
+    let root: URL
+    let offlineFlag: URL?
+    let isOffline: Bool
+
+    init?(environment: [String: String]) {
+        guard let directory = environment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] else { return nil }
+        self.directory = URL(fileURLWithPath: directory, isDirectory: true)
+        root = URL(
+            fileURLWithPath: environment["MACROS_FIXTURE_FOOD_IMAGE_ROOT"] ?? NSTemporaryDirectory() + "FoodImageFixture",
+            isDirectory: true)
+        offlineFlag = environment["MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG"].map { URL(fileURLWithPath: $0) }
+        isOffline = environment["MACROS_FIXTURE_FOOD_IMAGES"] == "offline"
+    }
+
+    var searchPageURL: URL { directory.appending(path: "search.json") }
+
+    var client: FoodImageClient {
+        let directory = directory
+        let offlineFlag = offlineFlag
+        let isOffline = isOffline
+        return FoodImageClient { key, _ in
+            if isOffline || offlineFlag.map({ FileManager.default.fileExists(atPath: $0.path) }) == true {
+                throw URLError(.notConnectedToInternet)
+            }
+            let file = directory.appending(path: key.rawValue.replacingOccurrences(of: "/", with: "-") + ".jpg")
+            return try Data(contentsOf: file)
+        }
+    }
+}
+
+extension UITestFixture {
+    func makeFoodImageStore() -> FoodImageStore? {
+        guard let foodImages else { return nil }
+        return FoodImageStore(
+            locations: .init(
+                pinned: foodImages.root.appending(path: "pinned", directoryHint: .isDirectory),
+                cache: foodImages.root.appending(path: "cache", directoryHint: .isDirectory)),
+            client: foodImages.client
+        )
+    }
 }
 
 private struct FixtureCredentialCleanup: SharingCredentialCleanup {

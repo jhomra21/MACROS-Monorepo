@@ -21,10 +21,12 @@ struct LocalFoodSearchResult: Identifiable {
     let carbs: Double
     let fat: Double
     let savedFoodID: UUID?
+    let imageKey: String?
 
     nonisolated init(food: FoodItem) {
         id = food.id
         name = food.name
+        imageKey = food.imageKey
         calories = food.caloriesPerServing
         protein = food.proteinPerServing
         carbs = food.carbsPerServing

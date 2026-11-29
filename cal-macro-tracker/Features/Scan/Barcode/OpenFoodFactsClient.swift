@@ -18,6 +18,7 @@ struct OpenFoodFactsProduct: Decodable, Identifiable, Hashable {
     let quantity: String?
     let nutriments: Nutriments?
     let url: String?
+    var imageKey: String? = nil
 
     var cacheLookupExternalProductIDs: [String] {
         var seen = Set<String>()
@@ -124,6 +125,7 @@ struct OpenFoodFactsProduct: Decodable, Identifiable, Hashable {
         case quantity
         case nutriments
         case url
+        case imageKey
     }
 
     private var externalProductIDOrNil: String? {

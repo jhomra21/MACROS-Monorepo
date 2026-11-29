@@ -8,7 +8,8 @@
     { "name": "PACKAGED_SEARCH_LIMITER", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } },
     { "name": "BARCODE_LIMITER", "namespace_id": "1102", "simple": { "limit": 60, "period": 60 } },
     { "name": "USDA_SEARCH_LIMITER", "namespace_id": "1103", "simple": { "limit": 10, "period": 60 } },
-    { "name": "MEAL_PHOTO_LIMITER", "namespace_id": "1104", "simple": { "limit": 20, "period": 60 } }
+    { "name": "MEAL_PHOTO_LIMITER", "namespace_id": "1104", "simple": { "limit": 20, "period": 60 } },
+    { "name": "FOOD_IMAGE_LIMITER", "namespace_id": "1105", "simple": { "limit": 240, "period": 60 } }
   ],
   "durable_objects": {
     "bindings": [

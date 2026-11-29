@@ -39,6 +39,10 @@ extension FoodDraft {
             draft.sourceURL = other.sourceURLOrNil ?? ""
         }
 
+        if draft.imageKey == nil {
+            draft.imageKey = other.imageKey
+        }
+
         if let canonicalOpenFoodFactsExternalProductID = OpenFoodFactsIdentity.qualifiedExternalProductID(for: other.barcodeOrNil),
             other.externalProductIDOrNil == canonicalOpenFoodFactsExternalProductID
         {
@@ -66,6 +70,7 @@ extension FoodDraft {
             externalProductID: draft.externalProductIDOrNil,
             sourceName: draft.sourceNameOrNil,
             sourceURL: draft.sourceURLOrNil,
+            imageKey: draft.imageKey,
             servingDescription: draft.servingDescription,
             gramsPerServing: draft.gramsPerServing,
             perServingNutrition: draft.perServingNutritionValues

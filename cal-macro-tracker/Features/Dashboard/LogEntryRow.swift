@@ -12,6 +12,7 @@ struct LogEntryRow: View {
             carbs: entry.carbsConsumed,
             fat: entry.fatConsumed
         )
+        .leading { FoodThumbnailView(imageKey: entry.imageKey, name: entry.foodName, isMeal: entry.isMealLog, persist: true) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
     }

@@ -48,6 +48,7 @@ struct LocalFoodSearchResultRow: View {
             carbs: result.carbs,
             fat: result.fat
         )
+        .leading { FoodThumbnailView(imageKey: result.imageKey, name: result.name, persist: result.savedFoodID != nil) }
     }
 }
 
@@ -63,6 +64,7 @@ struct LocalMealSearchResultRow: View {
             carbs: result.carbs,
             fat: result.fat
         )
+        .leading { FoodThumbnailView(imageKey: nil, name: result.name, isMeal: true) }
         .accessibilityLabel(
             "Meal, \(result.name), \(result.calories.roundedForDisplay) calories"
         )
@@ -89,19 +91,23 @@ struct RemoteFoodRow: View {
                 fat: nutrition.fat,
                 isStacked: dynamicTypeSize.isAccessibilitySize
             )
+            .leading { FoodThumbnailView(imageKey: result.imageKey, name: result.name) }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(result.name)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                if let brand = result.brand {
-                    Text(brand)
+            HStack(spacing: 12) {
+                FoodThumbnailView(imageKey: result.imageKey, name: result.name)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(result.name)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    if let brand = result.brand {
+                        Text(brand)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text("Nutrition missing — tap to fill manually")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                Text("Nutrition missing — tap to fill manually")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 16)
         }

@@ -39,6 +39,7 @@ final class AppLaunchState {
             WeightUnit.initializeIfNeeded(profileUnitSystem: profile?.unitSystem)
             WidgetTimelineReloader.reloadMacroWidgets()
             phase = .ready(container)
+            Task { @MainActor in await FoodImageStore.removeOrphans(in: container) }
             Task { @MainActor in
                 do {
                     try await AppBootstrap.repairSecondaryNutrientsIfNeeded(in: container)

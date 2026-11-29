@@ -55,6 +55,7 @@ struct MealComponentQuantityScreen: View {
                     carbs: selectedNutrients.carbs,
                     fat: selectedNutrients.fat
                 )
+                .leading { FoodThumbnailView(imageKey: component.food.imageKey, name: component.food.name) }
             }
 
             FoodQuantitySection(
