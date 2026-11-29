@@ -7,6 +7,7 @@ import {
 } from './restaurantMenuData'
 
 const PAGE_SIZE = 20
+
 const STOP_WORDS = new Set(['a', 'an', 'and', 'the', 'of', 'with', 'w', 'on', 'in', 'at'])
 
 interface MenuRecord {
@@ -26,7 +27,9 @@ function compactKey(words: string[]): string {
 // Applied to query and menu words alike, so only consistency matters: "sandwiches", "fries" and "nuggets" fold to one form.
 function singular(token: string): string {
   if (token.length <= 3) return token
+
   if (/(?:ch|sh|x|ss|z)es$/.test(token)) return token.slice(0, -2)
+
   if (token.endsWith('ies')) return `${token.slice(0, -3)}y`
 
   return token.endsWith('s') && !token.endsWith('ss') ? token.slice(0, -1) : token
@@ -48,10 +51,12 @@ const chainByKey = new Map<string, ChainEntry>()
 
 for (const chain of chainEntries) {
   chainByKey.set(compactKey(words(chain.menu.chain)), chain)
+
   for (const alias of chain.aliases) chainByKey.set(alias, chain)
 }
 
 const records: MenuRecord[] = []
+
 const postings = new Map<string, number[]>()
 
 function addPosting(token: string, position: number): void {
@@ -77,11 +82,14 @@ for (const chain of chainEntries) {
     // The serving text carries sizes such as "Grande"; adjacent-pair keys let
     // "bigmac" find "Big Mac".
     const tokens = new Set([...nameTokens, ...contentTokens(row[1])])
+
     for (const token of tokens) {
       addPosting(token, position)
+
       // Branded compounds such as "McNuggets" should also answer to the plain word.
       if (/^mc.{4,}/.test(token)) addPosting(token.slice(2), position)
     }
+
     for (let i = 0; i + 1 < nameTokens.length; i += 1) addPosting(nameTokens[i]! + nameTokens[i + 1]!, position)
   })
 }
@@ -119,10 +127,11 @@ export function detectRestaurantChain(query: string): string | undefined {
 
 function intersect(tokens: string[], chain: ChainEntry | undefined): number[] {
   const lists = tokens.map((token) => postings.get(token))
+  const available = lists.flatMap((list) => list == null ? [] : [list])
 
-  if (lists.some((list) => list == null)) return []
+  if (available.length !== lists.length) return []
 
-  const sorted = (lists as number[][]).sort((a, b) => a.length - b.length)
+  const sorted = available.sort((a, b) => a.length - b.length)
   const rest = sorted.slice(1).map((list) => new Set(list))
 
   return sorted[0]!.filter(
@@ -132,7 +141,12 @@ function intersect(tokens: string[], chain: ChainEntry | undefined): number[] {
   )
 }
 
-function matches(parsed: ParsedQuery): { positions: number[]; directCount: number } {
+interface MatchResult {
+  positions: number[]
+  directCount: number
+}
+
+function matches(parsed: ParsedQuery): MatchResult {
   const { chain } = parsed
   const buildWords = new Set(chain?.buildWords ?? [])
   const specific = parsed.tokens.filter((token) => !buildWords.has(token))
@@ -157,11 +171,13 @@ function matches(parsed: ParsedQuery): { positions: number[]; directCount: numbe
 
   // A built meal has no official total, so offer its components after the direct matches.
   const seen = new Set(direct)
+  const positions = [...direct]
 
-  return {
-    positions: [...direct, ...components.map((record) => record.position).filter((p) => !seen.has(p))],
-    directCount: direct.length,
+  for (const record of components) {
+    if (!seen.has(record.position)) positions.push(record.position)
   }
+
+  return { positions, directCount: direct.length }
 }
 
 function rankMatches(positions: number[], parsed: ParsedQuery, directCount: number): number[] {
@@ -201,13 +217,18 @@ function toNormalizedFood(record: MenuRecord): NormalizedFood {
   const id = `restaurant:${normalizedSearchText(chain.menu.chain)}:${normalizedSearchText(name)}:${normalizedSearchText(serving)}`
 
   const nutrition: FoodNutrition = {}
-  const values = { calories, protein, carbs, fat, saturatedFat, fiber, sugars, sodium, cholesterol }
 
-  for (const [key, value] of Object.entries(values)) {
-    if (value != null) nutrition[key as keyof FoodNutrition] = value
+  const values: [keyof FoodNutrition, number | null | undefined][] = [
+    ['calories', calories], ['protein', protein], ['carbs', carbs], ['fat', fat],
+    ['saturatedFat', saturatedFat], ['fiber', fiber], ['sugars', sugars],
+    ['sodium', sodium], ['cholesterol', cholesterol],
+  ]
+
+  for (const [key, value] of values) {
+    if (value != null) nutrition[key] = value
   }
 
-  return {
+  const normalized: NormalizedFood = {
     id,
     source: 'restaurantMenus',
     externalProductID: id,
@@ -217,10 +238,13 @@ function toNormalizedFood(record: MenuRecord): NormalizedFood {
     name,
     brand: chain.menu.chain,
     servingDescription: serving,
-    ...(grams != null ? { gramsPerServing: grams } : {}),
     nutrition,
-    requiredReviewNutrients: REVIEW_FIELDS.filter(([, index]) => row[index] == null).map(([nutrient]) => nutrient),
+    requiredReviewNutrients: REVIEW_FIELDS.flatMap(([nutrient, index]) => row[index] == null ? [nutrient] : []),
   }
+
+  if (grams != null) normalized.gramsPerServing = grams
+
+  return normalized
 }
 
 export function createRestaurantMenusSource(): FoodSource {

@@ -74,6 +74,7 @@ describe('service hardening failure cases', () => {
       GEMINI_API_KEY: 'test',
       GEMINI_BASE_URL: 'https://generativelanguage.googleapis.com',
       USDA_BUDGET: budgetBinding,
+      // SAFETY: This deadline test only exercises the USDA route, so the meal-photo namespace is never accessed.
       MEAL_PHOTO_DAILY: {} as never,
     }
 

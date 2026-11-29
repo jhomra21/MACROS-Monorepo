@@ -35,6 +35,7 @@ export const QUERIES: ReadonlyArray<readonly [string, string | null, string | nu
 
 if (import.meta.main) {
   console.log(`bundled foods: ${genericFoodCount}`)
+
   for (const [name, genericName, preparation] of QUERIES) {
     const match = matchGenericFood({ name, genericName, preparation })
     const result = match == null ? 'null' : `${match.description} [${match.fdcId}] ${match.per100g.calories} kcal/100g`

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [dir, releaseDate, retrievedDate] = process.argv.slice(2)
+
 if (dir == null || releaseDate == null || retrievedDate == null) {
   throw new Error('usage: generateGenericFoods.ts <csv-dir> <release-date> <retrieved-date>')
 }
@@ -14,6 +15,7 @@ if (dir == null || releaseDate == null || retrievedDate == null) {
 // energy 208 (FDC 1008), protein 203 (1003), carbs 205 (1005), fat 204 (1004),
 // saturated fat 606 (1258), fiber 291 (1079), sugars 269 (2000), sodium 307 (1093), cholesterol 601 (1253).
 const NUTRIENTS = [208, 203, 205, 204, 606, 291, 269, 307, 601] as const
+
 const slot = new Map<number, number>(NUTRIENTS.map((id, index) => [id, index]))
 
 // Baby food, formula, human milk and "as ingredient" rows are never plate components.
@@ -23,8 +25,10 @@ function parseCsvLine(line: string): string[] {
   const fields: string[] = []
   let current = ''
   let quoted = false
+
   for (let i = 0; i < line.length; i += 1) {
     const ch = line[i]!
+
     if (quoted) {
       if (ch === '"' && line[i + 1] === '"') { current += '"'; i += 1 }
       else if (ch === '"') quoted = false
@@ -33,7 +37,9 @@ function parseCsvLine(line: string): string[] {
     else if (ch === ',') { fields.push(current); current = '' }
     else current += ch
   }
+
   fields.push(current)
+
   return fields
 }
 
@@ -42,25 +48,33 @@ function lines(file: string): string[] {
 }
 
 const descriptions = new Map<number, string>()
+
 for (const line of lines('food.csv')) {
   const [id, type, description] = parseCsvLine(line)
+
   if (type === 'survey_fndds_food') descriptions.set(Number(id), description!.trim())
 }
 
 const categories = new Map<number, number>()
+
 for (const line of lines('survey_fndds_food.csv')) {
   const [id, , category] = parseCsvLine(line)
   categories.set(Number(id), Number(category))
 }
 
 const values = new Map<number, (number | null)[]>()
+
 const nutrientLine = /^"\d+","(\d+)","(\d+)","([^"]*)"/
+
 for (const line of lines('food_nutrient.csv')) {
   const match = nutrientLine.exec(line)
+
   if (match == null) continue
   const position = slot.get(Number(match[2]))
+
   if (position == null) continue
   const id = Number(match[1])
+
   if (!descriptions.has(id)) continue
   const row = values.get(id) ?? NUTRIENTS.map(() => null)
   const amount = Number(match[3])
@@ -69,11 +83,14 @@ for (const line of lines('food_nutrient.csv')) {
 }
 
 const rows: string[] = []
+
 for (const [id, description] of [...descriptions].sort((a, b) => a[0] - b[0])) {
   const category = categories.get(id) ?? 9999
   const nutrition = values.get(id)
+
   // Energy and the three macros are required; a row without them cannot be a match.
   if (EXCLUDED_CATEGORIES.has(category) || nutrition == null) continue
+
   if (nutrition[0] == null || nutrition[1] == null || nutrition[2] == null || nutrition[3] == null) continue
   rows.push(`  [${id}, ${JSON.stringify(description)}, ${category}, ${nutrition.map((value) => value ?? 'null').join(', ')}],`)
 }
@@ -104,5 +121,7 @@ export const genericFoodRows: readonly GenericFoodRow[] = [
 ${rows.join('\n')}
 ]
 `
+
 writeFileSync(join(import.meta.dir, '..', 'src', 'mealPhoto', 'genericFoodData.ts'), output)
+
 console.log(`wrote ${rows.length} foods, ${output.length} bytes`)
