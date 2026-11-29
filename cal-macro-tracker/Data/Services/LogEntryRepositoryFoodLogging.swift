@@ -50,6 +50,7 @@ extension LogEntryRepository {
             )
         }
 
+        FoodImageStore.pinInBackground(action.draft.imageKey)
         WidgetTimelineReloader.reloadMacroWidgets()
         onDailyTotalsChanged?(modelContext.container)
         NotificationCenter.default.post(name: .logEntryDidMutate, object: entry.id.uuidString)
@@ -140,6 +141,7 @@ extension LogEntryRepository {
             loggedEntryID = entry.id
         }
 
+        FoodImageStore.pinInBackground(action.draft.imageKey)
         WidgetTimelineReloader.reloadMacroWidgets()
         onDailyTotalsChanged?(modelContext.container)
         NotificationCenter.default.post(name: .didSuccessfullyLogFood, object: nil)

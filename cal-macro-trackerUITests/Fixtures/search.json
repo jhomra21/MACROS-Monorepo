@@ -1,0 +1,84 @@
+{
+ "query": "spread",
+ "results": [
+  {
+   "id": "0000000000000",
+   "source": "openFoodFacts",
+   "externalProductID": "0000000000000",
+   "sourceName": "Open Food Facts",
+   "sourceURL": null,
+   "name": "Hazelnut spread",
+   "brand": "Fixture",
+   "barcode": "0000000000000",
+   "servingDescription": "15 g",
+   "gramsPerServing": 15,
+   "nutrition": {
+    "calories": 80,
+    "protein": 1,
+    "fat": 4.6,
+    "carbs": 8.6
+   },
+   "requiredReviewNutrients": [],
+   "imageKey": "000/000/000/0000/front_en.4"
+  },
+  {
+   "id": "0000000000001",
+   "source": "openFoodFacts",
+   "externalProductID": "0000000000001",
+   "sourceName": "Open Food Facts",
+   "sourceURL": null,
+   "name": "Granola bar",
+   "brand": "Fixture",
+   "barcode": "0000000000001",
+   "servingDescription": "1 bar",
+   "gramsPerServing": 40,
+   "nutrition": {
+    "calories": 170,
+    "protein": 3,
+    "fat": 6,
+    "carbs": 25
+   },
+   "requiredReviewNutrients": [],
+   "imageKey": "000/000/000/0001/front_en.5"
+  },
+  {
+   "id": "171077",
+   "source": "usda",
+   "externalProductID": "171077",
+   "sourceName": "USDA FoodData Central",
+   "sourceURL": null,
+   "name": "Chicken breast, roasted",
+   "brand": null,
+   "barcode": null,
+   "servingDescription": "100 g",
+   "gramsPerServing": 100,
+   "nutrition": {
+    "calories": 165,
+    "protein": 31,
+    "fat": 3.6,
+    "carbs": 0
+   },
+   "requiredReviewNutrients": []
+  },
+  {
+   "id": "172001",
+   "source": "usda",
+   "externalProductID": "172001",
+   "sourceName": "USDA FoodData Central",
+   "sourceURL": null,
+   "name": "Zzyzx mystery dish",
+   "brand": null,
+   "barcode": null,
+   "servingDescription": "100 g",
+   "gramsPerServing": 100,
+   "nutrition": {
+    "calories": 120,
+    "protein": 4,
+    "fat": 3,
+    "carbs": 18
+   },
+   "requiredReviewNutrients": []
+  }
+ ],
+ "nextCursor": null
+}

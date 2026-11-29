@@ -4,6 +4,7 @@ import type {
   ProviderPage,
 } from './types'
 import { z } from 'zod'
+import { imageKeyFromOpenFoodFactsURL } from './foodImageKey'
 import { matchesSearchTokens, normalizedSearchText, searchTokens } from './searchText'
 
 const OPEN_FOOD_FACTS_LEGACY_SEARCH_URLS = [
@@ -29,6 +30,8 @@ const SEARCH_FIELDS = [
   'quantity',
   'url',
   'nutriments',
+  'image_front_url',
+  'image_front_small_url',
 ].join(',')
 
 interface OpenFoodFactsRawPage {
@@ -82,6 +85,8 @@ const rawProductSchema = z.object({
   quantity: optionalString,
   nutriments: nutrimentsSchema.optional().catch(undefined),
   url: optionalString,
+  image_front_url: optionalString,
+  image_front_small_url: optionalString,
 })
 
 const legacySearchResponseSchema = z.object({
@@ -412,6 +417,7 @@ function makeProxyProduct(product: OpenFoodFactsRawProduct): OpenFoodFactsProxyP
     quantity: trimmedText(product.quantity),
     nutriments: product.nutriments,
     url: trimmedText(product.url),
+    imageKey: imageKeyFromOpenFoodFactsURL(product.image_front_url) ?? imageKeyFromOpenFoodFactsURL(product.image_front_small_url),
   }
 }
 

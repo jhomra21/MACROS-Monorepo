@@ -96,6 +96,7 @@ enum DemoDataSeeder {
                 dateLogged: date,
                 foodName: food.name,
                 source: .custom,
+                imageKey: food.imageKey,
                 servingDescription: food.serving,
                 gramsPerServing: food.grams,
                 caloriesPerServing: food.kcal,
@@ -137,9 +138,15 @@ private struct DemoFood {
         UUID(uuidString: "00000000-0000-4000-8000-\(String(format: "%012d", slot))") ?? UUID()
     }
 
+    /// Only the UI-test image fixture gives a demo food a photo, so captures and Developer seeding stay unchanged.
+    var imageKey: String? {
+        guard UITestFixture.current?.foodImages != nil, name == "Protein bar" else { return nil }
+        return "000/000/000/0000/front_en.4"
+    }
+
     func foodItem(now: Date) -> FoodItem {
         FoodItem(
-            id: id, name: name, source: .custom, servingDescription: serving, gramsPerServing: grams,
+            id: id, name: name, source: .custom, imageKey: imageKey, servingDescription: serving, gramsPerServing: grams,
             caloriesPerServing: kcal, proteinPerServing: protein, fatPerServing: fat, carbsPerServing: carbs,
             createdAt: now, updatedAt: now
         )

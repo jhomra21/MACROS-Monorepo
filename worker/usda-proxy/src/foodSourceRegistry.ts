@@ -12,7 +12,7 @@ export async function foodSearchDependencies(
   const milliseconds = Number.parseInt(c.env.REQUEST_DEADLINE_MS, 10) || 8000
   const signal = AbortSignal.any([AbortSignal.timeout(milliseconds), c.req.raw.signal])
   const deadline = { signal, expiresAt: Date.now() + milliseconds }
-  const cache = await caches.open('food-search-v2')
+  const cache = await caches.open('food-search-v3')
   const budget = c.env.USDA_BUDGET
   const upstreamCalls: Record<string, number> = {}
 

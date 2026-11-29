@@ -64,6 +64,7 @@ describe('service hardening failure cases', () => {
       BARCODE_LIMITER: { limit: async () => ({ success: true }) },
       USDA_SEARCH_LIMITER: { limit: async () => ({ success: true }) },
       MEAL_PHOTO_LIMITER: { limit: async () => ({ success: true }) },
+      FOOD_IMAGE_LIMITER: { limit: async () => ({ success: true }) },
       MEAL_PHOTO_FEEDBACK: { writeDataPoint: () => undefined },
       USDA_BUDGET_PER_MINUTE: '14',
       USDA_BUDGET_TIMEOUT_MS: '500',

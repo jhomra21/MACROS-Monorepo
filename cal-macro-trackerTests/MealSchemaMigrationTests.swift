@@ -197,6 +197,8 @@ final class MealSchemaMigrationTests: XCTestCase {
         let dailyGoals = goals.first(where: { $0.id == legacyGoalsID })
 
         XCTAssertEqual(entries.count, expectedLogCount)
+        XCTAssertNil(log?.imageKey, "A store from before food images gains the optional field as nil")
+        XCTAssertNil(food?.imageKey)
         XCTAssertEqual(foods.count, 1)
         XCTAssertEqual(goals.count, 1)
         XCTAssertEqual(log?.foodItemID, legacyFoodID)

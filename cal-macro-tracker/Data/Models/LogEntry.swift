@@ -14,6 +14,7 @@ final class LogEntry {
     var externalProductID: String?
     var sourceName: String?
     var sourceURL: String?
+    var imageKey: String?
     var servingDescription: String
     var gramsPerServing: Double?
     var caloriesPerServing: Double
@@ -56,6 +57,7 @@ final class LogEntry {
         externalProductID: String? = nil,
         sourceName: String? = nil,
         sourceURL: String? = nil,
+        imageKey: String? = nil,
         servingDescription: String,
         gramsPerServing: Double? = nil,
         caloriesPerServing: Double,
@@ -97,6 +99,7 @@ final class LogEntry {
         self.externalProductID = externalProductID
         self.sourceName = sourceName
         self.sourceURL = sourceURL
+        self.imageKey = imageKey
         self.servingDescription = servingDescription
         self.gramsPerServing = gramsPerServing
         self.caloriesPerServing = caloriesPerServing

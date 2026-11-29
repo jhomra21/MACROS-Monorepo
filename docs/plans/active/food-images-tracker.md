@@ -1,0 +1,69 @@
+# Food images
+
+Status: in progress, 2026-11-29. Branch `feature/food-images` from `release/1.3` (6a120ce, build 48). Source plan: `food-images-and-glass-plan.md` section 1 on `origin/transfer/food-images-plan-2026-11-29` (written against 1.2; every claim re-checked on this base).
+
+## Owner decisions
+
+- D2: Open Food Facts front photos, credit "Photo: Open Food Facts contributors, CC BY-SA 4.0" on the detail screen, plus "Background removed" when the cutout shows, plus Settings acknowledgements.
+- D3: on-device Vision cutout, quality gate, original-photo fallback.
+- D4: emoji placeholder tile on every row.
+- D5: keep images for all logged entries (no cap).
+- D6: no food photos in the share card, widgets, or Sharing.
+- D7: no user photos.
+- D14: new Worker image route and rate limiter, prepared and tested locally only. Production deploy waits for the owner.
+- Restaurant chains and FatSecret: placeholder, no image.
+
+## Open Food Facts URL scheme (verified 2026-11-29)
+
+Source: openfoodfacts.github.io "How to download product images", and live API responses for an Open Food Facts product and a Search-a-licious "nutella" query.
+
+- Images live at `https://images.openfoodfacts.org/images/products/<barcode folder>/<name>.<rev>.<size>.jpg`.
+- Barcode folder: barcode left-padded to 13 digits, split `xxx/xxx/xxx/rest`. The last group is 4 digits for 13-digit codes and may differ for other lengths.
+- Selected front image name: `front_<lang>.<rev>`. Sizes in the API: `.100.jpg`, `.200.jpg`, `.400.jpg`, plus `.full.jpg`. `image_front_url` is the 400 size, `image_front_small_url` is 200, `image_front_thumb_url` is 100.
+- Search-a-licious and the v2 product API both return these fields when requested.
+- Key: `*****************************` (folder, name, revision; no size, no extension). Revision is part of the key, so a key's bytes never change.
+- Route sizes: `thumb` = 200, `detail` = 400. The app never asks for `full`.
+- OFF asks clients to fetch the right size and not the full image: the route only requests 200 or 400.
+
+## Failure list
+
+Worker (W):
+- W1. Key with `..`, a full URL, another host, a query string, encoded slashes, or wrong shape: 400, never fetched.
+- W2. Unknown size: 400.
+- W3. Upstream 404: 404, cached briefly (negative cache).
+- W4. Upstream returns HTML, a non-image type, or a body over 2 MB: 503, nothing cached.
+- W5. Upstream stalls: 503 before the deadline, no hang.
+- W6. Rate limit hit on a cache miss: 429 with Retry-After; cache hits still serve.
+- W7. Product with no front image has no `imageKey`; every other field is unchanged. A hostile or malformed upstream URL yields no key. USDA, restaurant results never carry a key.
+- W8. Route never logs the key together with a client identifier (it logs neither).
+- W9. Upstream URL is built only from the validated key, and only on images.openfoodfacts.org (no redirect to another host is followed).
+- W10. Success: immutable cache headers, correct content type, `nosniff`.
+
+App (A):
+- A1. Search works and rows render placeholders when the image client fails or is offline.
+- A2. Logging a food while its thumbnail is loading succeeds at once.
+- A3. A logged entry shows its photo after the network is off.
+- A4. Old backup without `imageKey` imports; a new backup round-trips the key; the key from a hostile backup is validated before it names a file.
+- A5. A 1.3 store opens with the new optional fields (lightweight migration), in app and widget.
+- A6. Corrupt or zero-byte image file: treated as missing, deleted, placeholder shown.
+- A7. Cutout covers almost nothing or almost everything, or Vision throws (simulator): original photo in a tile, no error.
+- A8. Very tall or wide photo fits the hero frame without stretching.
+- A9. Fast scrolling starts one request per key.
+- A10. Accessibility text sizes: thumbnail does not push the name off screen.
+- A11. VoiceOver: thumbnails hidden; row labels unchanged.
+- A12. Reduce Motion: image appears without a crossfade.
+- A13. Image keys map to file names by hash, never by raw path, so a key cannot escape the image directory.
+- A14. Saved or logged keys survive orphan removal; unreferenced pinned images are deleted; search-only cache is bounded.
+- A15. Barcode scan path carries the key too.
+- A16. Meals and restaurant/USDA foods show an emoji placeholder, never a blank tile; text stays aligned.
+- A17. Image files are excluded from iCloud backup.
+- A18. No food photo reaches the share card, widgets, or Sharing.
+
+## Status
+
+Built on `feature/food-images`, not deployed. Every row above (W1 to W10, A1 to A18) has a Worker test, a unit test or a UI test; the Worker, app unit and UI results are in the evidence README on `transfer/food-images-2026-11-29`.
+
+Open before release:
+- Owner approves the Worker deploy. It needs the new `FOOD_IMAGE_LIMITER` ratelimit binding (already in `wrangler.jsonc`, namespace_id 1105, 240 per 60 s) and no new secrets.
+- Vision subject lifting returned no cutout on the simulator (original photo shown). Check cutout quality on a real iPhone with about 20 products.
+- The privacy page (`web/src/pages/privacy.astro`) says nothing about product photos fetched through the Worker. Suggested sentence for the food search section: "Product photos for Open Food Facts results are fetched through the same Worker, which caches them; photo requests include your IP address like other food search requests."

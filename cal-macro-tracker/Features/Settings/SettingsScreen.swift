@@ -100,7 +100,11 @@ struct SettingsScreen: View {
             } header: {
                 Text("About")
             } footer: {
-                Text("\(AppBrand.displayName) \(Self.versionDescription)")
+                Text(
+                    "\(AppBrand.displayName) \(Self.versionDescription)\n\n"
+                        + "Product photos: Open Food Facts contributors, licensed CC BY-SA 4.0. "
+                        + "Photos are shown on this device and may have their background removed."
+                )
             }
 
             #if DEBUG

@@ -95,6 +95,7 @@ nonisolated struct BackupFood: Codable, Equatable, Identifiable, Sendable {
     var externalProductID: String?
     var sourceName: String?
     var sourceURL: String?
+    var imageKey: String?
     var servingDescription: String
     var gramsPerServing: Double?
     var caloriesPerServing: Double
@@ -118,7 +119,8 @@ nonisolated struct BackupFood: Codable, Equatable, Identifiable, Sendable {
         proteinPerServing: Double, fatPerServing: Double, carbsPerServing: Double,
         saturatedFatPerServing: Double?, fiberPerServing: Double?, sugarsPerServing: Double?,
         addedSugarsPerServing: Double?, sodiumPerServing: Double?, cholesterolPerServing: Double?,
-        secondaryNutrientBackfillState: SecondaryNutrientBackfillState?, createdAt: Date, updatedAt: Date
+        secondaryNutrientBackfillState: SecondaryNutrientBackfillState?, createdAt: Date, updatedAt: Date,
+        imageKey: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -129,6 +131,7 @@ nonisolated struct BackupFood: Codable, Equatable, Identifiable, Sendable {
         self.externalProductID = externalProductID
         self.sourceName = sourceName
         self.sourceURL = sourceURL
+        self.imageKey = imageKey
         self.servingDescription = servingDescription
         self.gramsPerServing = gramsPerServing
         self.caloriesPerServing = caloriesPerServing
@@ -158,7 +161,7 @@ nonisolated struct BackupFood: Codable, Equatable, Identifiable, Sendable {
             sugarsPerServing: model.sugarsPerServing, addedSugarsPerServing: model.addedSugarsPerServing,
             sodiumPerServing: model.sodiumPerServing, cholesterolPerServing: model.cholesterolPerServing,
             secondaryNutrientBackfillState: model.secondaryNutrientBackfillState,
-            createdAt: model.createdAt, updatedAt: model.updatedAt
+            createdAt: model.createdAt, updatedAt: model.updatedAt, imageKey: model.imageKey
         )
     }
 
@@ -166,6 +169,7 @@ nonisolated struct BackupFood: Codable, Equatable, Identifiable, Sendable {
         FoodItem(
             id: id, name: name, brand: brand, source: source, sourceIdentifier: sourceIdentifier,
             barcode: barcode, externalProductID: externalProductID, sourceName: sourceName, sourceURL: sourceURL,
+            imageKey: FoodImageKey.sanitized(imageKey),
             servingDescription: servingDescription, gramsPerServing: gramsPerServing,
             caloriesPerServing: caloriesPerServing, proteinPerServing: proteinPerServing,
             fatPerServing: fatPerServing, carbsPerServing: carbsPerServing,
@@ -312,6 +316,7 @@ nonisolated struct BackupLogEntry: Codable, Equatable, Identifiable, Sendable {
     var externalProductID: String?
     var sourceName: String?
     var sourceURL: String?
+    var imageKey: String?
     var servingDescription: String
     var gramsPerServing: Double?
     var caloriesPerServing: Double
@@ -355,7 +360,8 @@ nonisolated struct BackupLogEntry: Codable, Equatable, Identifiable, Sendable {
         saturatedFatConsumed: Double?, fiberConsumed: Double?, sugarsConsumed: Double?,
         addedSugarsConsumed: Double?, sodiumConsumed: Double?, cholesterolConsumed: Double?,
         secondaryNutrientBackfillState: SecondaryNutrientBackfillState?, healthSyncVersion: Int,
-        createdAt: Date, updatedAt: Date, componentSnapshots: [BackupLogComponentSnapshot]
+        createdAt: Date, updatedAt: Date, componentSnapshots: [BackupLogComponentSnapshot],
+        imageKey: String? = nil
     ) {
         self.id = id
         self.foodItemID = foodItemID
@@ -368,6 +374,7 @@ nonisolated struct BackupLogEntry: Codable, Equatable, Identifiable, Sendable {
         self.externalProductID = externalProductID
         self.sourceName = sourceName
         self.sourceURL = sourceURL
+        self.imageKey = imageKey
         self.servingDescription = servingDescription
         self.gramsPerServing = gramsPerServing
         self.caloriesPerServing = caloriesPerServing
@@ -420,7 +427,8 @@ nonisolated struct BackupLogEntry: Codable, Equatable, Identifiable, Sendable {
             sodiumConsumed: model.sodiumConsumed, cholesterolConsumed: model.cholesterolConsumed,
             secondaryNutrientBackfillState: model.secondaryNutrientBackfillState,
             healthSyncVersion: model.healthSyncVersion, createdAt: model.createdAt, updatedAt: model.updatedAt,
-            componentSnapshots: componentSnapshots.map(BackupLogComponentSnapshot.init)
+            componentSnapshots: componentSnapshots.map(BackupLogComponentSnapshot.init),
+            imageKey: model.imageKey
         )
     }
 
@@ -428,7 +436,7 @@ nonisolated struct BackupLogEntry: Codable, Equatable, Identifiable, Sendable {
         LogEntry(
             id: id, foodItemID: foodItemID, mealID: mealID, dateLogged: dateLogged,
             foodName: foodName, brand: brand, source: source, barcode: barcode,
-            externalProductID: externalProductID, sourceName: sourceName, sourceURL: sourceURL,
+            externalProductID: externalProductID, sourceName: sourceName, sourceURL: sourceURL, imageKey: FoodImageKey.sanitized(imageKey),
             servingDescription: servingDescription, gramsPerServing: gramsPerServing,
             caloriesPerServing: caloriesPerServing, proteinPerServing: proteinPerServing,
             fatPerServing: fatPerServing, carbsPerServing: carbsPerServing,

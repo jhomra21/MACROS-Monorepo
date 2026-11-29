@@ -13,6 +13,7 @@ struct RemoteSearchResult: Decodable, Identifiable, Hashable {
     let gramsPerServing: Double?
     let nutrition: Nutrition
     let requiredReviewNutrients: [RequiredNutritionReviewNutrient]
+    var imageKey: String? = nil
 
     struct Nutrition: Decodable, Hashable {
         let calories: Double?
@@ -65,6 +66,7 @@ struct RemoteSearchResult: Decodable, Identifiable, Hashable {
                 externalProductID: externalProductID,
                 sourceName: sourceName ?? source,
                 sourceURL: sourceURL,
+                imageKey: FoodImageKey.sanitized(imageKey),
                 servingDescription: servingDescription,
                 gramsPerServing: gramsPerServing,
                 perServingNutrition: perServingNutrition

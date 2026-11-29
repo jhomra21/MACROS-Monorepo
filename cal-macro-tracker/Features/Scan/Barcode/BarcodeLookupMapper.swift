@@ -97,6 +97,7 @@ struct BarcodeLookupMapper {
                 barcode: resolvedBarcode,
                 sourceURL: product.url
             ),
+            imageKey: FoodImageKey.sanitized(product.imageKey),
             servingDescription: servingDescription,
             gramsPerServing: gramsPerServing,
             perServingNutrition: perServingNutrition

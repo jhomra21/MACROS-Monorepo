@@ -16,6 +16,7 @@ extension LogEntryRepository {
         let externalProductID: String?
         let sourceName: String?
         let sourceURL: String?
+        let imageKey: String?
         let servingDescription: String
         let gramsPerServing: Double?
         let perServingNutrition: PerServingNutritionValues
@@ -38,6 +39,7 @@ extension LogEntryRepository {
             self.externalProductID = draft.externalProductIDOrNil
             self.sourceName = draft.sourceNameOrNil
             self.sourceURL = draft.sourceURLOrNil
+            self.imageKey = draft.imageKey
             self.servingDescription = draft.servingDescription
             self.gramsPerServing = draft.gramsPerServing
             perServingNutrition = draft.perServingNutritionValues
@@ -151,6 +153,7 @@ private extension LogEntry {
             externalProductID: values.externalProductID,
             sourceName: values.sourceName,
             sourceURL: values.sourceURL,
+            imageKey: values.imageKey,
             servingDescription: values.servingDescription,
             gramsPerServing: values.gramsPerServing,
             caloriesPerServing: values.perServingNutrition.calories,
@@ -190,6 +193,7 @@ private extension LogEntry {
         externalProductID = values.externalProductID
         sourceName = values.sourceName
         sourceURL = values.sourceURL
+        imageKey = values.imageKey
         servingDescription = values.servingDescription
         gramsPerServing = values.gramsPerServing
         caloriesPerServing = values.perServingNutrition.calories
