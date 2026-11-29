@@ -6,7 +6,7 @@ See the [app archive index](docs/history/app/README.md) for every archived headi
 
 ## 2026-11-29 Food images
 
-Open Food Facts search results, barcode scans, saved foods and logged entries show the product photo: a 44 pt thumbnail on every food row (an emoji tile when there is no photo, including USDA, restaurant and meal rows) and a large photo at the top of the food detail screen with the credit "Photo: Open Food Facts contributors, CC BY-SA 4.0". Vision lifts the product off its background on device when the result passes a coverage check, and the credit then adds "Background removed"; otherwise the original photo shows. Photos for saved foods and logged entries are kept on the device (excluded from backup, removed when nothing references them); search-only photos sit in a 50 MB cache. The Worker has a new `/v2/foods/images/:size/*` route with its own rate limiter and now returns an `imageKey` for Open Food Facts foods; it is not deployed. See [the tracker](docs/plans/active/food-images-tracker.md).
+Open Food Facts search results, barcode scans, saved foods and logged entries show the product photo: a 44 pt thumbnail on every food row (an emoji tile when there is no photo, including USDA, restaurant and meal rows) and a large photo at the top of the food detail screen with the credit "Photo: Open Food Facts contributors, CC BY-SA 4.0". Vision lifts the product off its background on device when the result passes a coverage check, and the credit then adds "Background removed"; otherwise the original photo shows. Photos for saved foods and logged entries are kept on the device (excluded from backup, removed when nothing references them); search-only photos sit in a 50 MB cache. The Worker has a `/v2/foods/images/:size/*` route with its own rate limiter and returns an `imageKey` for Open Food Facts foods. It deployed to production on 2026-11-29 as version `1cf243fd`. See [the tracker](docs/plans/active/food-images-tracker.md).
 
 ## 2026-11-28 Badges and streaks in Sharing
 
@@ -49,6 +49,10 @@ Routes meal photos through the Camera flow. Build number increased to 47.
 ## 2026-11-28 Version 1.3, build 48
 
 Adds optional streak badge and logging streak sharing across people, person screens, shared-person widgets, settings, and exported share cards. Recognition is sent through the best-effort `sharing:setMyRecognition` mutation; production Convex was deployed around 21:24 CST (the CLI did not print a completion timestamp). Validation: formatting, quality build, Convex checks (24 unit, 82 integration), iPhone 17e unit suite (365/365) and UI suite (34/34) passed. App Store privacy labels and description still need the optional badge/streak data added before 1.3 App Review; this upload is TestFlight only.
+
+## 2026-11-29 Version 1.3, build 49
+
+Adds Open Food Facts product photos to food rows and food details; photos are fetched through the production Worker image route, deployed 2026-11-29 as version `1cf243fd`. Validation: format and quality build passed; unit suite 388/388, full UI suite 37/37, and live production image smoke passed on iPhone 17e. TestFlight only. Before 1.3 App Review, the privacy page still needs a line about product photos being fetched through our server.
 
 ## 2026-11-25 Streak milestones, phase 1 (on device)
 
