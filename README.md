@@ -10,4 +10,4 @@ Source branch `feature/sharing-badges`, commit `d842d19c`. Captures use the iPho
 
 Validation: full UI suite 34/34, sharing-recognition follow-up 4/4, unit suite 365/365, and changed Convex paths Oxlint clean. App, widget extension, and XCTest bundle were recursively scanned after build; none contains Markdown.
 
-Not captured: small/medium shared-person widget screenshots. SimulatorKit is missing from this Xcode installation, so Home Screen interaction and accessibility inspection are unavailable. Widget preview content is not evidence of a live timeline. Raw test logs/results remain in the ignored verification-worktree `build/evidence` directory and were not included in this branch.
+Not captured: small/medium shared-person widget screenshots. SimulatorKit is missing from this Xcode installation, so Home Screen interaction and accessibility inspection are unavailable. Widget preview content is not evidence of a live timeline. Raw test logs and `.xcresult` bundles are not included in this evidence branch.
