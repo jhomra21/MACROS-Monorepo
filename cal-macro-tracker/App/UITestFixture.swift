@@ -19,6 +19,8 @@ struct UITestFixture {
     let holdsShareRender: Bool
     /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
     let mealPhotoTrialScansUsed: Int
+    /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
+    let highestBadgeDays: Int
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -30,13 +32,15 @@ struct UITestFixture {
             exportDirectory: environment["MACROS_EXPORT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) },
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
-            mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0
+            mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
+            highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0
         )
     }()
 
     func apply(to entitlements: AppEntitlements) {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
+        UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
         entitlements.update(
             EntitlementResolution(
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false
@@ -80,7 +84,14 @@ private struct FixtureSharingRemote: SharingRemote {
     private var dashboardValue: SharingDashboard {
         SharingDashboard(
             people: ["Alex", "Sam"].map { name in
-                SharingPerson(
+                let today = CalendarDay(date: .now)
+                // Alex synced today. Sam last synced two days ago, to show a streak dated "as of".
+                let recognition =
+                    name == "Alex"
+                    ? SharedRecognition(day: today.sharingDayKey, badgeDays: 30, streakDays: 34)
+                    : SharedRecognition(
+                        day: today.advanced(byDays: -2)?.sharingDayKey ?? today.sharingDayKey, badgeDays: 7, streakDays: 12)
+                return SharingPerson(
                     relationshipId: "fixture-\(name)",
                     profileId: "fixture-profile-\(name)",
                     displayName: name,
@@ -90,7 +101,8 @@ private struct FixtureSharingRemote: SharingRemote {
                     snapshot: nil,
                     foodsShared: false,
                     outgoingScope: .macros,
-                    connectionPaused: false
+                    connectionPaused: false,
+                    recognition: recognition
                 )
             }
         )

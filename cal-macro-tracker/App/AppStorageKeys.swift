@@ -16,6 +16,8 @@ enum AppStorageKeys {
     static let sharingLastUploadStatus = "sharingLastUploadStatus"
     static let sharingLastUploadDate = "sharingLastUploadDate"
     static let sharingLastUploadedSnapshotHash = "sharingLastUploadedSnapshotHash"
+    static let sharingBadgeChoice = "sharingBadgeChoice"
+    static let sharingHidesStreak = "sharingHidesStreak"
     static let reviewPromptedAppVersion = "reviewPromptedAppVersion"
     static let reviewLastRequestedAt = "reviewLastRequestedAt"
     static let mealPhotoTrialScansUsed = "mealPhotoTrialScansUsed"

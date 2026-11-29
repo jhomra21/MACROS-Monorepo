@@ -37,6 +37,12 @@ struct SharingPersonScreen: View {
         return personDay?.snapshot ?? currentPerson.snapshot
     }
 
+    /// The live day's value once it has arrived (it can be nil when the person hid theirs), else the dashboard's.
+    private var displayedRecognition: SharedRecognition? {
+        guard let currentPerson, !isPaused, !isNotShared else { return nil }
+        return personDay.map(\.recognition) ?? currentPerson.recognition
+    }
+
     private var isAwaitingPersonDay: Bool {
         isLoadingPersonDay && personDay == nil
     }
@@ -52,6 +58,16 @@ struct SharingPersonScreen: View {
                 Section {
                     Label("Sharing is paused because neither person has MACROS Pro.", systemImage: "pause.circle")
                     Button("Upgrade to MACROS Pro") { showingProUpgrade = true }
+                }
+            }
+
+            if let recognition = displayedRecognition {
+                Section("Streak") {
+                    SharedRecognitionLine(
+                        recognition: recognition, today: dayContext.today.sharingDayKey, isProminent: true
+                    )
+                    .padding(.vertical, 4)
+                    .accessibilityIdentifier("person-recognition")
                 }
             }
 

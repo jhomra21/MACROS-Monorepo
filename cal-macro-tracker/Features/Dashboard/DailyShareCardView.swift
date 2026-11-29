@@ -56,6 +56,7 @@ struct DailyShareCardView: View {
     let goals: MacroGoalsSnapshot
     let size: ShareImageSize
     let detail: ShareDetail
+    var badge: StreakBadge? = nil
 
     var body: some View {
         VStack(spacing: Self.sectionSpacing) {
@@ -101,6 +102,10 @@ struct DailyShareCardView: View {
                 .minimumScaleFactor(0.7)
 
             Spacer(minLength: 0)
+
+            if let badge {
+                StreakMedallionView(badge: badge, palette: .standard, diameter: size == .square ? 44 : 56)
+            }
         }
     }
 

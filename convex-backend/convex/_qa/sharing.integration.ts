@@ -848,3 +848,102 @@ test.each(["expired", "revoked", "deleted", "missing"])("used link rejects after
 
   if (kind === "deleted") await t.finishAllScheduledFunctions(() => vi.runAllTimers());
 });
+
+// Badges and streaks: docs/plans/active/sharing-implementation-tracker.md "Badges and streaks".
+const dashboardOf = (client: Awaited<ReturnType<typeof connected>>["viewer"]) =>
+  client.query(api.sharing.sharingDashboard, { day, ownerToday: day });
+
+test("recognition: old client calls and old-shape responses are unchanged", async () => {
+  const { owner, viewer, ids } = await connected();
+  await owner.mutation(api.sharing.setOutgoingSharingForPerson, { toProfileId: ids[1], enabled: true, ownerDay: day });
+  await owner.mutation(api.sharing.upsertMyDailySnapshot, snapshot);
+  await owner.mutation(api.sharing.syncMyDay, { snapshot, foods: [food] });
+  const person = (await dashboardOf(viewer)).people[0];
+  expect("recognition" in person).toBe(false);
+  const personDay = await viewer.query(api.sharing.personDay, { otherProfileId: ids[0], day, ownerToday: day });
+  expect("recognition" in personDay).toBe(false);
+  // The old mutation arguments stay closed: recognition travels only through setMyRecognition.
+  // SAFETY: deliberately sends an unsupported badgeDays field to prove the closed validator rejects it.
+  await expect(owner.mutation(api.sharing.syncMyDay, { snapshot, badgeDays: 30 } as never)).rejects.toThrow();
+});
+
+test("recognition: reaches dashboard and personDay under the grant gate, stale days returned as is", async () => {
+  const { t, owner, viewer, ids } = await connected();
+  await owner.mutation(api.sharing.setOutgoingSharingForPerson, { toProfileId: ids[1], enabled: true, ownerDay: day });
+  await owner.mutation(api.sharing.setMyRecognition, { day: "2026-10-12", badgeDays: 30, streakDays: 34 });
+  expect((await dashboardOf(viewer)).people[0].recognition).toEqual({ day: "2026-10-12", badgeDays: 30, streakDays: 34 });
+  expect((await dashboardOf(viewer)).people[0].snapshot).toBeNull();
+  const personDay = await viewer.query(api.sharing.personDay, { otherProfileId: ids[0], day, ownerToday: day });
+  // SAFETY: personDay returns a union; only the shared variant carries recognition, which is the one under test.
+  expect((personDay as { recognition?: unknown }).recognition).toEqual({ day: "2026-10-12", badgeDays: 30, streakDays: 34 });
+  expect(await t.run(async ctx => (await ctx.db.query("dailySnapshots").collect()).length)).toBe(0);
+});
+
+test("recognition: hiding clears and re-showing restores; badge and streak are independent", async () => {
+  const { owner, viewer, ids } = await connected();
+  await owner.mutation(api.sharing.setOutgoingSharingForPerson, { toProfileId: ids[1], enabled: true, ownerDay: day });
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 7, streakDays: 9 });
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 7 });
+  expect((await dashboardOf(viewer)).people[0].recognition).toEqual({ day, badgeDays: 7 });
+  await owner.mutation(api.sharing.setMyRecognition, { day, streakDays: 9 });
+  expect((await dashboardOf(viewer)).people[0].recognition).toEqual({ day, streakDays: 9 });
+  await owner.mutation(api.sharing.setMyRecognition, { day });
+  expect("recognition" in (await dashboardOf(viewer)).people[0]).toBe(false);
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 7, streakDays: 9 });
+  expect((await dashboardOf(viewer)).people[0].recognition).toEqual({ day, badgeDays: 7, streakDays: 9 });
+});
+
+test("recognition: follows grant visibility, pause, removal, deletion and two viewers", async () => {
+  const { t, ids, owner, viewer, stranger } = await fixture();
+  await owner.mutation(api.sharing.createInvite, { tokenHash: "d".repeat(64) });
+  await viewer.mutation(api.sharing.acceptInvite, { tokenHash: "d".repeat(64), ownerDay: day });
+  await stranger.mutation(api.sharing.acceptInvite, { tokenHash: "d".repeat(64), ownerDay: day });
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 90, streakDays: 100 });
+  const seen = async (client: typeof viewer) => (await dashboardOf(client)).people[0].recognition;
+  expect(await seen(viewer)).toEqual({ day, badgeDays: 90, streakDays: 100 });
+  expect(await seen(stranger)).toEqual({ day, badgeDays: 90, streakDays: 100 });
+  // The owner never sees their own value echoed, and a person who shares nothing back sees nothing of the viewer.
+  expect((await dashboardOf(owner)).people.every(person => !("recognition" in person))).toBe(true);
+  await owner.mutation(api.sharing.setOutgoingSharingForPerson, { toProfileId: ids[1], enabled: false, ownerDay: day });
+  expect(await seen(viewer)).toBeUndefined();
+  expect(await seen(stranger)).toEqual({ day, badgeDays: 90, streakDays: 100 });
+  await expect(viewer.query(api.sharing.personDay, { otherProfileId: ids[0], day, ownerToday: day }))
+    .resolves.toMatchObject({ visibility: "notShared" });
+  await stranger.mutation(api.sharing.removePerson, { otherProfileId: ids[0], ownerDay: day });
+  expect((await dashboardOf(stranger)).people).toEqual([]);
+  await owner.mutation(api.sharing.deleteMySharingProfile, {});
+  expect(await t.run(async ctx => {
+    const profile = await ctx.db.get(ids[0]);
+
+    return profile && ("badgeDays" in profile || "streakDays" in profile || "recognitionDay" in profile);
+  })).toBe(false);
+});
+
+test("recognition: rejects values the app never sends and days outside the window", async () => {
+  const { owner } = await fixture();
+
+  for (const args of [
+    { day, badgeDays: 8 }, { day, badgeDays: 30.5 }, { day, streakDays: -1 }, { day, streakDays: 3661 },
+    { day, streakDays: 2.5 }, { day: "2026-10-30", streakDays: 1 }, { day: "2026-10-15", streakDays: 1 },
+    { day: "not-a-day", streakDays: 1 },
+  ]) await expect(owner.mutation(api.sharing.setMyRecognition, args)).rejects.toThrow();
+
+  await expect(owner.mutation(api.sharing.setMyRecognition, { day: "2026-10-14", badgeDays: 365, streakDays: 3660 }))
+    .resolves.toEqual({ ok: true });
+  await expect(t_unauthenticated()).rejects.toThrow("Authentication");
+});
+
+function t_unauthenticated() {
+  return convexTest(schema, modules).mutation(api.sharing.setMyRecognition, { day, streakDays: 1 });
+}
+
+test("recognition: unchanged writes are free and changed writes count against the daily write quota", async () => {
+  const { t, owner } = await fixture();
+  const quota = async () => t.run(async ctx => (await ctx.db.query("profileQuotas").collect())[0]?.snapshotUpserts ?? 0);
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 30, streakDays: 31 });
+  await owner.mutation(api.sharing.setMyRecognition, { day, badgeDays: 30, streakDays: 31 });
+  expect(await quota()).toBe(1);
+
+  for (let i = 0; i < 199; i++) await owner.mutation(api.sharing.setMyRecognition, { day, streakDays: i });
+  await expect(owner.mutation(api.sharing.setMyRecognition, { day, streakDays: 500 })).rejects.toThrow();
+});

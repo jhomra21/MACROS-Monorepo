@@ -158,7 +158,8 @@ final class ShareScreenUITests: XCTestCase {
         XCTAssertLessThanOrEqual(copy.maxY, share.minY, "Copy caption sits under the pinned Share button")
         // Compact screens and landscape cap the preview at 300 pt or less by design; only taller phones must grow it.
         if app.windows.firstMatch.frame.height >= 800 {
-            XCTAssertGreaterThan(preview.height, 300, "Preview should use the room the full height sheet gives it")
+            // The demo data earns badges, so the badge picker row takes about 52 pt from the preview.
+            XCTAssertGreaterThan(preview.height, 250, "Preview should use the room the full height sheet gives it")
         }
         XCTAssertLessThanOrEqual(preview.maxY, sizePicker.minY)
         XCTAssertLessThanOrEqual(detailPicker.maxY, caption.minY)

@@ -117,6 +117,7 @@ struct SharingDashboardScreen: View {
 }
 
 private struct SharingPersonRow: View {
+    @Environment(AppDayContext.self) private var dayContext
     let person: SharingPerson
 
     private var goals: MacroGoalsSnapshot {
@@ -174,6 +175,10 @@ private struct SharingPersonRow: View {
                 Text(status)
                     .font(.footnote)
                     .foregroundStyle(person.connectionPaused ? .orange : .secondary)
+                if let recognition = person.recognition, person.incomingActive, !person.connectionPaused {
+                    SharedRecognitionLine(recognition: recognition, today: dayContext.today.sharingDayKey)
+                        .padding(.top, 2)
+                }
             }
         }
         .padding(.vertical, 8)

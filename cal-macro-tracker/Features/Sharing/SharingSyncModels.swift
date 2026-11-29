@@ -24,12 +24,13 @@ struct SharingPerson: Decodable, Equatable, Identifiable {
     let foodsShared: Bool
     let outgoingScope: SharingOutgoingScope
     let connectionPaused: Bool
+    let recognition: SharedRecognition?
 
     var id: String { relationshipId }
 
     private enum CodingKeys: String, CodingKey {
         case relationshipId, profileId, displayName, incomingActive, outgoingActive
-        case scope, snapshot, foodsShared, outgoingScope, connectionPaused
+        case scope, snapshot, foodsShared, outgoingScope, connectionPaused, recognition
     }
 
     init(
@@ -42,7 +43,8 @@ struct SharingPerson: Decodable, Equatable, Identifiable {
         snapshot: SharedDailySnapshot?,
         foodsShared: Bool,
         outgoingScope: SharingOutgoingScope,
-        connectionPaused: Bool
+        connectionPaused: Bool,
+        recognition: SharedRecognition? = nil
     ) {
         self.relationshipId = relationshipId
         self.profileId = profileId
@@ -54,10 +56,12 @@ struct SharingPerson: Decodable, Equatable, Identifiable {
         self.foodsShared = foodsShared
         self.outgoingScope = outgoingScope
         self.connectionPaused = connectionPaused
+        self.recognition = recognition
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        recognition = SharedRecognition.decoded(from: container, forKey: .recognition)
         relationshipId = try container.decode(String.self, forKey: .relationshipId)
         profileId = try container.decode(String.self, forKey: .profileId)
         displayName = try container.decode(String.self, forKey: .displayName)
@@ -106,15 +110,20 @@ struct SharingPersonDay: Decodable, Equatable {
     let visibility: Visibility
     let snapshot: SharedDailySnapshot?
     let foods: [SharedFood]
+    let recognition: SharedRecognition?
 
     private enum CodingKeys: String, CodingKey {
-        case visibility, snapshot, foods
+        case visibility, snapshot, foods, recognition
     }
 
-    init(visibility: Visibility = .shared, snapshot: SharedDailySnapshot?, foods: [SharedFood]) {
+    init(
+        visibility: Visibility = .shared, snapshot: SharedDailySnapshot?, foods: [SharedFood],
+        recognition: SharedRecognition? = nil
+    ) {
         self.visibility = visibility
         self.snapshot = snapshot
         self.foods = foods
+        self.recognition = recognition
     }
 
     init(from decoder: Decoder) throws {
@@ -122,6 +131,7 @@ struct SharingPersonDay: Decodable, Equatable {
         visibility = try container.decodeIfPresent(Visibility.self, forKey: .visibility) ?? .shared
         snapshot = try container.decodeIfPresent(SharedDailySnapshot.self, forKey: .snapshot)
         foods = try container.decode([SharedFood].self, forKey: .foods)
+        recognition = SharedRecognition.decoded(from: container, forKey: .recognition)
     }
 }
 

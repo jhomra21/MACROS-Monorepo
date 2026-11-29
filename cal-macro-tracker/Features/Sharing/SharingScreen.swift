@@ -7,6 +7,9 @@ struct SharingScreen: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage(AppStorageKeys.isSharingDeviceEnabled) private var isSharingDeviceEnabled = false
     @AppStorage(AppStorageKeys.sharingDisplayName) private var sharingDisplayName = "Me"
+    @AppStorage(AppStorageKeys.sharingBadgeChoice) private var badgeChoiceStored = SharingBadgeChoice.highest.storedValue
+    @AppStorage(AppStorageKeys.sharingHidesStreak) private var hidesStreak = false
+    @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
 
     @State private var invite: SharingInvite?
     @State private var inviteToken = ""
@@ -38,7 +41,7 @@ struct SharingScreen: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(
-                        "Sharing is off by default. When it's on, MACROS sends your display name, daily goals, and today's calories, protein, carbs, fat, and number of entries so the people you connect with can see your day."
+                        "Sharing is off by default. When it's on, MACROS sends your display name, daily goals, and today's calories, protein, carbs, fat, and number of entries so the people you connect with can see your day. If you choose, it also sends one streak badge and your logging streak count."
                     )
                     Text(
                         "For each person, choose Nothing, Macros, or Macros + Foods. Macros + Foods also sends today's food names, amounts, calories, and macros. Times, notes, photos, and barcodes are never sent, and foods are deleted from our server when you stop sharing them."
@@ -46,6 +49,8 @@ struct SharingScreen: View {
                     Text("A connection works while either person has MACROS Pro. Shared information is best-effort and not medical advice.")
                 }
             }
+
+            badgeSection
 
             Section {
                 PaidFeatureGate(.sharingInvites) {
@@ -201,6 +206,54 @@ struct SharingScreen: View {
         .onChange(of: isSharingDeviceEnabled) { _, enabled in
             if !enabled { invite = nil }
         }
+    }
+
+    private var earnedBadges: [StreakBadge] {
+        StreakBadge.earned(best: 0, highestEarnedDays: highestBadgeDays)
+    }
+
+    private var badgeSection: some View {
+        Section {
+            if earnedBadges.isEmpty {
+                LabeledContent("Badge people see", value: "None earned yet")
+            } else {
+                Picker("Badge people see", selection: badgeChoiceBinding) {
+                    Text("Highest earned").tag(SharingBadgeChoice.highest)
+                    ForEach(earnedBadges) { badge in
+                        Text("\(badge.days)-day badge").tag(SharingBadgeChoice.badge(badge))
+                    }
+                    Text("None").tag(SharingBadgeChoice.none)
+                }
+                .accessibilityIdentifier("sharing-badge-picker")
+            }
+            Toggle("Show my streak", isOn: Binding(get: { !hidesStreak }, set: { hidesStreak = !$0 }))
+                .accessibilityIdentifier("sharing-streak-toggle")
+        } header: {
+            Text("Badge and Streak")
+        } footer: {
+            Text(
+                "People you share with see your chosen badge and your logging streak next to your macros, in their list, on your page and in their widget. It is the same for everyone you share with. Only the badge and the streak count are sent, never what you ate."
+            )
+        }
+        .disabled(!isSharingDeviceEnabled)
+        .onChange(of: badgeChoiceStored) { syncRecognition() }
+        .onChange(of: hidesStreak) { syncRecognition() }
+    }
+
+    /// A saved badge that is not earned (restored settings) shows as the default instead of an empty picker.
+    private var badgeChoiceBinding: Binding<SharingBadgeChoice> {
+        Binding(
+            get: {
+                let stored = SharingBadgeChoice(storedValue: badgeChoiceStored)
+                if case let .badge(badge) = stored, !earnedBadges.contains(badge) { return .highest }
+                return stored
+            },
+            set: { badgeChoiceStored = $0.storedValue }
+        )
+    }
+
+    private func syncRecognition() {
+        sharingSyncService.syncAfterRecognitionSettingsChange(container: modelContext.container)
     }
 
     private var destructiveActionBinding: Binding<Bool> {

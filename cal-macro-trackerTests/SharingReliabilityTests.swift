@@ -55,6 +55,136 @@ final class SharingReliabilityTests: XCTestCase {
         XCTAssertEqual(f.service.lastUploadStatus, .succeeded)
     }
 
+    // MARK: Badges and streaks
+
+    func testRecognitionFollowsTotalsAndComesFromLocalStreakRules() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 40)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.calls, ["totals", "recognition"])
+        XCTAssertEqual(f.remote.recognitions.first?.badgeDays, 30)
+        XCTAssertEqual(f.remote.recognitions.first?.streakDays, 40)
+        XCTAssertEqual(f.remote.recognitions.first?.day, CalendarDay(date: .now).sharingDayKey)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.calls.count, 2, "An unchanged day sends nothing")
+    }
+
+    func testRecognitionFailureDoesNotFailTotalsOrLoop() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        f.remote.failRecognition = QAError.injected
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.service.lastUploadStatus, .succeeded)
+        XCTAssertNil(f.service.uploadErrorMessage)
+        XCTAssertEqual(f.remote.calls, ["totals", "recognition"], "One try per drain, no loop")
+        XCTAssertNotNil(f.store.lastUploadedSnapshotHash)
+    }
+
+    func testBackendWithoutTheFunctionIsNotAskedAgainForTheSamePayload() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        f.remote.failRecognition = NSError(
+            domain: "Convex", code: 1,
+            userInfo: [NSLocalizedDescriptionKey: "Could not find public function for 'sharing:setMyRecognition'"]
+        )
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.uploads.count, 1, "Totals keep syncing against the old backend")
+        XCTAssertEqual(f.remote.recognitions.count, 1)
+        f.store.hidesStreak = true
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 2, "A changed payload is tried again")
+    }
+
+    func testOfflineRecognitionPushesOnNextDrain() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        f.remote.failRecognition = URLError(.notConnectedToInternet)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 1)
+        f.remote.failRecognition = nil
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 2)
+        XCTAssertEqual(f.remote.uploads.count, 1, "Totals were already acknowledged")
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 2)
+    }
+
+    func testHidingAndReshowingStreakPushesEachChangeWithoutATotalsChange() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.hidesStreak = true
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.hidesStreak = false
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.map(\.streakDays), [10, nil, 10])
+        XCTAssertEqual(f.remote.uploads.count, 1)
+    }
+
+    func testChoosingNoneClearsTheBadgeAndLaterChoiceRestoresIt() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 40)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.badgeChoice = .none
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.badgeChoice = .badge(.oneWeek)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.map(\.badgeDays), [30, nil, 7])
+    }
+
+    func testNothingToShowSendsNothingAndHidingEverythingClearsWhatWasSent() async throws {
+        let quiet = try fixture()
+        try await quiet.service.uploadTodaySnapshot(container: quiet.container)
+        XCTAssertEqual(quiet.remote.calls, ["totals"], "Someone with no badge or streak makes no extra call")
+
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.hidesStreak = true
+        f.store.badgeChoice = .none
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.last?.isEmpty, true)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 2)
+    }
+
+    func testClearingSurvivesARelaunchAfterAFailedClear() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        f.store.hidesStreak = true
+        f.store.badgeChoice = .none
+        f.remote.failRecognition = URLError(.notConnectedToInternet)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        XCTAssertTrue(f.store.mayHaveRecognitionOnServer)
+        f.remote.failRecognition = nil
+        let cold = SharingSyncService(remoteClient: f.remote, credentialCleanup: f.cleanup, localStateStore: f.store)
+        try await cold.uploadTodaySnapshot(container: f.container)
+        XCTAssertEqual(f.remote.recognitions.last?.isEmpty, true)
+        XCTAssertFalse(f.store.mayHaveRecognitionOnServer)
+    }
+
+    func testNewDayChangesThePayloadSoTheAsOfDayMoves() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        let tomorrow = try XCTUnwrap(CalendarDay(date: .now).advanced(byDays: 1))
+        try await f.service.uploadTodaySnapshot(container: f.container, date: tomorrow.startDate.addingTimeInterval(3600))
+        XCTAssertEqual(f.remote.recognitions.map(\.day), [CalendarDay(date: .now).sharingDayKey, tomorrow.sharingDayKey])
+        XCTAssertEqual(f.remote.recognitions.last?.streakDays, 10, "Yesterday counts, so the streak carries into a new day")
+    }
+
+    func testDisableResetsRecognitionSentState() async throws {
+        let f = try fixture()
+        try f.seedStreak(days: 10)
+        try await f.service.uploadTodaySnapshot(container: f.container)
+        try await f.service.disableSharingOnDevice(ownerDay: CalendarDay(date: .now))
+        XCTAssertFalse(f.store.mayHaveRecognitionOnServer)
+        try await f.service.enableSharing(displayName: "QA", container: f.container)
+        XCTAssertEqual(f.remote.recognitions.count, 2, "A new profile gets its own push")
+    }
+
     func testConcurrentIdenticalRequestsAndRepeatedNoopsWriteOnce() async throws {
         let f = try fixture()
         f.remote.delayUpload = true
@@ -754,6 +884,25 @@ private final class Fixture {
         )
     }
 
+    /// A logging streak of `days` ending today, each day logged on time so the 48-hour rule counts it.
+    func seedStreak(days: Int) throws {
+        let context = ModelContext(container)
+        let today = CalendarDay(date: .now)
+        for offset in 0..<days {
+            guard let day = today.advanced(byDays: -offset) else { continue }
+            let date = day.startDate.addingTimeInterval(12 * 3600)
+            context.insert(
+                LogEntry(
+                    dateLogged: date, foodName: "QA", source: .custom, servingDescription: "1 serving",
+                    caloriesPerServing: 10, proteinPerServing: 0, fatPerServing: 0, carbsPerServing: 0,
+                    quantityMode: .servings, servingsConsumed: 1, caloriesConsumed: 10, proteinConsumed: 0,
+                    fatConsumed: 0, carbsConsumed: 0, createdAt: date
+                )
+            )
+        }
+        try context.save()
+    }
+
     func seedLegacyInvite() {
         defaults.set("qa", forKey: AppStorageKeys.sharingPendingInviteId)
         defaults.set("fixture", forKey: AppStorageKeys.sharingPendingInviteProfileKey)
@@ -819,6 +968,9 @@ private final class ControlledTokens: SharingInviteTokenStorage {
 @MainActor
 private final class ControlledSharingRemote: SharingRemote {
     var uploads: [SharingDailySnapshotPayload] = []
+    var recognitions: [SharingRecognitionPayload] = []
+    var failRecognition: Error?
+    var calls: [String] = []
     var committed: SharingDailySnapshotPayload?
     var authentications = 0
     var deletes = 0
@@ -876,7 +1028,13 @@ private final class ControlledSharingRemote: SharingRemote {
     func submitPurchase(signedTransaction: String, signedRenewalInfo: String?) async throws {
         purchaseSubmissions += 1
     }
+    func upsertRecognition(_ payload: SharingRecognitionPayload) async throws {
+        calls.append("recognition")
+        recognitions.append(payload)
+        if let failRecognition { throw failRecognition }
+    }
     func upsertDailySnapshot(_ payload: SharingDailySnapshotPayload) async throws {
+        calls.append("totals")
         uploads.append(payload)
         if delayUpload {
             delayUpload = false

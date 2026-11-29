@@ -89,7 +89,10 @@
 				Shared/SharedModelContainerFactory.swift,
 				Shared/SharedPersonWidgetModels.swift,
 				Shared/SharedPersonWidgetStorage.swift,
+				Shared/SharedRecognition.swift,
 				Shared/SharingWidgetCredentials.swift,
+				Shared/StreakBadge.swift,
+				Shared/StreakMedallionView.swift,
 				Shared/WeightUnit.swift,
 				Shared/WidgetAppearanceStorage.swift,
 			);

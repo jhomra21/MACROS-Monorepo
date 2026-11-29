@@ -15,11 +15,13 @@ enum DailyShareImageExporter {
         goals: MacroGoalsSnapshot,
         size: ShareImageSize,
         detail: ShareDetail,
+        badge: StreakBadge? = nil,
         colorScheme: ColorScheme
     ) throws -> UIImage {
         for _ in 0..<maximumRenderAttempts {
             if let image = renderImage(
-                day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, colorScheme: colorScheme
+                day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, badge: badge,
+                colorScheme: colorScheme
             ) {
                 return image
             }
@@ -45,9 +47,10 @@ enum DailyShareImageExporter {
         goals: MacroGoalsSnapshot,
         size: ShareImageSize,
         detail: ShareDetail,
+        badge: StreakBadge? = nil,
         colorScheme: ColorScheme
     ) -> UIImage? {
-        let content = DailyShareCardView(day: day, snapshot: snapshot, goals: goals, size: size, detail: detail)
+        let content = DailyShareCardView(day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, badge: badge)
             .environment(\.colorScheme, colorScheme)
 
         let renderer = ImageRenderer(content: content)

@@ -12,6 +12,8 @@ struct ShareScreen: View {
 
     /// Height of everything in the sheet except the preview (pickers, caption, Share button), so the preview takes the rest.
     @ScaledMetric(relativeTo: .body) private var heightBesidePreview: CGFloat = 310
+    @ScaledMetric(relativeTo: .body) private var badgePickerHeight: CGFloat = 52
+    @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
 
     let day: CalendarDay
     let snapshot: LogEntryDaySnapshot
@@ -19,6 +21,7 @@ struct ShareScreen: View {
 
     @State private var size = ShareImageSize.story
     @State private var detail = ShareDetail.macros
+    @State private var badge: StreakBadge?
     @State private var caption = Self.defaultCaption
     @State private var captionWasCopied = false
     @State private var copyCount = 0
@@ -69,7 +72,12 @@ struct ShareScreen: View {
 
     /// Falls back to the old fixed height until the sheet has been measured.
     private var previewMaxHeight: CGFloat {
-        sheetHeight > 0 ? max(200, sheetHeight - heightBesidePreview) : 300
+        sheetHeight > 0 ? max(200, sheetHeight - heightBesidePreview - (earnedBadges.isEmpty ? 0 : badgePickerHeight)) : 300
+    }
+
+    /// Earned badges as Today records them; the image offers only these, and none by default.
+    private var earnedBadges: [StreakBadge] {
+        StreakBadge.earned(best: 0, highestEarnedDays: highestBadgeDays)
     }
 
     private var previewAspect: CGFloat { size.canvas.width / size.canvas.height }
@@ -77,19 +85,20 @@ struct ShareScreen: View {
     private var previewSection: some View {
         Section {
             GeometryReader { proxy in
-                DailyShareCardView(day: day, snapshot: snapshot, goals: goals, size: size, detail: detail)
+                DailyShareCardView(day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, badge: badge)
                     .scaleEffect(proxy.size.width / size.canvas.width, anchor: .topLeading)
             }
             .aspectRatio(previewAspect, contentMode: .fit)
             .frame(maxWidth: previewMaxHeight * previewAspect)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: size)
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: detail)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: badge)
             .clipShape(.rect(cornerRadius: 16))
             .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.separator) }
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("share-preview")
             .accessibilityLabel(previewLabel)
-            .accessibilityValue("\(size.title), \(detail.title)")
+            .accessibilityValue("\(size.title), \(detail.title)" + (badge.map { ", \($0.days)-day badge" } ?? ""))
             .frame(maxWidth: .infinity)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
@@ -115,6 +124,14 @@ struct ShareScreen: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("share-detail-picker")
+
+            if !earnedBadges.isEmpty {
+                Picker("Badge", selection: $badge) {
+                    Text("None").tag(StreakBadge?.none)
+                    ForEach(earnedBadges) { Text("\($0.days)-day badge").tag(Optional($0)) }
+                }
+                .accessibilityIdentifier("share-badge-picker")
+            }
         }
     }
 
@@ -183,10 +200,10 @@ struct ShareScreen: View {
             #endif
             do {
                 let image = try DailyShareImageExporter.exportImage(
-                    day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, colorScheme: colorScheme
+                    day: day, snapshot: snapshot, goals: goals, size: size, detail: detail, badge: badge, colorScheme: colorScheme
                 )
                 #if DEBUG
-                UITestFixture.current?.recordExport(image, name: "\(size.title)-\(detail.title)")
+                UITestFixture.current?.recordExport(image, name: "\(size.title)-\(detail.title)\(badge == nil ? "" : "-badge")")
                 #endif
                 copyCaption()
                 activityPayload = ShareActivityPayload(day: day, image: image, caption: caption)

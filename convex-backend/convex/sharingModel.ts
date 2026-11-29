@@ -27,6 +27,36 @@ export interface SnapshotInput {
   fatGoal?: number;
 }
 
+export const BADGE_THRESHOLDS = [7, 30, 90, 180, 365] as const;
+
+const MAX_STREAK_DAYS = 3_660;
+
+export interface RecognitionInput {
+  day: string;
+  badgeDays?: number;
+  streakDays?: number;
+}
+
+/**
+ * The server keeps no log history, so it cannot check that a streak is real or that a badge was earned.
+ * Badges are permanent and outlive a broken streak, so "badge <= streak" would reject honest clients.
+ * This only keeps values to what the app can send; a modified client can still claim any threshold.
+ */
+export function assertValidRecognition(input: RecognitionInput): void {
+  assertDayKey(input.day);
+
+  const knownBadges: readonly number[] = BADGE_THRESHOLDS;
+
+  if (input.badgeDays !== undefined && !knownBadges.includes(input.badgeDays)) {
+    throw new Error("badgeDays is not a known badge.");
+  }
+
+  if (input.streakDays !== undefined &&
+    (!Number.isInteger(input.streakDays) || input.streakDays < 0 || input.streakDays > MAX_STREAK_DAYS)) {
+    throw new Error("streakDays is out of range.");
+  }
+}
+
 export function normalizeDisplayName(name: string): string {
   const normalized = name.trim().replace(/\s+/g, " ");
 

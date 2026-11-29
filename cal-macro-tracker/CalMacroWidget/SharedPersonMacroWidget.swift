@@ -55,7 +55,8 @@ private struct SharedPersonWidgetContentView: View {
                     )
                 } else {
                     DailyMacroWidgetContentView(
-                        entry: layoutEntry, personName: entry.person?.name, freshness: entry.freshness
+                        entry: layoutEntry, personName: entry.person?.name, freshness: entry.freshness,
+                        recognition: entry.recognition, today: SharedPersonWidgetClock.dayKey(for: entry.date)
                     )
                 }
             } else {

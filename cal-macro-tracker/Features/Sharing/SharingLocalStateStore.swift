@@ -57,6 +57,23 @@ struct SharingLocalStateStore {
         }
     }
 
+    var badgeChoice: SharingBadgeChoice {
+        get { SharingBadgeChoice(storedValue: defaults.string(forKey: AppStorageKeys.sharingBadgeChoice)) }
+        nonmutating set { defaults.set(newValue.storedValue, forKey: AppStorageKeys.sharingBadgeChoice) }
+    }
+
+    var hidesStreak: Bool {
+        get { defaults.bool(forKey: AppStorageKeys.sharingHidesStreak) }
+        nonmutating set { defaults.set(newValue, forKey: AppStorageKeys.sharingHidesStreak) }
+    }
+
+    /// True once a non-empty badge or streak was sent and not yet cleared, so hiding it later still reaches the server
+    /// after a relaunch, while a person who never shared one makes no extra call.
+    var mayHaveRecognitionOnServer: Bool {
+        get { defaults.bool(forKey: "sharingMayHaveRecognitionOnServer") }
+        nonmutating set { defaults.set(newValue, forKey: "sharingMayHaveRecognitionOnServer") }
+    }
+
     var isCredentialCleanupPending: Bool {
         get { defaults.bool(forKey: "sharingCredentialCleanupPending") }
         nonmutating set { defaults.set(newValue, forKey: "sharingCredentialCleanupPending") }
@@ -127,6 +144,7 @@ struct SharingLocalStateStore {
     }
 
     func clearUploadMetadata() {
+        mayHaveRecognitionOnServer = false
         lastUploadedSnapshotHash = nil
         lastUploadDate = nil
         lastUploadStatus = .idle
