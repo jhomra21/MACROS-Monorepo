@@ -96,6 +96,11 @@ interface ParsedQuery {
   tokens: string[]
 }
 
+interface MatchResult {
+  positions: number[]
+  directCount: number
+}
+
 function parseQuery(query: string): ParsedQuery {
   const queryWords = words(query)
 
@@ -133,7 +138,7 @@ function intersect(tokens: string[], chain: ChainEntry | undefined): number[] {
   )
 }
 
-function matches(parsed: ParsedQuery): { positions: number[]; directCount: number } {
+function matches(parsed: ParsedQuery): MatchResult {
   const { chain } = parsed
   const buildWords = new Set(chain?.buildWords ?? [])
   const specific = parsed.tokens.filter((token) => !buildWords.has(token))
@@ -149,7 +154,11 @@ function matches(parsed: ParsedQuery): { positions: number[]; directCount: numbe
   const components = records.filter((record) => record.chain === chain && record.isComponent)
 
   if (specific.length === 0) {
-    return { positions: usedBuildWords ? components.map((record) => record.position) : [], directCount: 0 }
+    const chainMenu = usedBuildWords
+      ? components
+      : records.filter((record) => record.chain === chain)
+
+    return { positions: chainMenu.map((record) => record.position), directCount: 0 }
   }
 
   const direct = intersect(specific, chain)
