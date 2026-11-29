@@ -1,5 +1,3 @@
-export type Variant = "coming-soon" | "app-store";
-
 /** Ring colours from the app. The near-black text colour clears 4.5:1 on all three (see scripts/contrast.ts). */
 export const COLORS = { protein: "#007AFF", carbs: "#FF9F0A", fat: "#EF4F87" } as const;
 

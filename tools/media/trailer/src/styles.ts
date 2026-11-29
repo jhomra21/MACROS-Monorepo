@@ -21,3 +21,6 @@ export const STYLE = {
   deviceScale: 0.34,
   deviceTop: 890,
 } as const;
+
+/** Text colours on the dark studio and its label panels (lesson videos); `bun run contrast` checks each against both. */
+export const INK = { text: "#FFFFFF", muted: "#B8BDC9", protein: "#64B5FF", carbs: "#FFB340", fat: "#FF7AA8", panel: "#12141B" } as const;

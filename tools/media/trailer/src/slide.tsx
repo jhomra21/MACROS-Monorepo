@@ -82,7 +82,7 @@ const Zones: React.FC = () => <>
   {PHOTO_MODE_OVERLAYS.map((rect, i) => <div key={i} style={{ ...rect, position: "absolute", background: "rgba(255,0,0,0.25)", outline: "4px solid #FF0000" }} />)}
 </>;
 
-const EndSlide: React.FC<{ box: React.CSSProperties; intro?: string }> = ({ box, intro }) =>
+export const EndSlide: React.FC<{ box: React.CSSProperties; intro?: string }> = ({ box, intro }) =>
   <div style={{ ...box, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
     <div style={{ marginBottom: 55 }}><RingsMark /></div>
     <div style={{ fontSize: 144, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>MACROS</div>

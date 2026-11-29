@@ -17,8 +17,7 @@ export type Slide = {
 
 export type SlideSet = { slug: string; title: string; slides: Slide[]; caption: string; hashtags: string[] };
 
-/** The site has a waitlist form (web/src/components/WaitlistForm.astro on the home and about pages), so the CTA points to it. */
-export const CTA = "Coming soon for iPhone. Join the waitlist.";
+export const CTA = "Out now on the App Store.";
 
 export const SITE = "macrosios.com";
 
@@ -38,29 +37,29 @@ export const SETS: SlideSet[] = [
     ["Scan the label.", "app-scan-review"],
     ["Half the bag? Make it half.", "app-scan-details"],
     ["Protein's right there.", "app-home"],
-  ], "Stop adding up protein in your head. Scan the label and MACROS keeps the total. Coming soon for iPhone.", ["#ProteinTracking", "#FoodDiary", "#GymTok", "#MACROSapp"]),
+  ], "Stop adding up protein in your head. Scan the label and MACROS keeps the total. Out now on the App Store.", ["#ProteinTracking", "#FoodDiary", "#GymTok", "#MACROSapp"]),
   set(2, "serving-on-the-box", "The serving on the box", [
     ["\"Serving size\" isn't how much you ate.", "app-scan-review", "\"Serving size\" isn't your portion."],
     ["Eight servings. In this one box.", "app-scan-review"],
     ["Scan it, then log what you actually had.", "app-scan-details", "Log what you actually ate."],
     ["Then sit down and eat.", "app-home"],
-  ], "A nutrition label lists one serving, and a box can hold eight. MACROS scans the label, then you log the amount you had. Coming soon for iPhone.", ["#NutritionLabels", "#FoodLogging", "#MacroTracking", "#MACROSapp"]),
+  ], "A nutrition label lists one serving, and a box can hold eight. MACROS scans the label, then you log the amount you had. Out now on the App Store.", ["#NutritionLabels", "#FoodLogging", "#MacroTracking", "#MACROSapp"]),
   set(3, "why-my-email", "Why my email?", [
     ["Why does a food diary need my email?", undefined, "Why does a diary need my email?"],
     ["Mine doesn't. Open it and log.", "app-home"],
     ["Your diary stays on your phone.", "app-history"],
     ["Scanning is free.", "app-scan-review"],
-  ], "Log food without making an account. Your diary stays on your phone. Coming soon for iPhone.", ["#FoodDiary", "#IndieApp", "#iPhoneApps", "#MACROSapp"], "I'm Juan, I built MACROS."),
+  ], "Log food without making an account. Your diary stays on your phone. Out now on the App Store.", ["#FoodDiary", "#IndieApp", "#iPhoneApps", "#MACROSapp"], "I'm Juan, I built MACROS."),
   set(4, "breakfast-at-your-desk", "Breakfast at your desk", [
     ["Breakfast again. First meeting in five minutes.", "app-add-food", "Breakfast. Meeting in five."],
     ["Same yogurt as yesterday.", "app-add-food"],
     ["There it is.", "app-add-food"],
     ["Log it. Close the laptop lid.", "app-home"],
-  ], "Same breakfast most mornings, so logging it should take a few taps. Coming soon for iPhone.", ["#Breakfast", "#FoodDiary", "#iPhoneApps", "#MACROSapp"]),
+  ], "Same breakfast most mornings, so logging it should take a few taps. Out now on the App Store.", ["#Breakfast", "#FoodDiary", "#iPhoneApps", "#MACROSapp"]),
   set(5, "before-dinner", "Before dinner", [
     ["Wait, where am I on protein?", "app-home"],
     ["Dinner's nearly ready.", "app-home"],
     ["One glance at my phone.", "home-clean"],
     ["Right. Now I know.", "home-clean"],
-  ], "Check your protein from the Home Screen before you start dinner. Coming soon for iPhone.", ["#ProteinTracking", "#iPhoneWidgets", "#FoodDiary", "#MACROSapp"]),
+  ], "Check your protein from the Home Screen before you start dinner. Out now on the App Store.", ["#ProteinTracking", "#iPhoneWidgets", "#FoodDiary", "#MACROSapp"]),
 ];

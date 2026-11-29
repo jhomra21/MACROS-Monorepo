@@ -56,6 +56,7 @@ const dataUrl = async filename =>
 
 const measureScreenOpening = async src => {
   const page = await browser.newPage();
+
   const opening = await page.evaluate(async source => {
     const image = new Image();
     image.src = source;
@@ -92,12 +93,14 @@ const measureScreenOpening = async src => {
       maxX = Math.max(maxX, x);
       minY = Math.min(minY, y);
       maxY = Math.max(maxY, y);
+
       const neighbors = [
         x > 0 ? index - 1 : -1,
         x + 1 < width ? index + 1 : -1,
         y > 0 ? index - width : -1,
         y + 1 < height ? index + width : -1,
       ];
+
       for (const neighbor of neighbors) {
         if (neighbor >= 0 && !visited[neighbor] && pixels[neighbor * 4 + 3] === 0) {
           visited[neighbor] = 1;
@@ -118,6 +121,7 @@ const measureScreenOpening = async src => {
     }
 
     const contour = [];
+
     for (let y = minY; y < minY + 220; y++) {
       for (let x = minX; x < minX + 500; x++) {
         if (visited[y * width + x]) {
@@ -126,18 +130,23 @@ const measureScreenOpening = async src => {
         }
       }
     }
+
     let radius = 0;
     let minimumError = Infinity;
+
     for (let candidate = 80; candidate <= 500; candidate += 0.1) {
       const error = contour.reduce((sum, [y, x]) => {
         const curveX = candidate - Math.sqrt(Math.max(0, candidate ** 2 - (candidate - y) ** 2));
+
         return sum + (x - curveX) ** 2;
       }, 0) / contour.length;
+
       if (error < minimumError) {
         minimumError = error;
         radius = candidate;
       }
     }
+
     const apertureSamples = [
       [0.18, 0.02],
       [0.82, 0.02],
@@ -148,8 +157,10 @@ const measureScreenOpening = async src => {
     ].map(([relativeX, relativeY]) => {
       const x = Math.round(minX + (maxX - minX) * relativeX);
       const y = Math.round(minY + (maxY - minY) * relativeY);
+
       return { x, y, alpha: pixels[(y * width + x) * 4 + 3] };
     });
+
     return {
       width,
       height,
@@ -163,7 +174,9 @@ const measureScreenOpening = async src => {
       frame: { left: frameMinX, top: frameMinY, right: frameMaxX + 1, bottom: frameMaxY + 1 },
     };
   }, src);
+
   await page.close();
+
   return opening;
 };
 
@@ -182,6 +195,7 @@ const renderPage = async (name, markup, width, height) => {
     const bezel = document.querySelector('.bezel');
     const deviceRect = device?.getBoundingClientRect();
     const frame = device ? device.dataset.frame.split(',').map(Number) : null;
+
     const phone = deviceRect && frame
       ? {
           left: deviceRect.left + deviceRect.width * frame[0] / bezel.naturalWidth,
@@ -212,6 +226,7 @@ const renderPage = async (name, markup, width, height) => {
   });
 
   const isScreenshot = /^\d{2}-/.test(name);
+
   if (
     errors.length ||
     (isScreenshot &&
@@ -220,8 +235,10 @@ const renderPage = async (name, markup, width, height) => {
   ) {
     throw new Error(JSON.stringify({ name, errors, report }));
   }
+
   const path = resolve(output, `${name}.png`);
   const screenshot = await page.screenshot({ type: 'png' });
+
   const raster = await page.evaluate(async ({ png, screen }) => {
     const image = new Image();
     image.src = `data:image/png;base64,${png}`;
@@ -234,19 +251,24 @@ const renderPage = async (name, markup, width, height) => {
     context.drawImage(image, 0, 0);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
     const sourceCanvas = source ? document.createElement('canvas') : null;
+
     const sourcePixels = sourceCanvas
       ? (() => {
           sourceCanvas.width = source.naturalWidth;
           sourceCanvas.height = source.naturalHeight;
           const sourceContext = sourceCanvas.getContext('2d', { willReadFrequently: true });
           sourceContext.drawImage(source, 0, 0);
+
           return sourceContext.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
         })()
       : null;
+
     let nonOpaquePixels = 0;
+
     for (let index = 3; index < pixels.length; index += 4) {
       if (pixels[index] !== 255) nonOpaquePixels++;
     }
+
     const samples = source
       ? [
           [0.18, 0.02],
@@ -262,16 +284,20 @@ const renderPage = async (name, markup, width, height) => {
           const sx = Math.min(sourceCanvas.width - 1, Math.round(sourceCanvas.width * x));
           const sy = Math.min(sourceCanvas.height - 1, Math.round(sourceCanvas.height * y));
           const sourceOffset = (sy * sourceCanvas.width + sx) * 4;
-          const rgba = [...pixels.slice(offset, offset + 4)];
-          const sourceRGBA = [...sourcePixels.slice(sourceOffset, sourceOffset + 4)];
+          const rgba = pixels.slice(offset, offset + 4);
+          const sourceRGBA = sourcePixels.slice(sourceOffset, sourceOffset + 4);
+
           const difference = Math.max(
             ...rgba.slice(0, 3).map((value, channel) => Math.abs(value - sourceRGBA[channel])),
           );
+
           return { x: px, y: py, rgba, sourceRGBA, difference };
         })
       : [];
+
     return { width: canvas.width, height: canvas.height, nonOpaquePixels, samples };
   }, { png: screenshot.toString('base64'), screen: report.screen });
+
   if (
     raster.nonOpaquePixels ||
     raster.samples.some(sample => sample.rgba[3] !== 255) ||
@@ -281,6 +307,7 @@ const renderPage = async (name, markup, width, height) => {
   ) {
     throw new Error(JSON.stringify({ name, raster }));
   }
+
   await writeFile(path, screenshot);
   await page.close();
   const profiledPath = `${path}.srgb.png`;
@@ -296,6 +323,7 @@ try {
   const screenOpening = await measureScreenOpening(bezelData);
   const bezelWidth = screenOpening.width;
   const bezelHeight = screenOpening.height;
+
   if (
     !screenOpening.transparentPixels ||
     !screenOpening.radius ||
@@ -303,6 +331,7 @@ try {
   ) {
     throw new Error(`Could not measure bezel screen opening: ${JSON.stringify(screenOpening)}`);
   }
+
   console.log(JSON.stringify({ screenOpening }));
   const rendered = [];
 
@@ -320,10 +349,12 @@ try {
     const captionTop = size.height * 0.026;
     const captionBottom = captionTop + titleSize * 1.02;
     const phoneTop = captionBottom + size.height * 0.035;
+
     const phoneWidth = Math.min(
       size.width * 0.9,
       (size.height * 0.98 - phoneTop) * frameWidth / frameHeight,
     );
+
     const scale = phoneWidth / frameWidth;
     const deviceSize = bezelWidth * scale;
     const deviceLeft = size.width / 2 - (frame.left + frame.right) / 2 * scale;
