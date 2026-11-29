@@ -42,6 +42,10 @@ The MACROS Pro plan picker now presents three compact stacked rows. Build number
 
 Routes meal photos through the Camera flow. Build number increased to 47.
 
+## 2026-11-28 Version 1.3, build 48
+
+Adds optional streak badge and logging streak sharing across people, person screens, shared-person widgets, settings, and exported share cards. Recognition is sent through the best-effort `sharing:setMyRecognition` mutation; production Convex was deployed around 21:24 CST (the CLI did not print a completion timestamp). Validation: formatting, quality build, Convex checks (24 unit, 82 integration), iPhone 17e unit suite (365/365) and UI suite (34/34) passed. App Store privacy labels and description still need the optional badge/streak data added before 1.3 App Review; this upload is TestFlight only.
+
 ## 2026-11-25 Streak milestones, phase 1 (on device)
 
 Free for everyone, no backend. A pure `LoggingStreakSummary` gives current and best streak, total logged days and four weeks of day states. A day counts only if an entry was created by the end of the following day (late food is saved but does not count). Each Monday-to-Sunday week has one flex day, marked ahead or used automatically on the first settled miss; it bridges the streak without adding to it. Badges at 7, 30, 90, 180 and 365 days are permanent (a persisted highest threshold survives deletions). New: ring-style medallions, a rosette on the Today streak line, a Milestones card in Insights with a flex day menu, a celebration sheet after a log save, and an onboarding screen before the Pro step. Flex marks and badge state use UserDefaults and ride in backups; `createdAt` is non-optional and preserved by backup, so restored history is not wiped. Validation: `make quality-build` and `make quality-format-check` pass; the macOS ImageRenderer confirms distinct 180- and 365-day medallions. Simulator XCTest attempts ended at `BUILD INTERRUPTED` before tests ran; the iPhone 17 remained locked by another task and repaired iPhone Air also could not execute tests, so the XCTest and E2E screenshot checks remain open. Convex sharing, leaderboard and privacy copy are phase 2.
