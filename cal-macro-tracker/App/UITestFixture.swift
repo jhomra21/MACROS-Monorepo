@@ -21,6 +21,8 @@ struct UITestFixture {
     let mealPhotoTrialScansUsed: Int
     /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
     let highestBadgeDays: Int
+    /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
+    let seedsSharedWidget: Bool
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -33,7 +35,8 @@ struct UITestFixture {
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
-            highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0
+            highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
+            seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1"
         )
     }()
 
@@ -46,6 +49,47 @@ struct UITestFixture {
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false
             )
         )
+        if seedsSharedWidget {
+            seedSharedWidget()
+        }
+    }
+
+    private func seedSharedWidget() {
+        let storage = SharedPersonWidgetStorage.shared
+        let people = [
+            SharedWidgetPerson(id: "fixtureAlex", name: "Alex"),
+            SharedWidgetPerson(id: "fixtureSam", name: "Sam")
+        ]
+        var control = SharedPersonWidgetControl(enabled: isSharingOn)
+        control.defaultProfileId = people.first?.id
+        control.people = people
+        try? storage.writeControl(control)
+
+        let snapshot = SharedWidgetSnapshot(
+            day: SharedPersonWidgetClock.dayKey(for: .now),
+            calories: 1_840,
+            protein: 132,
+            carbs: 176,
+            fat: 58,
+            entryCount: 4,
+            updatedAt: Date.now.timeIntervalSince1970 * 1_000,
+            calorieGoal: 2_100,
+            proteinGoal: 145,
+            carbsGoal: 230,
+            fatGoal: 65
+        )
+        for (person, badgeDays, streakDays) in [(people[0], 30, 34), (people[1], 7, 12)] {
+            let recognition = SharedRecognition(
+                day: snapshot.day, badgeDays: badgeDays, streakDays: streakDays
+            )
+            try? storage.writeCache(
+                SharedPersonWidgetCache(snapshot: snapshot, fetchedAt: .now, recognition: recognition),
+                generation: control.generation,
+                profileId: person.id,
+                day: snapshot.day
+            )
+        }
+        WidgetTimelineReloader.reloadSharedPersonWidgets()
     }
 
     func makeSharingSyncService() -> SharingSyncService {
