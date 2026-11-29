@@ -49,8 +49,13 @@ const SLOTS_1: Record<string, Slot1> = {
 };
 /** Negative start: the foods are already settled on frame 0, so the quiz question and all three foods are on screen from the first frame. */
 const APPEAR_1 = [-3, -3, -3] as const;
-const LIT_1 = [4.6, 6.4, 8.2] as const;
-const LIT_SECONDS = 2.2;
+/** Each food lifts in turn while the question is up, with no numbers: the grams and the answer wait until CARD_AT. */
+
+const LIT_1 = [1.8, 3.6, 5.4] as const;
+
+const LIT_SECONDS = 1.8;
+
+const CARD_AT = [8.8, 9.3, 9.8] as const;
 
 export const SameCaloriesScene: React.FC<SceneProps> = ({ t }) => <>
   {SAME_CALORIE_FOODS.map((food, i) => {
@@ -64,13 +69,13 @@ export const SameCaloriesScene: React.FC<SceneProps> = ({ t }) => <>
 </>;
 
 export const SameCaloriesOverlay: React.FC<SceneProps> = ({ t }) => <>
-  <Pill top={235} opacity={vis(t, 4.4, 10.0)} size={56}>{SAME_KCAL} kcal each</Pill>
+  <Pill top={235} opacity={vis(t, 8.8, 10.0)} size={56}>{SAME_KCAL} kcal each</Pill>
   {SAME_CALORIE_FOODS.map((food, i) => {
     const { grams, protein } = sameCaloriePortion(food);
     const { card } = SLOTS_1[food.kind];
-    const lit = active(t, LIT_1[i], LIT_1[i] + LIT_SECONDS);
-    return <Card key={food.kind} x={card.x} top={card.top} width={card.width} opacity={ramp(t, LIT_1[i], LIT_1[i] + 0.4) * (1 - ramp(t, 11.7, 11.95))}
-      style={{ ...panelStyle, borderColor: `rgba(255,255,255,${0.22 + 0.6 * lit})` }}>
+
+    return <Card key={food.kind} x={card.x} top={card.top} width={card.width} opacity={ramp(t, CARD_AT[i], CARD_AT[i] + 0.4) * (1 - ramp(t, 11.7, 11.95))}
+      style={{ ...panelStyle, borderColor: "rgba(255,255,255,0.6)" }}>
       <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.1 }}>{food.name}</div>
       <div style={{ fontSize: 78, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{grams} g</div>
       <div style={{ fontSize: 36, fontWeight: 500, color: INK.protein }}>{protein} g protein</div>

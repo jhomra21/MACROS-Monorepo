@@ -19,33 +19,52 @@ type Concept = {
   composition: string;
   /** Total length; at most 15 s. */
   durationSeconds: number;
-  /** When the MACROS end card starts to cross-fade in. Everything before it is the lesson, with no app UI. */
+  /** When the final call-to-action card starts to cross-fade in. It is the last thing on screen. */
   endFrom: number;
   cta: string;
   scene: React.FC<{ t: number }>;
   overlay: React.FC<{ t: number }>;
   beats: readonly Beat[];
-  /** Real scan recording shown in the bezel on the end card (video 3 only). */
-  clip?: { src: string };
+  /** A full-screen close-up of a real scan recording in the phone bezel, cut in between the lesson and the call to action. */
+  app?: AppShot;
+  /** Maps video time to scene and beat time, so the lesson can pause behind the app shot. Defaults to the identity. */
+  lessonTime?: (t: number) => number;
 };
+
+type AppShot = { from: number; to: number; text: string; size: number; clip: string; /** First frame of the recording to play. */ clipFrame: number };
+
+/** Scan recording (496 x 1078, 30 fps, 4 s): camera until about 1.5 s, product card from 2.0 s, "Logged" from 3.0 s. */
+const SCAN_CLIP = "screens/scan/owner-bar-scan.mp4";
+
+const CTA = "MACROS is free on the App Store";
+
+const APP_PHONE = { top: 470, height: 1040 };
+
+/** Video 3 pauses the lesson at 2.4 s while the scan plays, then runs it 10% faster to stay inside 15 s. */
+const PROTEIN_BAR_PAUSE = { at: 2.4, until: 5.7, speed: 1.1 } as const;
+
+const proteinBarTime = (t: number) =>
+  t < PROTEIN_BAR_PAUSE.at ? t : t < PROTEIN_BAR_PAUSE.until ? PROTEIN_BAR_PAUSE.at : PROTEIN_BAR_PAUSE.at + (t - PROTEIN_BAR_PAUSE.until) * PROTEIN_BAR_PAUSE.speed;
 
 const CROSSFADE_SECONDS = 0.4;
 
 /** Hook in the first second, one lesson, MACROS only at the end. Every beat is on screen for at least 1.5 s. */
 export const THREE_MARKETING_VIDEOS: Concept[] = [
-  { id: "same-200-calories", composition: "Marketing3D1", durationSeconds: 14.5, endFrom: 12.0, cta: "Know what you eat.", scene: SameCaloriesScene, overlay: SameCaloriesOverlay,
+  { id: "same-200-calories", composition: "Marketing3D1", durationSeconds: 14.9, endFrom: 13.5, cta: CTA, scene: SameCaloriesScene, overlay: SameCaloriesOverlay,
     beats: [
-      { from: 0.0, to: 2.9, text: "Which one is 200 calories?", size: 104, instant: true },
-      { from: 3.0, to: 4.4, text: "All of them.", size: 130 },
+      { from: 0.0, to: 7.15, text: "Which one is 200 calories?", size: 104, instant: true },
+      { from: 7.25, to: 8.6, text: "All of them.", size: 130 },
       { from: 10.1, to: 11.9, text: "Same calories. Very different amounts.", size: 84 },
-    ] },
+    ],
+    app: { from: 12.0, to: 13.5, text: "Log it in seconds.", size: 96, clip: SCAN_CLIP, clipFrame: 56 } },
   { id: "starbucks-breakfast-protein", composition: "Marketing3D2", durationSeconds: 14.5, endFrom: 12.0, cta: "Track your order in MACROS.", scene: StarbucksScene, overlay: StarbucksOverlay,
     beats: [
       { from: 0.0, to: 2.3, text: "The best Starbucks breakfast for protein", size: 96 },
       { from: 9.8, to: 11.9, text: "Egg bites: most protein per calorie.", size: 84 },
     ] },
-  { id: "protein-bar-rule", composition: "Marketing3D3", durationSeconds: 14.9, endFrom: 11.4, cta: "Scan it in MACROS.", scene: ProteinBarScene, overlay: ProteinBarOverlay,
-    clip: { src: "screens/scan/owner-bar-scan.mp4" },
+  { id: "protein-bar-rule", composition: "Marketing3D3", durationSeconds: 14.9, endFrom: 13.7, cta: CTA, scene: ProteinBarScene, overlay: ProteinBarOverlay,
+    lessonTime: proteinBarTime,
+    app: { from: PROTEIN_BAR_PAUSE.at, to: PROTEIN_BAR_PAUSE.until, text: "Scan the bar for its numbers.", size: 88, clip: SCAN_CLIP, clipFrame: 8 },
     beats: [
       { from: 0.0, to: 2.3, text: "Is your protein bar actually high protein?", size: 92 },
       { from: 2.5, to: 6.5, text: "Split it by calories.", size: 100 },
@@ -85,12 +104,25 @@ const Headline: React.FC<{ beat: Beat; t: number }> = ({ beat, t }) => {
   </div>;
 };
 
+/** Hard cut to the app: a dark screen, one line, and the real recording large in the bezel. Time is the video's own, not the lesson's. */
+const AppShotView: React.FC<{ shot: AppShot; t: number }> = ({ shot, t }) => {
+  if (t < shot.from || t >= shot.to) return null;
+
+  return <Sequence from={Math.round(shot.from * FPS_3D)} durationInFrames={Math.round((shot.to - shot.from) * FPS_3D)} layout="none">
+    <AbsoluteFill style={{ background: "#050609" }}>
+      <Headline beat={{ from: shot.from, to: shot.to, text: shot.text, size: shot.size }} t={t} />
+      <BezelClip src={shot.clip} top={APP_PHONE.top} height={APP_PHONE.height} startFrame={shot.clipFrame} />
+    </AbsoluteFill>
+  </Sequence>;
+};
+
 export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const concept = THREE_MARKETING_VIDEOS.find((item) => item.id === video);
   if (!concept) throw new Error(`Unknown 3D marketing video: ${video}`);
-  const t = frame / FPS_3D;
+  const videoT = frame / FPS_3D;
+  const t = (concept.lessonTime ?? ((time: number) => time))(videoT);
   const Scene = concept.scene;
   const Overlay = concept.overlay;
   const endFrom = concept.endFrom * FPS_3D;
@@ -101,11 +133,10 @@ export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video 
     </ThreeCanvas>
     <Overlay t={t} />
     {concept.beats.map((beat) => <Headline key={beat.text} beat={beat} t={t} />)}
+    {concept.app && <AppShotView shot={concept.app} t={videoT} />}
     <Sequence from={endFrom} durationInFrames={total - endFrom} layout="none">
       <AbsoluteFill style={{ background: "#FF9F0A", opacity: ramp((frame - endFrom) / FPS_3D, 0, CROSSFADE_SECONDS) }}>
-        <LessonEndCard cta={concept.cta}>
-          {concept.clip && <BezelClip src={concept.clip.src} top={520} height={960} />}
-        </LessonEndCard>
+        <LessonEndCard cta={concept.cta} />
       </AbsoluteFill>
     </Sequence>
   </AbsoluteFill>;

@@ -4,6 +4,8 @@ import { EndSlide } from "./slide";
 import { fontFamily } from "./font";
 import { COLORS } from "./shots";
 import { STYLE } from "./styles";
+import { BezelClip, BezelFrame } from "./bezel-clip";
+import { GoalHome } from "./goal-home";
 import { END_SECONDS, TIP_VIDEOS, type Rect, type TipBeat, type TipVideo } from "./tip-videos";
 
 export type TipVideoProps = { video: string };
@@ -20,15 +22,22 @@ const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 const grow = (frame: number, at: number, seconds = 0.35) =>
   interpolate(frame, [at * FPS, (at + seconds) * FPS], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
 
-export const tipVideoDuration = (video: TipVideo) => video.beats.reduce((total, beat) => total + frames(beat.duration), 0) + frames(END_SECONDS);
+const endSeconds = (video: TipVideo) => (video.endCard === false ? 0 : END_SECONDS);
+
+export const tipVideoDuration = (video: TipVideo) => video.beats.reduce((total, beat) => total + frames(beat.duration), 0) + frames(endSeconds(video));
+
+/** Phone height and top for the app beats: the screen fills the lower 1000 px, clear of the headline and of TikTok's caption zone. */
+const PHONE = { top: 480, height: 1000 };
 
 /**
  * The hook is fully drawn on frame 0. Later beats cut in: the old text is gone on the frame the new one arrives and the new one only
  * rises 14 px, so two lines never share the screen.
  */
-const Headline: React.FC<{ text: string; first: boolean }> = ({ text, first }) => {
+const Headline: React.FC<{ text: string; first: boolean; cta?: TipBeat["cta"] }> = ({ text: headline, first, cta }) => {
   const frame = useCurrentFrame();
-  const rise = first ? 0 : (1 - grow(frame, 0, 0.2)) * 14;
+  const swapped = cta !== undefined && frame >= cta.at * FPS;
+  const text = swapped ? cta.text : headline;
+  const rise = first && !swapped ? 0 : (1 - grow(frame, swapped ? cta.at : 0, 0.2)) * 14;
   const size = text.length > 44 ? 80 : text.length > 24 ? 92 : 104;
   return <div style={{
     position: "absolute", left: CONTENT.left, top: 190, width: CONTENT.width, height: 340, display: "flex", alignItems: "center", justifyContent: "center",
@@ -114,6 +123,8 @@ const Visual: React.FC<{ beat: TipBeat; first: boolean }> = ({ beat, first }) =>
     {visual.kind === "label" && <Label visual={visual} top={top} first={first} />}
     {visual.kind === "math" && <Math_ visual={visual} top={top} />}
     {visual.kind === "stat" && <Stat visual={visual} top={top} />}
+    {visual.kind === "app" && <BezelClip src={visual.clip} top={PHONE.top} height={PHONE.height} />}
+    {visual.kind === "goal" && <BezelFrame top={PHONE.top} height={PHONE.height}><GoalHome goal={visual.goal} /></BezelFrame>}
     {visual.kind === "scale" && <Scale focus={visual.focus} top={top} first={first} />}
     {caption}
   </>;
@@ -130,11 +141,11 @@ export const TipVideoComposition: React.FC<TipVideoProps> = ({ video: videoId })
   });
   return <AbsoluteFill style={{ background: COLORS.carbs, color: INK, fontFamily, overflow: "hidden" }}>
     {beats.map(({ beat, from, index }) => <Sequence key={beat.id} from={from} durationInFrames={frames(beat.duration)}>
-      <Headline text={beat.headline} first={index === 0} />
+      <Headline text={beat.headline} first={index === 0} cta={beat.cta} />
       <Visual beat={beat} first={index === 0} />
     </Sequence>)}
-    <Sequence from={start} durationInFrames={frames(END_SECONDS)}>
+    {video.endCard !== false && <Sequence from={start} durationInFrames={frames(END_SECONDS)}>
       <EndSlide box={END_BOX} />
-    </Sequence>
+    </Sequence>}
   </AbsoluteFill>;
 };
