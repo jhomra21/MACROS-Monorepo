@@ -56,6 +56,10 @@ Routes meal photos through the Camera flow. Build number increased to 47.
 
 Adds optional streak badge and logging streak sharing across people, person screens, shared-person widgets, settings, and exported share cards. Recognition is sent through the best-effort `sharing:setMyRecognition` mutation; production Convex was deployed around 21:24 CST (the CLI did not print a completion timestamp). Validation: formatting, quality build, Convex checks (24 unit, 82 integration), iPhone 17e unit suite (365/365) and UI suite (34/34) passed. App Store privacy labels and description still need the optional badge/streak data added before 1.3 App Review; this upload is TestFlight only.
 
+## 2026-11-29 Version 1.3, build 50
+
+Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.
+
 ## 2026-11-29 Version 1.3, build 49
 
 Adds Open Food Facts product photos to food rows and food details; photos are fetched through the production Worker image route, deployed 2026-11-29 as version `1cf243fd`. Validation: format and quality build passed; unit suite 388/388, full UI suite 37/37, and live production image smoke passed on iPhone 17e. TestFlight only. Before 1.3 App Review, the privacy page still needs a line about product photos being fetched through our server.
