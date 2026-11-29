@@ -163,7 +163,11 @@ function matches(parsed: ParsedQuery): MatchResult {
   const components = records.filter((record) => record.chain === chain && record.isComponent)
 
   if (specific.length === 0) {
-    return { positions: usedBuildWords ? components.map((record) => record.position) : [], directCount: 0 }
+    const chainMenu = usedBuildWords
+      ? components
+      : records.filter((record) => record.chain === chain)
+
+    return { positions: chainMenu.map((record) => record.position), directCount: 0 }
   }
 
   const direct = intersect(specific, chain)
