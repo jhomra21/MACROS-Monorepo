@@ -11,10 +11,12 @@ export type FoodProduct = {
 export type FoodSwapItem = { chain: string; name: string; image: string; calories: number; protein: number };
 
 export type FoodSlideData =
-  | { kind: "cover"; headline: string; images: string[]; chains?: string[]; color: string }
+  | { kind: "cover"; headline: string; headlineSize?: number; images: string[]; chains?: string[]; color: string }
   | { kind: "product"; product: FoodProduct; color: string }
   | { kind: "swap"; chain: string; usual: FoodSwapItem; better: FoodSwapItem; color: string }
-  | { kind: "end"; intro: string; color: string };
+  | { kind: "end"; intro: string; color: string }
+  /** The last slide of a carousel that shows a real app capture, then the call to action as its last line. */
+  | { kind: "app"; headline: string; cta: string; image: string; color: string };
 
 export type FoodSet = {
   slug: string;
@@ -108,6 +110,28 @@ function makeSet(n: number, slug: string, title: string, headline: string, produ
   return { slug, title, slides, caption, hashtags, servingFontSize };
 }
 
+/** A frame of the real scan recording (the product card over the camera view), cut by render-food-slides.ts. */
+export const APP_SCAN_FRAME = "app-scan-frame.png";
+
+const APP_CTA = "MACROS is free on the App Store";
+
+/** Speaks to the viewer on the cover and swaps the closing ad slide for the app scanning a snack, with the call to action last. */
+function viewerFirst(set: FoodSet, coverHeadline: string, appHeadline: string): FoodSet {
+  const [cover, ...rest] = set.slides;
+  const last = rest[rest.length - 1];
+
+  if (cover.kind !== "cover" || last.kind !== "end") throw new Error(`Unexpected slide order in ${set.slug}`);
+
+  return {
+    ...set,
+    slides: [
+      { ...cover, headline: coverHeadline, headlineSize: 88 },
+      ...rest.slice(0, -1),
+      { kind: "app", headline: appHeadline, cta: APP_CTA, image: APP_SCAN_FRAME, color: last.color },
+    ],
+  };
+}
+
 export const FOOD_SETS: FoodSet[] = [
   makeSet(1, "costco-protein-finds", "Costco protein finds", "8 Costco finds with the most protein per calorie",
     [tuna, kirklandChicken, davidBar, oikosShake, oikosYogurt, edamame, proteinBar, beefStick],
@@ -161,10 +185,12 @@ export const FOOD_SETS: FoodSet[] = [
   ], "Compare the full order, then log what you chose.",
   "Five chain-official swaps across four chains, each with fewer calories and at least as much protein. Starbucks compares one wrap with two egg bites plus one Grande Vanilla Protein Latte; all other comparisons are per entrée. Values use each chain's published nutrition info.",
   ["#FastFood", "#FastFoodSwaps", "#FoodSwaps", "#NutritionFacts", "#MACROSapp"]),
-  makeSet(8, "target-protein-finds", "Target protein finds", "6 Target finds ranked by protein per 100 calories", targetFinds, "Scan the label, then log the serving you actually ate.",
+  viewerFirst(makeSet(8, "target-protein-finds", "Target protein finds", "6 Target finds ranked by protein per 100 calories", targetFinds, "Scan the label, then log the serving you actually ate.",
   "6 protein finds to look for at Target, ranked by protein per 100 calories. Nutrition and product photos come from official brand pages; Target search links are included for availability checks. Save this for your next Target run.",
   ["#TargetFinds", "#TargetHaul", "#HighProtein", "#ProteinSnacks", "#MACROSapp"], 34),
-  makeSet(9, "snacks-100-cal", "Protein snacks under 100 calories", "5 snacks, 100 calories or less, ranked by protein", lowCalSnacks, "Keep the serving on screen. Log what you ate.",
+  "Your Target run is missing these protein snacks", "Scan any snack. Log it in seconds."),
+  viewerFirst(makeSet(9, "snacks-100-cal", "Protein snacks under 100 calories", "5 snacks, 100 calories or less, ranked by protein", lowCalSnacks, "Keep the serving on screen. Log what you ate.",
   "5 snacks at 100 calories or less, ranked by protein per 100 calories. Numbers are for the stated serving; check your package because flavors and sizes can differ.",
   ["#LowCalorieSnacks", "#HighProteinSnacks", "#ProteinPerCalorie", "#SnackIdeas", "#MACROSapp"], 34),
+  "Hungry at 3 pm? These are under 100 calories", "Scan any snack. Log it in seconds."),
 ];

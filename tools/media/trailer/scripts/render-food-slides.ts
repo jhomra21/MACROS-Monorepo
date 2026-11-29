@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { FOOD_SETS } from "../src/food-sets.ts";
+import { APP_SCAN_FRAME, FOOD_SETS } from "../src/food-sets.ts";
 import { fromRoot, run } from "./paths.ts";
 
 const PICKS_SRC = fromRoot("build/marketing/assets/picks");
@@ -62,6 +62,12 @@ writeFileSync(cropFile, cropScript);
 for (const { source, output, focalX } of crops) {
   run(["py", cropFile, `${PICKS_SRC}/${source}`, `${FOOD_DEST}/${output}`, String(focalX)]);
 }
+
+/** 2.4 s into the real scan recording: the product card over the camera view. The recording is a local, untracked asset. */
+run([
+  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "2.4", "-i", fromRoot("tools/media/trailer/public/screens/scan/owner-bar-scan.mp4"),
+  "-frames:v", "1", `${FOOD_DEST}/${APP_SCAN_FRAME}`,
+]);
 
 for (const { source, output, flags } of cutouts) {
   run(["py", fileURLToPath(new URL("swap-cutout.py", import.meta.url)), `${PICKS_SRC}/${source}`, `${FOOD_DEST}/${output}`, ...flags]);

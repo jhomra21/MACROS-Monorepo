@@ -43,6 +43,9 @@ const textLength = (index: number) => {
   if (slide.kind === "cover") return slide.headline.length;
   if (slide.kind === "product") return Math.max(slide.product.name.length, slide.product.serving.length);
   if (slide.kind === "swap") return Math.max(slide.usual.name.length, slide.better.name.length);
+
+  if (slide.kind === "app") return slide.headline.length;
+
   return slide.intro.length;
 };
 

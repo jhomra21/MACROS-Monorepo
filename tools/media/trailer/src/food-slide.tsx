@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { fontFamily } from "./font";
 import { FOOD_SETS, type FoodSlideData } from "./food-sets";
+import { Phone } from "./media";
 import { EndSlide } from "./slide";
 import { STYLE } from "./styles";
 
@@ -33,7 +34,7 @@ const COVER_CARD = 390;
 
 const Cover: React.FC<{ slide: Extract<FoodSlideData, { kind: "cover" }> }> = ({ slide }) => (
   <>
-    <div style={{ position: "absolute", left: SAFE.left, top: 340, width: SAFE.right - SAFE.left, height: 280, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 104, fontWeight: 700, lineHeight: 1.03, letterSpacing: "-0.03em", textWrap: "balance" }}>
+    <div style={{ position: "absolute", left: SAFE.left, top: 340, width: SAFE.right - SAFE.left, height: 280, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", fontSize: slide.headlineSize ?? 104, fontWeight: 700, lineHeight: 1.03, letterSpacing: "-0.03em", textWrap: "balance" }}>
       {slide.headline}
     </div>
     {slide.images.map((image, i) => {
@@ -103,6 +104,23 @@ const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ s
   </>;
 };
 
+/** Phone height is 3000 x PHONE_SCALE px; the window shows its top part, where the product card sits. */
+const PHONE_SCALE = 0.42;
+
+const PHONE_WINDOW = { top: 510, height: 790 };
+
+const AppShot: React.FC<{ slide: Extract<FoodSlideData, { kind: "app" }> }> = ({ slide }) => (
+  <>
+    <div style={{ ...centered, left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: 170, fontSize: 80, fontWeight: 700, lineHeight: 1.03, letterSpacing: "-0.03em", textWrap: "balance" }}>{slide.headline}</div>
+    <div style={{ position: "absolute", left: 0, top: PHONE_WINDOW.top, width: 1080, height: PHONE_WINDOW.height, overflow: "hidden" }}>
+      <Phone top={0} scale={PHONE_SCALE}>
+        <Img src={staticFile(`food/${slide.image}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </Phone>
+    </div>
+    <div style={{ ...centered, left: SAFE.left, top: PHONE_WINDOW.top + PHONE_WINDOW.height + 50, width: SAFE.right - SAFE.left, height: 130, fontSize: 64, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.025em", textWrap: "balance" }}>{slide.cta}</div>
+  </>
+);
+
 export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
   const foodSet = FOOD_SETS[set - 1];
   const slide = foodSet?.slides[index - 1];
@@ -113,6 +131,7 @@ export const FoodSlide: React.FC<FoodSlideProps> = ({ set, index }) => {
     {slide.kind === "cover" && <Cover slide={slide} />}
     {slide.kind === "product" && <Product product={slide.product} servingFontSize={foodSet.servingFontSize} />}
     {slide.kind === "swap" && <Swap slide={slide} />}
+    {slide.kind === "app" && <AppShot slide={slide} />}
     {slide.kind === "end" && <EndSlide box={{ position: "absolute", textAlign: "center", textWrap: "balance", left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: SAFE.bottom - SAFE.top }} intro={slide.intro} />}
   </AbsoluteFill>;
 };
