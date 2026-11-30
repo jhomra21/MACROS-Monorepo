@@ -11,6 +11,7 @@
     "render:food-slides": "bun scripts/render-food-slides.ts",
     "render:tip-videos": "bun scripts/render-tip-videos.ts",
     "render:3d-videos": "bun scripts/render-3d-videos.ts",
+    "prepare:feature-clips": "bun scripts/prepare-feature-clips.ts",
     "render:feature-videos": "bun scripts/render-feature-videos.ts",
     "render:slides:instagram": "bun scripts/render-slides.ts --format=instagram",
     "sheets:slides": "bun scripts/slide-sheets.ts",

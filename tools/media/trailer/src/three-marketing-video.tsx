@@ -74,7 +74,7 @@ export const THREE_MARKETING_VIDEOS: Concept[] = [
 ];
 
 /** Textures load through Suspense, which R3F's per-frame hold does not cover: hold the render while they load, then draw once. */
-const AssetHold: React.FC = () => {
+export const AssetHold: React.FC = () => {
   const { delayRender, continueRender } = useDelayRender();
   useLayoutEffect(() => {
     const handle = delayRender("Loading 3D textures");
@@ -85,7 +85,7 @@ const AssetHold: React.FC = () => {
   return null;
 };
 
-const AssetsReady: React.FC = () => {
+export const AssetsReady: React.FC = () => {
   const { advance } = useThree();
   useEffect(() => { advance(performance.now()); }, [advance]);
 

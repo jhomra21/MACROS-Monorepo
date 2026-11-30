@@ -34,7 +34,7 @@ for (const [index, video] of FEATURE_VIDEOS.entries()) {
 
   run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
     "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-t", String(video.durationSeconds), "-shortest", "-movflags", "+faststart", mp4]);
-  run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", mp4, "-vf", "fps=1,scale=180:-1,tile=8x2:padding=8:margin=8", "-frames:v", "1", `${output}/${stem}-sheet.jpg`]);
+  run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", mp4, "-vf", "fps=1,scale=180:-1,tile=8x2", "-frames:v", "1", `${output}/${stem}-sheet.jpg`]);
 
   console.log(`${stem}: rendered ${video.durationSeconds}s`);
 }

@@ -208,7 +208,25 @@ const lathe = (profile: readonly (readonly [number, number])[], colorAt: (y: num
   return paint(geometry, (x, y, z) => colorAt(y, Math.hypot(x, z)));
 };
 
-export const Sandwich: React.FC<{ filling: "sausage" | "bacon" }> = ({ filling }) => {
+/** A breaded chicken fillet: a flattened, lumpy disc a little wider than the bun, golden with darker crumbs. */
+const buildFillet = () => {
+  const geometry = new THREE.SphereGeometry(1, 64, 32);
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const lump = 1 + (fbm(x * 3 + 7, y * 3, z * 3) - 0.5) * 0.22;
+    position.setXYZ(i, x * 1.12 * lump, y * 0.16 * lump, z * 1.02 * lump);
+  }
+
+  geometry.computeVertexNormals();
+
+  return paint(geometry, (x, y, z) => new THREE.Color("#d39a45").lerp(new THREE.Color("#8f531d"), smoothstep(0.35, 0.75, fbm(x * 11, y * 11, z * 11))));
+};
+
+export const Sandwich: React.FC<{ filling: "sausage" | "bacon" | "chicken" }> = ({ filling }) => {
   const bump = useNoiseMap();
 
   const { bottom, top } = useMemo(() => ({
@@ -218,8 +236,17 @@ export const Sandwich: React.FC<{ filling: "sausage" | "bacon" }> = ({ filling }
       (y, r) => new THREE.Color("#c98a40").lerp(new THREE.Color("#e1ad5e"), smoothstep(0.0, 0.6, y) * 0.5).lerp(new THREE.Color("#a96a2a"), 0.3 * smoothstep(0.5, 1, r))),
   }), []);
 
-  [bottom, top].forEach(useDisposed);
+  const fillet = useMemo(buildFillet, []);
+  [bottom, top, fillet].forEach(useDisposed);
   const cheese = filling === "sausage" ? "#f0a128" : "#efd49a";
+
+  if (filling === "chicken") return <group>
+    <mesh geometry={bottom} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={fillet} position={[0, 0.43, 0]} castShadow><meshStandardMaterial vertexColors roughness={0.85} envMapIntensity={FOOD_ENV} /></mesh>
+    {[0.4, 2.3].map((a) => <mesh key={a} position={[Math.cos(a) * 0.86, 0.57, Math.sin(a) * 0.86]} castShadow>
+      <cylinderGeometry args={[0.26, 0.26, 0.04, 28]} /><meshStandardMaterial color="#76962f" roughness={0.45} envMapIntensity={FOOD_ENV} /></mesh>)}
+    <mesh geometry={top} position={[0, 0.6, 0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.65} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} /></mesh>
+  </group>;
 
   return <group>
     <mesh geometry={bottom} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} /></mesh>
@@ -289,6 +316,43 @@ export const EggBites: React.FC = () => {
         <sphereGeometry args={[fleck.size, 10, 8]} /><meshStandardMaterial color={fleck.red ? "#c4281f" : "#3f8a2e"} roughness={0.6} />
       </mesh>)}
     </group>)}
+  </group>;
+};
+
+// ---------------------------------------------------------------- oatmeal with banana
+
+const buildBowl = () => lathe([[0.001, 0], [0.5, 0], [0.56, 0.05], [0.9, 0.42], [1.06, 0.66], [1.03, 0.7], [0.97, 0.66], [0.84, 0.45], [0.5, 0.16], [0.001, 0.13]],
+  (y) => new THREE.Color("#f4f1ea").lerp(new THREE.Color("#d9d4ca"), smoothstep(0.4, 0, y) * 0.5));
+
+const buildOats = () => {
+  const geometry = new THREE.RingGeometry(0.001, 0.95, 64, 24);
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    position.setY(i, 0.58 + 0.06 * (1 - Math.hypot(x, z)) + (fbm(x * 6, 2, z * 6) - 0.5) * 0.06);
+  }
+
+  geometry.computeVertexNormals();
+
+  return paint(geometry, (x, _y, z) => new THREE.Color("#d2ad74").lerp(new THREE.Color("#9a7041"), fbm(x * 9, 1, z * 9)));
+};
+
+const BANANA_SLICES = [[-0.32, 0.05], [0.02, -0.28], [0.3, 0.12], [-0.05, 0.36], [0.42, -0.25]] as const;
+
+export const Oatmeal: React.FC = () => {
+  const { bowl, oats } = useMemo(() => ({ bowl: buildBowl(), oats: buildOats() }), []);
+  const bump = useNoiseMap();
+  [bowl, oats].forEach(useDisposed);
+
+  return <group>
+    <mesh geometry={bowl} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.35} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV * 2} /></mesh>
+    <mesh geometry={oats} receiveShadow><meshStandardMaterial vertexColors roughness={0.8} bumpMap={bump} bumpScale={2} envMapIntensity={FOOD_ENV} /></mesh>
+    {BANANA_SLICES.map(([x, z], i) => <mesh key={i} position={[x, 0.66, z]} rotation={[0.12 * (i % 2 ? 1 : -1), 0, 0.1 * i]} castShadow>
+      <cylinderGeometry args={[0.17, 0.17, 0.06, 32]} /><meshStandardMaterial color="#f1d77e" roughness={0.5} envMapIntensity={FOOD_ENV} />
+    </mesh>)}
   </group>;
 };
 
