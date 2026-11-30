@@ -16,12 +16,8 @@ const CTA = "MACROS is free on the App Store";
 /** TikTok's safe area for text and the phone: x 120-940, y 200-1480. The text column is centred on x 540 inside it. */
 const SAFE = { left: 150, width: 780, top: 200, bottom: 1480 };
 
-/** The feature pill sits at the top of the safe area and the phone fills the rest of it. */
-const PILL_TOP = 205;
-
-const PHONE = { top: 315, height: SAFE.bottom - 315 };
-
-const ACCESS_COLOR = { Free: "#30D158", Pro: "#BF5AF2" } as const;
+/** The phone fills the safe area's height. */
+const PHONE = { top: SAFE.top, height: SAFE.bottom - SAFE.top };
 
 const FOOD_AT = onTable(540, 1130, 0);
 
@@ -67,28 +63,12 @@ const HookFoodCanvas: React.FC<{ food: HookFood; t: number }> = ({ food, t }) =>
     </Suspense>
   </ThreeCanvas>;
 
-const FeaturePill: React.FC<{ app: FeatureVideo["app"]; t: number }> = ({ app, t }) => {
-  const p = Math.min(1, pop(t, app.from + 0.1, { damping: 15, stiffness: 170 }));
-
-  return (
-    <div style={{ position: "absolute", top: PILL_TOP, left: SAFE.left, width: SAFE.width, display: "flex", justifyContent: "center", opacity: p, transform: `scale(${0.9 + 0.1 * p})` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, height: 92, padding: "0 16px 0 36px", borderRadius: 999, boxSizing: "border-box",
-        background: "#1C1E25", border: "2px solid rgba(255,255,255,0.16)", color: "#fff", fontFamily, fontWeight: 700, fontSize: 50, letterSpacing: "-0.03em" }}>
-        <span>{app.label}</span>
-        <span style={{ height: 62, display: "flex", alignItems: "center", padding: "0 22px", borderRadius: 999, background: ACCESS_COLOR[app.access],
-          color: "#06070A", fontSize: 34, fontWeight: 800, letterSpacing: "0.06em" }}>{app.access.toUpperCase()}</span>
-      </div>
-    </div>
-  );
-};
-
 const FeatureAppShot: React.FC<{ video: FeatureVideo; t: number }> = ({ video, t }) => {
   if (t < video.app.from || t >= video.app.to) return null;
 
   return (
     <Sequence from={Math.round(video.app.from * FPS_3D)} durationInFrames={Math.round((video.app.to - video.app.from) * FPS_3D)} layout="none">
       <AbsoluteFill style={{ background: "#050609" }}>
-        <FeaturePill app={video.app} t={t} />
         <BezelFrame top={PHONE.top} height={PHONE.height}>
           <OffthreadVideo src={staticFile(video.app.clip)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </BezelFrame>

@@ -16,16 +16,16 @@ for (const [index, video] of FEATURE_VIDEOS.entries()) {
   if (requested && !requested.includes(number)) continue;
 
   if (number === 6) {
-    console.log("Skipping feature-6-meal-photo-scanning until the owner recording is supplied.");
+    console.log("Skipping outcome-6-meal-photo until the owner recording is supplied.");
     continue;
   }
 
   if (!existsSync(`${publicDir}/${video.app.clip}`)) {
-    console.log(`Skipping feature-${number}-${video.id}: missing real app recording ${video.app.clip}`);
+    console.log(`Skipping outcome-${number}-${video.id}: missing real app recording ${video.app.clip}`);
     continue;
   }
 
-  const stem = `feature-${number}-${video.id}`;
+  const stem = `outcome-${number}-${video.id}`;
   const raw = `${output}/.${stem}-raw.mp4`;
 
   const mp4 = `${output}/${stem}.mp4`;
@@ -41,4 +41,4 @@ for (const [index, video] of FEATURE_VIDEOS.entries()) {
 
 const captions = FEATURE_VIDEOS.map((video, index) => `## Video ${index + 1}\n\n${video.caption}`).join("\n\n");
 
-writeFileSync(`${output}/captions.md`, `# MACROS feature video captions\n\n${captions}\n`);
+writeFileSync(`${output}/captions.md`, `# MACROS outcome video captions\n\n${captions}\n`);

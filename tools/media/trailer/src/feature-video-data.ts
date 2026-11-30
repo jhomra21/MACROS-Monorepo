@@ -5,13 +5,14 @@ export type Beat = { from: number; to: number; text: string; size: number; insta
 export type HookFood = "chickenSandwich" | "oatmeal";
 
 export type FeatureVideo = {
+  /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
   id: string;
   composition: string;
   durationSeconds: number;
   caption: string;
   hook: Beat & { food?: HookFood };
   answer: Beat;
-  app: { from: number; to: number; clip: string; label: string; access: "Free" | "Pro" };
+  app: { from: number; to: number; clip: string };
 };
 
 /** The hook question is whole on frame 1. */
@@ -26,75 +27,75 @@ const ANSWER = { from: 9.15, to: 12.9 } as const;
 /** All feature-video copy, captions, clip slots, and timings live here. */
 export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
   {
-    id: "restaurant-menus",
+    id: "eating-out",
     composition: "FeatureVideo1",
     durationSeconds: 14.9,
-    caption: "Is this Chick-fil-A sandwich high protein?\nChick-fil-A lists 29 g of protein for its Chicken Sandwich (chick-fil-a.com/nutrition-allergens).\nMACROS is free on the App Store\n#MACROSapp #nutrition #protein #foodtracking",
-    hook: { ...HOOK, text: "Is this Chick-fil-A sandwich high protein?", size: 96, food: "chickenSandwich" },
-    app: { ...APP, clip: "screens/feature-videos/restaurant-menus.mp4", label: "Restaurant menus", access: "Free" },
-    answer: { ...ANSWER, text: "29 g protein.", size: 150 },
+    caption: "Losing weight but still eating out?\nLook up the restaurant meal and see its calories and protein before you order.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HighProtein #Macros #MACROSapp",
+    hook: { ...HOOK, text: "Losing weight but still eating out?", size: 104, food: "chickenSandwich" },
+    app: { ...APP, clip: "screens/feature-videos/restaurant-menus.mp4" },
+    answer: { ...ANSWER, text: "See calories and protein before you order.", size: 108 },
   },
   {
-    id: "recent-foods",
+    id: "one-tap",
     composition: "FeatureVideo2",
     durationSeconds: 14.9,
-    caption: "Typing the same breakfast every day?\nYour recent foods are one tap away.\nMACROS is free on the App Store\n#MACROSapp #mealprep #nutrition #foodtracking",
-    hook: { ...HOOK, text: "Typing the same breakfast every day?", size: 100, food: "oatmeal" },
-    app: { ...APP, clip: "screens/feature-videos/recent-foods.mp4", label: "Recent foods", access: "Free" },
-    answer: { ...ANSWER, text: "One tap.", size: 170 },
+    caption: "Tracking takes too long to stick with?\nThe meals you eat all the time are waiting, so logging one is a single tap.\nMACROS is free on the App Store\n#HealthyHabits #WeightLoss #FitnessJourney #Macros #MACROSapp",
+    hook: { ...HOOK, text: "Tracking takes too long to stick with?", size: 104, food: "oatmeal" },
+    app: { ...APP, clip: "screens/feature-videos/recent-foods.mp4" },
+    answer: { ...ANSWER, text: "Log your usual meals in one tap.", size: 120 },
   },
   {
-    id: "home-screen-widgets",
+    id: "widgets",
     composition: "FeatureVideo3",
     durationSeconds: 14.9,
-    caption: "Check your protein without opening an app?\nA Home Screen widget keeps your progress in view.\nMACROS is free on the App Store\n#MACROSapp #widgets #protein #nutrition",
-    hook: { ...HOOK, text: "Check your protein without opening an app?", size: 112 },
-    app: { ...APP, clip: "screens/feature-videos/home-screen-widgets.mp4", label: "Home Screen widgets", access: "Free" },
-    answer: { ...ANSWER, text: "Calories and protein, at a glance.", size: 112 },
+    caption: "Want to know where you stand before dinner?\nYour calories and macros sit on your Home Screen, no need to open the app.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HealthyHabits #Macros #MACROSapp",
+    hook: { ...HOOK, text: "Want to know where you stand before dinner?", size: 112 },
+    app: { ...APP, clip: "screens/feature-videos/home-screen-widgets.mp4" },
+    answer: { ...ANSWER, text: "Calories and macros on your Home Screen.", size: 112 },
   },
   {
-    id: "nutrition-insights",
+    id: "macros",
     composition: "FeatureVideo4",
     durationSeconds: 14.9,
-    caption: "Are you actually hitting your protein?\nSee your weekly protein.\nMACROS is free on the App Store\n#MACROSapp #protein #nutrition #health",
-    hook: { ...HOOK, text: "Are you actually hitting your protein?", size: 116 },
-    app: { ...APP, clip: "screens/feature-videos/nutrition-insights.mp4", label: "Nutrition insights", access: "Pro" },
-    answer: { ...ANSWER, text: "See your weekly protein.", size: 128 },
+    caption: "Hitting your calories but not your macros?\nSee how your protein, carbs and fat really add up across the week.\nMACROS is free on the App Store\n#FitnessJourney #HighProtein #Macros #CalorieDeficit #MACROSapp",
+    hook: { ...HOOK, text: "Hitting your calories but not your macros?", size: 112 },
+    app: { ...APP, clip: "screens/feature-videos/nutrition-insights.mp4" },
+    answer: { ...ANSWER, text: "See protein, carbs and fat every week.", size: 112 },
   },
   {
-    id: "weight-trends",
+    id: "weight-trend",
     composition: "FeatureVideo5",
     durationSeconds: 14.9,
-    caption: "Is the scale going up, or is it just water?\nWatch the trend, not one weigh-in.\nMACROS is free on the App Store\n#MACROSapp #weighttrend #nutrition #wellness",
-    hook: { ...HOOK, text: "Is the scale going up, or is it just water?", size: 108 },
-    app: { ...APP, clip: "screens/feature-videos/weight-trends.mp4", label: "Weight trends", access: "Pro" },
-    answer: { ...ANSWER, text: "Watch the trend, not one weigh-in.", size: 108 },
+    caption: "Scale went up overnight?\nOne weigh-in jumps around, but the trend line shows your real progress.\nMACROS is free on the App Store\n#WeightLoss #FitnessJourney #CalorieDeficit #HealthyHabits #MACROSapp",
+    hook: { ...HOOK, text: "Scale went up overnight?", size: 136 },
+    app: { ...APP, clip: "screens/feature-videos/weight-trends.mp4" },
+    answer: { ...ANSWER, text: "The trend shows your real progress.", size: 116 },
   },
   {
-    id: "meal-photo-scanning",
+    id: "meal-photo",
     composition: "FeatureVideo6",
     durationSeconds: 14.9,
-    caption: "How many calories are on this plate?\nReview a meal photo estimate before you log it.\nMACROS is free on the App Store\n#MACROSapp #mealtracking #nutrition #food",
-    hook: { ...HOOK, text: "How many calories are on this plate?", size: 116 },
-    app: { ...APP, clip: "screens/owner/meal-photo.mp4", label: "Meal photo scanning", access: "Pro" },
-    answer: { ...ANSWER, text: "Review the estimate before you log it.", size: 104 },
+    caption: "Don't want to weigh every meal?\nSnap a photo of your plate, check it, and log it.\nMACROS is free on the App Store\n#WeightLoss #HealthyHabits #Macros #CalorieDeficit #MACROSapp",
+    hook: { ...HOOK, text: "Don't want to weigh every meal?", size: 120 },
+    app: { ...APP, clip: "screens/owner/meal-photo.mp4" },
+    answer: { ...ANSWER, text: "Snap your plate and log it.", size: 124 },
   },
   {
-    id: "streaks",
+    id: "flex-day",
     composition: "FeatureVideo7",
     durationSeconds: 14.9,
-    caption: "Do you keep losing your streak?\nA flex day keeps it going.\nMACROS is free on the App Store\n#MACROSapp #habits #nutrition #consistency",
-    hook: { ...HOOK, text: "Do you keep losing your streak?", size: 124 },
-    app: { ...APP, clip: "screens/feature-videos/streaks.mp4", label: "Streaks", access: "Free" },
-    answer: { ...ANSWER, text: "A flex day keeps it going.", size: 124 },
+    caption: "Fell off after one bad day?\nPlan a flex day and your streak keeps going, so you do too.\nMACROS is free on the App Store\n#HealthyHabits #FitnessJourney #WeightLoss #Macros #MACROSapp",
+    hook: { ...HOOK, text: "Fell off after one bad day?", size: 128 },
+    app: { ...APP, clip: "screens/feature-videos/streaks.mp4" },
+    answer: { ...ANSWER, text: "A flex day keeps you going.", size: 124 },
   },
   {
-    id: "sharing",
+    id: "friends",
     composition: "FeatureVideo8",
     durationSeconds: 14.9,
-    caption: "Can friends see your progress without seeing your food?\nShare progress. Keep food private.\nMACROS is free on the App Store\n#MACROSapp #nutrition #accountability #wellness",
-    hook: { ...HOOK, text: "Can friends see your progress without seeing your food?", size: 100 },
-    app: { ...APP, clip: "screens/feature-videos/sharing.mp4", label: "Sharing", access: "Pro" },
-    answer: { ...ANSWER, text: "Share progress. Keep food private.", size: 112 },
+    caption: "Want a friend to keep you on track?\nShare your progress with a friend while your food log stays private.\nMACROS is free on the App Store\n#FitnessJourney #HealthyHabits #WeightLoss #Macros #MACROSapp",
+    hook: { ...HOOK, text: "Want a friend to keep you on track?", size: 112 },
+    app: { ...APP, clip: "screens/feature-videos/sharing.mp4" },
+    answer: { ...ANSWER, text: "Share progress. Keep your food private.", size: 112 },
   },
 ];
