@@ -55,6 +55,7 @@ Read the scoped instructions before editing an area. Root rules apply everywhere
 - macOS builds remain deferred unless explicitly requested.
 - Use official swift-format with root `.swift-format`. Do not assume other linters exist.
 - Keep Oxlint rules, severities, complexity maximum 20, and source coverage intact. Fix owned source, not suppressions.
+- Never skip Oxlint. Run it on the whole tree after every change, merge, cherry-pick, or conflict resolution that touches JS/TS, on every branch (release branches too, not only main), and before any commit, push, or deploy: `make lint-js`, or on Windows `cd tools/oxlint; bun run lint`. Never run `node_modules/oxlint/bin/oxlint` or a file-path `bunx oxlint` directly on Windows. Work is not done until the output shows `Found 0 warnings and 0 errors`; any error blocks the commit and the deploy.
 - Oxlint's Astro script checks do not validate Astro markup. Run the web checks too.
 - Use Bun for support packages; there is no root package.json.
 - Use `cf` for authorized Cloudflare account/resource tasks, but keep web/worker `wrangler.jsonc` dev/deploy tooling.
