@@ -57,7 +57,7 @@ Report UI-test and unit-suite counts separately. The share tests write exported 
 ## JavaScript and TypeScript
 
 ```sh
-make lint-js
+make lint-js   # Windows: cd tools/oxlint; bun run lint
 # In each affected package: web, worker/auth, worker/usda-proxy, convex-backend
 bun run check
 # From the root, with tools/runtime-qa and convex-backend dependencies installed:
