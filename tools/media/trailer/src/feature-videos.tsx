@@ -4,7 +4,7 @@ import { AbsoluteFill, Composition, OffthreadVideo, Sequence, staticFile, useCur
 import { BezelFrame } from "./bezel-clip";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
-import { Oatmeal, Sandwich } from "./lesson-foods";
+import { BurgerAndFries, Oatmeal, Sandwich } from "./lesson-foods";
 import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood } from "./feature-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { CameraRig, Studio } from "./three-kit";
@@ -24,6 +24,7 @@ const FOOD_AT = onTable(540, 1130, 0);
 const FOODS: Record<HookFood, { model: React.ReactNode; scale: number }> = {
   chickenSandwich: { model: <Sandwich filling="chicken" />, scale: 1.9 },
   oatmeal: { model: <Oatmeal />, scale: 2.2 },
+  burgerFries: { model: <BurgerAndFries />, scale: 1.6 },
 };
 
 /** Big centred type. With a food under it the text sits at the top of the safe area, otherwise in its middle. */

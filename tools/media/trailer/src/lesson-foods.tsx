@@ -208,6 +208,9 @@ const lathe = (profile: readonly (readonly [number, number])[], colorAt: (y: num
   return paint(geometry, (x, y, z) => colorAt(y, Math.hypot(x, z)));
 };
 
+/** The domed top bun shared by the sandwiches and the burger. */
+const TOP_BUN: readonly (readonly [number, number])[] = [[0.001, 0], [0.9, 0], [0.99, 0.06], [1.0, 0.2], [0.9, 0.42], [0.55, 0.57], [0.001, 0.62]];
+
 /** A breaded chicken fillet: a flattened, lumpy disc a little wider than the bun, golden with darker crumbs. */
 const buildFillet = () => {
   const geometry = new THREE.SphereGeometry(1, 64, 32);
@@ -232,7 +235,7 @@ export const Sandwich: React.FC<{ filling: "sausage" | "bacon" | "chicken" }> = 
   const { bottom, top } = useMemo(() => ({
     bottom: lathe([[0.001, 0], [0.88, 0], [0.97, 0.06], [0.99, 0.2], [0.93, 0.28], [0.001, 0.29]],
       (y) => new THREE.Color("#e6c487").lerp(new THREE.Color("#c98d45"), smoothstep(0.05, 0.28, y))),
-    top: lathe([[0.001, 0], [0.9, 0], [0.99, 0.06], [1.0, 0.2], [0.9, 0.42], [0.55, 0.57], [0.001, 0.62]],
+    top: lathe(TOP_BUN,
       (y, r) => new THREE.Color("#c98a40").lerp(new THREE.Color("#e1ad5e"), smoothstep(0.0, 0.6, y) * 0.5).lerp(new THREE.Color("#a96a2a"), 0.3 * smoothstep(0.5, 1, r))),
   }), []);
 
@@ -356,6 +359,145 @@ export const Oatmeal: React.FC = () => {
   </group>;
 };
 
+// ---------------------------------------------------------------- burger and fries
+
+/** Height of the top bun's dome at radius `r`, read off its profile so seeds sit on the crust. */
+const bunHeightAt = (r: number) => {
+  const dome = [[0.001, 0.62], [0.55, 0.57], [0.9, 0.42], [1.0, 0.2]] as const;
+  const i = Math.max(0, dome.findIndex(([radius]) => radius >= r) - 1);
+  const [[r0, y0], [r1, y1]] = [dome[i], dome[Math.min(i + 1, dome.length - 1)]];
+
+  return y0 + (y1 - y0) * Math.min(1, Math.max(0, (r - r0) / (r1 - r0)));
+};
+
+/** A seared beef patty: a lumpy disc a little wider than the bun, dark brown with charred spots. */
+const buildPatty = () => {
+  const geometry = new THREE.SphereGeometry(1, 64, 32);
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const z = position.getZ(i);
+    const lump = 1 + (fbm(x * 4 + 2, y * 4, z * 4) - 0.5) * 0.2;
+    position.setXYZ(i, x * 1.06 * lump, y * 0.17 * lump, z * 1.06 * lump);
+  }
+
+  geometry.computeVertexNormals();
+
+  return paint(geometry, (x, y, z) => new THREE.Color("#6b3a1f").lerp(new THREE.Color("#2e170b"), smoothstep(0.4, 0.75, fbm(x * 9, y * 9, z * 9))));
+};
+
+/** A ruffled lettuce leaf ring peeking out between the bottom bun and the patty. */
+const buildLettuce = () => {
+  const geometry = new THREE.RingGeometry(0.5, 1.13, 96, 3);
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const edge = smoothstep(0.85, 1.13, Math.hypot(x, z));
+    position.setY(i, edge * (0.05 * Math.sin(Math.atan2(z, x) * 11) - 0.06));
+  }
+
+  geometry.computeVertexNormals();
+
+  return paint(geometry, (x, _y, z) => new THREE.Color("#5f9e2c").lerp(new THREE.Color("#a6cf55"), smoothstep(0.8, 1.1, Math.hypot(x, z))));
+};
+
+/** A square cheese slice that droops over the patty at its corners. */
+const buildCheese = () => {
+  const geometry = new THREE.PlaneGeometry(1.75, 1.75, 28, 28);
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) position.setY(i, -0.24 * smoothstep(0.95, 1.24, Math.hypot(position.getX(i), position.getZ(i))));
+
+  geometry.computeVertexNormals();
+
+  return geometry;
+};
+
+const seedMatrices = () => {
+  const rand = mulberry32(31);
+  const q = new THREE.Quaternion();
+
+  return Array.from({ length: 44 }, (_, i) => {
+    const r = 0.12 + 0.68 * Math.sqrt((i + 0.5) / 44);
+    const a = i * 2.399963 + rand() * 0.3;
+    q.setFromEuler(new THREE.Euler(-0.5 * r, rand() * Math.PI * 2, 0));
+
+    return new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * r, bunHeightAt(r) + 0.005, Math.sin(a) * r), q, new THREE.Vector3(0.032, 0.014, 0.055));
+  });
+};
+
+const Burger: React.FC = () => {
+  const bump = useNoiseMap();
+
+  const { bottom, top, patty, lettuce, cheese, seed, seeds } = useMemo(() => ({
+    bottom: lathe([[0.001, 0], [0.88, 0], [0.97, 0.06], [0.99, 0.2], [0.93, 0.28], [0.001, 0.29]],
+      (y) => new THREE.Color("#e8c98d").lerp(new THREE.Color("#c48640"), smoothstep(0.05, 0.28, y))),
+    top: lathe(TOP_BUN, (y, r) => new THREE.Color("#b8732e").lerp(new THREE.Color("#d99a4c"), smoothstep(0.0, 0.6, y) * 0.55).lerp(new THREE.Color("#8f531d"), 0.3 * smoothstep(0.5, 1, r))),
+    patty: buildPatty(),
+    lettuce: buildLettuce(),
+    cheese: buildCheese(),
+    seed: new THREE.SphereGeometry(1, 10, 8),
+    seeds: seedMatrices(),
+  }), []);
+
+  [bottom, top, patty, lettuce, cheese, seed].forEach(useDisposed);
+
+  return <group>
+    <mesh geometry={bottom} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={lettuce} position={[0, 0.31, 0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.5} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={patty} position={[0, 0.44, 0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.8} bumpMap={bump} bumpScale={2} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={cheese} position={[0, 0.62, 0]} rotation={[0, Math.PI / 4, 0]} castShadow receiveShadow><meshStandardMaterial color="#f5a623" roughness={0.4} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV} /></mesh>
+    <group position={[0, 0.64, 0]}>
+      <mesh geometry={top} castShadow receiveShadow><meshPhysicalMaterial vertexColors roughness={0.5} clearcoat={0.3} clearcoatRoughness={0.5} bumpMap={bump} bumpScale={0.6} envMapIntensity={FOOD_ENV} /></mesh>
+      <instancedMesh args={[seed, undefined, seeds.length]} ref={instanced(seeds)}><meshStandardMaterial color="#f6e7c1" roughness={0.6} envMapIntensity={FOOD_ENV} /></instancedMesh>
+    </group>
+  </group>;
+};
+
+const fryMatrices = () => {
+  const rand = mulberry32(8);
+  const q = new THREE.Quaternion();
+
+  return Array.from({ length: 34 }, () => {
+    q.setFromEuler(new THREE.Euler((rand() - 0.5) * 0.35, rand() * Math.PI, (rand() - 0.5) * 0.35));
+    const length = 1.1 + rand() * 0.45;
+
+    return new THREE.Matrix4().compose(new THREE.Vector3((rand() - 0.5) * 0.66, 0.35 + length / 2, (rand() - 0.5) * 0.3), q, new THREE.Vector3(1, length, 1));
+  });
+};
+
+/** Golden fries standing in a plain red carton that flares toward its open top. */
+const Fries: React.FC = () => {
+  const { carton, fry, fries } = useMemo(() => {
+    const box = new THREE.CylinderGeometry(0.62, 0.44, 1.15, 4, 1, true);
+    box.rotateY(Math.PI / 4);
+    box.scale(1, 1, 0.55);
+    box.translate(0, 0.575, 0);
+    box.computeVertexNormals();
+    const stick = new THREE.BoxGeometry(0.085, 1, 0.085);
+
+    return { carton: box, fry: stick, fries: fryMatrices() };
+  }, []);
+
+  [carton, fry].forEach(useDisposed);
+
+  return <group>
+    <instancedMesh args={[fry, undefined, fries.length]} castShadow ref={instanced(fries)}><meshStandardMaterial color="#f2bd4f" roughness={0.55} envMapIntensity={FOOD_ENV} /></instancedMesh>
+    <mesh geometry={carton} castShadow receiveShadow><meshStandardMaterial color="#d7322a" roughness={0.45} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV * 2} /></mesh>
+  </group>;
+};
+
+/** An unbranded burger with fries beside and behind it, about 2.6 units wide at scale 1. */
+export const BurgerAndFries: React.FC = () => <group>
+  <group position={[-0.5, 0, 0.35]}><Burger /></group>
+  <group position={[1.05, 0, -0.55]} rotation={[0, -0.35, 0]}><Fries /></group>
+</group>;
 // ---------------------------------------------------------------- registry
 
 export const SameCalorieModel: React.FC<{ kind: SameCalorieFood["kind"] }> = ({ kind }) =>

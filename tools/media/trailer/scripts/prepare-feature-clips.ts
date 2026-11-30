@@ -31,6 +31,8 @@ const CUTS = {
   streaks: [[12.2, 14.2], [17.5, 18.5], [23.0, 26.0]],
   // Share menu, Live sharing, the people list, Alex's rings with what Alex sees from you.
   sharing: [[13.2, 14.2], [17.6, 19.6], [22.8, 25.8]],
+  // Today at 1310 of 2200 kcal, Add Food opens; "big mac" typed; McDonald's Big Mac at 580 kcal; tap it, Log Food; Today at 1890, under the goal.
+  "big-mac": [[52.8, 54.4], [60.5, 61.1], [62.4, 63.4], [67.4, 68.4], [72.6, 74.4]],
 } satisfies Record<string, readonly Segment[]>;
 
 const duration = (segments: readonly Segment[]) => segments.reduce((sum, [from, to]) => sum + to - from, 0);

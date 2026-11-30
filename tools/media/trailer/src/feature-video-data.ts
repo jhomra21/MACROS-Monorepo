@@ -2,7 +2,7 @@
 export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean };
 
 /** A 3D food under the hook question, only when it is the food the video is about. */
-export type HookFood = "chickenSandwich" | "oatmeal";
+export type HookFood = "chickenSandwich" | "oatmeal" | "burgerFries";
 
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
@@ -97,5 +97,14 @@ export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
     hook: { ...HOOK, text: "Want a friend to keep you on track?", size: 112 },
     app: { ...APP, clip: "screens/feature-videos/sharing.mp4" },
     answer: { ...ANSWER, text: "Share progress. Keep your food private.", size: 112 },
+  },
+  {
+    id: "can-i-eat-this",
+    composition: "FeatureVideo9",
+    durationSeconds: 14.9,
+    caption: "Can I eat this?\nCheck it against your day before you decide.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HealthyHabits #FastFood #MACROSapp",
+    hook: { ...HOOK, text: "Can I eat this?", size: 150, food: "burgerFries" },
+    app: { ...APP, clip: "screens/feature-videos/big-mac.mp4" },
+    answer: { ...ANSWER, text: "If it fits your day, yes.", size: 128 },
   },
 ];
