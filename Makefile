@@ -43,7 +43,7 @@ quality-storekit: config/apple/MACROSPro.storekit
 	python3 "$(QUALITY_DIR)/validate_storekit_config.py"
 
 lint-js:
-	"$(OXLINT)" --config .oxlintrc.json
+	bun "$(OXLINT)" --config .oxlintrc.json
 
 .PHONY: submission-check
 # Required before any App Review submission; see docs/plans/active/testflight-release-tracker.md.

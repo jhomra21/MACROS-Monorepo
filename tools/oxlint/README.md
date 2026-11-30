@@ -13,6 +13,8 @@ cd ../..
 make lint-js
 ```
 
+On Windows, where `make` is not installed, run `bun run lint` in `tools/oxlint`. Never run `node_modules/oxlint/bin/oxlint` directly there: the file has no extension, so Windows asks which app should open it.
+
 The root `.oxlintrc.json` enables all 18 generic anti-slop rules, native `oxc/no-accumulating-spread`, and classic `eslint/complexity` at error with maximum 20. Generated, installed, vendored, and agent assets are excluded; owned application and QA source remain included.
 
 Oxlint checks supported JavaScript/TypeScript, including supported script regions in Astro inputs. It does not validate Astro template semantics or Swift. Native default rules may also report warnings.
