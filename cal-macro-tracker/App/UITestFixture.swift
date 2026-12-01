@@ -19,6 +19,8 @@ struct UITestFixture {
     let holdsShareRender: Bool
     /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
     let mealPhotoTrialScansUsed: Int
+    /// Optional camera-panel appearance override for screenshot coverage.
+    let cameraColorScheme: String?
     /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
     let highestBadgeDays: Int
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
@@ -37,6 +39,7 @@ struct UITestFixture {
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
+            cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
             foodImages: FoodImageFixture(environment: environment)
@@ -127,6 +130,7 @@ struct UITestFixture {
 /// `MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG` exists.
 struct FoodImageFixture {
     let directory: URL
+    let searchPage: URL?
     let root: URL
     let offlineFlag: URL?
     let isOffline: Bool
@@ -134,6 +138,7 @@ struct FoodImageFixture {
     init?(environment: [String: String]) {
         guard let directory = environment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] else { return nil }
         self.directory = URL(fileURLWithPath: directory, isDirectory: true)
+        searchPage = environment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"].map { URL(fileURLWithPath: $0) }
         root = URL(
             fileURLWithPath: environment["MACROS_FIXTURE_FOOD_IMAGE_ROOT"] ?? NSTemporaryDirectory() + "FoodImageFixture",
             isDirectory: true)
@@ -141,7 +146,7 @@ struct FoodImageFixture {
         isOffline = environment["MACROS_FIXTURE_FOOD_IMAGES"] == "offline"
     }
 
-    var searchPageURL: URL { directory.appending(path: "search.json") }
+    var searchPageURL: URL { searchPage ?? directory.appending(path: "search.json") }
 
     var client: FoodImageClient {
         let directory = directory

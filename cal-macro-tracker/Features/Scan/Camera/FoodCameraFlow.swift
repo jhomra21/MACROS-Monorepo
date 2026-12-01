@@ -34,6 +34,8 @@ struct FoodCameraFlow: Sendable {
         case ocrUnusable
         case mealEstimateUnavailable(String)
         case mealEstimateFinished
+        case remoteResultSelected
+        case remoteResultsShown
         case photoCaptured
         case imageBarcodeMissing
         case logTapped
@@ -179,6 +181,17 @@ struct FoodCameraFlow: Sendable {
             phase = .showingMealPhoto
             return []
         case .mealEstimateFinished:
+            return []
+        case .remoteResultsShown where phase == .estimatingMeal:
+            phase = .showingMealPhoto
+            return []
+        case .remoteResultSelected where phase == .showingMealPhoto || phase == .estimatingMeal || phase == .scanning:
+            phase = .showingBarcode
+            return []
+        case .remoteResultsShown where phase == .showingBarcode:
+            phase = .showingMealPhoto
+            return []
+        case .remoteResultSelected, .remoteResultsShown:
             return []
         case .scannerFailed where phase != .dismissed:
             phase = .recovering

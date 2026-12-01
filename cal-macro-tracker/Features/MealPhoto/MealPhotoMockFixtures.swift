@@ -2,7 +2,7 @@
 import Foundation
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
-/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|volume-only-drink|error>`.
+/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|packaged-with-product|volume-only-drink|error>`.
 enum MealPhotoMockFixtures {
     static var requestedName: String? {
         UserDefaults.standard.string(forKey: "MealPhotoMockResponse")
@@ -28,6 +28,9 @@ enum MealPhotoMockFixtures {
         """,
         "packaged": """
         {"requestId":"mock-packaged","model":"gemini-3.5-flash-lite","status":"packaged","foods":[]}
+        """,
+        "packaged-with-product": """
+        {"requestId":"mock-packaged-product","model":"gemini-3.5-flash-lite","status":"packaged","foods":[],"product":{"brand":"High Noon","name":"Vodka Seltzer","variant":"Peach","size":"12 fl oz"}}
         """,
         "volume-only-drink": """
         {"requestId":"mock-drink","model":"gemini-3.5-flash-lite","status":"ok","foods":[

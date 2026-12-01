@@ -27,6 +27,24 @@ enum PlatformColors {
         #endif
     }
 
+    /// The camera result card: grouped black reads as nothing over the dark camera, so dark mode lifts it one level.
+    static var cameraCardBackground: Color {
+        #if os(iOS)
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .secondarySystemGroupedBackground : .systemGroupedBackground })
+        #else
+        groupedBackground
+        #endif
+    }
+
+    /// Rows inside the camera card sit one level above it in both appearances.
+    static var cameraCardRowBackground: Color {
+        #if os(iOS)
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .tertiarySystemGroupedBackground : .secondarySystemGroupedBackground })
+        #else
+        cardBackground
+        #endif
+    }
+
     static var cardBackground: Color {
         #if os(iOS)
         Color(uiColor: .secondarySystemGroupedBackground)
