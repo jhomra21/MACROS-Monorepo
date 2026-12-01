@@ -37,8 +37,14 @@ struct MealPhotoScanScreen: View {
 
     private var matcher: MealPhotoMatcher { MealPhotoMatcher(modelContext: modelContext) }
 
-    private var totalCalories: Double {
-        session.items.reduce(0) { $0 + $1.nutrients.calories }
+    private var total: LoggedFoodNutrients {
+        session.items.reduce(into: .zero) { total, item in
+            let nutrients = item.nutrients
+            total.calories += nutrients.calories
+            total.protein += nutrients.protein
+            total.carbs += nutrients.carbs
+            total.fat += nutrients.fat
+        }
     }
 
     var body: some View {
@@ -75,27 +81,24 @@ struct MealPhotoScanScreen: View {
 
     private var review: some View {
         List {
-            Section {
-                ForEach($session.items) { $item in
-                    let id = item.id
-                    MealPhotoItemRow(
-                        item: $item,
-                        amountFocus: $focusedItemID,
-                        onChangeFood: { pickerTarget = .replace(id) }
-                    )
-                    .swipeActions {
-                        Button("Remove", role: .destructive) { remove(id) }
-                    }
-                    .accessibilityAction(named: "Remove") { remove(id) }
-                }
-                Button("Add Food", systemImage: "plus") { pickerTarget = .add }
-            } footer: {
-                Text(footer)
+            ForEach($session.items) { $item in
+                let id = item.id
+                MealPhotoItemSection(
+                    item: $item,
+                    amountFocus: $focusedItemID,
+                    onChangeFood: { pickerTarget = .replace(id) },
+                    onRemove: { remove(id) }
+                )
             }
             Section {
-                LabeledContent("Total", value: "\(totalCalories.formatted(.number.precision(.fractionLength(0)))) kcal")
-                    .font(.headline)
-                    .monospacedDigit()
+                Button("Add Food", systemImage: "plus") { pickerTarget = .add }
+            }
+            Section {
+                MealPhotoNutritionRow(nutrients: total)
+            } header: {
+                Text("Total")
+            } footer: {
+                Text(footer)
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -106,12 +109,14 @@ struct MealPhotoScanScreen: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            BottomPinnedActionBar(title: "Log Meal", systemImage: nil, isDisabled: !session.canLog) {
-                focusedItemID = nil
-                if session.hiddenFatAnswer == nil {
-                    isOilPromptPresented = true
-                } else {
-                    logMeal()
+            // The keyboard's Done button is the only action while typing, so the bar never floats over the rows.
+            if focusedItemID == nil {
+                BottomPinnedActionBar(title: "Log Meal", systemImage: nil, isDisabled: !session.canLog) {
+                    if session.hiddenFatAnswer == nil {
+                        isOilPromptPresented = true
+                    } else {
+                        logMeal()
+                    }
                 }
             }
         }

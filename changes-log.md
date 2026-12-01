@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-01 Meal photo review as a native list
+
+The "Scan a Meal" review is now an inset grouped list: a card per food with a Food row that opens the picker, a right-aligned Amount field, and calories with protein/carbs/fat in the macro ring colors, plus a Total card and the standard pinned Log Meal bar, which hides while an amount field is focused. Session and logging behavior is unchanged. `MealPhotoItemRow` became `MealPhotoItemSection`; the UI tests gained a keyboard capture and a dark-mode capture. Evidence: [meal-review-native](docs/evidence/meal-review-native/README.md). Validation: format/build pass, unit 391/391, UI 37/38 on iPhone 17; the one failure, FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline, fails the same way on the untouched base.
+
 ## 2026-11-29 Brand display
 
 Brand formatting must handle: language-tag prefixes leaking into UI (`xx:ferrero`); multiple comma-separated tags; empty values and case-insensitive duplicates; lowercase brands that need readable capitalization; already-cased brands such as `KIND`, `McDonald's`, and `Chick-fil-A` losing their casing; canonical restaurant names being rendered inconsistently; and stale saved/barcode brands bypassing normalization. Formatting must not alter product names or persisted values.
