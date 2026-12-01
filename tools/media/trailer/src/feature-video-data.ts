@@ -15,14 +15,14 @@ export type FeatureVideo = {
   app: { from: number; to: number; clip: string };
 };
 
-/** The hook question is whole on frame 1. */
-const HOOK = { from: 0, to: 2.9, instant: true } as const;
+/** The hook question is whole on frame 1; it (and any food) leaves over the 0.4 s before `to` while the phone rises (2.6-3.1 s). */
+const HOOK = { from: 0, to: 2.95, instant: true } as const;
 
-/** Every clip is 6 s; `scripts/prepare-feature-clips.ts` cuts them to this length. */
-const APP = { from: 3, to: 9 } as const;
+/** Every clip is 6 s; `scripts/prepare-feature-clips.ts` cuts them to this length. It plays once the phone has landed, before the phone leaves (9.1-9.5 s). */
+const APP = { from: 3.1, to: 9.1 } as const;
 
-/** The answer stays up until the end card has faded in over it (the card starts 2.5 s before the end). */
-const ANSWER = { from: 9.15, to: 12.9 } as const;
+/** The answer starts as the phone sinks and leaves exactly while the end card fades in over it (12.4-12.8 s; the card starts 2.5 s before the end). */
+const ANSWER = { from: 9.3, to: 12.8 } as const;
 
 /** All feature-video copy, captions, clip slots, and timings live here. */
 export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
