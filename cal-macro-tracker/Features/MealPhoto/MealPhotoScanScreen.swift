@@ -80,6 +80,16 @@ struct MealPhotoScanScreen: View {
     }
 
     private var review: some View {
+        ScrollViewReader { proxy in
+            reviewList
+                .onChange(of: focusedItemID) { _, id in
+                    guard let id else { return }
+                    withAnimation { proxy.scrollTo(MealPhotoItemSection.amountRowID(id), anchor: .center) }
+                }
+        }
+    }
+
+    private var reviewList: some View {
         List {
             ForEach($session.items) { $item in
                 let id = item.id
@@ -103,13 +113,15 @@ struct MealPhotoScanScreen: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { focusedItemID = nil }
+            if focusedItemID != nil {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { focusedItemID = nil }
+                        .bold()
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            // The keyboard's Done button is the only action while typing, so the bar never floats over the rows.
+            // The navigation bar's Done is the only action while typing, so the bar never floats over the rows.
             if focusedItemID == nil {
                 BottomPinnedActionBar(title: "Log Meal", systemImage: nil, isDisabled: !session.canLog) {
                     if session.hiddenFatAnswer == nil {

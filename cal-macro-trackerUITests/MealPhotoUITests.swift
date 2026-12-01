@@ -31,6 +31,12 @@ final class MealPhotoUITests: XCTestCase {
         save(app, "review-keyboard")
         app.buttons["Done"].tap()
 
+        let salad = app.textFields["Mixed salad grams"]
+        if !salad.isHittable { app.swipeUp() }
+        salad.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        save(app, "review-keyboard-third")
+        app.buttons["Done"].tap()
+
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.alerts["Did you add oil, butter or dressing?"].waitForExistence(timeout: 5), "Oil prompt missing")
         save(app, "oil-prompt")
