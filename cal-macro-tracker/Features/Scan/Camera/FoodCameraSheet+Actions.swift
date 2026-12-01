@@ -292,6 +292,8 @@ extension FoodCameraSheet {
     }
 
     func resumeScanning() {
+        mealSession?.finish()
+        mealSession = nil
         detailsEditor = nil
         detailsExpanded = false
         scannerSuspendedForDetails = false

@@ -1,0 +1,291 @@
+import SwiftData
+import SwiftUI
+
+enum MealPhotoPickerTarget: Identifiable {
+    case replace(UUID)
+    case add
+
+    var id: String {
+        switch self {
+        case let .replace(id): id.uuidString
+        case .add: "add"
+        }
+    }
+}
+
+/// The meal photo result inside the camera's result card: a compact summary that expands in place into the per-food editor.
+struct MealPhotoCameraCard: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(SharingSyncService.self) private var sharingSyncService
+
+    @Bindable var session: MealPhotoSession
+    @Binding var isExpanded: Bool
+    let loggingDay: CalendarDay?
+    let maxCompactHeight: CGFloat
+    let expandedHeight: CGFloat
+    let onPickFood: (MealPhotoPickerTarget) -> Void
+    let onFoodLogged: () -> Void
+    let onLogFailed: (String) -> Void
+
+    @Namespace private var morph
+    @State private var summaryHeight: CGFloat = 0
+    @State private var actionRowHeight: CGFloat = 0
+    @State private var isOilPromptPresented = false
+    @State private var logFeedbackToken = 0
+    @FocusState private var focusedItemID: UUID?
+
+    private var matcher: MealPhotoMatcher { MealPhotoMatcher(modelContext: modelContext) }
+
+    private var total: LoggedFoodNutrients {
+        session.items.reduce(into: .zero) { total, item in
+            let nutrients = item.nutrients
+            total.calories += nutrients.calories
+            total.protein += nutrients.protein
+            total.carbs += nutrients.carbs
+            total.fat += nutrients.fat
+        }
+    }
+
+    private var foodNames: String {
+        let names = session.items.compactMap { $0.suggestion?.name ?? $0.food?.name }
+        return names.isEmpty ? "No foods yet" : names.formatted(.list(type: .and, width: .narrow))
+    }
+
+    var body: some View {
+        Group {
+            if isExpanded { expanded } else { compact }
+        }
+        .alert("Did you add oil, butter or dressing?", isPresented: $isOilPromptPresented) {
+            Button("Yes") {
+                session.addOilItem(matcher: matcher)
+                isExpanded = true
+            }
+            Button("No") {
+                session.hiddenFatAnswer = .no
+                logMeal()
+            }
+            Button("Skip") {
+                session.hiddenFatAnswer = .skipped
+                logMeal()
+            }
+        } message: {
+            Text("Cooking fat is hard to see in a photo. Yes adds a tablespoon of olive oil you can edit.")
+        }
+        .sensoryFeedback(.success, trigger: logFeedbackToken)
+        .onChange(of: isExpanded) { _, expanded in
+            if !expanded { focusedItemID = nil }
+        }
+    }
+
+    // MARK: Compact
+
+    private var compact: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Only the summary scrolls, so Log Meal stays reachable at the largest text sizes.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Button {
+                        isExpanded = true
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(foodNames)
+                                .font(.headline)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .matchedGeometryEffect(id: "title", in: morph)
+                            MealPhotoNutritionRow(nutrients: total)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Review and edit foods")
+                    .accessibilityIdentifier("meal-photo-summary")
+                    if !session.canLog {
+                        Text("Edit foods to choose an amount for each item.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    summaryHeight = $0
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(summaryHeight, max(0, maxCompactHeight - actionRowHeight - 44)))
+            actionRow
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    actionRowHeight = $0
+                }
+        }
+        .padding(16)
+    }
+
+    private var actionRow: some View {
+        let edit = Button("Edit foods") { isExpanded = true }
+            .buttonStyle(.glass)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                edit.fixedSize(horizontal: true, vertical: false)
+                logButton
+            }
+            VStack(spacing: 12) {
+                logButton
+                edit.frame(maxWidth: .infinity)
+            }
+        }
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
+        // Both actions stay on screen at the largest text sizes; their accessible names are unchanged.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var logButton: some View {
+        Button(action: requestLog) { Text("Log Meal").frame(maxWidth: .infinity) }
+            .buttonStyle(.glassProminent)
+            .disabled(!session.canLog)
+    }
+
+    // MARK: Expanded
+
+    private var expanded: some View {
+        VStack(spacing: 0) {
+            header
+            ScrollViewReader { proxy in
+                editor
+                    .onChange(of: focusedItemID) { _, id in
+                        guard let id else { return }
+                        withAnimation { proxy.scrollTo(MealPhotoItemSection.amountRowID(id), anchor: .center) }
+                    }
+            }
+            // Done in the header is the only action while typing, so the button never sits above the keyboard.
+            if focusedItemID == nil {
+                logButton
+                    .controlSize(.large)
+                    .buttonBorderShape(.capsule)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(16)
+            }
+        }
+        .frame(height: expandedHeight)
+    }
+
+    private var header: some View {
+        HStack {
+            Text("Your meal")
+                .font(.headline)
+                .matchedGeometryEffect(id: "title", in: morph)
+            Spacer()
+            if focusedItemID != nil {
+                Button("Done") { focusedItemID = nil }
+                    .bold()
+            } else {
+                Button("Less") { isExpanded = false }
+                    .accessibilityLabel("Show less")
+            }
+        }
+        .buttonStyle(.glass)
+        // The list needs the room at the largest text sizes; the header and Log Meal keep a fixed ceiling.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
+    }
+
+    private var editor: some View {
+        List {
+            ForEach($session.items) { $item in
+                let id = item.id
+                MealPhotoItemSection(
+                    item: $item,
+                    amountFocus: $focusedItemID,
+                    onChangeFood: { onPickFood(.replace(id)) },
+                    onRemove: { session.items.removeAll { $0.id == id } }
+                )
+            }
+            Section {
+                Button("Add Food", systemImage: "plus") { onPickFood(.add) }
+            }
+            Section {
+                MealPhotoNutritionRow(nutrients: total)
+            } header: {
+                Text("Total")
+            } footer: {
+                Text(footer)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private var footer: String {
+        if !session.canLog { return "Choose a food and an amount for each item to continue. Remove anything that isn't on your plate." }
+        return "Check each food and amount. Calories come from the matched food, not from the photo."
+    }
+
+    // MARK: Logging
+
+    private func requestLog() {
+        if session.hiddenFatAnswer == nil {
+            isOilPromptPresented = true
+        } else {
+            logMeal()
+        }
+    }
+
+    private func logMeal() {
+        let repository = LogEntryRepository(
+            modelContext: modelContext, onDailyTotalsChanged: sharingSyncService.syncAfterDailyTotalsChange)
+        do {
+            try session.log(using: repository, at: loggingDay?.date(matchingTimeOf: .now) ?? .now)
+            logFeedbackToken += 1
+            onFoodLogged()
+        } catch {
+            onLogFailed(error.localizedDescription)
+        }
+    }
+}
+
+/// Covers the frozen meal photo while the estimate runs, so the camera never goes blank.
+struct MealPhotoLoadingOverlay: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sweeping = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.35)
+            if !reduceMotion { shimmer }
+            VStack(spacing: 12) {
+                ProgressView()
+                    .controlSize(.large)
+                Text("Finding foods in your photo…")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .padding(24)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Finding foods in your photo")
+    }
+
+    // A single state-driven sweep; it stops when the overlay leaves the hierarchy.
+    private var shimmer: some View {
+        GeometryReader { proxy in
+            LinearGradient(
+                colors: [.clear, .white.opacity(0.18), .clear], startPoint: .leading, endPoint: .trailing
+            )
+            .frame(width: proxy.size.width * 0.6)
+            .offset(x: sweeping ? proxy.size.width : -proxy.size.width * 0.6)
+            .onAppear {
+                withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: false)) { sweeping = true }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}

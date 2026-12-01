@@ -21,11 +21,16 @@ struct FoodCameraResultPanel: View {
             servings: Double,
             logged: Bool
         )
+        /// The meal photo result; its foods live in the camera's `MealPhotoSession` and render in `MealPhotoCameraCard`.
+        case meal
         case error(String)
 
         enum Kind: Hashable {
-            case message, hint, packagedSearch, remoteFood, remoteFoodLogged, barcode, barcodeLogged, label, labelLogged, error
+            case message, hint, packagedSearch, remoteFood, remoteFoodLogged, barcode, barcodeLogged, label, labelLogged, meal, error
         }
+
+        /// Packaged results and a selected match morph into each other in place, so they share one panel identity.
+        var transitionKind: Kind { kind == .packagedSearch ? .remoteFood : kind }
 
         var kind: Kind {
             switch self {
@@ -35,6 +40,7 @@ struct FoodCameraResultPanel: View {
             case .remoteFood(_, _, _, _, _, let logged): logged ? .remoteFoodLogged : .remoteFood
             case .barcode(_, _, let logged): logged ? .barcodeLogged : .barcode
             case .label(_, _, _, _, let logged): logged ? .labelLogged : .label
+            case .meal: .meal
             case .error: .error
             }
         }
@@ -98,8 +104,11 @@ struct FoodCameraResultPanel: View {
                 )
             case let .error(message):
                 errorPanel(message)
+            case .meal:
+                EmptyView()
             }
         }
+        .id(content.transitionKind)
         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)

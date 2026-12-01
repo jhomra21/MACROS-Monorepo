@@ -61,7 +61,8 @@ struct FoodCameraSheet: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State var storedRecoveryDestination: BarcodeScanLogFoodDestination?
     @State var route: FoodCameraRoute?
-    @State var mealPhotoCapture: MealPhotoCapture?
+    @State var mealSession: MealPhotoSession?
+    @State private var mealPicker: MealPhotoPickerTarget?
     @State private var isMealPhotoPaywallPresented = false
     @State private var offersMealPhotoPaywall = false
     @State var feedbackToken = 0
@@ -106,7 +107,7 @@ struct FoodCameraSheet: View {
                 }
                 .animation(resultContentAnimation, value: panelContent.kind)
                 .animation(layoutAnimation, value: resultContentHeight)
-                .animation(layoutAnimation, value: detailsExpanded)
+                .animation(detailsExpansionAnimation, value: detailsExpanded)
                 .animation(layoutAnimation, value: isKeyboardVisible)
                 .background { Color.black.ignoresSafeArea() }
                 .containerBackground(.clear, for: .navigation)
@@ -121,30 +122,17 @@ struct FoodCameraSheet: View {
                     AddFoodScreen(loggingDay: loggingDay)
                 }
             }
-            .sheet(item: $mealPhotoCapture) { capture in
+            .sheet(item: $mealPicker) { target in
                 NavigationStack {
-                    MealPhotoScanScreen(
-                        capture: capture,
-                        loggingDay: loggingDay,
-                        onFoodLogged: onFoodLogged,
-                        onScanSucceeded: { send(.mealEstimateFinished) },
-                        onScanUnavailable: { message, image in
-                            if message.fallbackReason == .packaged {
-                                await showPackagedSearch(message: message, image: image)
-                            } else {
-                                send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
-                            }
-                            mealPhotoCapture = nil
+                    MealComponentFoodPickerScreen(excludedFoodIDs: []) { component in
+                        chooseMealFood(FoodDraft(foodItem: component.food, saveAsCustomFood: false), for: target)
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { mealPicker = nil }
                         }
-                    )
+                    }
                 }
-            }
-            .onChange(of: mealPhotoCapture) { oldValue, newValue in
-                guard oldValue != nil, newValue == nil,
-                    (flow.phase == .estimatingMeal || flow.phase == .showingMealPhoto)
-                        && result.kind != .packagedSearch
-                else { return }
-                send(.scanAgain)
             }
             .sheet(isPresented: $useStillCamera) {
                 CameraImagePicker(onImagePicked: { image in
@@ -253,6 +241,7 @@ struct FoodCameraSheet: View {
         .onChange(of: isPresented) { _, presented in
             if presented == false {
                 frozenImage = nil
+                mealSession?.finish()
                 send(.dismissed)
             }
         }
@@ -271,6 +260,26 @@ struct FoodCameraSheet: View {
 
     @ViewBuilder
     private func resultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
+        if let mealSession, result.kind == .meal {
+            MealPhotoCameraCard(
+                session: mealSession,
+                isExpanded: $detailsExpanded,
+                loggingDay: loggingDay,
+                maxCompactHeight: maxHeight,
+                expandedHeight: expandedHeight,
+                onPickFood: { mealPicker = $0 },
+                onFoodLogged: onFoodLogged,
+                onLogFailed: { logError = $0 }
+            )
+            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
+            .cameraResultCard()
+        } else {
+            foodResultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
+        }
+    }
+
+    @ViewBuilder
+    private func foodResultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
         let panel = FoodCameraResultPanel(
             content: displayedResult,
             goals: MacroGoalsSnapshot(goals: DailyGoals.activeRecord(from: goals)),
@@ -379,14 +388,7 @@ struct FoodCameraSheet: View {
                             ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
-        .clipShape(.rect(cornerRadius: 24))
-        .accessibilityIdentifier("camera-result-card")
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
-        .controlSize(.large)
-        .buttonBorderShape(.capsule)
-        .foregroundStyle(.primary)
-        .padding(.horizontal, 16)
-        .layoutPriority(2)
+        .cameraResultCard()
     }
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
@@ -491,7 +493,7 @@ struct FoodCameraSheet: View {
     private func stagedResultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
         let panelColorScheme: ColorScheme
         switch result {
-        case .packagedSearch, .remoteFood:
+        case .packagedSearch, .remoteFood, .meal:
             #if DEBUG
             panelColorScheme = UITestFixture.current?.cameraColorScheme == "dark" ? .dark : .light
             #else
@@ -514,10 +516,12 @@ struct FoodCameraSheet: View {
 
     private var resultContentAnimation: Animation? {
         guard cameraCardVisible else { return nil }
-        if panelContent.kind == .packagedSearch || panelContent.kind == .remoteFood {
-            return reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.46, dampingFraction: 0.86)
-        }
+        if [.packagedSearch, .remoteFood, .meal].contains(panelContent.kind) { return resultSelectionAnimation }
         return layoutAnimation
+    }
+
+    private var detailsExpansionAnimation: Animation? {
+        result.kind == .meal && cameraCardVisible ? resultSelectionAnimation : layoutAnimation
     }
 
     private var fadeAnimation: Animation { cameraFade(reduceMotion: reduceMotion) }
@@ -525,18 +529,23 @@ struct FoodCameraSheet: View {
     /// Only real results freeze the viewport; errors keep the shutter and photo menu usable.
     private var isResultFrozen: Bool {
         switch result.kind {
-        case .barcode, .barcodeLogged, .label, .labelLogged, .remoteFood, .remoteFoodLogged: true
-        case .packagedSearch: true
-        case .message, .hint, .error: false
+        case .barcode, .barcodeLogged, .label, .labelLogged, .remoteFood, .remoteFoodLogged, .meal, .packagedSearch: true
+        case .message, .hint, .error: flow.phase == .estimatingMeal
         }
     }
 
     private var resultOverlay: some View {
-        let isLabel = if case .label = result { true } else { false }
+        let title: LocalizedStringKey =
+            switch result.kind {
+            case _ where flow.phase == .estimatingMeal: "Cancel"
+            case .label, .meal: "Retake"
+            case .error where mealSession != nil: "Retake"
+            default: "Scan again"
+            }
         return Button {
             requestExit(.scanAgain)
         } label: {
-            Label(isLabel ? "Retake" : "Scan again", systemImage: "arrow.counterclockwise")
+            Label(title, systemImage: flow.phase == .estimatingMeal ? "xmark" : "arrow.counterclockwise")
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -573,6 +582,13 @@ struct FoodCameraSheet: View {
             Color.black.opacity(isResultFrozen ? 0.2 : 0)
                 .allowsHitTesting(false)
                 .animation(fadeAnimation, value: isResultFrozen)
+
+            Color.clear.overlay {
+                if flow.phase == .estimatingMeal {
+                    MealPhotoLoadingOverlay().transition(.opacity)
+                }
+            }
+            .animation(fadeAnimation, value: flow.phase == .estimatingMeal)
 
             Color.clear.overlay(alignment: .top) {
                 if hasActionableResult {
@@ -825,8 +841,8 @@ struct FoodCameraSheet: View {
                     continue
                 }
                 send(.contentChanged(.message("Estimating your meal…")))
-                mealPhotoCapture = MealPhotoCapture(image: image)
                 self.pendingImage = nil
+                startProcessing { await estimateMeal(image) }
             case .log(let servings):
                 logBarcode(servings: servings)
             }
@@ -920,9 +936,39 @@ struct FoodCameraSheet: View {
     private var hasActionableResult: Bool {
         switch result {
         case .message, .hint:
-            false
-        case .packagedSearch, .remoteFood, .barcode, .label, .error:
+            flow.phase == .estimatingMeal
+        case .packagedSearch, .remoteFood, .barcode, .label, .meal, .error:
             true
+        }
+    }
+
+    @MainActor
+    private func estimateMeal(_ image: UIImage) async {
+        let session = MealPhotoSession()
+        mealSession = session
+        await session.scan(image, matcher: MealPhotoMatcher(modelContext: modelContext)) {
+            trialScansUsed = MealPhotoTrial.used(afterSuccessfulScan: trialScansUsed, hasPro: entitlements.hasPro)
+            send(.mealEstimateFinished)
+        }
+        guard !Task.isCancelled else { return }
+        switch session.phase {
+        case .estimating:
+            break
+        case .review:
+            send(.contentChanged(.meal))
+        case let .message(message) where message.fallbackReason == .packaged:
+            await showPackagedSearch(message: message, image: image)
+        case let .message(message):
+            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+        }
+    }
+
+    private func chooseMealFood(_ food: FoodDraft, for target: MealPhotoPickerTarget) {
+        switch target {
+        case let .replace(id):
+            mealSession?.replaceFood(of: id, with: food)
+        case .add:
+            mealSession?.items.append(.added(food: food))
         }
     }
 
@@ -930,6 +976,20 @@ struct FoodCameraSheet: View {
 
 private func cameraFade(reduceMotion: Bool) -> Animation {
     reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.3)
+}
+
+extension View {
+    /// The glass card every camera result lives in.
+    fileprivate func cameraResultCard() -> some View {
+        clipShape(.rect(cornerRadius: 24))
+            .accessibilityIdentifier("camera-result-card")
+            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .controlSize(.large)
+            .buttonBorderShape(.capsule)
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 16)
+            .layoutPriority(2)
+    }
 }
 
 /// Fades a control out with a small downward move; it stays out of hit testing and VoiceOver while hidden.
