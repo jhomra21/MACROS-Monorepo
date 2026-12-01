@@ -33,8 +33,16 @@ final class MealPhotoUITests: XCTestCase {
         save(app, "review")
 
         let grams = app.textFields["Brown rice grams"]
-        grams.tap()
+        // The amount is right-aligned, so tap its trailing edge to put the cursor after the digits.
+        grams.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         grams.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "150")
+        save(app, "review-keyboard")
+        app.buttons["Done"].tap()
+
+        let salad = app.textFields["Mixed salad grams"]
+        if !salad.isHittable { app.swipeUp() }
+        salad.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        save(app, "review-keyboard-third")
         app.buttons["Done"].tap()
 
         app.buttons["Log Meal"].tap()
@@ -69,6 +77,17 @@ final class MealPhotoUITests: XCTestCase {
         app.swipeUp()
         save(app, "review-ax5-amount")
         XCTAssertTrue(app.buttons["Log Meal"].isHittable)
+    }
+
+    func testReviewInDarkMode() {
+        XCUIDevice.shared.appearance = .dark
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
+        let app = launch(mock: "typical-plate", pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 20))
+        save(app, "review-dark")
+        app.swipeUp()
+        save(app, "review-dark-total")
     }
 
     func testVolumeOnlyDrinkRequiresQuantity() {
