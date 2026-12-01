@@ -13,6 +13,9 @@ import {
 
 type SceneProps = { t: number };
 
+/** `out` goes 0 to 1 as the foods shrink away for the phone, and back as they return. */
+type FoodSceneProps = SceneProps & { out: number };
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Fade in over 0.3 s at `from`, out over 0.25 s ending at `to`. */
@@ -24,9 +27,9 @@ const active = (t: number, from: number, to: number) => ramp(t, from - 0.1, from
 /** A food standing on the table: pops in, turns slowly, and lifts a little while `lit` is 1. */
 const Stand: React.FC<{ at: V3; t: number; appear: number; scale: number; lit: number; spin?: number; children: React.ReactNode }> = ({ at, t, appear, scale, lit, spin = 0.35, children }) => {
   const grow = Math.max(0, pop(t, appear, { damping: 13, stiffness: 110 }));
-
-  if (grow < 0.005) return null;
   const size = scale * grow * (1 + 0.08 * lit);
+
+  if (size < 0.005) return null;
 
   return <group position={[at[0], at[1] + 0.22 * lit, at[2]]} rotation={[0, 0.6 + t * spin, 0]} scale={size}>{children}</group>;
 };
@@ -63,13 +66,13 @@ const LIT_SECONDS = 1.8;
 
 const CARD_AT = [8.8, 9.3, 9.8] as const;
 
-export const SameCaloriesScene: React.FC<SceneProps> = ({ t }) => <>
+export const SameCaloriesScene: React.FC<FoodSceneProps> = ({ t, out }) => <>
   {SAME_CALORIE_FOODS.map((food, i) => {
     const slot = SLOTS_1[food.kind];
     const at = onTable(slot.x, slot.y, 0);
     const lit = active(t, LIT_1[i], LIT_1[i] + LIT_SECONDS);
 
-    return <Stand key={food.kind} at={at} t={t} appear={APPEAR_1[i]} scale={slot.scale} lit={lit} spin={food.kind === "strawberries" ? 0.12 : food.kind === "peanutButter" ? 0 : 0.3}>
+    return <Stand key={food.kind} at={at} t={t} appear={APPEAR_1[i]} scale={slot.scale * (1 - out)} lit={lit} spin={food.kind === "strawberries" ? 0.12 : food.kind === "peanutButter" ? 0 : 0.3}>
       <SameCalorieModel kind={food.kind} />
     </Stand>;
   })}
@@ -191,15 +194,15 @@ const Slab: React.FC<{ length: number; color: string; lit: number }> = ({ length
   </mesh>;
 };
 
-export const ProteinBarScene: React.FC<SceneProps> = ({ t }) => {
+export const ProteinBarScene: React.FC<FoodSceneProps> = ({ t, out }) => {
   const at = onTable(BAR_FLOOR.x, BAR_FLOOR.y, 0);
   const barIn = Math.min(1.04, pop(t, 0.1, { damping: 11, stiffness: 70 }));
-  const barSize = 1.12 * barIn * (1 - ramp(t, SPLIT_AT - 0.1, SPLIT_AT + 0.4));
+  const barSize = 1.12 * barIn * (1 - ramp(t, SPLIT_AT - 0.1, SPLIT_AT + 0.4)) * (1 - out);
 
   return <>
     {barSize > 0.01 && <group position={at} rotation={[0, 0.2 + 0.1 * Math.sin(t * 0.8), 0]} scale={barSize}><ProteinBar /></group>}
     {BAR_SOURCES.map((source, i) => {
-      const grow = Math.max(0, pop(t, SPLIT_AT + 0.15 + i * 0.12, { damping: 14, stiffness: 120 })) * (i === 0 ? 1 - ramp(t, 10.9, 11.3) : 1 - ramp(t, OTHERS_OUT, OTHERS_OUT + 0.4));
+      const grow = Math.max(0, pop(t, SPLIT_AT + 0.15 + i * 0.12, { damping: 14, stiffness: 120 })) * (i === 0 ? 1 - ramp(t, 10.9, 11.3) : 1 - ramp(t, OTHERS_OUT, OTHERS_OUT + 0.4)) * (1 - out);
 
       if (grow < 0.01) return null;
       const lit = bell(t, SOURCE_AT[i] + 0.5, 0.7);

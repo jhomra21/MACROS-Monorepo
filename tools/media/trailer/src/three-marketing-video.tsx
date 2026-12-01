@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useLayoutEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
+import { AbsoluteFill, Freeze, Sequence, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
 import { BezelClip } from "./bezel-clip";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
@@ -22,10 +22,11 @@ type Concept = {
   /** When the final call-to-action card starts to cross-fade in. It is the last thing on screen. */
   endFrom: number;
   cta: string;
-  scene: React.FC<{ t: number }>;
+  /** `out` is 1 while the phone is up: the 3D food has left the studio. */
+  scene: React.FC<{ t: number; out: number }>;
   overlay: React.FC<{ t: number }>;
   beats: readonly Beat[];
-  /** A full-screen close-up of a real scan recording in the phone bezel, cut in between the lesson and the call to action. */
+  /** A close-up of a real scan recording in the phone bezel, between the lesson and the call to action. */
   app?: AppShot;
   /** Maps video time to scene and beat time, so the lesson can pause behind the app shot. Defaults to the identity. */
   lessonTime?: (t: number) => number;
@@ -38,7 +39,18 @@ const SCAN_CLIP = "screens/scan/owner-bar-scan.mp4";
 
 const CTA = "MACROS is free on the App Store";
 
-const APP_PHONE = { top: 470, height: 1040 };
+/** Landed bezel box: x 285-795, y 430-1470, inside TikTok's safe area and below a two-line headline. */
+const APP_PHONE = { top: 430, height: 1040 };
+
+/** The phone rises this far into place while it fades in, and sinks back the same way when it leaves. */
+const PHONE_RISE = 140;
+
+const PHONE_TRANSITION_SECONDS = 0.5;
+
+/** Within the transition the studio clears first (progress 0 to FOOD_CLEAR) and the phone arrives from PHONE_START, so they barely overlap. */
+const FOOD_CLEAR = 0.5;
+
+const PHONE_START = 0.3;
 
 /** Video 3 pauses the lesson at 2.4 s while the scan plays, then runs it 10% faster to stay inside 15 s. */
 const PROTEIN_BAR_PAUSE = { at: 2.4, until: 5.7, speed: 1.1 } as const;
@@ -109,16 +121,37 @@ const Headline: React.FC<{ beat: Beat; t: number }> = ({ beat, t }) => {
   </div>;
 };
 
-/** Hard cut to the app: a dark screen, one line, and the real recording large in the bezel. Time is the video's own, not the lesson's. */
-const AppShotView: React.FC<{ shot: AppShot; t: number }> = ({ shot, t }) => {
-  if (t < shot.from || t >= shot.to) return null;
+/**
+ * Linear 0..1 progress of the phone into place over PHONE_TRANSITION_SECONDS from `shot.from`, and back out over the same time ending at
+ * `shot.to`. When the end card starts at `shot.to` the phone stays up and the card fades in over it instead.
+ */
+const phoneProgress = (shot: AppShot, endFrom: number, t: number) => {
+  const enter = (t - shot.from) / PHONE_TRANSITION_SECONDS;
+  const leave = endFrom <= shot.to ? 1 : (shot.to - t) / PHONE_TRANSITION_SECONDS;
 
-  return <Sequence from={Math.round(shot.from * FPS_3D)} durationInFrames={Math.round((shot.to - shot.from) * FPS_3D)} layout="none">
-    <AbsoluteFill style={{ background: "#050609" }}>
-      <Headline beat={{ from: shot.from, to: shot.to, text: shot.text, size: shot.size }} t={t} />
-      <BezelClip src={shot.clip} top={APP_PHONE.top} height={APP_PHONE.height} startFrame={shot.clipFrame} />
+  return Math.min(1, Math.max(0, Math.min(enter, leave)));
+};
+
+/**
+ * The phone over the studio: it rises with an ease-out and fades in, then holds. The recording rests on its first frame until the phone
+ * has landed and only then plays. Time is the video's own, not the lesson's.
+ */
+const AppShotView: React.FC<{ shot: AppShot; t: number; progress: number; until: number }> = ({ shot, t, progress, until }) => {
+  if (progress <= PHONE_START) return null;
+  const arrive = (progress - PHONE_START) / (1 - PHONE_START);
+  const land = Math.round((shot.from + PHONE_TRANSITION_SECONDS) * FPS_3D);
+  const frame = Math.round(t * FPS_3D);
+
+  return <>
+    <Headline beat={{ from: shot.from, to: shot.to, text: shot.text, size: shot.size }} t={t} />
+    <AbsoluteFill style={{ opacity: ramp(arrive, 0, 0.7), transform: `translateY(${(1 - arrive) ** 3 * PHONE_RISE}px)` }}>
+      <Freeze frame={land} active={frame < land}>
+        <Sequence from={land} durationInFrames={Math.round(until * FPS_3D) - land} layout="none">
+          <BezelClip src={shot.clip} top={APP_PHONE.top} height={APP_PHONE.height} startFrame={shot.clipFrame} />
+        </Sequence>
+      </Freeze>
     </AbsoluteFill>
-  </Sequence>;
+  </>;
 };
 
 export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video }) => {
@@ -133,14 +166,18 @@ export const ThreeMarketingVideo: React.FC<ThreeMarketingVideoProps> = ({ video 
   const Overlay = concept.overlay;
   const endFrom = concept.endFrom * FPS_3D;
   const total = concept.durationSeconds * FPS_3D;
+  const phone = concept.app ? phoneProgress(concept.app, concept.endFrom, videoT) : 0;
+  const out = ramp(phone, 0, FOOD_CLEAR);
 
   return <AbsoluteFill style={{ background: "#050609", overflow: "hidden", fontFamily }}>
     <ThreeCanvas width={width} height={height} camera={{ position: [0, 14, 23], fov: 30 }} gl={{ alpha: true, antialias: true }} shadows>
-      <Suspense fallback={<AssetHold />}><Studio /><CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} /><Scene t={t} /><AssetsReady /></Suspense>
+      <Suspense fallback={<AssetHold />}><Studio /><CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} /><Scene t={t} out={out} /><AssetsReady /></Suspense>
     </ThreeCanvas>
-    <Overlay t={t} />
-    {concept.beats.map((beat) => <Headline key={beat.text} beat={beat} t={t} />)}
-    {concept.app && <AppShotView shot={concept.app} t={videoT} />}
+    <AbsoluteFill style={{ opacity: 1 - out }}>
+      <Overlay t={t} />
+      {concept.beats.map((beat) => <Headline key={beat.text} beat={beat} t={t} />)}
+    </AbsoluteFill>
+    {concept.app && <AppShotView shot={concept.app} t={videoT} progress={phone} until={concept.endFrom <= concept.app.to ? concept.endFrom + CROSSFADE_SECONDS : concept.app.to} />}
     <Sequence from={endFrom} durationInFrames={total - endFrom} layout="none">
       <AbsoluteFill style={{ background: "#FF9F0A", opacity: ramp((frame - endFrom) / FPS_3D, 0, CROSSFADE_SECONDS) }}>
         <LessonEndCard cta={concept.cta} />
