@@ -31,6 +31,7 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(loadingOverlay(app).waitForExistence(timeout: 10), "Loading overlay missing")
         XCTAssertTrue(viewportButton(app, "Cancel").exists, "Cancel must stay available while estimating")
         XCTAssertFalse(app.staticTexts["Scan a Meal"].exists, "The camera stays in front; no full-screen page replaces it")
+        XCTAssertFalse(app.staticTexts["Estimating your meal…"].exists, "The overlay is the only loading message")
         save(app, "meal-loading")
 
         let summary = app.buttons["meal-photo-summary"]
@@ -184,15 +185,23 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
         let secondResult = app.buttons["packaged-search-result-nature-valley-granola-bar"]
         XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Second result should be visible")
-        XCTAssertTrue(app.staticTexts["Vodka Seltzer Peach"].exists)
-        XCTAssertTrue(app.staticTexts["High Noon"].exists)
-        XCTAssertTrue(app.staticTexts["100 kcal"].exists)
-        XCTAssertTrue(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"].exists)
-        XCTAssertTrue(app.staticTexts["Nature Valley"].exists)
-        XCTAssertTrue(app.staticTexts["190 kcal"].exists)
-        XCTAssertTrue(app.staticTexts["Greek Yogurt Strawberry"].exists)
-        XCTAssertTrue(app.staticTexts["Chobani"].exists)
-        XCTAssertTrue(app.staticTexts["140 kcal"].exists)
+        let rows = [
+            ("high-noon-peach", ["Vodka Seltzer Peach", "High Noon", "100 kcal"]),
+            ("nature-valley-granola-bar", ["Oats 'n Honey Crunchy Granola Bars", "Nature Valley", "190 kcal"]),
+            ("chobani-greek-yogurt", ["Greek Yogurt Strawberry", "Chobani", "140 kcal"])
+        ]
+        for (id, parts) in rows {
+            let row = app.buttons["packaged-search-result-\(id)"]
+            XCTAssertTrue(row.exists, id)
+            for part in parts { XCTAssertTrue(row.label.contains(part), "\(id): \(row.label)") }
+        }
+        let card = app.descendants(matching: .any)["camera-result-card"].firstMatch.frame
+        for element in [
+            app.buttons["Scan barcode or label"], app.buttons["Enter manually"],
+            app.buttons["packaged-search-result-chobani-greek-yogurt"]
+        ] {
+            XCTAssertTrue(card.contains(element.frame), "\(element.label) must show fully without scrolling: \(element.frame) in \(card)")
+        }
         save(app, "packaged-search-light")
 
         secondResult.tap()
@@ -308,7 +317,7 @@ final class MealPhotoUITests: XCTestCase {
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = pro ? "1" : "0"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = String(trialUsed)
-        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = platePhotoPath()
+        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = photoPath(packaged: foodSearchFixture)
         if extraArguments.contains("dark") {
             app.launchEnvironment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"] = "dark"
         }
@@ -374,14 +383,13 @@ final class MealPhotoUITests: XCTestCase {
         return element.exists && element.isHittable
     }
 
-    /// A blank still ensures barcode scanning and OCR fail before the DEBUG estimate fixture runs.
-    private func platePhotoPath() -> String {
-        let destination = FileManager.default.temporaryDirectory.appending(path: "meal-photo-plate.png")
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
-        }
-        try! image.pngData()!.write(to: destination)
+    /// The simulator app reads the host filesystem, so a temp copy of the bundled still is enough. Barcode scanning and OCR find nothing in these photos, so the DEBUG estimate fixture runs.
+    private func photoPath(packaged: Bool) -> String {
+        let name = packaged ? "seltzer-can" : "meal-plate"
+        let source = Bundle(for: Self.self).url(forResource: name, withExtension: "jpg")!
+        let destination = FileManager.default.temporaryDirectory.appending(path: "meal-photo-\(name).jpg")
+        try? FileManager.default.removeItem(at: destination)
+        try! FileManager.default.copyItem(at: source, to: destination)
         return destination.path
     }
 

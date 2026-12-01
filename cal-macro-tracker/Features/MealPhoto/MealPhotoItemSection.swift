@@ -25,6 +25,7 @@ struct MealPhotoItemSection: View {
                 Button("Remove", role: .destructive, action: onRemove)
             }
         }
+        .listRowBackground(Color(.secondarySystemGroupedBackground))
     }
 
     private var titleRow: some View {
@@ -127,7 +128,7 @@ struct MealPhotoItemSection: View {
     }
 }
 
-/// Calories with protein, carbs and fat in the macro ring colors, as the app's other nutrition rows show them.
+/// Calories with the app's standard secondary macro line, so it reads on any card background.
 struct MealPhotoNutritionRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -139,27 +140,18 @@ struct MealPhotoNutritionRow: View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-        StreakPaletteReader { palette in
-            layout {
-                Text("\(calories) kcal")
-                    .font(.headline.weight(.semibold))
-                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                macroLine(palette)
-                    .font(.footnote.weight(.medium))
-            }
+        layout {
+            Text("\(calories) kcal")
+                .font(.headline.weight(.semibold))
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            Text(MacroSummaryText.line(protein: nutrients.protein, carbs: nutrients.carbs, fat: nutrients.fat, separator: " • ", unit: ""))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
         .monospacedDigit()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(calories) kilocalories, protein \(nutrients.protein.roundedForDisplay) grams, carbs \(nutrients.carbs.roundedForDisplay) grams, fat \(nutrients.fat.roundedForDisplay) grams"
         )
-    }
-
-    private func macroLine(_ palette: MacroRingPalette) -> Text {
-        Text("P \(nutrients.protein.roundedForDisplay)").foregroundStyle(palette.protein)
-            + Text(" • ").foregroundStyle(.secondary)
-            + Text("C \(nutrients.carbs.roundedForDisplay)").foregroundStyle(palette.carbs)
-            + Text(" • ").foregroundStyle(.secondary)
-            + Text("F \(nutrients.fat.roundedForDisplay)").foregroundStyle(palette.fat)
     }
 }

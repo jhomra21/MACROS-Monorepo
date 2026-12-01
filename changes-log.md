@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-01 Camera result polish
+
+UI tests now use real JPEG stills (a plated meal and a seltzer can, `cal-macro-trackerUITests/Fixtures`) through `MACROS_FIXTURE_CAMERA_IMAGE`. Estimating shows only the photo overlay (the top card stays hidden, the dim is lighter). Meal and packaged results sit on the grouped background instead of glass, with grouped section fills in the editor, the standard secondary macro line, and white Log labels. Packaged rows are single-line name, brand and trailing kcal; the tapped row is the one view that grows into the detail while the others fade out. Validation: see the final report on the branch.
+
 ## 2026-12-01 Meal photo stays in the camera
 
 A meal photo no longer pushes a full-screen "Scan a Meal" page. The captured photo stays frozen in the camera strip under a dim, glass label ("Finding foods in your photo…") and a scan shimmer (static with Reduce Motion), with Cancel available. The result appears in the top card as a compact summary (food names, kcal with P/C/F in the ring palette, Edit foods, Log Meal) that expands in place into the per-food editor, with Done in the card header while typing. Not-food, unclear and failed scans use the card's message with Retake and Enter manually; packaged photos still open the three packaged rows. `MealPhotoScanScreen` and `MealPhotoCapture` were removed (the card fits at every text size, so no fallback page is kept). `MealPhotoSession`, trial counting and logging are unchanged. Restored a coarse panel `.id` so result kinds blur-replace again while packaged rows and a selected match still morph. Validation: unit 393/393; UI 40/41 on iPhone 17, with `CameraDetailsPerformanceUITests.testFocusTypeAndScrollInExpandedDetails` ("Inline editor missing") also failing on the untouched base db800d9.

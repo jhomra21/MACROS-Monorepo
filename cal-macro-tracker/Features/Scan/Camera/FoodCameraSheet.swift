@@ -100,9 +100,12 @@ struct FoodCameraSheet: View {
                     isKeyboardVisible || sideBySide
                     ? geometry.size.height : min(geometry.size.height * 0.75, max(0, geometry.size.height - 170))
                 layout {
-                    stagedResultPanel(maxHeight: geometry.size.height * 0.45, expandedHeight: expandedHeight)
-                        .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
-                        .zIndex(1)
+                    stagedResultPanel(
+                        maxHeight: geometry.size.height * (panelContent.kind == .packagedSearch ? 0.6 : 0.45),
+                        expandedHeight: expandedHeight
+                    )
+                    .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
+                    .zIndex(1)
                     cameraViewport(bottomSafeAreaInset: geometry.safeAreaInsets.bottom)
                 }
                 .animation(resultContentAnimation, value: panelContent.kind)
@@ -272,7 +275,10 @@ struct FoodCameraSheet: View {
                 onLogFailed: { logError = $0 }
             )
             .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
-            .cameraResultCard()
+            .cameraResultCard(opaque: true)
+        } else if flow.phase == .estimatingMeal {
+            // The loading overlay on the photo is the only status while estimating.
+            EmptyView()
         } else {
             foodResultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
         }
@@ -388,7 +394,7 @@ struct FoodCameraSheet: View {
                             ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
-        .cameraResultCard()
+        .cameraResultCard(opaque: result.kind == .packagedSearch || result.kind == .remoteFood || result.kind == .remoteFoodLogged)
     }
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
@@ -406,7 +412,7 @@ struct FoodCameraSheet: View {
                     .accessibilityHidden(true)
             }
             if showsCompactLog || detailsExpanded {
-                Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity) }
+                Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity).foregroundStyle(.white) }
                     .buttonStyle(.glassProminent)
                     .disabled(!canLogResult)
                     .accessibilityIdentifier("camera-log")
@@ -979,11 +985,12 @@ private func cameraFade(reduceMotion: Bool) -> Animation {
 }
 
 extension View {
-    /// The glass card every camera result lives in.
-    fileprivate func cameraResultCard() -> some View {
-        clipShape(.rect(cornerRadius: 24))
+    /// The glass card every camera result lives in. Results that follow the system appearance use an opaque grouped background instead, so text and inset rows stay legible over any photo.
+    fileprivate func cameraResultCard(opaque: Bool = false) -> some View {
+        background(opaque ? Color(.systemGroupedBackground) : .clear, in: .rect(cornerRadius: 24))
+            .clipShape(.rect(cornerRadius: 24))
             .accessibilityIdentifier("camera-result-card")
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .glassEffect(opaque ? .identity : .regular, in: .rect(cornerRadius: 24))
             .controlSize(.large)
             .buttonBorderShape(.capsule)
             .foregroundStyle(.primary)

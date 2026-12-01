@@ -145,7 +145,8 @@ struct MealPhotoCameraCard: View {
     }
 
     private var logButton: some View {
-        Button(action: requestLog) { Text("Log Meal").frame(maxWidth: .infinity) }
+        // The card's primary foreground would turn the label black on the accent fill in light mode.
+        Button(action: requestLog) { Text("Log Meal").frame(maxWidth: .infinity).foregroundStyle(.white) }
             .buttonStyle(.glassProminent)
             .disabled(!session.canLog)
     }
@@ -210,6 +211,7 @@ struct MealPhotoCameraCard: View {
             Section {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
             }
+            .listRowBackground(Color(.secondarySystemGroupedBackground))
             Section {
                 MealPhotoNutritionRow(nutrients: total)
             } header: {
@@ -217,6 +219,7 @@ struct MealPhotoCameraCard: View {
             } footer: {
                 Text(footer)
             }
+            .listRowBackground(Color(.secondarySystemGroupedBackground))
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -257,7 +260,6 @@ struct MealPhotoLoadingOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35)
             if !reduceMotion { shimmer }
             VStack(spacing: 12) {
                 ProgressView()
