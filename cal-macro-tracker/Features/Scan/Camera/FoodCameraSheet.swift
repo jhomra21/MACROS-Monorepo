@@ -55,7 +55,7 @@ struct FoodCameraSheet: View {
     @State var frozenImage: UIImage?
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
-    @State var packagedSwapHidden = false
+    @State var packagedExit: PackagedMorph.Exit?
     @State var scannerSuspendedForDetails = false
     @State private var isKeyboardVisible = false
     @State private var pendingExit: CameraDetailsExit?
@@ -84,7 +84,7 @@ struct FoodCameraSheet: View {
     var result: FoodCameraResultPanel.Content { panelContent }
 
     var resultSelectionAnimation: Animation {
-        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.46, dampingFraction: 0.86)
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.4, bounce: 0.15)
     }
 
     var recoveryDestination: BarcodeScanLogFoodDestination? {
@@ -110,7 +110,7 @@ struct FoodCameraSheet: View {
                     cameraViewport(bottomSafeAreaInset: geometry.safeAreaInsets.bottom)
                 }
                 .animation(resultContentAnimation, value: panelContent.kind)
-                .animation(layoutAnimation, value: resultContentHeight)
+                .animation(resultContentAnimation, value: resultContentHeight)
                 .animation(detailsExpansionAnimation, value: detailsExpanded)
                 .animation(layoutAnimation, value: isKeyboardVisible)
                 .background { Color.black.ignoresSafeArea() }
@@ -277,8 +277,8 @@ struct FoodCameraSheet: View {
             )
             .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
             .cameraResultCard(opaque: true)
-        } else if flow.phase == .estimatingMeal {
-            // The loading overlay on the photo is the only status while estimating.
+        } else if isProcessingPhoto {
+            // The loading overlay on the photo is the only status while a photo is read or estimated.
             EmptyView()
         } else {
             foodResultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
@@ -328,7 +328,8 @@ struct FoodCameraSheet: View {
             onMealPhotoPaywall: { isMealPhotoPaywallPresented = true },
             showsActionButtons: !hasDetailsActions,
             gramsAmount: detailsEditor?.quantityMode == .grams ? detailsEditor?.gramsAmount : nil,
-            headerTrailingInset: detailsExpanded && !separateDetailsHeader ? detailsButtonSize.width + 12 : 0
+            headerTrailingInset: detailsExpanded && !separateDetailsHeader ? detailsButtonSize.width + 12 : 0,
+            packagedExit: packagedExit
         )
         VStack(spacing: 0) {
             ScrollView {
@@ -372,6 +373,8 @@ struct FoodCameraSheet: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if hasDetailsActions {
                 logFooter
+                    .opacity(packagedExit == nil ? 1 : 0)
+                    .transition(.opacity)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
                     .onGeometryChange(for: CGFloat.self) {
@@ -387,6 +390,8 @@ struct FoodCameraSheet: View {
         .overlay(alignment: detailsExpanded ? .topTrailing : .bottomLeading) {
             if hasDetailsActions {
                 detailsToggle
+                    .opacity(packagedExit == nil ? 1 : 0)
+                    .transition(.opacity)
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
                     .padding(
@@ -395,7 +400,6 @@ struct FoodCameraSheet: View {
                             ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
-        .opacity(packagedSwapHidden ? 0 : 1)
         .cameraResultCard(opaque: result.kind == .packagedSearch || result.kind == .remoteFood || result.kind == .remoteFoodLogged)
     }
 
@@ -538,14 +542,14 @@ struct FoodCameraSheet: View {
     private var isResultFrozen: Bool {
         switch result.kind {
         case .barcode, .barcodeLogged, .label, .labelLogged, .remoteFood, .remoteFoodLogged, .meal, .packagedSearch: true
-        case .message, .hint, .error: flow.phase == .estimatingMeal
+        case .message, .hint, .error: isProcessingPhoto
         }
     }
 
     private var resultOverlay: some View {
         let title: LocalizedStringKey =
             switch result.kind {
-            case _ where flow.phase == .estimatingMeal: "Cancel"
+            case _ where isProcessingPhoto: "Cancel"
             case .label, .meal: "Retake"
             case .error where mealSession != nil: "Retake"
             default: "Scan again"
@@ -553,7 +557,7 @@ struct FoodCameraSheet: View {
         return Button {
             requestExit(.scanAgain)
         } label: {
-            Label(title, systemImage: flow.phase == .estimatingMeal ? "xmark" : "arrow.counterclockwise")
+            Label(title, systemImage: isProcessingPhoto ? "xmark" : "arrow.counterclockwise")
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -592,11 +596,11 @@ struct FoodCameraSheet: View {
                 .animation(fadeAnimation, value: isResultFrozen)
 
             Color.clear.overlay {
-                if flow.phase == .estimatingMeal {
+                if isProcessingPhoto {
                     MealPhotoLoadingOverlay().transition(.opacity)
                 }
             }
-            .animation(fadeAnimation, value: flow.phase == .estimatingMeal)
+            .animation(fadeAnimation, value: isProcessingPhoto)
 
             Color.clear.overlay(alignment: .top) {
                 if hasActionableResult {
@@ -888,6 +892,11 @@ struct FoodCameraSheet: View {
             && flow.phase == .scanning
     }
 
+    /// A photo is being read or estimated; the frozen photo and its overlay are the only status, as for a meal.
+    var isProcessingPhoto: Bool {
+        (flow.phase == .readingLabel && frozenImage != nil) || flow.phase == .estimatingMeal
+    }
+
     var busy: Bool {
         flow.phase == .lookingUp || flow.phase == .capturing || flow.phase == .readingLabel
             || flow.phase == .library || flow.phase == .estimatingMeal || flow.isSaving
@@ -944,7 +953,7 @@ struct FoodCameraSheet: View {
     private var hasActionableResult: Bool {
         switch result {
         case .message, .hint:
-            flow.phase == .estimatingMeal
+            isProcessingPhoto
         case .packagedSearch, .remoteFood, .barcode, .label, .meal, .error:
             true
         }
@@ -989,7 +998,7 @@ private func cameraFade(reduceMotion: Bool) -> Animation {
 extension View {
     /// The glass card every camera result lives in. Results that follow the system appearance use an opaque grouped background instead, so text and inset rows stay legible over any photo.
     fileprivate func cameraResultCard(opaque: Bool = false) -> some View {
-        background(opaque ? Color(.systemGroupedBackground) : .clear, in: .rect(cornerRadius: 24))
+        background(opaque ? PlatformColors.cameraCardBackground : .clear, in: .rect(cornerRadius: 24))
             .clipShape(.rect(cornerRadius: 24))
             .accessibilityIdentifier("camera-result-card")
             .glassEffect(opaque ? .identity : .regular, in: .rect(cornerRadius: 24))

@@ -1,5 +1,21 @@
 import SwiftUI
 
+/// The packaged results morph runs in two steps so two states never draw over each other: the content that is about to leave fades out first,
+/// then one spring swaps the content and grows or shrinks the row.
+enum PackagedMorph {
+    static let exitFade = Animation.easeOut(duration: 0.1)
+
+    /// Content that arrives with the spring fades in after the rows have moved out of its way.
+    static let enterFade = Animation.easeIn(duration: 0.18).delay(0.16)
+    static let enter = AnyTransition.asymmetric(insertion: .opacity.animation(enterFade), removal: .opacity)
+
+    /// What fades during the first step: everything but the tapped result, or the selected row's detail.
+    enum Exit: Equatable {
+        case keeping(String)
+        case detail
+    }
+}
+
 struct FoodCameraResultPanel: View {
     enum Content: Equatable {
         case message(String)
@@ -69,6 +85,7 @@ struct FoodCameraResultPanel: View {
     var showsActionButtons = true
     var gramsAmount: Double? = nil
     var headerTrailingInset: CGFloat = 0
+    var packagedExit: PackagedMorph.Exit? = nil
 
     var body: some View {
         Group {
@@ -407,41 +424,52 @@ struct FoodCameraResultPanel: View {
         let logged: Bool
     }
 
-    @ViewBuilder
+    /// One call for both states: separate view-builder branches would give the list two identities and crossfade it as a whole.
     private func packagedPanel(_ content: Content) -> some View {
+        let title: String
+        let results: [RemoteSearchResult]
+        let selected: SelectedRemote?
         switch content {
-        case let .packagedSearch(title, results):
-            packagedList(title, results: results, selected: nil)
-        case let .remoteFood(title, results, result, draft, servings, logged):
-            packagedList(
-                title, results: results,
-                selected: SelectedRemote(result: result, draft: draft, servings: servings, logged: logged))
+        case let .packagedSearch(searchTitle, searchResults):
+            (title, results, selected) = (searchTitle, searchResults, nil)
+        case let .remoteFood(searchTitle, searchResults, result, draft, servings, logged):
+            (title, results) = (searchTitle, searchResults)
+            selected = SelectedRemote(result: result, draft: draft, servings: servings, logged: logged)
         default:
-            EmptyView()
+            (title, results, selected) = ("", [], nil)
         }
+        return packagedList(title, results: results, selected: selected)
     }
 
     private func packagedList(_ title: String, results: [RemoteSearchResult], selected: SelectedRemote?) -> some View {
         let isSelected = selected != nil
+        let keptID: String? = if case let .keeping(id) = packagedExit { id } else { nil }
+        let showsBack = isSelected && packagedExit != .detail
         return VStack(alignment: .leading, spacing: 12) {
-            if isSelected {
+            // Both lines stay in place and swap by opacity, so the header never changes height.
+            ZStack(alignment: .topLeading) {
+                Text(dynamicTypeSize.isAccessibilitySize ? "Looks like \(results.first?.brand ?? "a packaged product")" : title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .opacity(isSelected || keptID != nil ? 0 : 1)
+                    .accessibilityHidden(isSelected)
                 Button(action: onResults) {
                     Label("Results", systemImage: "chevron.backward")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.plain)
+                .opacity(showsBack ? 1 : 0)
+                .allowsHitTesting(showsBack)
+                .accessibilityHidden(!isSelected)
                 .accessibilityIdentifier("packaged-search-back")
-                .transition(.identity)
-            } else {
-                Text(dynamicTypeSize.isAccessibilitySize ? "Looks like \(results.first?.brand ?? "a packaged product")" : title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                    .transition(.identity)
             }
+            // One view per result keeps its identity through selection: the others leave, the chosen row grows in place.
             ForEach(results.filter { selected == nil || selected?.result.id == $0.id }) { result in
                 packagedCell(result, selected: selected)
-                    .transition(.identity)
+                    .id(result.id)
+                    .opacity(keptID == nil || keptID == result.id ? 1 : 0)
+                    .transition(PackagedMorph.enter)
             }
             if !isSelected {
                 ViewThatFits(in: .horizontal) {
@@ -454,7 +482,8 @@ struct FoodCameraResultPanel: View {
                         wideButton("Enter manually", prominent: false, action: onManual)
                     }
                 }
-                .transition(.identity)
+                .opacity(keptID == nil ? 1 : 0)
+                .transition(PackagedMorph.enter)
             }
         }
         // Room for the Details and Log footer the camera overlays under the selected cell.
@@ -473,7 +502,8 @@ struct FoodCameraResultPanel: View {
                 }
             }
             .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+            .background(PlatformColors.cameraCardRowBackground, in: .rect(cornerRadius: 16))
+            .clipShape(.rect(cornerRadius: 16))
         }
     }
 
@@ -489,11 +519,14 @@ struct FoodCameraResultPanel: View {
             HStack(spacing: 12) {
                 if let selected, !isAccessibility {
                     macroRing(Self.totals(selected.draft, servings: selected.servings))
+                        .transition(PackagedMorph.enter)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.headline)
                         .lineLimit(isAccessibility ? nil : (selected == nil ? 1 : 2))
+                        // Cross-fading a re-wrapped name draws its old and new lines over each other.
+                        .contentTransition(.identity)
                     if let brand {
                         Text(brand)
                             .font(.footnote)
@@ -556,5 +589,11 @@ struct FoodCameraResultPanel: View {
                 .padding(.top, 12)
             }
         }
+        .opacity(packagedExit == .detail ? 0 : 1)
+        // A short drop rather than a full move from the row's top edge, which would slide the detail over the header.
+        .transition(
+            reduceMotion
+                ? .opacity
+                : .asymmetric(insertion: .opacity.combined(with: .offset(y: -12)).animation(PackagedMorph.enterFade), removal: .opacity))
     }
 }

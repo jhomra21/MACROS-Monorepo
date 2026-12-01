@@ -6,7 +6,7 @@ See the [app archive index](docs/history/app/README.md) for every archived headi
 
 ## 2026-12-01 Camera result polish
 
-UI tests now use real JPEG stills (a plated meal and a seltzer can, `cal-macro-trackerUITests/Fixtures`) through `MACROS_FIXTURE_CAMERA_IMAGE`. Estimating shows only the photo overlay (the top card stays hidden, the dim is lighter). Meal and packaged results sit on the grouped background instead of glass, with grouped section fills in the editor, the standard secondary macro line, and white Log labels. Packaged rows are single-line name, brand and trailing kcal; the tapped row is the one view that grows into the detail while the others fade out. Validation: see the final report on the branch.
+UI tests now use real JPEG stills (a plated meal and a seltzer can, `cal-macro-trackerUITests/Fixtures`) through `MACROS_FIXTURE_CAMERA_IMAGE`. Estimating shows only the photo overlay (the top card stays hidden, the dim is lighter). Meal and packaged results sit on the grouped background instead of glass, with grouped section fills in the editor, the standard secondary macro line, and white Log labels. Packaged rows are single-line name, brand and trailing kcal; the tapped row is the one view that grows into the detail while the others fade out, then one spring grows it (and shrinks it back from Results). Dark mode lifts the card one level (secondary grouped, rows tertiary). Reading a photo shows only the photo overlay for meal and packaged alike. Validation: see the final report on the branch.
 
 ## 2026-12-01 Meal photo stays in the camera
 

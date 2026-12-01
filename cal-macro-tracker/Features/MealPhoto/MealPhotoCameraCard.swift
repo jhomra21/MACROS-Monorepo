@@ -211,7 +211,7 @@ struct MealPhotoCameraCard: View {
             Section {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .listRowBackground(PlatformColors.cameraCardRowBackground)
             Section {
                 MealPhotoNutritionRow(nutrients: total)
             } header: {
@@ -219,7 +219,7 @@ struct MealPhotoCameraCard: View {
             } footer: {
                 Text(footer)
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .listRowBackground(PlatformColors.cameraCardRowBackground)
         }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)

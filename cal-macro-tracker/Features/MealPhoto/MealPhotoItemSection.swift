@@ -25,7 +25,7 @@ struct MealPhotoItemSection: View {
                 Button("Remove", role: .destructive, action: onRemove)
             }
         }
-        .listRowBackground(Color(.secondarySystemGroupedBackground))
+        .listRowBackground(PlatformColors.cameraCardRowBackground)
     }
 
     private var titleRow: some View {
