@@ -203,8 +203,10 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(cameraLog.waitForExistence(timeout: 10), "Selected result should expose camera Log action")
         XCTAssertTrue(cameraLog.isEnabled, "The selected result should be ready to log")
         save(app, "packaged-search-expanded-light")
+        sleep(1)
         app.buttons["packaged-search-back"].tap()
         XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Results should return to the full list")
+        sleep(1)
         secondResult.tap()
         XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
         cameraLog.tap()
@@ -241,6 +243,23 @@ final class MealPhotoUITests: XCTestCase {
         ax5SecondResult.tap()
         XCTAssertTrue(ax5.buttons["packaged-search-back"].waitForExistence(timeout: 10))
         save(ax5, "packaged-search-expanded-ax5")
+    }
+
+    func testPackagedRowsMorphToDetailAndBack() {
+        let app = launch(mock: "packaged-with-product", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        let rows = ["high-noon-peach", "nature-valley-granola-bar", "chobani-greek-yogurt"]
+        let second = app.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(second.waitForExistence(timeout: 20))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'")).count, rows.count)
+        sleep(1)
+        second.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        sleep(2)
+        app.buttons["packaged-search-back"].tap()
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "Results should return to the full list")
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'")).count, rows.count)
+        sleep(2)
     }
 
     func testUnclearMealFallsBackToManualEntry() {
