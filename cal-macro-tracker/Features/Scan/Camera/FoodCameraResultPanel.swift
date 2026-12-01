@@ -107,8 +107,6 @@ struct FoodCameraResultPanel: View {
                 EmptyView()
             }
         }
-        .id(content.transitionKind)
-        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
     }
@@ -409,18 +407,6 @@ struct FoodCameraResultPanel: View {
         let logged: Bool
     }
 
-    /// One list serves results and the selected detail. Every row stays in the hierarchy, so the tapped cell is the same view in both
-    /// states and resizes in place. The other rows fade out before the layout moves and back in once it has settled; nothing is inserted or removed mid-animation.
-    private func collapsed<Content: View>(_ hidden: Bool, @ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .opacity(hidden ? 0 : 1)
-            .frame(maxHeight: hidden ? 0 : nil)
-            .clipped()
-            .allowsHitTesting(!hidden)
-            .accessibilityHidden(hidden)
-            .animation(hidden ? .easeOut(duration: 0.08) : .easeIn(duration: 0.15).delay(0.15), value: hidden)
-    }
-
     @ViewBuilder
     private func packagedPanel(_ content: Content) -> some View {
         switch content {
@@ -437,31 +423,27 @@ struct FoodCameraResultPanel: View {
 
     private func packagedList(_ title: String, results: [RemoteSearchResult], selected: SelectedRemote?) -> some View {
         let isSelected = selected != nil
-        return VStack(alignment: .leading, spacing: 0) {
-            collapsed(!isSelected) {
+        return VStack(alignment: .leading, spacing: 12) {
+            if isSelected {
                 Button(action: onResults) {
                     Label("Results", systemImage: "chevron.backward")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("packaged-search-back")
-                .padding(.bottom, 12)
-            }
-            collapsed(isSelected) {
+                .transition(.identity)
+            } else {
                 Text(dynamicTypeSize.isAccessibilitySize ? "Looks like \(results.first?.brand ?? "a packaged product")" : title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
-                    .padding(.bottom, 12)
+                    .transition(.identity)
             }
-            ForEach(results) { result in
-                let isTapped = selected?.result.id == result.id
-                collapsed(isSelected && !isTapped) {
-                    packagedCell(result, selected: isTapped ? selected : nil)
-                        .padding(.bottom, 12)
-                }
+            ForEach(results.filter { selected == nil || selected?.result.id == $0.id }) { result in
+                packagedCell(result, selected: selected)
+                    .transition(.identity)
             }
-            collapsed(isSelected) {
+            if !isSelected {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         wideButton("Scan barcode or label", prominent: false, action: onScanAgain)
@@ -472,6 +454,7 @@ struct FoodCameraResultPanel: View {
                         wideButton("Enter manually", prominent: false, action: onManual)
                     }
                 }
+                .transition(.identity)
             }
         }
         // Room for the Details and Log footer the camera overlays under the selected cell.

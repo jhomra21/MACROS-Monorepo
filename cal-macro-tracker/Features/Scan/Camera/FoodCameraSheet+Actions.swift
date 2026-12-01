@@ -20,7 +20,7 @@ extension FoodCameraSheet {
         } else {
             draft = selected.makeDraft()
         }
-        withAnimation(resultSelectionAnimation) {
+        swapPackagedContent {
             send(.remoteResultSelected)
             send(.contentChanged(.remoteFood(title, results, selected, draft, servings: 1, logged: false)))
         }
@@ -28,9 +28,26 @@ extension FoodCameraSheet {
 
     func showPackagedSearchResults() {
         guard case let .remoteFood(title, results, _, _, _, _) = result else { return }
-        withAnimation(resultSelectionAnimation) {
+        swapPackagedContent {
             send(.remoteResultsShown)
             send(.contentChanged(.packagedSearch(title, results)))
+        }
+    }
+
+    /// Results and the selected match never share a frame: the card's content fades out, swaps while the card resizes empty, then fades back in.
+    /// The sleeps sequence one swap; the task ends with it and a swap in flight ignores further taps.
+    private func swapPackagedContent(_ change: @escaping () -> Void) {
+        guard !packagedSwapHidden else { return }
+        guard !reduceMotion else {
+            change()
+            return
+        }
+        Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.12)) { packagedSwapHidden = true }
+            try? await Task.sleep(for: .milliseconds(120))
+            withAnimation(resultSelectionAnimation) { change() }
+            try? await Task.sleep(for: .milliseconds(120))
+            withAnimation(.easeIn(duration: 0.18)) { packagedSwapHidden = false }
         }
     }
 

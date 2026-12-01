@@ -55,6 +55,7 @@ struct FoodCameraSheet: View {
     @State var frozenImage: UIImage?
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
+    @State var packagedSwapHidden = false
     @State var scannerSuspendedForDetails = false
     @State private var isKeyboardVisible = false
     @State private var pendingExit: CameraDetailsExit?
@@ -394,6 +395,7 @@ struct FoodCameraSheet: View {
                             ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
+        .opacity(packagedSwapHidden ? 0 : 1)
         .cameraResultCard(opaque: result.kind == .packagedSearch || result.kind == .remoteFood || result.kind == .remoteFoodLogged)
     }
 
