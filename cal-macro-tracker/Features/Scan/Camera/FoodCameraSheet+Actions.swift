@@ -10,6 +10,30 @@ extension FoodCameraSheet {
         FoodItemRepository(modelContext: modelContext)
     }
 
+    func selectPackagedSearchResult(_ selected: RemoteSearchResult) {
+        guard case let .packagedSearch(title, results) = result else { return }
+        let draft: FoodDraft
+        if let cachedFood = try? selected.cachedFood(using: foodRepository) {
+            var cachedDraft = FoodDraft(foodItem: cachedFood, saveAsCustomFood: true)
+            cachedDraft.imageKey = cachedDraft.imageKey ?? selected.imageKey
+            draft = cachedDraft
+        } else {
+            draft = selected.makeDraft()
+        }
+        withAnimation(resultSelectionAnimation) {
+            send(.remoteResultSelected)
+            send(.contentChanged(.remoteFood(title, results, selected, draft, servings: 1, logged: false)))
+        }
+    }
+
+    func showPackagedSearchResults() {
+        guard case let .remoteFood(title, results, _, _, _, _) = result else { return }
+        withAnimation(resultSelectionAnimation) {
+            send(.remoteResultsShown)
+            send(.contentChanged(.packagedSearch(title, results)))
+        }
+    }
+
     func foundBarcode(_ barcode: String, fromImage: Bool = false) {
         guard fromImage == false else {
             send(.barcodeFromImage(barcode))
@@ -190,6 +214,8 @@ extension FoodCameraSheet {
                 send(.contentChanged(.barcode(action.draft, servings: loggedServings, logged: true)))
             case let .label(_, notes, missing, _, _):
                 send(.contentChanged(.label(action.draft, notes: notes, missingNutrients: missing, servings: loggedServings, logged: true)))
+            case let .remoteFood(title, results, selected, _, _, _):
+                send(.contentChanged(.remoteFood(title, results, selected, action.draft, servings: loggedServings, logged: true)))
             default:
                 break
             }
@@ -205,6 +231,8 @@ extension FoodCameraSheet {
             (draft, draft, servings)
         case let .label(draft, _, _, servings, _):
             (draft, labelInitialDraft ?? draft, servings)
+        case let .remoteFood(_, _, _, draft, servings, _):
+            (draft, draft, servings)
         default:
             nil
         }
@@ -224,6 +252,13 @@ extension FoodCameraSheet {
                 initialDraft: draft, originalDraft: labelInitialDraft,
                 initialQuantityAmount: amount, reviewNotes: notes,
                 requiredReviewNutrients: missing, previewImageData: captureImageData
+            )
+        case let .remoteFood(_, _, selected, draft, amount, _):
+            editor = FoodLogEditorState(
+                initialDraft: draft,
+                initialQuantityAmount: amount,
+                reviewNotes: selected.reviewNotes,
+                requiredReviewNutrients: selected.requiredReviewNutrients
             )
         default:
             return

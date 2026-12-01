@@ -5,6 +5,14 @@ struct FoodCameraResultPanel: View {
         case message(String)
         case hint(String)
         case packagedSearch(String, [RemoteSearchResult])
+        case remoteFood(
+            String,
+            [RemoteSearchResult],
+            RemoteSearchResult,
+            FoodDraft,
+            servings: Double,
+            logged: Bool
+        )
         case barcode(FoodDraft, servings: Double, logged: Bool)
         case label(
             FoodDraft,
@@ -16,7 +24,7 @@ struct FoodCameraResultPanel: View {
         case error(String)
 
         enum Kind: Hashable {
-            case message, hint, packagedSearch, barcode, barcodeLogged, label, labelLogged, error
+            case message, hint, packagedSearch, remoteFood, remoteFoodLogged, barcode, barcodeLogged, label, labelLogged, error
         }
 
         var kind: Kind {
@@ -24,6 +32,7 @@ struct FoodCameraResultPanel: View {
             case .message: .message
             case .hint: .hint
             case .packagedSearch: .packagedSearch
+            case .remoteFood(_, _, _, _, _, let logged): logged ? .remoteFoodLogged : .remoteFood
             case .barcode(_, _, let logged): logged ? .barcodeLogged : .barcode
             case .label(_, _, _, _, let logged): logged ? .labelLogged : .label
             case .error: .error
@@ -43,6 +52,7 @@ struct FoodCameraResultPanel: View {
     let onManual: () -> Void
     let onSearch: () -> Void
     var onSelectRemote: (RemoteSearchResult) -> Void = { _ in }
+    var onResults: () -> Void = {}
     var onScanAgain: () -> Void = {}
     var showSettings: Bool = false
     var onSettings: () -> Void = {}
@@ -61,19 +71,28 @@ struct FoodCameraResultPanel: View {
                 status(message)
             case let .packagedSearch(title, results):
                 packagedSearch(title, results: results)
+            case let .remoteFood(_, _, result, draft, servings, logged):
+                selectedRemoteFood(result, draft: draft, servings: servings, logged: logged)
             case let .hint(message):
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: "viewfinder").foregroundStyle(.secondary)
                     Text(message).font(.subheadline)
                 }
             case let .barcode(draft, servings, logged):
-                foodPanel(draft, servings: servings, logged: logged, isLabel: false)
+                foodPanel(
+                    draft,
+                    servings: servings,
+                    logged: logged,
+                    isLabel: false,
+                    showsActionButtons: self.showsActionButtons
+                )
             case let .label(draft, notes, missingNutrients, servings, logged):
                 foodPanel(
                     draft,
                     servings: servings,
                     logged: logged,
                     isLabel: true,
+                    showsActionButtons: self.showsActionButtons,
                     notes: notes,
                     missingNutrients: missingNutrients
                 )
@@ -81,7 +100,6 @@ struct FoodCameraResultPanel: View {
                 errorPanel(message)
             }
         }
-        .id(content.kind)
         .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -118,6 +136,8 @@ struct FoodCameraResultPanel: View {
         servings: Double,
         logged: Bool,
         isLabel: Bool,
+        showsActions: Bool = true,
+        showsActionButtons: Bool = true,
         notes: [String] = [],
         missingNutrients: [RequiredNutritionReviewNutrient] = []
     ) -> some View {
@@ -380,8 +400,14 @@ struct FoodCameraResultPanel: View {
                 Button {
                     onSelectRemote(result)
                 } label: {
-                    RemoteFoodRow(result: result)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if reduceMotion {
+                        RemoteFoodRow(result: result)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        RemoteFoodRow(result: result)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .matchedGeometryEffect(id: result.id, in: resultNamespace)
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("packaged-search-result-\(result.id)")
@@ -397,5 +423,47 @@ struct FoodCameraResultPanel: View {
                 }
             }
         }
+    }
+
+    @Namespace private var resultNamespace
+
+    private func selectedRemoteFood(
+        _ result: RemoteSearchResult,
+        draft: FoodDraft,
+        servings: Double,
+        logged: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onResults) {
+                Label("Results", systemImage: "chevron.backward")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("packaged-search-back")
+            if reduceMotion {
+                foodPanel(
+                    draft,
+                    servings: servings,
+                    logged: logged,
+                    isLabel: false,
+                    showsActionButtons: false,
+                    notes: result.reviewNotes,
+                    missingNutrients: result.requiredReviewNutrients
+                )
+                .transition(.opacity)
+            } else {
+                foodPanel(
+                    draft,
+                    servings: servings,
+                    logged: logged,
+                    isLabel: false,
+                    showsActionButtons: false,
+                    notes: result.reviewNotes,
+                    missingNutrients: result.requiredReviewNutrients
+                )
+                .matchedGeometryEffect(id: result.id, in: resultNamespace, isSource: false)
+            }
+        }
+        .accessibilityElement(children: .contain)
     }
 }

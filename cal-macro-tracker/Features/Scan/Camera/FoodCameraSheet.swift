@@ -81,6 +81,10 @@ struct FoodCameraSheet: View {
 
     var result: FoodCameraResultPanel.Content { panelContent }
 
+    var resultSelectionAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.46, dampingFraction: 0.86)
+    }
+
     var recoveryDestination: BarcodeScanLogFoodDestination? {
         get { storedRecoveryDestination }
         nonmutating set { send(.recoveryDestinationChanged(newValue)) }
@@ -100,7 +104,7 @@ struct FoodCameraSheet: View {
                         .zIndex(1)
                     cameraViewport(bottomSafeAreaInset: geometry.safeAreaInsets.bottom)
                 }
-                .animation(layoutAnimation, value: panelContent.kind)
+                .animation(resultContentAnimation, value: panelContent.kind)
                 .animation(layoutAnimation, value: resultContentHeight)
                 .animation(layoutAnimation, value: detailsExpanded)
                 .animation(layoutAnimation, value: isKeyboardVisible)
@@ -115,8 +119,6 @@ struct FoodCameraSheet: View {
                     AddFoodScreen(initialMode: .manual, loggingDay: loggingDay)
                 case .search:
                     AddFoodScreen(loggingDay: loggingDay)
-                case let .remoteResult(result):
-                    RemoteSearchSelectionScreen(result: result, loggingDay: loggingDay, onFoodLogged: onFoodLogged)
                 }
             }
             .sheet(item: $mealPhotoCapture) { capture in
@@ -139,7 +141,8 @@ struct FoodCameraSheet: View {
             }
             .onChange(of: mealPhotoCapture) { oldValue, newValue in
                 guard oldValue != nil, newValue == nil,
-                    flow.phase == .estimatingMeal || flow.phase == .showingMealPhoto
+                    (flow.phase == .estimatingMeal || flow.phase == .showingMealPhoto)
+                        && result.kind != .packagedSearch
                 else { return }
                 send(.scanAgain)
             }
@@ -300,7 +303,8 @@ struct FoodCameraSheet: View {
             onDetails: openDetails,
             onManual: showManualRecovery,
             onSearch: { route = .search },
-            onSelectRemote: { route = .remoteResult($0) },
+            onSelectRemote: selectPackagedSearchResult,
+            onResults: showPackagedSearchResults,
             onScanAgain: { requestExit(.scanAgain) },
             showSettings: permissionDenied,
             onSettings: openSettings,
@@ -383,9 +387,6 @@ struct FoodCameraSheet: View {
         .foregroundStyle(.primary)
         .padding(.horizontal, 16)
         .layoutPriority(2)
-        .transaction { transaction in
-            if reduceMotion { transaction.disablesAnimations = true }
-        }
     }
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
@@ -437,6 +438,9 @@ struct FoodCameraSheet: View {
     private var displayedResult: FoodCameraResultPanel.Content {
         if let editor = detailsEditor {
             let amount = editor.previewLoggingAction.quantityMultiplier ?? editor.servingsAmount
+            if case let .remoteFood(title, results, selected, _, _, logged) = result {
+                return .remoteFood(title, results, selected, editor.previewDraft, servings: amount, logged: logged)
+            }
             if case .label = result {
                 return .label(editor.previewDraft, notes: [], missingNutrients: [], servings: amount, logged: false)
             }
@@ -448,13 +452,23 @@ struct FoodCameraSheet: View {
         return result
     }
 
-    private var hasDetailsActions: Bool { result.kind == .barcode || result.kind == .label }
+    private var hasDetailsActions: Bool {
+        result.kind == .barcode || result.kind == .label || result.kind == .remoteFood
+    }
 
     private var compactDetailsTitle: String { result.kind == .label ? "Edit details" : "Details" }
 
     private var showsCompactLog: Bool {
         if detailsEditor != nil { return true }
         if case let .label(_, _, missing, _, _) = result { return missing.isEmpty }
+        if case let .remoteFood(_, _, selected, draft, servings, _) = result {
+            return selected.requiredReviewNutrients.isEmpty
+                && draft.loggingAction(
+                    initialDraft: draft,
+                    quantityMode: .servings,
+                    quantityAmount: servings
+                ).canLog
+        }
         return true
     }
 
@@ -463,18 +477,27 @@ struct FoodCameraSheet: View {
         if case let .label(draft, _, _, amount, _) = result {
             return draft.loggingAction(initialDraft: labelInitialDraft ?? draft, quantityMode: .servings, quantityAmount: amount).canLog
         }
+        if case let .remoteFood(_, _, selected, draft, amount, _) = result {
+            return selected.requiredReviewNutrients.isEmpty
+                && draft.loggingAction(
+                    initialDraft: draft,
+                    quantityMode: .servings,
+                    quantityAmount: amount
+                ).canLog
+        }
         return true
     }
 
     private func stagedResultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
         let panelColorScheme: ColorScheme
-        if case .packagedSearch = result {
+        switch result {
+        case .packagedSearch, .remoteFood:
             #if DEBUG
-            panelColorScheme = UITestFixture.current?.cameraColorScheme == "dark" ? .dark : systemColorScheme
+            panelColorScheme = UITestFixture.current?.cameraColorScheme == "dark" ? .dark : .light
             #else
             panelColorScheme = systemColorScheme
             #endif
-        } else {
+        default:
             panelColorScheme = .dark
         }
         return resultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
@@ -489,12 +512,20 @@ struct FoodCameraSheet: View {
     // Let initial measurements settle during the zoom before animating result-driven layout changes.
     private var layoutAnimation: Animation? { cameraCardVisible && !reduceMotion ? .smooth(duration: 0.3) : nil }
 
+    private var resultContentAnimation: Animation? {
+        guard cameraCardVisible else { return nil }
+        if panelContent.kind == .packagedSearch || panelContent.kind == .remoteFood {
+            return reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.46, dampingFraction: 0.86)
+        }
+        return layoutAnimation
+    }
+
     private var fadeAnimation: Animation { cameraFade(reduceMotion: reduceMotion) }
 
     /// Only real results freeze the viewport; errors keep the shutter and photo menu usable.
     private var isResultFrozen: Bool {
         switch result.kind {
-        case .barcode, .barcodeLogged, .label, .labelLogged: true
+        case .barcode, .barcodeLogged, .label, .labelLogged, .remoteFood, .remoteFoodLogged: true
         case .packagedSearch: true
         case .message, .hint, .error: false
         }
@@ -876,6 +907,7 @@ struct FoodCameraSheet: View {
                 .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty }
                 .joined(separator: " ")
+            send(.remoteResultsShown)
             panelContent = .packagedSearch(
                 displayName.isEmpty ? "Looks like a packaged product" : "Looks like \(displayName)",
                 Array(page.results.prefix(3))
@@ -889,7 +921,7 @@ struct FoodCameraSheet: View {
         switch result {
         case .message, .hint:
             false
-        case .packagedSearch, .barcode, .label, .error:
+        case .packagedSearch, .remoteFood, .barcode, .label, .error:
             true
         }
     }
@@ -1044,12 +1076,10 @@ private struct CameraPresentationTransitionObserver: UIViewControllerRepresentab
 enum FoodCameraRoute: Identifiable, Hashable {
     case manual
     case search
-    case remoteResult(RemoteSearchResult)
     var id: String {
         switch self {
         case .manual: "manual"
         case .search: "search"
-        case let .remoteResult(result): "remote-\(result.id)"
         }
     }
 }

@@ -6,7 +6,7 @@ See the [app archive index](docs/history/app/README.md) for every archived headi
 
 ## 2026-12-01 Packaged product photo search
 
-Packaged meal photos now return visible product text without nutrition data. The camera uses it to search packaged foods, with accurate on-device Vision text recognition when product text is missing, and shows remote food matches in the camera result panel before the existing review/log flow. Barcode and nutrition-label scanning are unchanged; the Worker was not deployed. Validation: worker 123/123, runtime QA 137 requests/64 assertion groups, Convex integration 82/82, app unit 393/393, packaged search UI passed, full UI suite 37/38 (`FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline` failed its logged-brand assertion), format and Oxlint passed.
+Packaged meal photos return visible product text without nutrition data. The camera uses it to search packaged foods, with on-device Vision text recognition when product text is missing, and shows up to three matches in the camera card. Selecting a match expands it in place with Results, Log, and Details actions; barcode and nutrition-label scans retain their existing single-result behavior. The Worker was not deployed. Validation before the in-card redesign: worker 123/123, runtime QA 137 requests/64 assertion groups, Convex integration 82/82, app unit 393/393, full UI suite 37/38 (`FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline` failed its logged-brand assertion). After redesign: focused packaged UI 1/1, full UI 38/38, formatting and Oxlint passed.
 
 ## 2026-11-29 Brand display
 

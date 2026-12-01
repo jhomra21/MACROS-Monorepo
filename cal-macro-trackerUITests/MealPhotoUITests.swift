@@ -110,7 +110,7 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Enter manually"].exists)
     }
 
-    func testPackagedProductSearchOpensReviewAndLogs() {
+    func testPackagedProductSearchExpandsInCameraAndLogs() {
         let app = launch(
             mock: "packaged-with-product",
             pro: true,
@@ -119,24 +119,36 @@ final class MealPhotoUITests: XCTestCase {
         )
         chooseLibraryPhoto(app)
         XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
+        let secondResult = app.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Second result should be visible")
         XCTAssertTrue(app.staticTexts["Vodka Seltzer Peach"].exists)
         XCTAssertTrue(app.staticTexts["High Noon"].exists)
         XCTAssertTrue(app.staticTexts["100 kcal"].exists)
+        XCTAssertTrue(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"].exists)
+        XCTAssertTrue(app.staticTexts["Nature Valley"].exists)
+        XCTAssertTrue(app.staticTexts["190 kcal"].exists)
+        XCTAssertTrue(app.staticTexts["Greek Yogurt Strawberry"].exists)
+        XCTAssertTrue(app.staticTexts["Chobani"].exists)
+        XCTAssertTrue(app.staticTexts["140 kcal"].exists)
         save(app, "packaged-search-light")
 
-        app.buttons["packaged-search-result-high-noon-peach"].tap()
-        let logFood = app.buttons["Log Food"]
-        XCTAssertTrue(logFood.waitForExistence(timeout: 15))
-        XCTAssertTrue(logFood.isEnabled, "The selected result should be ready to log")
-        save(app, "packaged-search-review")
-        logFood.tap()
-        let cancel = app.buttons["Cancel"]
-        if cancel.waitForExistence(timeout: 10) { cancel.tap() }
+        secondResult.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"].exists)
+        XCTAssertTrue(app.buttons["Details"].exists)
+        let cameraLog = app.buttons["Log"]
+        XCTAssertTrue(cameraLog.waitForExistence(timeout: 10), "Selected result should expose camera Log action")
+        XCTAssertTrue(cameraLog.isEnabled, "The selected result should be ready to log")
+        save(app, "packaged-search-expanded-light")
+        app.buttons["packaged-search-back"].tap()
+        XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Results should return to the full list")
+        secondResult.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        cameraLog.tap()
+        XCTAssertTrue(app.staticTexts["Logged"].waitForExistence(timeout: 10))
+        app.buttons["Close camera"].tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20))
-        XCTAssertTrue(
-            scrollTo(app.staticTexts["Vodka Seltzer Peach"], in: app),
-            "Selected product should be logged"
-        )
+        XCTAssertTrue(scrollTo(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"], in: app))
 
         app.terminate()
         let dark = launch(
@@ -146,8 +158,11 @@ final class MealPhotoUITests: XCTestCase {
             foodSearchFixture: true
         )
         chooseLibraryPhoto(dark)
-        XCTAssertTrue(dark.staticTexts["Vodka Seltzer Peach"].waitForExistence(timeout: 20))
+        XCTAssertTrue(dark.buttons["packaged-search-result-nature-valley-granola-bar"].waitForExistence(timeout: 20))
         save(dark, "packaged-search-dark")
+        dark.buttons["packaged-search-result-nature-valley-granola-bar"].tap()
+        XCTAssertTrue(dark.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        save(dark, "packaged-search-expanded-dark")
 
         dark.terminate()
         let ax5 = launch(
@@ -157,12 +172,12 @@ final class MealPhotoUITests: XCTestCase {
             foodSearchFixture: true
         )
         chooseLibraryPhoto(ax5)
-        XCTAssertTrue(ax5.staticTexts["Vodka Seltzer Peach"].waitForExistence(timeout: 20))
-        let resultPanel = ax5.scrollViews["camera-result-card"]
-        let dragStart = resultPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-        let dragEnd = resultPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
-        dragStart.press(forDuration: 0.1, thenDragTo: dragEnd)
+        let ax5SecondResult = ax5.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(ax5SecondResult.waitForExistence(timeout: 20))
         save(ax5, "packaged-search-ax5")
+        ax5SecondResult.tap()
+        XCTAssertTrue(ax5.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        save(ax5, "packaged-search-expanded-ax5")
     }
 
     func testUnclearMealFallsBackToManualEntry() {
