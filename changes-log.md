@@ -80,6 +80,10 @@ Adds optional streak badge and logging streak sharing across people, person scre
 
 Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.
 
+## 2026-12-01 Version 1.3, build 51
+
+Adds camera meal capture, packaged-food photo search, and native meal review. Merge `41c15ed2`, release commit `923694e3`. Validation: Oxlint clean, Worker check and 123 tests passed, formatting and Release build passed, unit suite 393/393 and `MealPhotoUITests` 15/15 passed. Internal TestFlight upload succeeded; no App Review submission or App Store metadata changes.
+
 ## 2026-11-29 Version 1.3, build 49
 
 Adds Open Food Facts product photos to food rows and food details; photos are fetched through the production Worker image route, deployed 2026-11-29 as version `1cf243fd`. Validation: format and quality build passed; unit suite 388/388, full UI suite 37/37, and live production image smoke passed on iPhone 17e. TestFlight only. Before 1.3 App Review, the privacy page still needs a line about product photos being fetched through our server.
