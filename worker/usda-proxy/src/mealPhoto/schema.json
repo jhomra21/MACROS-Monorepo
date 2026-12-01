@@ -3,9 +3,20 @@
   "title": "Meal photo estimate",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "foods"],
+  "required": ["status", "foods", "product"],
   "properties": {
     "status": { "type": "string", "enum": ["ok", "not_food", "unclear", "packaged"] },
+    "product": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["brand", "name", "variant", "size"],
+      "properties": {
+        "brand": { "type": ["string", "null"] },
+        "name": { "type": ["string", "null"] },
+        "variant": { "type": ["string", "null"] },
+        "size": { "type": ["string", "null"] }
+      }
+    },
     "foods": {
       "type": "array",
       "items": {

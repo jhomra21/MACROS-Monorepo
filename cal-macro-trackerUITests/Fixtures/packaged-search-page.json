@@ -1,0 +1,25 @@
+{
+  "query": "High Noon Vodka Seltzer Peach",
+  "results": [
+    {
+      "id": "high-noon-peach",
+      "source": "openFoodFacts",
+      "externalProductID": "high-noon-peach",
+      "sourceName": "Open Food Facts",
+      "sourceURL": null,
+      "name": "Vodka Seltzer Peach",
+      "brand": "High Noon",
+      "barcode": null,
+      "servingDescription": "1 can (355 ml)",
+      "gramsPerServing": null,
+      "nutrition": {
+        "calories": 100,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 2
+      },
+      "requiredReviewNutrients": []
+    }
+  ],
+  "nextCursor": null
+}

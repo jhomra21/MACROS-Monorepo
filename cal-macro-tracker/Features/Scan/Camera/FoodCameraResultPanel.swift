@@ -4,6 +4,7 @@ struct FoodCameraResultPanel: View {
     enum Content: Equatable {
         case message(String)
         case hint(String)
+        case packagedSearch(String, [RemoteSearchResult])
         case barcode(FoodDraft, servings: Double, logged: Bool)
         case label(
             FoodDraft,
@@ -15,13 +16,14 @@ struct FoodCameraResultPanel: View {
         case error(String)
 
         enum Kind: Hashable {
-            case message, hint, barcode, barcodeLogged, label, labelLogged, error
+            case message, hint, packagedSearch, barcode, barcodeLogged, label, labelLogged, error
         }
 
         var kind: Kind {
             switch self {
             case .message: .message
             case .hint: .hint
+            case .packagedSearch: .packagedSearch
             case .barcode(_, _, let logged): logged ? .barcodeLogged : .barcode
             case .label(_, _, _, _, let logged): logged ? .labelLogged : .label
             case .error: .error
@@ -40,6 +42,8 @@ struct FoodCameraResultPanel: View {
     let onDetails: () -> Void
     let onManual: () -> Void
     let onSearch: () -> Void
+    var onSelectRemote: (RemoteSearchResult) -> Void = { _ in }
+    var onScanAgain: () -> Void = {}
     var showSettings: Bool = false
     var onSettings: () -> Void = {}
     var showsMealPhotoPaywallOffer = false
@@ -55,6 +59,8 @@ struct FoodCameraResultPanel: View {
             switch content {
             case let .message(message):
                 status(message)
+            case let .packagedSearch(title, results):
+                packagedSearch(title, results: results)
             case let .hint(message):
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: "viewfinder").foregroundStyle(.secondary)
@@ -361,6 +367,35 @@ struct FoodCameraResultPanel: View {
                 }
             }
             Text("Or scan a barcode or nutrition label with the camera.").font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private func packagedSearch(_ title: String, results: [RemoteSearchResult]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(dynamicTypeSize.isAccessibilitySize ? "Looks like \(results.first?.brand ?? "a packaged product")" : title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 3)
+                .minimumScaleFactor(0.75)
+            ForEach(results) { result in
+                Button {
+                    onSelectRemote(result)
+                } label: {
+                    RemoteFoodRow(result: result)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("packaged-search-result-\(result.id)")
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    wideButton("Scan barcode or label", prominent: false, action: onScanAgain)
+                    wideButton("Enter manually", prominent: false, action: onManual)
+                }
+                VStack(spacing: 12) {
+                    wideButton("Scan barcode or label", prominent: false, action: onScanAgain)
+                    wideButton("Enter manually", prominent: false, action: onManual)
+                }
+            }
         }
     }
 }

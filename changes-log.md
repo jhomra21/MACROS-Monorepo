@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-01 Packaged product photo search
+
+Packaged meal photos now return visible product text without nutrition data. The camera uses it to search packaged foods, with accurate on-device Vision text recognition when product text is missing, and shows remote food matches in the camera result panel before the existing review/log flow. Barcode and nutrition-label scanning are unchanged; the Worker was not deployed. Validation: worker 123/123, runtime QA 137 requests/64 assertion groups, Convex integration 82/82, app unit 393/393, packaged search UI passed, full UI suite 37/38 (`FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline` failed its logged-brand assertion), format and Oxlint passed.
+
 ## 2026-11-29 Brand display
 
 Brand formatting must handle: language-tag prefixes leaking into UI (`xx:ferrero`); multiple comma-separated tags; empty values and case-insensitive duplicates; lowercase brands that need readable capitalization; already-cased brands such as `KIND`, `McDonald's`, and `Chick-fil-A` losing their casing; canonical restaurant names being rendered inconsistently; and stale saved/barcode brands bypassing normalization. Formatting must not alter product names or persisted values.

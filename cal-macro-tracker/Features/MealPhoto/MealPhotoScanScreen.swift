@@ -26,7 +26,7 @@ struct MealPhotoScanScreen: View {
     let loggingDay: CalendarDay?
     let onFoodLogged: () -> Void
     let onScanSucceeded: () -> Void
-    let onScanUnavailable: (MealPhotoMessage) -> Void
+    let onScanUnavailable: (MealPhotoMessage, UIImage) async -> Void
 
     @State private var session = MealPhotoSession()
     @State private var pickerTarget: PickerTarget?
@@ -51,7 +51,7 @@ struct MealPhotoScanScreen: View {
                     onScanSucceeded()
                 }
                 if case let .message(message) = session.phase {
-                    onScanUnavailable(message)
+                    await onScanUnavailable(message, capture.image)
                 }
             }
             .onDisappear { session.finish() }

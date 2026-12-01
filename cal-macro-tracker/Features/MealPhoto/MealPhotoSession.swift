@@ -13,11 +13,13 @@ struct MealPhotoMessage: Equatable {
     let title: String
     let detail: String
     let fallbackReason: FallbackReason
+    let product: PackagedMealPhotoProduct?
 
-    init(title: String, detail: String, fallbackReason: FallbackReason = .other) {
+    init(title: String, detail: String, fallbackReason: FallbackReason = .other, product: PackagedMealPhotoProduct? = nil) {
         self.title = title
         self.detail = detail
         self.fallbackReason = fallbackReason
+        self.product = product
     }
 
     static func scanFailed(_ error: MealPhotoError) -> Self {
@@ -28,7 +30,7 @@ struct MealPhotoMessage: Equatable {
         Self(title: "Couldn't read this photo", detail: "Try another photo, or search for the foods instead.")
     }
 
-    static func forStatus(_ status: MealPhotoEstimate.Status) -> Self? {
+    static func forStatus(_ status: MealPhotoEstimate.Status, product: PackagedMealPhotoProduct? = nil) -> Self? {
         switch status {
         case .ok:
             nil
@@ -48,7 +50,8 @@ struct MealPhotoMessage: Equatable {
             Self(
                 title: "This looks like packaged food",
                 detail: "Scan its barcode or nutrition label with Camera for exact values.",
-                fallbackReason: .packaged
+                fallbackReason: .packaged,
+                product: product
             )
         }
     }
@@ -99,7 +102,7 @@ final class MealPhotoSession {
             let estimate = try await client.estimate(jpeg: jpeg)
             guard !Task.isCancelled else { return }
             let status = estimate.status == .ok && estimate.foods.isEmpty ? .unclear : estimate.status
-            if let message = MealPhotoMessage.forStatus(status) {
+            if let message = MealPhotoMessage.forStatus(status, product: estimate.product) {
                 phase = .message(message)
                 return
             }

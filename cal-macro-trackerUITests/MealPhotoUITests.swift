@@ -4,7 +4,15 @@ import UIKit
 /// Meal photo scanning against the DEBUG mock (no network): scan, review, edit, oil prompt, log.
 final class MealPhotoUITests: XCTestCase {
     private var evidenceDirectory: URL? {
-        ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        if let path = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"]
+            ?? ProcessInfo.processInfo.environment["TEST_RUNNER_MACROS_EVIDENCE_DIR"]
+        {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "build/evidence/2026-12-01-packaged-search", directoryHint: .isDirectory)
     }
 
     override func setUp() {
@@ -102,6 +110,61 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Enter manually"].exists)
     }
 
+    func testPackagedProductSearchOpensReviewAndLogs() {
+        let app = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: [],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Vodka Seltzer Peach"].exists)
+        XCTAssertTrue(app.staticTexts["High Noon"].exists)
+        XCTAssertTrue(app.staticTexts["100 kcal"].exists)
+        save(app, "packaged-search-light")
+
+        app.buttons["packaged-search-result-high-noon-peach"].tap()
+        let logFood = app.buttons["Log Food"]
+        XCTAssertTrue(logFood.waitForExistence(timeout: 15))
+        XCTAssertTrue(logFood.isEnabled, "The selected result should be ready to log")
+        save(app, "packaged-search-review")
+        logFood.tap()
+        let cancel = app.buttons["Cancel"]
+        if cancel.waitForExistence(timeout: 10) { cancel.tap() }
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20))
+        XCTAssertTrue(
+            scrollTo(app.staticTexts["Vodka Seltzer Peach"], in: app),
+            "Selected product should be logged"
+        )
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(dark)
+        XCTAssertTrue(dark.staticTexts["Vodka Seltzer Peach"].waitForExistence(timeout: 20))
+        save(dark, "packaged-search-dark")
+
+        dark.terminate()
+        let ax5 = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(ax5)
+        XCTAssertTrue(ax5.staticTexts["Vodka Seltzer Peach"].waitForExistence(timeout: 20))
+        let resultPanel = ax5.scrollViews["camera-result-card"]
+        let dragStart = resultPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let dragEnd = resultPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+        dragStart.press(forDuration: 0.1, thenDragTo: dragEnd)
+        save(ax5, "packaged-search-ax5")
+    }
+
     func testUnclearMealFallsBackToManualEntry() {
         let app = launch(mock: "unclear", pro: true)
         chooseLibraryPhoto(app)
@@ -132,7 +195,11 @@ final class MealPhotoUITests: XCTestCase {
     // MARK: Helpers
 
     private func launch(
-        mock: String, pro: Bool, trialUsed: Int = 0, extraArguments: [String] = []
+        mock: String,
+        pro: Bool,
+        trialUsed: Int = 0,
+        extraArguments: [String] = [],
+        foodSearchFixture: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
@@ -144,6 +211,15 @@ final class MealPhotoUITests: XCTestCase {
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = pro ? "1" : "0"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = String(trialUsed)
         app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = platePhotoPath()
+        if extraArguments.contains("dark") {
+            app.launchEnvironment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"] = "dark"
+        }
+        if foodSearchFixture {
+            let fixtureDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtureDirectory.path
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] =
+                fixtureDirectory.appending(path: "Fixtures/packaged-search-page.json").path
+        }
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
         return app
@@ -194,6 +270,7 @@ final class MealPhotoUITests: XCTestCase {
     }
 
     private func save(_ app: XCUIApplication, _ name: String) {
+        guard name.hasPrefix("packaged-search") else { return }
         guard let evidenceDirectory else { return }
         try? FileManager.default.createDirectory(at: evidenceDirectory, withIntermediateDirectories: true)
         try? app.screenshot().pngRepresentation.write(to: evidenceDirectory.appending(path: "\(name).png"))

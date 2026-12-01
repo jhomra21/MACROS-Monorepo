@@ -21,6 +21,7 @@ struct FoodCameraSheet: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SharingSyncService.self) var sharingSyncService
     @Environment(AppEntitlements.self) private var entitlements
@@ -114,6 +115,8 @@ struct FoodCameraSheet: View {
                     AddFoodScreen(initialMode: .manual, loggingDay: loggingDay)
                 case .search:
                     AddFoodScreen(loggingDay: loggingDay)
+                case let .remoteResult(result):
+                    RemoteSearchSelectionScreen(result: result, loggingDay: loggingDay, onFoodLogged: onFoodLogged)
                 }
             }
             .sheet(item: $mealPhotoCapture) { capture in
@@ -123,8 +126,12 @@ struct FoodCameraSheet: View {
                         loggingDay: loggingDay,
                         onFoodLogged: onFoodLogged,
                         onScanSucceeded: { send(.mealEstimateFinished) },
-                        onScanUnavailable: { message in
-                            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+                        onScanUnavailable: { message, image in
+                            if message.fallbackReason == .packaged {
+                                await showPackagedSearch(message: message, image: image)
+                            } else {
+                                send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+                            }
                             mealPhotoCapture = nil
                         }
                     )
@@ -293,6 +300,8 @@ struct FoodCameraSheet: View {
             onDetails: openDetails,
             onManual: showManualRecovery,
             onSearch: { route = .search },
+            onSelectRemote: { route = .remoteResult($0) },
+            onScanAgain: { requestExit(.scanAgain) },
             showSettings: permissionDenied,
             onSettings: openSettings,
             showsMealPhotoPaywallOffer: offersMealPhotoPaywall,
@@ -458,7 +467,18 @@ struct FoodCameraSheet: View {
     }
 
     private func stagedResultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
-        resultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
+        let panelColorScheme: ColorScheme
+        if case .packagedSearch = result {
+            #if DEBUG
+            panelColorScheme = UITestFixture.current?.cameraColorScheme == "dark" ? .dark : systemColorScheme
+            #else
+            panelColorScheme = systemColorScheme
+            #endif
+        } else {
+            panelColorScheme = .dark
+        }
+        return resultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
+            .environment(\.colorScheme, panelColorScheme)
             .opacity(cameraCardVisible ? 1 : 0)
             .offset(y: cameraCardVisible || reduceMotion ? 0 : 56)
             .blur(radius: reduceMotion || cameraCardVisible ? 0 : 8)
@@ -475,6 +495,7 @@ struct FoodCameraSheet: View {
     private var isResultFrozen: Bool {
         switch result.kind {
         case .barcode, .barcodeLogged, .label, .labelLogged: true
+        case .packagedSearch: true
         case .message, .hint, .error: false
         }
     }
@@ -830,11 +851,45 @@ struct FoodCameraSheet: View {
         }
     }
 
+    @MainActor
+    private func showPackagedSearch(message: MealPhotoMessage, image: UIImage) async {
+        var query = message.product?.searchQuery
+        if query == nil {
+            let scanImage = SendableScanImage(value: image)
+            let recognizedText = await Task.detached(priority: .userInitiated) {
+                PackagedPhotoSearchQuery.recognizedText(in: scanImage.value)
+            }.value
+            query = PackagedPhotoSearchQuery.fromVisibleText(recognizedText)
+        }
+        guard let query else {
+            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+            return
+        }
+        do {
+            let page = try await FoodSearchClient().searchFoods(query: query)
+            guard !Task.isCancelled, page.results.isEmpty == false else {
+                send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+                return
+            }
+            let product = message.product
+            let displayName = [product?.brand, product?.variant, product?.name]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            panelContent = .packagedSearch(
+                displayName.isEmpty ? "Looks like a packaged product" : "Looks like \(displayName)",
+                Array(page.results.prefix(3))
+            )
+        } catch {
+            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+        }
+    }
+
     private var hasActionableResult: Bool {
         switch result {
         case .message, .hint:
             false
-        case .barcode, .label, .error:
+        case .packagedSearch, .barcode, .label, .error:
             true
         }
     }
@@ -986,10 +1041,17 @@ private struct CameraPresentationTransitionObserver: UIViewControllerRepresentab
     }
 }
 
-enum FoodCameraRoute: String, Identifiable, Hashable {
+enum FoodCameraRoute: Identifiable, Hashable {
     case manual
     case search
-    var id: String { rawValue }
+    case remoteResult(RemoteSearchResult)
+    var id: String {
+        switch self {
+        case .manual: "manual"
+        case .search: "search"
+        case let .remoteResult(result): "remote-\(result.id)"
+        }
+    }
 }
 #else
 import SwiftUI
