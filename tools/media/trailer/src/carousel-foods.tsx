@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { BurgerAndFries, Croissant, EggBites, Oatmeal, PeanutButter, Sandwich, Strawberries, Wrap } from "./lesson-foods";
+import { ProteinBar } from "./three-bar";
 import { Avocado, Broccoli, Chicken, Egg, FOOD_ENV, Rice, useDisposed } from "./three-foods";
 
 /** Grilled chicken bites: the grilled breast model at nugget size, heaped loosely. Each entry is x, z and a turn. */
@@ -45,6 +46,7 @@ export const CAROUSEL_FOODS = {
   egg: { model: <Egg />, scale: 1.2 },
   avocado: { model: <Avocado />, scale: 1.2 },
   broccoli: { model: <Broccoli />, scale: 1.4 },
+  proteinBar: { model: <ProteinBar />, scale: 0.6 },
 } satisfies Record<string, { model: React.ReactNode; scale: number }>;
 
 export type CarouselFood = keyof typeof CAROUSEL_FOODS;

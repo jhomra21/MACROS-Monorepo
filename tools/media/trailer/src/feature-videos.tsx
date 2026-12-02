@@ -4,14 +4,14 @@ import { AbsoluteFill, Composition, Easing, Freeze, OffthreadVideo, Sequence, in
 import { BezelFrame } from "./bezel-clip";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
-import { BurgerAndFries, Oatmeal, Sandwich } from "./lesson-foods";
+import { CAROUSEL_FOODS } from "./carousel-foods";
 import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood } from "./feature-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { CameraRig, Studio } from "./three-kit";
 import { AssetHold, AssetsReady } from "./three-marketing-video";
 import { FPS_3D, pop } from "./three-motion";
 
-const CTA = "MACROS is free on the App Store";
+const CTA = "Now on the App Store";
 
 const linear = (u: number) => u;
 
@@ -30,13 +30,8 @@ const SAFE = { left: 150, width: 780, top: 200, bottom: 1480 };
 /** The phone fills the safe area's height. */
 const PHONE = { top: SAFE.top, height: SAFE.bottom - SAFE.top };
 
-const FOOD_AT = onTable(540, 1130, 0);
-
-const FOODS: Record<HookFood, { model: React.ReactNode; scale: number }> = {
-  chickenSandwich: { model: <Sandwich filling="chicken" />, scale: 1.9 },
-  oatmeal: { model: <Oatmeal />, scale: 2.2 },
-  burgerFries: { model: <BurgerAndFries />, scale: 1.6 },
-};
+/** Where a single food sits on the table unless the video places it. */
+const FOOD_AT = [540, 1130] as const;
 
 /** Seconds a beat's text takes to fade and drift up before `beat.to`. */
 const TEXT_EXIT = 0.4;
@@ -60,16 +55,15 @@ const TextBeat: React.FC<{ beat: Beat; t: number; atTop?: boolean }> = ({ beat, 
   );
 };
 
-/** The hook's food on the studio table, turning slowly; it pops in with the question and shrinks into the table as the hook leaves (`exit` 0 to 1). */
-const HookFoodScene: React.FC<{ food: HookFood; t: number; exit: number }> = ({ food, t, exit }) => {
-  const { model, scale } = FOODS[food];
+/** A hook food on the studio table, turning slowly; it pops in with the question and shrinks into the table as the foods leave (`exit` 0 to 1). */
+const HookFoodScene: React.FC<{ food: HookFood; t: number; exit: number }> = ({ food: { food, scale, at = FOOD_AT }, t, exit }) => {
   const grow = Math.max(0, pop(t, 0.15, { damping: 13, stiffness: 110 }));
 
-  return <group position={FOOD_AT} rotation={[0, 0.5 + t * 0.35, 0]} scale={scale * grow * (1 - exit * 0.4)}>{model}</group>;
+  return <group position={onTable(at[0], at[1], 0)} rotation={[0, 0.5 + t * 0.35, 0]} scale={scale * grow * (1 - exit * 0.4)}>{CAROUSEL_FOODS[food].model}</group>;
 };
 
-/** Over the hook text's exit the food shrinks into the table and the whole studio fades to the page colour, while the phone rises over it. */
-const HookFoodCanvas: React.FC<{ food: HookFood; t: number; exitAt: number }> = ({ food, t, exitAt }) => {
+/** Over the last text's exit before the phone the foods shrink into the table and the whole studio fades to the page colour, while the phone rises over it. */
+const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: number }> = ({ foods, t, exitAt }) => {
   const exit = progress(t, exitAt - TEXT_EXIT, exitAt, exitEase);
 
   return (
@@ -78,7 +72,7 @@ const HookFoodCanvas: React.FC<{ food: HookFood; t: number; exitAt: number }> = 
         <Suspense fallback={<AssetHold />}>
           <Studio />
           <CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} />
-          <HookFoodScene food={food} t={t} exit={exit} />
+          {foods.map((food) => <HookFoodScene key={food.food} food={food} t={t} exit={exit} />)}
           <AssetsReady />
         </Suspense>
       </ThreeCanvas>
@@ -99,14 +93,14 @@ const PHONE_RISE = 480;
  * The recording is frozen on its first frame while the phone rises and on its last while it leaves, so all 6 s play on a still phone.
  */
 const FeatureAppShot: React.FC<{ video: FeatureVideo; t: number }> = ({ video, t }) => {
-  const { from, to, clip } = video.app;
+  const { from, to, clip, start = 0 } = video.app;
 
   if (t < from - PHONE_IN || t >= to + PHONE_OUT) return null;
   const rise = 1 - progress(t, from - PHONE_IN, from, enterEase);
   const sink = progress(t, to, to + PHONE_OUT, exitEase);
   const opacity = progress(t, from - PHONE_IN, from - PHONE_IN / 2, linear) * (1 - progress(t, to, to + PHONE_OUT, linear));
   const clipFrames = Math.round((to - from) * FPS_3D);
-  const clipFrame = Math.min(Math.max(Math.round((t - from) * FPS_3D), 0), clipFrames - 1);
+  const clipFrame = Math.round(start * FPS_3D) + Math.min(Math.max(Math.round((t - from) * FPS_3D), 0), clipFrames - 1);
 
   return (
     <AbsoluteFill style={{ opacity, transform: `translateY(${rise * PHONE_RISE + sink * PHONE_RISE * 0.6}px)` }}>
@@ -127,12 +121,14 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
 
   const t = frame / FPS_3D;
   const endFrom = video.durationSeconds - 2.5;
-  const { food } = video.hook;
+  const { foods } = video.hook;
+  const foodsLeaveAt = (video.setup ?? video.hook).to;
 
   return (
     <AbsoluteFill style={{ background: "#050609", overflow: "hidden", fontFamily }}>
-      {food && t < video.hook.to && <HookFoodCanvas food={food} t={t} exitAt={video.hook.to} />}
-      <TextBeat beat={video.hook} t={t} atTop={food !== undefined} />
+      {foods && t < foodsLeaveAt && <HookFoodCanvas foods={foods} t={t} exitAt={foodsLeaveAt} />}
+      <TextBeat beat={video.hook} t={t} atTop={foods !== undefined} />
+      {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined} />}
       <FeatureAppShot video={video} t={t} />
       <TextBeat beat={video.answer} t={t} />
       <Sequence from={Math.round(endFrom * FPS_3D)} durationInFrames={Math.round((video.durationSeconds - endFrom) * FPS_3D)} layout="none">

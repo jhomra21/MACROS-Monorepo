@@ -1,8 +1,10 @@
+import type { CarouselFood } from "./carousel-foods";
+
 /** `instant` beats are fully drawn on their first frame instead of revealing word by word. */
 export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean };
 
-/** A 3D food under the hook question, only when it is the food the video is about. */
-export type HookFood = "chickenSandwich" | "oatmeal" | "burgerFries";
+/** A 3D food on the studio table under the opening text, only when it is the food the video is about. `scale` is in model units; `at` is a screen point on the table. */
+export type HookFood = { food: CarouselFood; scale: number; at?: readonly [number, number] };
 
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
@@ -10,9 +12,12 @@ export type FeatureVideo = {
   composition: string;
   durationSeconds: number;
   caption: string;
-  hook: Beat & { food?: HookFood };
+  hook: Beat & { foods?: readonly HookFood[] };
+  /** A second line over the same foods, after the hook and before the phone rises. */
+  setup?: Beat;
   answer: Beat;
-  app: { from: number; to: number; clip: string };
+  /** `start` skips that many seconds at the head of the recording. */
+  app: { from: number; to: number; clip: string; start?: number };
 };
 
 /** The hook question is whole on frame 1; it (and any food) leaves over the 0.4 s before `to` while the phone rises (2.6-3.1 s). */
@@ -24,50 +29,60 @@ const APP = { from: 3.1, to: 9.1 } as const;
 /** The answer starts as the phone sinks and leaves exactly while the end card fades in over it (12.4-12.8 s; the card starts 2.5 s before the end). */
 const ANSWER = { from: 9.3, to: 12.8 } as const;
 
-/** All feature-video copy, captions, clip slots, and timings live here. */
+/** Lesson videos: a shorter hook, then a setup line over the same foods until 5.2 s, so the phone lands at 5.35 s. */
+const LESSON_HOOK = { from: 0, to: 2.5, instant: true } as const;
+
+const LESSON_SETUP = { from: 2.5, to: 5.2 } as const;
+
+const LESSON_APP_FROM = 5.35;
+
+/** Captions: the search phrase first, one plain line, 3 to 5 hashtags, then a question for the comments. No links, no price. */
+const caption = (search: string, line: string, hashtags: string, question: string) => [search, line, hashtags, question].join("\n");
+
+/** All feature-video copy, captions, clip slots, and timings live here. Each opens on the outcome the viewer wants, then shows the app getting them there. */
 export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
   {
     id: "eating-out",
     composition: "FeatureVideo1",
     durationSeconds: 14.9,
-    caption: "Losing weight but still eating out?\nLook up the restaurant meal and see its calories and protein before you order.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HighProtein #Macros #MACROSapp",
-    hook: { ...HOOK, text: "Losing weight but still eating out?", size: 104, food: "chickenSandwich" },
+    caption: caption("how to lose weight while eating out", "Look up your restaurant order before you go and see if it fits your day.", "#WeightLoss #CalorieDeficit #EatingOut #MACROSapp", "Where do you eat out the most?"),
+    hook: { ...HOOK, text: "Want to lose weight and still eat out?", size: 104, foods: [{ food: "chickenSandwich", scale: 1.9 }] },
     app: { ...APP, clip: "screens/feature-videos/restaurant-menus.mp4" },
-    answer: { ...ANSWER, text: "See calories and protein before you order.", size: 108 },
+    answer: { ...ANSWER, text: "Check your order before you go.", size: 120 },
   },
   {
     id: "one-tap",
     composition: "FeatureVideo2",
     durationSeconds: 14.9,
-    caption: "Tracking takes too long to stick with?\nThe meals you eat all the time are waiting, so logging one is a single tap.\nMACROS is free on the App Store\n#HealthyHabits #WeightLoss #FitnessJourney #Macros #MACROSapp",
-    hook: { ...HOOK, text: "Tracking takes too long to stick with?", size: 104, food: "oatmeal" },
+    caption: caption("how to stick with calorie counting", "The meals you eat all the time are right there, so logging one takes a tap.", "#HealthyHabits #WeightLoss #CalorieCounting #MACROSapp", "What do you eat almost every day?"),
+    hook: { ...HOOK, text: "Want to finally stick with tracking?", size: 112, foods: [{ food: "oatmeal", scale: 2.2 }] },
     app: { ...APP, clip: "screens/feature-videos/recent-foods.mp4" },
-    answer: { ...ANSWER, text: "Log your usual meals in one tap.", size: 120 },
+    answer: { ...ANSWER, text: "Your usual meals log in one tap.", size: 120 },
   },
   {
     id: "widgets",
     composition: "FeatureVideo3",
     durationSeconds: 14.9,
-    caption: "Want to know where you stand before dinner?\nYour calories and macros sit on your Home Screen, no need to open the app.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HealthyHabits #Macros #MACROSapp",
-    hook: { ...HOOK, text: "Want to know where you stand before dinner?", size: 112 },
+    caption: caption("how to stay in a calorie deficit", "See what's left for the day right on your Home Screen, before you plan dinner.", "#CalorieDeficit #WeightLoss #HealthyHabits #MACROSapp", "What's the hardest meal of the day for you?"),
+    hook: { ...HOOK, text: "Want to stop guessing what's left for dinner?", size: 108 },
     app: { ...APP, clip: "screens/feature-videos/home-screen-widgets.mp4" },
-    answer: { ...ANSWER, text: "Calories and macros on your Home Screen.", size: 112 },
+    answer: { ...ANSWER, text: "Your day, right on your Home Screen.", size: 116 },
   },
   {
     id: "macros",
     composition: "FeatureVideo4",
     durationSeconds: 14.9,
-    caption: "Hitting your calories but not your macros?\nSee how your protein, carbs and fat really add up across the week.\nMACROS is free on the App Store\n#FitnessJourney #HighProtein #Macros #CalorieDeficit #MACROSapp",
-    hook: { ...HOOK, text: "Hitting your calories but not your macros?", size: 112 },
+    caption: caption("how to hit your protein goal", "Watch your protein add up across the week and see which days fall short.", "#HighProtein #FitnessJourney #Macros #MACROSapp", "Which meal is your biggest protein hit?"),
+    hook: { ...HOOK, text: "Want to hit your protein every day?", size: 116, foods: [{ food: "chicken", scale: 1.5 }] },
     app: { ...APP, clip: "screens/feature-videos/nutrition-insights.mp4" },
-    answer: { ...ANSWER, text: "See protein, carbs and fat every week.", size: 112 },
+    answer: { ...ANSWER, text: "Watch your protein add up all week.", size: 116 },
   },
   {
     id: "weight-trend",
     composition: "FeatureVideo5",
     durationSeconds: 14.9,
-    caption: "Scale went up overnight?\nOne weigh-in jumps around, but the trend line shows your real progress.\nMACROS is free on the App Store\n#WeightLoss #FitnessJourney #CalorieDeficit #HealthyHabits #MACROSapp",
-    hook: { ...HOOK, text: "Scale went up overnight?", size: 136 },
+    caption: caption("how to track weight loss progress", "One weigh-in jumps around. The trend line shows where you're really heading.", "#WeightLoss #WeightLossProgress #FitnessJourney #MACROSapp", "How often do you weigh in?"),
+    hook: { ...HOOK, text: "Want to know if you're really losing weight?", size: 108 },
     app: { ...APP, clip: "screens/feature-videos/weight-trends.mp4" },
     answer: { ...ANSWER, text: "The trend shows your real progress.", size: 116 },
   },
@@ -75,7 +90,7 @@ export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
     id: "meal-photo",
     composition: "FeatureVideo6",
     durationSeconds: 14.9,
-    caption: "Don't want to weigh every meal?\nSnap a photo of your plate, check it, and log it.\nMACROS is free on the App Store\n#WeightLoss #HealthyHabits #Macros #CalorieDeficit #MACROSapp",
+    caption: caption("how to track calories without weighing food", "Snap a photo of your plate, check it, and log it.", "#WeightLoss #HealthyHabits #CalorieDeficit #MACROSapp", "Do you weigh your food?"),
     hook: { ...HOOK, text: "Don't want to weigh every meal?", size: 120 },
     app: { ...APP, clip: "screens/owner/meal-photo.mp4" },
     answer: { ...ANSWER, text: "Snap your plate and log it.", size: 124 },
@@ -84,16 +99,16 @@ export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
     id: "flex-day",
     composition: "FeatureVideo7",
     durationSeconds: 14.9,
-    caption: "Fell off after one bad day?\nPlan a flex day and your streak keeps going, so you do too.\nMACROS is free on the App Store\n#HealthyHabits #FitnessJourney #WeightLoss #Macros #MACROSapp",
-    hook: { ...HOOK, text: "Fell off after one bad day?", size: 128 },
+    caption: caption("how to stay on track during the holidays", "Plan a flex day for the party and your streak keeps going, so you do too.", "#HolidayWeightLoss #HealthyHabits #WeightLoss #MACROSapp", "Which holiday meal is your flex day?"),
+    hook: { ...HOOK, text: "Want to stick with it through the holidays?", size: 108 },
     app: { ...APP, clip: "screens/feature-videos/streaks.mp4" },
-    answer: { ...ANSWER, text: "A flex day keeps you going.", size: 124 },
+    answer: { ...ANSWER, text: "Plan a flex day. Keep your streak.", size: 120 },
   },
   {
     id: "friends",
     composition: "FeatureVideo8",
     durationSeconds: 14.9,
-    caption: "Want a friend to keep you on track?\nShare your progress with a friend while your food log stays private.\nMACROS is free on the App Store\n#FitnessJourney #HealthyHabits #WeightLoss #Macros #MACROSapp",
+    caption: caption("accountability partner for weight loss", "Share your progress with a friend while your food log stays private.", "#FitnessJourney #HealthyHabits #WeightLoss #MACROSapp", "Who keeps you on track?"),
     hook: { ...HOOK, text: "Want a friend to keep you on track?", size: 112 },
     app: { ...APP, clip: "screens/feature-videos/sharing.mp4" },
     answer: { ...ANSWER, text: "Share progress. Keep your food private.", size: 112 },
@@ -102,9 +117,36 @@ export const FEATURE_VIDEOS: readonly FeatureVideo[] = [
     id: "can-i-eat-this",
     composition: "FeatureVideo9",
     durationSeconds: 14.9,
-    caption: "Can I eat this?\nCheck it against your day before you decide.\nMACROS is free on the App Store\n#WeightLoss #CalorieDeficit #HealthyHabits #FastFood #MACROSapp",
-    hook: { ...HOOK, text: "Can I eat this?", size: 150, food: "burgerFries" },
+    caption: caption("can I eat fast food and lose weight", "Check it against your day before you decide.", "#WeightLoss #CalorieDeficit #FastFood #MACROSapp", "What would you order?"),
+    hook: { ...HOOK, text: "Can I eat this?", size: 150, foods: [{ food: "burgerFries", scale: 1.6 }] },
     app: { ...APP, clip: "screens/feature-videos/big-mac.mp4" },
     answer: { ...ANSWER, text: "If it fits your day, yes.", size: 128 },
+  },
+  {
+    id: "fuller-plates",
+    composition: "FeatureVideo10",
+    durationSeconds: 14.9,
+    caption: caption("how to lose weight without being hungry", "Strawberries, rice and peanut butter: 200 calories each, very different amounts. Pick the plate that fills you up, then log it.", "#WeightLoss #CalorieDeficit #VolumeEating #MACROSapp", "Which one would you pick?"),
+    hook: { ...LESSON_HOOK, text: "Want to lose weight without feeling hungry?", size: 100, foods: [
+      // Relative sizes follow volume, as in the 3D lesson: about 625 g strawberries, 154 g cooked rice, 33 g peanut butter.
+      { food: "strawberries", scale: 1.5, at: [540, 930] },
+      { food: "rice", scale: 1.1, at: [310, 1290] },
+      { food: "peanutButter", scale: 0.75, at: [770, 1290] },
+    ] },
+    setup: { ...LESSON_SETUP, text: "Each of these is 200 calories.", size: 100 },
+    // The first 4.5 s of the recent-foods take: Add Food, the Oatmeal with banana chip, Log Food, Today fills.
+    app: { from: LESSON_APP_FROM, to: LESSON_APP_FROM + 4.5, clip: "screens/feature-videos/recent-foods.mp4" },
+    answer: { from: LESSON_APP_FROM + 4.7, to: ANSWER.to, text: "Fill up on more food. Log it in a tap.", size: 112 },
+  },
+  {
+    id: "snack-check",
+    composition: "FeatureVideo11",
+    durationSeconds: 14.9,
+    caption: caption("high protein snacks for weight loss", "Scan the bar before you eat it and see how it fits your calories and protein for the day.", "#WeightLoss #HighProtein #ProteinBar #HealthySnacks #MACROSapp", "What's your go-to snack?"),
+    hook: { ...LESSON_HOOK, text: "Want to lose weight without giving up snacks?", size: 100, foods: [{ food: "proteinBar", scale: 1.1, at: [540, 1060] }] },
+    setup: { ...LESSON_SETUP, text: "Not every protein bar is a good snack.", size: 104 },
+    // The owner's real scan from the live camera view (0.3 s in): the bar's card at 200 kcal, then Logged.
+    app: { from: LESSON_APP_FROM, to: LESSON_APP_FROM + 3.7, clip: "screens/scan/owner-bar-scan.mp4", start: 0.3 },
+    answer: { from: LESSON_APP_FROM + 3.9, to: ANSWER.to, text: "Scan it. See if it fits your day.", size: 120 },
   },
 ];
