@@ -18,8 +18,8 @@ const SAFE = { left: 140, width: 800, top: 200, bottom: 1480 };
 /** Where each food sits on the table, as a screen point, for one, two or three foods on a slide. */
 const FOOD_SPOTS = new Map<number, readonly (readonly [number, number])[]>([
   [1, [[540, 960]]],
-  [2, [[330, 940], [750, 940]]],
-  [3, [[330, 1100], [540, 1000], [750, 1100]]],
+  [2, [[340, 880], [740, 880]]],
+  [3, [[300, 1150], [560, 980], [810, 1150]]],
 ]);
 
 const spotsFor = (count: number) => {
@@ -45,7 +45,7 @@ const Text: React.FC<{ top: number; height: number; size: number; weight?: 500 |
     </div>;
 
 /** The dark studio with up to three unbranded foods on the table, turned slightly so they read as 3D. */
-const FoodStage: React.FC<{ foods: readonly CarouselFood[]; spots?: readonly (readonly [number, number])[]; size?: number }> = ({ foods, spots = spotsFor(foods.length), size = 1 }) =>
+const FoodStage: React.FC<{ foods: readonly CarouselFood[]; scales?: readonly number[]; spots?: readonly (readonly [number, number])[]; size?: number }> = ({ foods, scales, spots = spotsFor(foods.length), size = 1 }) =>
   <AbsoluteFill>
     <ThreeCanvas width={1080} height={1920} camera={{ position: TABLE_CAMERA.position, fov: TABLE_CAMERA.fov }} gl={{ alpha: true, antialias: true }} shadows>
       <Suspense fallback={<AssetHold />}>
@@ -55,7 +55,7 @@ const FoodStage: React.FC<{ foods: readonly CarouselFood[]; spots?: readonly (re
           const [x, y] = spots[i];
           const { model, scale } = CAROUSEL_FOODS[food];
 
-          return <group key={`${food}${i}`} position={onTable(x, y, 0)} rotation={[0, 0.5, 0]} scale={scale * size * (foods.length > 1 ? 0.78 : 1)}>{model}</group>;
+          return <group key={`${food}${i}`} position={onTable(x, y, 0)} rotation={[0, 0.5, 0]} scale={scales?.[i] ?? scale * size * (foods.length > 1 ? 0.78 : 1)}>{model}</group>;
         })}
         <AssetsReady />
       </Suspense>
@@ -64,11 +64,14 @@ const FoodStage: React.FC<{ foods: readonly CarouselFood[]; spots?: readonly (re
 
 const muted = INK.muted;
 
+/** Pair foods keep their relative scale; this sets how large both read on the slide. */
+const PAIR_SIZE = 1.05;
+
 const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
   switch (slide.kind) {
     case "hook":
       return <>
-        <FoodStage foods={slide.foods} size={1.5} />
+        <FoodStage foods={slide.foods} size={1.3} />
         <Text top={SAFE.top + 20} height={520} size={slide.size ?? 124}>{slide.text}</Text>
         {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
       </>;
@@ -85,7 +88,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
       </>;
     case "pair":
       return <>
-        <FoodStage foods={[slide.left.food, slide.right.food]} size={1.9} />
+        <FoodStage foods={[slide.left.food, slide.right.food]} scales={[slide.left.scale * PAIR_SIZE, slide.right.scale * PAIR_SIZE]} />
         <Text top={SAFE.top + 10} height={300} size={slide.titleSize ?? 96}>{slide.title}</Text>
         {[slide.left, slide.right].map((side, i) =>
           <div key={side.label} style={{ position: "absolute", left: i === 0 ? SAFE.left : 540 + 10, top: 1040, width: SAFE.width / 2 - 10, height: 140, display: "flex", alignItems: "flex-start", justifyContent: "center",
