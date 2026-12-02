@@ -1,0 +1,25 @@
+---
+export const prerender = true;
+
+import ServingSizeCalculator from '../../components/ServingSizeCalculator.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { pages, servingCalculatorStructuredData } from '../../lib/seo';
+---
+<SiteLayout {...pages['/tools/serving-size-calculator/']} structuredData={[servingCalculatorStructuredData]}>
+	<article class="container editorial serving-page">
+		<nav class="breadcrumbs caption" aria-label="Breadcrumb">
+			<a href="/">MACROS</a><span aria-hidden="true"> / </span><a href="/learn/">Tools</a><span aria-hidden="true"> / </span><span aria-current="page">Serving size calculator</span>
+		</nav>
+		<header class="editorial__header">
+			<h1 class="headline">Serving size calculator</h1>
+			<p>Multiply the servings you ate by the calories and macros per serving.</p>
+		</header>
+		<ServingSizeCalculator />
+		<section class="serving-page__explanation">
+			<h2>What servings per container means</h2>
+			<p>It is the number of servings listed for the whole package. Multiply each per-serving value by that number to calculate the whole package, or by the amount you ate for your portion.</p>
+			<p>Nutrition labels round values, and the servings per container may say “about.” Your result is an estimate based on the numbers shown.</p>
+			<p>Read <a href="/blog/serving-size-vs-whole-package/">how serving size differs from a whole package</a> and <a href="/guides/how-label-scanning-works/">how MACROS scans nutrition labels</a>. MACROS does this math when you scan a label.</p>
+		</section>
+	</article>
+</SiteLayout>

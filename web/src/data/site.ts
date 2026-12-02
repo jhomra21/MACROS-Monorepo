@@ -98,6 +98,7 @@ export const site = {
 				{ href: '/learn/', label: 'All articles' },
 				{ href: '/guides/', label: 'Guides' },
 				{ href: '/blog/', label: 'Blog' },
+				{ href: '/tools/serving-size-calculator/', label: 'Serving size calculator' },
 				{ href: '/rss.xml', label: 'RSS feed' },
 			],
 		},

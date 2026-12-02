@@ -67,6 +67,10 @@ export const pages = {
 		title: 'Macro tracking guides and nutrition answers | MACROS',
 		description: 'Learn how to use MACROS for iPhone with guides kept current with the app, and read blog posts that answer everyday nutrition questions simply.',
 	},
+	'/tools/serving-size-calculator/': {
+		title: 'Serving Size Calculator: Calories in the Whole Package',
+		description: 'Calculate calories in a whole package: 3 servings × 300 calories = 900 calories. Scale protein, carbs, and fat to the portion you ate.',
+	},
 } as const;
 
 interface PublicPage {
@@ -103,11 +107,11 @@ export const xmlEscape = (value: string) => value.replace(/[<>&"']/g, character 
 }[character]!));
 
 export function breadcrumbs(path: string, title: string) {
-	const section = path.startsWith('/guides/') ? 'guides' : path.startsWith('/blog/') ? 'blog' : undefined;
+	const section = path.startsWith('/guides/') ? 'guides' : path.startsWith('/blog/') ? 'blog' : path.startsWith('/tools/') ? 'tools' : undefined;
 	const items: { name: string; item: string }[] = [{ name: site.name, item: absoluteURL('/') }];
 
 	if (section && path !== `/${section}/`) {
-		items.push({ name: section === 'guides' ? 'Guides' : 'Blog', item: absoluteURL(`/${section}/`) });
+		items.push({ name: section === 'guides' ? 'Guides' : section === 'blog' ? 'Blog' : 'Tools', item: absoluteURL(section === 'tools' ? '/learn/' : `/${section}/`) });
 	}
 
 	items.push({ name: title, item: absoluteURL(path) });
@@ -117,6 +121,15 @@ export function breadcrumbs(path: string, title: string) {
 		itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
 	};
 }
+
+export const servingCalculatorStructuredData: JsonObject = {
+	'@type': 'WebApplication',
+	name: 'Serving Size Calculator',
+	url: absoluteURL('/tools/serving-size-calculator/'),
+	applicationCategory: 'HealthApplication',
+	isAccessibleForFree: true,
+	description: pages['/tools/serving-size-calculator/'].description,
+};
 
 export const organizationId = absoluteURL('/#organization');
 

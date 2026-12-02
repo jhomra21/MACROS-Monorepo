@@ -15,6 +15,8 @@ related:
 
 If a package has 3 servings and each serving has 300 calories, the whole package has 900 calories (3 × 300). The same rule applies to protein: 3 servings × 7 g per serving = 21 g.
 
+<!-- visual:serving-size-calculator -->
+
 Multiply each number on the label by the servings you ate. If you ate half a bag or the whole tub, scale the calories and macros to match your portion.
 
 <!-- visual:package-math -->

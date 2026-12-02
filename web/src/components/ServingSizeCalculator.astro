@@ -1,0 +1,146 @@
+---
+interface Props {
+	compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const prefix = compact ? 'article-serving' : 'serving-tool';
+---
+
+<section class:list={['serving-calculator', compact && 'serving-calculator--compact']} aria-label="Serving size calculator">
+	{!compact && <h2>Calculate calories and macros</h2>}
+	<div class="serving-calculator__grid">
+		<div class="serving-calculator__fields">
+			<label for={`${prefix}-container`}>Servings per container</label>
+			<input id={`${prefix}-container`} name="container" type="number" inputmode="decimal" min="0.01" max="10000" step="any" value="3" required />
+			<label for={`${prefix}-calories`}>Calories per serving</label>
+			<input id={`${prefix}-calories`} name="calories" type="number" inputmode="decimal" min="0" max="10000" step="any" value="300" required />
+			<label for={`${prefix}-ate`}>Servings you ate</label>
+			<input id={`${prefix}-ate`} name="ate" type="number" inputmode="decimal" min="0" max="10000" step="any" value="3" required />
+			<div class="serving-calculator__macros" role="group" aria-label="Optional nutrients per serving">
+				<label for={`${prefix}-protein`}>Protein (g)</label>
+				<input id={`${prefix}-protein`} name="protein" type="number" inputmode="decimal" min="0" max="1000" step="any" value="7" />
+				<label for={`${prefix}-carbs`}>Carbs (g)</label>
+				<input id={`${prefix}-carbs`} name="carbs" type="number" inputmode="decimal" min="0" max="1000" step="any" placeholder="Optional" />
+				<label for={`${prefix}-fat`}>Fat (g)</label>
+				<input id={`${prefix}-fat`} name="fat" type="number" inputmode="decimal" min="0" max="1000" step="any" placeholder="Optional" />
+			</div>
+		</div>
+		<div class="serving-calculator__results" aria-live="polite" aria-atomic="true">
+			<p class="serving-calculator__math">3 × 300 = 900 calories</p>
+			<p><strong>Whole package</strong><br /><span data-whole>900 calories · 21 g protein</span></p>
+			<p><strong>What you ate</strong><br /><span data-eaten>900 calories · 21 g protein</span></p>
+			<p class="serving-calculator__error" data-error hidden></p>
+		</div>
+	</div>
+	{!compact && <div class="serving-calculator__visual" role="img" aria-label="Three servings at 300 calories each add up to 900 calories">
+		<div><span>Serving 1</span><strong>300 calories</strong></div><b aria-hidden="true">+</b>
+		<div><span>Serving 2</span><strong>300 calories</strong></div><b aria-hidden="true">+</b>
+		<div><span>Serving 3</span><strong>300 calories</strong></div><b aria-hidden="true">=</b>
+		<div><span>Whole package</span><strong>900 calories</strong></div>
+	</div>}
+	{!compact && <p class="serving-calculator__worked">3 servings × 300 calories = 900 calories. 3 servings × 7 g protein = 21 g.</p>}
+	{compact && <p><a href="/tools/serving-size-calculator/">Open the full calculator</a></p>}
+</section>
+
+<style>
+	.serving-calculator {
+		margin: 2rem 0;
+		padding: clamp(1rem, 3vw, 2rem);
+		border: 1px solid var(--line, #d8d8dc);
+		border-radius: 1rem;
+		background: var(--surface, #f7f7f8);
+		color: var(--text, #171719);
+	}
+	.serving-calculator h2 { margin: 0 0 1rem; font-size: 1.25rem; }
+	.serving-calculator__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.9fr); gap: 1.5rem; }
+	.serving-calculator__fields, .serving-calculator__macros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 8rem); align-items: center; gap: 0.5rem 0.75rem; }
+	.serving-calculator label { font-size: 0.95rem; }
+	.serving-calculator input { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.65rem; border: 1px solid var(--line, #b8b8bd); border-radius: 0.5rem; background: var(--background, #fff); color: inherit; font: inherit; }
+	.serving-calculator__macros { grid-column: 1 / -1; padding-top: 0.5rem; border-top: 1px solid var(--line, #d8d8dc); }
+	.serving-calculator__results { align-self: start; padding: 1rem; border-radius: 0.75rem; background: var(--background, #fff); }
+	.serving-calculator__results p { margin: 0 0 0.85rem; }
+	.serving-calculator__results p:last-child { margin-bottom: 0; }
+	.serving-calculator__math { font-size: 1.15rem; font-weight: 700; }
+	.serving-calculator__worked { margin: 1rem 0 0; }
+	.serving-calculator__visual { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.65rem; margin-top: 1.25rem; padding: 1rem; border: 1px solid var(--line, #d8d8dc); border-radius: 0.75rem; }
+	.serving-calculator__visual div { display: grid; gap: 0.2rem; padding: 0.65rem 0.8rem; border-radius: 0.5rem; background: var(--background, #fff); text-align: center; }
+	.serving-calculator__visual span { font-size: 0.85rem; }
+	.serving-calculator__visual strong { font-size: 0.95rem; }
+	.serving-calculator__error { color: #a12622; font-weight: 600; }
+	.serving-calculator--compact { padding: 1rem; }
+	.serving-calculator--compact h2 { font-size: 1.1rem; }
+	@media (max-width: 600px) {
+		.serving-calculator__grid { grid-template-columns: minmax(0, 1fr); }
+		.serving-calculator__fields, .serving-calculator__macros { grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 7rem); }
+	}
+	@media (prefers-color-scheme: dark) {
+		.serving-calculator { --surface: #202023; --background: #171719; --text: #f5f5f7; --line: #48484d; }
+	}
+</style>
+
+<script>
+	const maxPerServing = 1000;
+
+	const maxCount = 10000;
+
+	const format = (value: number) => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+
+	function initializeCalculator(root: HTMLElement) {
+		const fields = Object.fromEntries([...root.querySelectorAll<HTMLInputElement>('input')].map(input => [input.name, input]));
+		const whole = root.querySelector<HTMLElement>('[data-whole]');
+		const eaten = root.querySelector<HTMLElement>('[data-eaten]');
+		const math = root.querySelector<HTMLElement>('.serving-calculator__math');
+		const error = root.querySelector<HTMLElement>('[data-error]');
+
+		if (!whole || !eaten || !math || !error) return;
+
+		let ateEdited = false;
+
+		const update = () => {
+			const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value === '' ? null : Number(input.value)]));
+			const invalid = Object.entries(values).find(([key, value]) => value !== null && (!Number.isFinite(value) || value < 0 || value > (key === 'protein' || key === 'carbs' || key === 'fat' ? maxPerServing : maxCount) || (key === 'container' && value === 0)));
+
+			if (invalid || values.container === null || values.calories === null || values.ate === null) {
+				error.hidden = false;
+				error.textContent = invalid ? `${fields[invalid[0]].labels?.[0]?.textContent ?? 'Value'} must be ${invalid[0] === 'container' ? 'greater than 0' : `between 0 and ${['protein', 'carbs', 'fat'].includes(invalid[0]) ? maxPerServing : maxCount}`}.` : 'Enter servings per container, calories, and servings you ate.';
+
+				return;
+			}
+
+			error.hidden = true;
+
+			const ateServings = ateEdited ? values.ate : values.container;
+
+			if (!ateEdited) fields.ate.value = format(ateServings);
+
+			const nutrients = ['protein', 'carbs', 'fat'].filter(key => values[key] !== null);
+
+			const summarize = (servings: number) => [
+				`${format(values.calories! * servings)} calories`,
+				...nutrients.map(key => `${format(values[key]! * servings)} g ${key}`),
+			].join(' · ');
+
+			math.textContent = `${format(values.container)} × ${format(values.calories)} = ${format(values.container * values.calories)} calories`;
+			whole.textContent = summarize(values.container);
+			eaten.textContent = summarize(ateServings);
+		};
+
+		fields.ate.addEventListener('input', () => { ateEdited = true; update(); });
+
+		for (const input of Object.values(fields)) {
+			if (input.name !== 'ate') input.addEventListener('input', update);
+		}
+
+		update();
+	}
+
+	function initialize() {
+		document.querySelectorAll<HTMLElement>('.serving-calculator').forEach(initializeCalculator);
+	}
+
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
+
+	else initialize();
+</script>

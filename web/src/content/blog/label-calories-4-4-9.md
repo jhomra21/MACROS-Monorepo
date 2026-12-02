@@ -12,9 +12,9 @@ image: ../../assets/app-images/app-scan-details.png
 imageAlt: "MACROS scan details for a demo cereal label showing 190 kcal, P 5, C 36, F 3, a Servings and Grams switch, and editable food name and serving size"
 ---
 
-The 4-4-9 rule estimates calories per gram: protein has 4, carbohydrates have 4, and fat has 9, according to [FDA's general calorie factors](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9). Multiply each nutrient's grams by its factor, then add the results.
+Protein provides 4 calories per gram, carbohydrate provides 4, and fat provides 9 under FDA's general calorie factors ([21 CFR 101.9(c)(1)(i)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9)). Multiply each nutrient's grams by its factor, then add the results.
 
-The result may differ from the calories printed on a package. Food makers can use other allowed methods, and labels round each number.
+This calculation may differ from the calories printed on a package. Food makers can use other allowed methods, and labels round each number.
 
 <!-- visual:calorie-gap -->
 

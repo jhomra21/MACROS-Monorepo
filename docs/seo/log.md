@@ -18,3 +18,5 @@ Round 1 shipped:
 - Added this workflow, backlog, log, and sitemap crawler.
 
 The live sitemap currently lists the same public page and published-article routes found on `origin/main`; comparison of representative live pages and sitemap did not identify an additional unreleased public route in this round.
+
+Round 2: 28-day Search Console showed about 30 impressions at positions 7.0–8.3 for whole-package calorie and protein questions on `/blog/serving-size-vs-whole-package/`, which had 286 impressions and 0 clicks; added a serving-size calculator, linked it from Learn, and clarified the FDA calorie-factor rule.
