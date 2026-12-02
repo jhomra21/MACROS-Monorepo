@@ -82,7 +82,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
           <Img src={staticFile(`carousel/${slide.photo}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         </div>}
         {slide.kicker && <Text top={SAFE.top + 10} height={70} size={46} weight={500} color={muted}>{slide.kicker}</Text>}
-        <Text top={290} height={220} size={slide.titleSize ?? 96} align="flex-start">{slide.title}</Text>
+        <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start">{slide.title}</Text>
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1290} height={180} size={52} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;
@@ -113,8 +113,9 @@ export const CarouselSlide: React.FC<CarouselSlideProps> = ({ post, index }) => 
 
   if (!slide) throw new Error(`Unknown carousel slide ${post} #${index}`);
 
-  // The app slide has no 3D studio, so a soft glow stands in for its light pool.
-  const background = slide.kind === "app" ? "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)" : "#050609";
+  // Slides without the 3D studio (the app shot, product photos) get a soft glow in place of its light pool.
+  const studio = slide.kind === "hook" || slide.kind === "pair" || (slide.kind === "item" && slide.food !== undefined);
+  const background = studio ? "#050609" : "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)";
 
   return <AbsoluteFill style={{ background, fontFamily }}><Slide slide={slide} /></AbsoluteFill>;
 };

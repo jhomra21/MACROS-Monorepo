@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { CAROUSELS } from "../src/carousel-data.ts";
 import { fromRoot, run } from "./paths.ts";
 
@@ -18,6 +18,10 @@ for (const post of CAROUSELS) {
 
   for (const [file, { clip, at }] of Object.entries(post.frames)) {
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", String(at), "-i", fromRoot(`tools/media/trailer/public/${clip}`), "-frames:v", "1", `${FRAMES_DIR}/${file}`]);
+  }
+
+  for (const [file, url] of Object.entries(post.photos ?? {})) {
+    if (!existsSync(`${FRAMES_DIR}/${file}`)) run(["curl", "-sSfL", "--max-time", "60", "-A", "MACROS-media/1.0", "-o", `${FRAMES_DIR}/${file}`, url]);
   }
 
   post.slides.forEach((_, i) => run([
