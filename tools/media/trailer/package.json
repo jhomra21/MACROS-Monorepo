@@ -13,6 +13,7 @@
     "render:3d-videos": "bun scripts/render-3d-videos.ts",
     "prepare:feature-clips": "bun scripts/prepare-feature-clips.ts",
     "render:feature-videos": "bun scripts/render-feature-videos.ts",
+    "render:carousels": "bun scripts/render-carousels.ts",
     "render:slides:instagram": "bun scripts/render-slides.ts --format=instagram",
     "sheets:slides": "bun scripts/slide-sheets.ts",
     "contrast": "bun scripts/contrast.ts"

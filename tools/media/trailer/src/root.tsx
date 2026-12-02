@@ -10,6 +10,7 @@ import { TIP_VIDEOS } from "./tip-videos";
 import { RingTest } from "./ring-test";
 import { ThreeMarketingVideo, type ThreeMarketingVideoProps, THREE_MARKETING_VIDEOS } from "./three-marketing-video";
 import { FeatureVideoCompositions } from "./feature-videos";
+import { CarouselSlide, type CarouselSlideProps } from "./carousel-slide";
 
 // The rings mark sweeps in over its first 0.6 s; stills are taken at frame 30, after it settles.
 const STILL_FRAMES = 31;
@@ -19,6 +20,8 @@ const defaultProps: Props = { safeZones: false };
 const slideProps: SlideProps = { format: "tiktok", set: 1, index: 1, safeZones: false, copy: "short" };
 
 const foodSlideProps: FoodSlideProps = { set: 1, index: 1 };
+
+const carouselSlideProps: CarouselSlideProps = { post: "chick-fil-a-protein", index: 1 };
 
 export const Root: React.FC = () => (
   <>
@@ -38,6 +41,7 @@ export const Root: React.FC = () => (
       return <Composition key={video.id} id={video.composition} component={ThreeMarketingVideo}
         width={1080} height={1920} fps={FPS} durationInFrames={video.durationSeconds * FPS} defaultProps={props} />;
     })}
+    <Composition id="CarouselSlide" component={CarouselSlide} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={carouselSlideProps} />
     <FeatureVideoCompositions />
     <Composition id="RingTest" component={RingTest} width={2880} height={1920} fps={FPS} durationInFrames={1} />
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={FPS} durationInFrames={STILL_FRAMES} />
