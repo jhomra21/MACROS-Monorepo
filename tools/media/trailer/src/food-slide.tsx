@@ -104,20 +104,18 @@ const Swap: React.FC<{ slide: Extract<FoodSlideData, { kind: "swap" }> }> = ({ s
   </>;
 };
 
-/** Phone height is 3000 x PHONE_SCALE px; the window shows its top part, where the product card sits. */
-const PHONE_SCALE = 0.42;
+/** The whole phone (3000 x PHONE_SCALE px tall) fits between the headline and the CTA, inside the TikTok safe area. */
+const PHONE_SCALE = 0.265;
 
-const PHONE_WINDOW = { top: 510, height: 790 };
+const PHONE_WINDOW = { top: 520, height: Math.round(3000 * PHONE_SCALE) };
 
 const AppShot: React.FC<{ slide: Extract<FoodSlideData, { kind: "app" }> }> = ({ slide }) => (
   <>
     <div style={{ ...centered, left: SAFE.left, top: SAFE.top, width: SAFE.right - SAFE.left, height: 170, fontSize: 80, fontWeight: 700, lineHeight: 1.03, letterSpacing: "-0.03em", textWrap: "balance" }}>{slide.headline}</div>
-    <div style={{ position: "absolute", left: 0, top: PHONE_WINDOW.top, width: 1080, height: PHONE_WINDOW.height, overflow: "hidden" }}>
-      <Phone top={0} scale={PHONE_SCALE}>
-        <Img src={staticFile(`food/${slide.image}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      </Phone>
-    </div>
-    <div style={{ ...centered, left: SAFE.left, top: PHONE_WINDOW.top + PHONE_WINDOW.height + 50, width: SAFE.right - SAFE.left, height: 130, fontSize: 64, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.025em", textWrap: "balance" }}>{slide.cta}</div>
+    <Phone top={PHONE_WINDOW.top} scale={PHONE_SCALE}>
+      <Img src={staticFile(`food/${slide.image}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </Phone>
+    <div style={{ ...centered, left: SAFE.left, top: PHONE_WINDOW.top + PHONE_WINDOW.height + 20, width: SAFE.right - SAFE.left, height: 130, fontSize: 64, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.025em", textWrap: "balance" }}>{slide.cta}</div>
   </>
 );
 

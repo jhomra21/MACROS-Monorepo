@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-11-30 Version 1.2 released
+
+Build 47 is live on the App Store in all 175 storefronts (manual release, no phased rollout). It adds meal photo scanning, streak badges with a weekly flex day, in-app support requests, and the redesigned tutorial and Pro screens. The meal photo and support endpoints answered live before release.
+
 ## 2026-11-29 Version 1.3, build 50
 
 Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.

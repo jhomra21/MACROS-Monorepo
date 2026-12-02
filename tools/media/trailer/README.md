@@ -63,6 +63,8 @@ ffmpeg -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t 30 -c:a p
 
 No app UI appears before the end card. The phone is Apple's unmodified iPhone 18 Pro Max bezel as a flat, face-on layer (`src/bezel-clip.tsx`) and appears only in video 3's ending, with the owner's real scan recording (`public/screens/scan/owner-bar-scan.mp4`, from `scan-ui/owner-bar-scan.mp4` on `transfer/scan-ui-2026-11-25`; ignored with the rest of `public/screens/`) playing inside its screen opening. `src/home-rings.ts` and `ring-test.tsx` stay as the round-cap ring component.
 
+Into and out of the phone nothing cuts (`PHONE_TRANSITION_SECONDS`, 0.5 s, in `src/three-marketing-video.tsx`): the studio stays, the 3D food shrinks away and the lesson text fades over the first half, then the phone rises 140 px into place with an ease-out while it fades in, landing at y 430-1470. The recording rests on its first frame until the phone has landed. Leaving the phone runs the same steps in reverse; into the end card the phone stays up and the card cross-fades over it (0.4 s).
+
 Bezel: download `https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg`, accept Apple's license, mount it, and copy `PNG/iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png` to `tools/media/trailer/public/bezel.png`. The PNG is 1470 × 3000 with a 1320 × 2868 screen opening at (75, 66). Use it unmodified.
 
 ### Recording the takes
