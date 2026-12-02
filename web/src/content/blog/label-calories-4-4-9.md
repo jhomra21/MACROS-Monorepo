@@ -1,8 +1,8 @@
 ---
-title: "Why label calories don't add up to 4-4-9"
+title: "4-4-9: Calories per gram of protein, carbs, and fat"
 description: "Did the 4-4-9 math on a label and got a different number? Learn why food makers' calorie methods and rounding cause the gap, and which number to log."
 published: 2026-11-07
-updated: 2026-11-23
+updated: 2026-12-02
 draft: false
 related:
   - guides/how-to-set-macro-goals
@@ -12,9 +12,9 @@ image: ../../assets/app-images/app-scan-details.png
 imageAlt: "MACROS scan details for a demo cereal label showing 190 kcal, P 5, C 36, F 3, a Servings and Grams switch, and editable food name and serving size"
 ---
 
-You checked a label the way many people learn to. Protein times 4, carbs times 4, fat times 9. The total came out a few calories off from the number printed on the package. Sometimes it's off by a lot more.
+The 4-4-9 rule estimates calories per gram: protein has 4, carbohydrates have 4, and fat has 9, according to [FDA's general calorie factors](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9). Multiply each nutrient's grams by its factor, then add the results.
 
-The label is usually still right. Two things explain the gap. Food makers can count calories in more than one way, and they round every number on the label.
+The result may differ from the calories printed on a package. Food makers can use other allowed methods, and labels round each number.
 
 <!-- visual:calorie-gap -->
 

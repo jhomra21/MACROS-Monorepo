@@ -28,7 +28,7 @@ export async function relatedEntries(related: readonly string[] = []) {
 
 export const pages = {
 	'/': {
-		title: 'MACROS: Calorie Counter & Food Diary for iPhone',
+		title: 'MACROS for iPhone: iOS Macro Tracker',
 		description: site.description,
 	},
 	'/about/': {

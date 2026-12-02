@@ -1,8 +1,8 @@
 ---
-title: "Serving size vs. the whole package: log what you ate"
-description: "Ate half the bag or the whole tub? Learn how to read the serving line on a Nutrition Facts label and scale calories and macros to what you ate."
+title: "Whole-package calories: servings × calories per serving"
+description: "Find calories for the whole package: multiply servings by calories per serving. Three servings at 300 calories each equals 900 calories."
 published: 2026-11-07
-updated: 2026-11-23
+updated: 2026-12-02
 draft: false
 image: ../../assets/app-images/app-scan-review.png
 imageAlt: "MACROS label scan result for a demo cereal label: 190 kcal, Servings stepper set to 1, 1 cup (40g) each, 40 g total, with Edit details and Log buttons"
@@ -13,9 +13,11 @@ related:
   - guides/how-label-scanning-works
 ---
 
-You finished half a bag of chips, or the whole tub of yogurt. The label gives its numbers for one serving, and that is rarely what you ate. So you need to scale them.
+If a package has 3 servings and each serving has 300 calories, the whole package has 900 calories (3 × 300). The same rule applies to protein: 3 servings × 7 g per serving = 21 g.
 
-The fix takes a little math. Find the serving size, work out how many servings you ate, and multiply.
+Multiply each number on the label by the servings you ate. If you ate half a bag or the whole tub, scale the calories and macros to match your portion.
+
+<!-- visual:package-math -->
 
 ## Start with the serving line
 

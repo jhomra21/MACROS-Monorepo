@@ -19,6 +19,7 @@
     "check": "wrangler types && astro check && tsc --noEmit",
     "types": "wrangler types",
     "indexnow": "bun scripts/indexnow.ts",
+    "crawl": "bun scripts/crawl.ts",
     "db:migrations:apply:local": "wrangler d1 migrations apply SUPPORT_DB --local",
     "db:migrations:apply:remote": "wrangler d1 migrations apply SUPPORT_DB --remote",
     "astro": "astro"

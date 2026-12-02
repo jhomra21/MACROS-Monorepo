@@ -68,7 +68,7 @@ export const site = {
 	lockupSubtitle: 'Nutrition Tracker',
 	url: siteOrigin,
 	tagline: 'An iPhone food diary. No account needed.',
-	description: `${fullName} is an iPhone calorie and macro tracker. ${productFacts.account} Keep your food diary on your device and scan a label.`,
+	description: 'MACROS is an iOS macro tracker for iPhone. Log calories and macros, scan food, and keep your diary on your device without an account.',
 	appStore: { id: '6767565938', url: appStoreLink, live: true },
 	instagramURL: socialLinks[0].href,
 	tiktokURL: socialLinks[1].href,

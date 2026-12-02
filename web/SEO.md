@@ -76,3 +76,7 @@ Search Console has a Domain property for `macrosios.com`. On 2026-11-06 `/sitema
 From the repository root, run `cd web && bun run check && bun run build`, then run `make lint-js` and `git diff --check` from the root. Use `bun run dev:worker` in `web/` for built-asset verification, not only the Astro dev server. Do not deploy as part of an SEO check.
 
 The evidence README documents the optional isolated Lighthouse/Playwright tooling and repeatable audit. Lighthouse gives laboratory LCP, CLS, and TBT, not field INP or a Core Web Vitals pass. Recheck field data in Search Console once traffic is sufficient.
+
+## Ongoing SEO work
+
+Use the [SEO daily workflow](../docs/seo/daily.md), keep candidate work in the [backlog](../docs/seo/backlog.md), and record shipped rounds in the [log](../docs/seo/log.md). Run `bun run crawl` from `web/` after building to report main-content word counts, incoming internal links, and each page's nearest five-word-shingle duplicate.

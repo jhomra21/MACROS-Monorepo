@@ -1,0 +1,55 @@
+<figure class="guide-diagram package-math" aria-labelledby="package-math-caption">
+	<p class="title">Calories and protein for the whole package</p>
+	<div class="package-math__rows">
+		<p><span>Calories</span><strong>3 servings × 300 calories</strong><b>900 calories</b></p>
+		<p><span>Protein</span><strong>3 servings × 7 g</strong><b>21 g protein</b></p>
+	</div>
+	<figcaption id="package-math-caption" class="caption">Multiply the amount per serving by the number of servings in the package.</figcaption>
+</figure>
+
+<style>
+	.package-math__rows {
+		display: grid;
+		gap: .65rem;
+	}
+
+	.package-math__rows p {
+		display: grid;
+		grid-template-columns: minmax(5rem, .7fr) minmax(0, 1.5fr) minmax(7rem, 1fr);
+		align-items: center;
+		gap: .75rem;
+		margin: 0;
+		padding: .9rem 1rem;
+		border: 1px solid var(--hairline);
+		border-radius: 1rem;
+		background: var(--bg);
+	}
+
+	.package-math__rows span {
+		color: var(--ink-muted);
+	}
+
+	.package-math__rows strong {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.package-math__rows b {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (max-width: 36rem) {
+		.package-math__rows p {
+			grid-template-columns: 1fr auto;
+		}
+
+		.package-math__rows strong {
+			grid-column: 1;
+		}
+
+		.package-math__rows b {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+		}
+	}
+</style>

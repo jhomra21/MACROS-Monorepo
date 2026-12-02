@@ -3,6 +3,7 @@ import CalorieFlow from './CalorieFlow.astro';
 import AMDRChart from './AMDRChart.astro';
 import CalculatorSteps from './CalculatorSteps.astro';
 import ServingLabel from './ServingLabel.astro';
+import PackageMath from './PackageMath.astro';
 import CalorieGap from './CalorieGap.astro';
 import ProteinLookup from './ProteinLookup.astro';
 import ProteinRange from './ProteinRange.astro';
@@ -39,6 +40,7 @@ const parts = html.split(visualMarker);
 	part === 'amdr' ? <AMDRChart /> :
 	part === 'calculator' ? <CalculatorSteps /> :
 	part === 'serving-label' ? <ServingLabel /> :
+	part === 'package-math' ? <PackageMath /> :
 	part === 'calorie-gap' ? <CalorieGap /> :
 	part === 'protein-lookup' ? <ProteinLookup /> :
 	part === 'protein-range' ? <ProteinRange /> :

@@ -1,8 +1,8 @@
 ---
-title: "How much protein per day to build muscle"
+title: "How much protein a day to gain muscle"
 description: "Lifting and want more muscle? Research on adults who train points to about 1.6 g of protein per kg (0.73 g per lb) of body weight a day. Find your daily grams."
 published: 2026-11-07
-updated: 2026-11-23
+updated: 2026-12-02
 draft: false
 image: ../../assets/app-images/app-settings.png
 imageAlt: "MACROS Settings showing editable Daily Goals for calories, protein, carbs, and fat, plus Recalculate Targets"
@@ -13,7 +13,7 @@ related:
   - blog/serving-size-vs-whole-package
 ---
 
-You're lifting, and you want to know how much protein it takes to build muscle. For healthy adults who train, research points to about 1.6 g of protein per kilogram of body weight a day (about 0.73 g per pound). Going up to about 2.2 g/kg (1 g per pound) may help if you want to get the most out of training.
+For healthy adults who lift weights, about 1.6 g of protein per kilogram of body weight each day (about 0.73 g per pound) is a useful target to gain muscle. Research found gains leveled off near 1.6 g/kg, with uncertainty spanning about 1.0 to 2.2 g/kg; up to 2.2 g/kg (1 g per pound) is an option, not a proven need.
 
 You may have seen a much lower number, 0.8 g/kg (0.36 g per pound). That's the adult RDA. It covers the basic needs of nearly all healthy adults, and it isn't a target for building muscle.
 
