@@ -35,6 +35,32 @@ const CUTS = {
   "popeyes-search": { seconds: 4, segments: [[25.0, 29.0]] },
   // Add Food search for "stuffing", keyboard dismissed: the generic stuffing results.
   "stuffing-search": { seconds: 4, segments: [[24.3, 28.3]] },
+  // Today at 1310, the "greek yogurt" results, Greek Yogurt (3/4 cup, 17 g protein), Log Food; Today at 1410.
+  "greek-log": { seconds: 6, segments: [[30.5, 31.6], [41.1, 42.9], [45.2, 47.1], [48.8, 50.0]] },
+  // Today at 1310, the "almonds" results, Almonds, Salted (1 oz), Log Food; Today at 1480.4.
+  "almonds-log": { seconds: 5.1, segments: [[12.7, 13.7], [21.8, 23.2], [25.3, 27.1], [28.7, 29.6]] },
+  // Today at 1310, the "chipotle chicken" results, Chipotle's Chicken (4 oz, 32 g protein), Log Food; Today at 1490.
+  "chipotle-log": { seconds: 5.1, segments: [[13.5, 14.6], [28.9, 30.5], [33.0, 34.4], [36.5, 37.5]] },
+  // Today at 1310, the "stuffing" results, Bread Stuffing (1 cup), Log Food; Today at 1664, still under the goal.
+  "stuffing-log": { seconds: 6, segments: [[15.8, 16.9], [25.2, 27.0], [29.4, 31.3], [33.0, 34.2]] },
+  // Today at 1310, the "pizza" results, Pizza (1 piece), Log Food; Today at 1686.
+  "pizza-log": { seconds: 6, segments: [[12.6, 13.7], [22.0, 23.8], [25.9, 27.8], [29.4, 30.6]] },
+  // Today at 1310, the "olive oil" results, Olive Oil (1 tablespoon), Log Food; Today at 1436.
+  "oil-log": { seconds: 6, segments: [[12.8, 13.9], [22.5, 24.3], [26.3, 28.2], [29.8, 31.0]] },
+  // Today, then Insights: the logging streak, weight and calorie trends, scrolled once.
+  "insights": { seconds: 6, segments: [[15.2, 16.0], [17.5, 21.5], [22.6, 23.8]] },
+  // Today, Add Food, then the "eggnog" results with the keyboard dismissed.
+  "eggnog-search": { seconds: 5.1, segments: [[12.0, 13.1], [19.8, 20.8], [24.4, 27.4]] },
+  // Add Food search for "dominos chicken", keyboard dismissed: Domino's chicken items.
+  "dominos-search": { seconds: 4, segments: [[26.0, 30.0]] },
+  // Add Food search for "five guys", keyboard dismissed: Five Guys fries and burgers.
+  "fiveguys-search": { seconds: 4, segments: [[25.3, 29.3]] },
+  // Add Food search for "original hot chocolate", keyboard dismissed: Dunkin's Original Hot Chocolate sizes.
+  "dunkin-cocoa-search": { seconds: 4, segments: [[46.3, 50.3]] },
+  // Add Food search for "dominos sandwich", keyboard dismissed: Domino's sandwiches, matching the nutrition guide.
+  "dominos-sandwich": { seconds: 4, segments: [[30.1, 34.1]] },
+  // Today at 1310, the "turkey" results, Turkey, Light Meat (1 medium slice, 17.3 g protein), Log Food; Today at 1393.4.
+  "turkey-log": { seconds: 5.1, segments: [[13.5, 14.6], [23.2, 24.8], [27.0, 28.4], [30.4, 31.4]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });

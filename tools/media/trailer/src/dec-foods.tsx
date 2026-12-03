@@ -429,3 +429,102 @@ export const AppleJuice: React.FC = () => {
     </mesh>
   </group>;
 };
+
+// ---------------------------------------------------------------- grab-and-go
+
+/** Two peeled hard-boiled eggs, one cut in half to show the yolk. */
+export const BoiledEggs: React.FC = () => {
+  const egg = useGeometry(() => new THREE.SphereGeometry(0.42, 32, 20).scale(1, 1.3, 1));
+  const half = useGeometry(() => new THREE.SphereGeometry(0.42, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.3, 1));
+  const white = <meshPhysicalMaterial color="#f8f5ee" roughness={0.3} clearcoat={0.6} envMapIntensity={FOOD_ENV * 1.5} />;
+
+  return <group>
+    <mesh geometry={egg} position={[-0.5, 0.42, -0.1]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>{white}</mesh>
+    <group position={[0.5, 0.55, 0.25]} rotation={[0.35, 0, 0]}>
+      <mesh geometry={half} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>{white}</mesh>
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1.3, 1]}><circleGeometry args={[0.41, 32]} /><meshStandardMaterial color="#f8f5ee" roughness={0.4} envMapIntensity={FOOD_ENV} /></mesh>
+      <mesh position={[0, 0.01, 0]} scale={[1, 0.3, 1.25]}><sphereGeometry args={[0.21, 24, 16]} /><meshStandardMaterial color="#f2b632" roughness={0.6} envMapIntensity={FOOD_ENV} /></mesh>
+    </group>
+  </group>;
+};
+
+/** Two sticks of string cheese. */
+export const StringCheese: React.FC = () => <group>
+  {([[-0.22, 0.25], [0.22, -0.2]] as const).map(([x, turn]) => <mesh key={x} position={[x, 0.18, 0]} rotation={[Math.PI / 2, 0, turn]} castShadow receiveShadow>
+    <capsuleGeometry args={[0.17, 1.4, 8, 24]} />
+    <meshPhysicalMaterial color="#f6f1e2" roughness={0.45} clearcoat={0.3} envMapIntensity={FOOD_ENV * 1.4} />
+  </mesh>)}
+</group>;
+
+/** A few strips of beef jerky. */
+export const Jerky: React.FC = () => {
+  const strip = useGeometry(() => paint(lumpy(107, 0.1, [0.95, 0.07, 0.3]), (x, y, z) => new THREE.Color("#5a2c18").lerp(new THREE.Color("#3a1a0e"), fbm(x * 6, y * 6, z * 6))));
+  const bump = useNoiseMap();
+
+  return <group>
+    {([[-0.15, 0.05, 0.3, 0.3], [0.1, 0.12, -0.05, -0.2], [0, 0.19, -0.35, 0.5]] as const).map(([x, y, z, turn]) => <mesh key={z} geometry={strip} position={[x, y, z]} rotation={[0.05, turn, 0.04]} castShadow receiveShadow>
+      <meshPhysicalMaterial vertexColors roughness={0.55} clearcoat={0.3} bumpMap={bump} bumpScale={2} envMapIntensity={FOOD_ENV} />
+    </mesh>)}
+  </group>;
+};
+
+/** A hot dog in a bun. */
+export const HotDog: React.FC = () => {
+  const bump = useNoiseMap();
+
+  return <group position={[0, 0.3, 0]}>
+    {[-0.2, 0.2].map((z) => <mesh key={z} position={[0, 0, z]} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.75]} castShadow receiveShadow>
+      <capsuleGeometry args={[0.26, 1.5, 8, 24]} />
+      <meshStandardMaterial color="#d9a35b" roughness={0.6} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} />
+    </mesh>)}
+    <mesh position={[0, 0.16, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+      <capsuleGeometry args={[0.17, 1.75, 8, 24]} />
+      <meshPhysicalMaterial color="#a8452a" roughness={0.35} clearcoat={0.6} envMapIntensity={FOOD_ENV * 1.3} />
+    </mesh>
+  </group>;
+};
+
+export const MacAndCheese: React.FC = () => {
+  const noodle = useGeometry(() => new THREE.TorusGeometry(0.06, 0.03, 8, 16, Math.PI));
+  const pieces = useMemo(() => heap(109, 70, 0.82, 0.18, 1, ["#f0b93a", "#e9a92a", "#f4c652"], 0.5), []);
+
+  return <InBowl>
+    <Surface y={0.58} color="#eaa62c" roughness={0.35} clearcoat={0.4} />
+    <Pieces geometry={noodle} pieces={pieces} roughness={0.35} clearcoat={0.5} />
+  </InBowl>;
+};
+
+/** A solid wedge (a partial cylinder has no cut faces): `radius`, `height`, centred on the viewer's side, `length` radians wide. */
+const buildWedge = (radius: number, height: number, length: number) => {
+  const outline = new THREE.Shape();
+  outline.moveTo(0, 0);
+  outline.absarc(0, 0, radius, Math.PI / 2 - length / 2, Math.PI / 2 + length / 2, false);
+  outline.lineTo(0, 0);
+
+  const geometry = new THREE.ExtrudeGeometry(outline, { depth: height, bevelEnabled: false, curveSegments: 24 });
+
+  return geometry.rotateX(Math.PI / 2).translate(0, height, 0);
+};
+
+/** A slice of pie: a solid wedge of filling on a crust base with a rolled crust along the far edge; `filling` sets the colour. */
+export const PieSlice: React.FC<{ filling: string }> = ({ filling }) => {
+  const bump = useNoiseMap();
+  const radius = 1.5;
+  const length = Math.PI / 4;
+  const base = useGeometry(() => buildWedge(radius, 0.1, length));
+  const body = useGeometry(() => buildWedge(radius - 0.04, 0.34, length - 0.02));
+
+  const crust = useGeometry(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => {
+    const angle = Math.PI / 2 - length / 2 + (i / 8) * length;
+
+    return new THREE.Vector3((radius - 0.05) * Math.cos(angle), 0.44, (radius - 0.05) * Math.sin(angle));
+  })), 32, 0.13, 12));
+
+  return <group position={[0, 0, radius / 2]} rotation={[0, Math.PI, 0]}>
+    <mesh geometry={base} castShadow receiveShadow><meshStandardMaterial color="#d9a35b" roughness={0.6} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={body} position={[0, 0.1, 0]} castShadow receiveShadow>
+      <meshPhysicalMaterial color={filling} roughness={0.4} clearcoat={0.4} bumpMap={bump} bumpScale={1} envMapIntensity={FOOD_ENV * 1.2} />
+    </mesh>
+    <mesh geometry={crust} castShadow receiveShadow><meshStandardMaterial color="#c98a3e" roughness={0.6} bumpMap={bump} bumpScale={1.5} envMapIntensity={FOOD_ENV} /></mesh>
+  </group>;
+};
