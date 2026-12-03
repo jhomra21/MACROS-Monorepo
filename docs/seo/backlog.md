@@ -6,7 +6,7 @@ Prioritized from the Search Console baseline recorded in [log.md](log.md). Reche
 | --- | --- | --- | --- |
 | 1 | Protein-per-day post needs content work, not another title change | 30 impressions, average position 60.6; protein queries range from 37 to 95 | Review query intent and the evidence/scope of the article before proposing a content change |
 | 2 | Macro-goals guide | 40 impressions, average position 39.2; macro-goal queries around 76–77 | Inspect queries and the page in Search Console for a specific mismatch |
-| 3 | Identify the two crawled-not-indexed pages | Page indexing reports two URLs as crawled, not indexed | Use URL Inspection to identify each URL and its visible cause |
-| 4 | Earn external links | Search Console Links reports 0 external links | Prepare listing candidates; get owner approval before contacting or submitting anywhere |
+| 3 | Identify the two crawled-not-indexed pages | On 2026-12-03 the only crawled-not-indexed URL is /rss.xml, a feed, not a page | None needed; recheck if a sitemap page appears there |
+| 4 | Earn external links | Search Console Links reports 1 external link (github.com) as of 2026-12-03 | Prepare listing candidates; get owner approval before contacting or submitting anywhere |
 
 Do not ship a backlog item until current Search Console data supports it and the daily selection order allows it.

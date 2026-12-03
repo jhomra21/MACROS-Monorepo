@@ -20,3 +20,5 @@ Round 1 shipped:
 The live sitemap currently lists the same public page and published-article routes found on `origin/main`; comparison of representative live pages and sitemap did not identify an additional unreleased public route in this round.
 
 Round 2: 28-day Search Console showed about 30 impressions at positions 7.0–8.3 for whole-package calorie and protein questions on `/blog/serving-size-vs-whole-package/`, which had 286 impressions and 0 clicks; added a serving-size calculator, linked it from Learn, and clarified the FDA calorie-factor rule.
+
+2026-12-03: 28 days 0 clicks, 499 impressions (464 yesterday), average position 15.8 (15.7); whole-package query 25 impressions at 7.9 plus 7 at 8.3, page 309 at 7.2; home 72 at 10.6; indexing 17 indexed and 5 not (2 redirects, 2 canonical alternates, 1 crawled-not-indexed which is /rss.xml); external links 1 (github.com). URL Inspection: /tools/serving-size-calculator/ unknown to Google (shipped yesterday), indexing requested. Shipped nothing: every position 4–20 query maps to pages changed on 2026-12-02 that Google has not recrawled yet.
