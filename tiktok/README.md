@@ -16,7 +16,23 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Tue Dec 15, 6:30 PM | `2026-12-15-1830` | T1 guess video | Which has more calories? Muffin or pizza slice (14.9 s) |
 | Wed Dec 16, 12:00 PM | `2026-12-16-1200` | P2 chain carousel | What should you order at Popeyes? (7 slides) |
 | Wed Dec 16, 6:30 PM | `2026-12-16-1830` | APP outcome video | Want fast food and still hit your protein? (14.9 s) |
+| Thu Dec 17, 12:00 PM | `2026-12-17-1200` | Store finds | What should you grab at Costco for protein? Open Food Facts photos (6 slides) |
+| Thu Dec 17, 6:30 PM | `2026-12-17-1830` | APP outcome video | Want more protein without trying hard? (14.9 s) |
+| Fri Dec 18, 12:00 PM | `2026-12-18-1200` | P2 chain carousel | What should you order at Five Guys? (7 slides) |
+| Fri Dec 18, 6:30 PM | `2026-12-18-1830` | T1 guess video | Which has more calories? Almonds or a boiled egg (14.9 s) |
+| Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | How do you build a high-protein Chipotle bowl? (7 slides) |
+| Sat Dec 19, 5:00 PM | `2026-12-19-1700` | APP outcome video | Want pizza night and still lose weight? (14.9 s) |
+| Sun Dec 20, 9:00 AM | `2026-12-20-0900` | Store finds | What should you grab at a gas station for protein? (7 slides) |
+| Sun Dec 20, 6:30 PM | `2026-12-20-1830` | Label myth video | Is cooking spray really zero calories? (14.9 s) |
+| Mon Dec 21, 12:00 PM | `2026-12-21-1200` | T2 costs more | Which holiday drink costs you more calories? Dunkin' edition (6 slides) |
+| Mon Dec 21, 6:30 PM | `2026-12-21-1830` | APP outcome video | Want to stay on track through the holidays? Insights (14.9 s) |
+| Tue Dec 22, 12:00 PM | `2026-12-22-1200` | T2 same calories | Same calories. Which keeps you fuller? (6 slides) |
+| Tue Dec 22, 6:30 PM | `2026-12-22-1830` | Guess video | Which has more protein? Chipotle chicken or steak (14.9 s) |
+| Wed Dec 23, 12:00 PM | `2026-12-23-1200` | P2 chain carousel | What should you order at Domino's? (7 slides) |
+| Wed Dec 23, 6:30 PM | `2026-12-23-1830` | APP outcome video | Big holiday dinner and still losing weight? (14.9 s) |
+| Thu Dec 24, 12:00 PM | `2026-12-24-1200` | How-to carousel | How do you log a holiday dinner? (6 slides) |
+| Thu Dec 24, 6:30 PM | `2026-12-24-1830` | Guess video | Which has more protein? Turkey or stuffing (14.9 s) |
 
-Changes from the research calendar, to avoid repeating Dec 3-10 chains and foods: Panera replaces Chick-fil-A, Aldi replaces Walmart, Dunkin' and Popeyes replace McDonald's and Taco Bell. The Dec 11 video was re-rendered on Dec 14 to add the Open Food Facts photo credit under its product and label photos.
+Changes from the research calendar, to avoid repeating Dec 3-10 chains and foods: Panera replaces Chick-fil-A, Aldi replaces Walmart, Dunkin' and Popeyes replace McDonald's and Taco Bell. Gas station snacks moved to Dec 20 morning and Costco to Dec 17. Planned label videos for share-size candy, cereal and Kirkland yogurt were dropped: the app's label scan read 0 calories on those Open Food Facts photos, or the photos disagreed on servings, so they could not show a real, correct scan. The Dec 11 video was re-rendered on Dec 14 to add the Open Food Facts photo credit under its product and label photos.
 
 Source code: branch `media/tiktok-dec3-10`, `tools/media/trailer` (`bun run render:carousels`, `bun run render:tiktok-videos`).
