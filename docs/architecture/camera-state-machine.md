@@ -155,3 +155,15 @@ Status key: **safe** = already prevented (evidence given), **bug** = reproducibl
 - the camera-access flag (F13).
 
 The view sends events and runs the returned effects. Layout state, the details editor form, the PhotosPicker bindings, the `useStillCamera` presentation binding and the meal session object stay in the view (they are SwiftUI presentation or a reference-type document, not camera mode). The meal session is discarded by an effect whenever the flow starts different work (F15).
+
+## Outcome
+
+State now lives in `FoodCameraFlow` (phase, scanner, request id, still, panel content, recovery destination, paywall offer, camera-access flag). The sheet sends events and runs effects.
+
+| Status | Failures |
+| --- | --- |
+| Was a bug, fixed | F1 (the reported one), F2, F3, F4, F9 (generalized to every in-flight phase), F11, F12 (after capture failure), F13, F14, F15, F17, F26 |
+| Already safe, now also enforced by the reducer | F5 to F8, F10, F18 to F25 |
+| Cannot be reached in a UI test | F3, F4, F13 (camera hardware), F16 (system Photos picker). Reducer tests in `FoodCameraFlowTests` cover them |
+
+End to end checks live in `CameraStateMachineUITests`: shutter after a failed meal photo, Retake then shutter, packaged list back to the camera then shutter, details opened and closed then Retake and shutter, double tap on the shutter, closing during analysis then reopening.
