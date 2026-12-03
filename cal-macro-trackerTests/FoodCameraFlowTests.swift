@@ -52,7 +52,7 @@ final class FoodCameraFlowTests: XCTestCase {
         XCTAssertEqual(flow.phase, .recovering)
         XCTAssertEqual(flow.content, .error("offline"))
         XCTAssertEqual(flow.recoveryDestination, destination)
-        _ = flow.reduce(.shutterTapped)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: false))
         XCTAssertNil(flow.recoveryDestination)
     }
 
@@ -109,7 +109,7 @@ final class FoodCameraFlowTests: XCTestCase {
         var flow = makeFlow(in: .estimatingMeal)
         _ = flow.reduce(.mealEstimateUnavailable("Pro needed", offersPaywall: true))
         XCTAssertTrue(flow.offersMealPhotoPaywall)
-        _ = flow.reduce(.shutterTapped)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: false))
         XCTAssertFalse(flow.offersMealPhotoPaywall)
         _ = flow.reduce(.captureFailed("capture"))
         XCTAssertEqual(flow.content, .error("capture"))
@@ -160,7 +160,7 @@ final class FoodCameraFlowTests: XCTestCase {
     func testEachRequestStartingEventGetsANewId() {
         var flow = FoodCameraFlow()
         var seen = [flow.request]
-        _ = flow.reduce(.shutterTapped)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: false))
         seen.append(flow.request)
         _ = flow.reduce(.photoCaptured(photo))
         seen.append(flow.request)
@@ -203,7 +203,7 @@ final class FoodCameraFlowTests: XCTestCase {
 
     func testShutterCaptureOrderAndRecoveryShutter() {
         var flow = liveScanningFlow()
-        XCTAssertEqual(flow.reduce(.shutterTapped), [.discardMealSession, .capturePhoto])
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: true)), [.discardMealSession, .capturePhoto])
         XCTAssertEqual(flow.phase, .capturing)
         XCTAssertEqual(flow.content, .message("Reading label…"))
         XCTAssertEqual(flow.reduce(.photoCaptured(photo)), [.stopScanning, .torchOff, .readLabel(photo)])
@@ -211,20 +211,64 @@ final class FoodCameraFlowTests: XCTestCase {
         XCTAssertEqual(flow.still, photo.still)
     }
 
-    func testShutterAfterAFailureWakesTheStoppedScanner() {
+    func testShutterAfterAFailureCapturesOnlyOnceTheStoppedScannerStarted() {
         var flow = makeFlow(in: .recovering)
         XCTAssertEqual(flow.scanner, .stopped)
-        XCTAssertEqual(flow.reduce(.shutterTapped), [.discardMealSession, .startScanning, .capturePhoto])
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: true)), [.discardMealSession, .startScanning])
         XCTAssertEqual(flow.scanner, .wanted)
-        XCTAssertEqual(flow.reduce(.scannerStarted), [])
+        XCTAssertEqual(flow.reduce(.scannerStarted), [.capturePhoto])
         XCTAssertEqual(flow.scanner, .running)
         XCTAssertNil(flow.still, "The live view replaces the failed photo")
+        XCTAssertEqual(flow.reduce(.scannerStarted), [], "The capture is requested once")
+    }
+
+    // F29: the shutter after Details and Scan again can come before the new preview reports ready.
+    func testShutterBeforeTheRemountedPreviewIsReadyWaitsForItAndThenCaptures() {
+        var flow = makeFlow(in: .showingBarcode)
+        _ = flow.reduce(.detailsOpened)
+        _ = flow.reduce(.scanAgain(hasLiveScanner: true))
+        XCTAssertEqual(flow.scanner, .wanted)
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: true)), [.discardMealSession, .startScanning])
+        XCTAssertEqual(flow.phase, .capturing)
+        XCTAssertEqual(flow.scanner, .wanted, "No capture can fail with ScannerNotReady, so nothing stops the scanner")
+        XCTAssertEqual(flow.reduce(.scannerStarted), [.capturePhoto])
+        XCTAssertEqual(flow.scanner, .running)
+    }
+
+    func testFailedScannerStartEndsTheShutterRequestWithoutCapturing() {
+        var flow = makeFlow(in: .recovering)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: true))
+        XCTAssertEqual(flow.reduce(.scannerFailed("no camera")), [.cancelWork, .stopScanning, .torchOff])
+        XCTAssertEqual(flow.phase, .recovering)
+        XCTAssertEqual(flow.reduce(.scannerStarted), [], "A late start must not capture for the ended request")
+    }
+
+    func testAbandonedShutterRequestNeverCapturesWhenTheScannerLaterStarts() {
+        var flow = makeFlow(in: .recovering)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: true))
+        _ = flow.reduce(.scanAgain(hasLiveScanner: true))
+        XCTAssertEqual(flow.reduce(.scannerStarted), [])
+        XCTAssertEqual(flow.phase, .scanning)
+    }
+
+    func testSceneReturnRestartsAScannerThatAShutterWasWaitingFor() {
+        var flow = makeFlow(in: .recovering)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: true))
+        _ = flow.reduce(.sceneInactive)
+        XCTAssertEqual(flow.reduce(.sceneActive), [.startScanning])
+        XCTAssertEqual(flow.reduce(.scannerStarted), [.capturePhoto])
+    }
+
+    func testShutterWithoutALiveScannerCapturesThroughTheSystemCameraFallback() {
+        var flow = makeFlow(in: .recovering)
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: false)), [.discardMealSession, .capturePhoto])
+        XCTAssertEqual(flow.scanner, .stopped)
     }
 
     func testShutterIsOnlyAcceptedWhereItIsOffered() {
         for phase in FoodCameraFlow.Phase.allTestPhases where phase != .scanning && phase != .recovering {
             var flow = makeFlow(in: phase)
-            XCTAssertEqual(flow.reduce(.shutterTapped), [], "\(phase)")
+            XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: false)), [], "\(phase)")
             XCTAssertEqual(flow.phase, phase)
         }
     }
@@ -232,21 +276,23 @@ final class FoodCameraFlowTests: XCTestCase {
     func testShutterIsRejectedWhileInactive() {
         var flow = FoodCameraFlow()
         _ = flow.reduce(.sceneInactive)
-        XCTAssertEqual(flow.reduce(.shutterTapped), [])
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: false)), [])
     }
 
     func testSecondShutterIsIgnoredDuringCapture() {
         var flow = makeFlow(in: .capturing)
-        XCTAssertEqual(flow.reduce(.shutterTapped), [])
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: false)), [])
         XCTAssertEqual(flow.phase, .capturing)
     }
 
     func testFailedCaptureKeepsARunningScannerLiveUnderTheError() {
         var flow = liveScanningFlow()
         _ = flow.reduce(.torchToggled)
-        _ = flow.reduce(.shutterTapped)
-        XCTAssertEqual(flow.reduce(.captureFailed("no photo")), [])
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: true))
+        // F27: a barcode seen during the capture was dropped, so the coordinator has to be re-armed.
+        XCTAssertEqual(flow.reduce(.captureFailed("no photo")), [.startScanning])
         XCTAssertEqual(flow.phase, .scanning, "Barcodes and the torch stay usable while the scanner runs")
+        XCTAssertEqual(flow.reduce(.scannerStarted), [])
         XCTAssertEqual(flow.scanner, .running)
         XCTAssertTrue(flow.torchIsOn)
         XCTAssertEqual(flow.content, .error("no photo"))
@@ -254,10 +300,9 @@ final class FoodCameraFlowTests: XCTestCase {
         XCTAssertEqual(flow.reduce(.barcodeRecognized("1", still: nil)), [.stopScanning, .torchOff, .lookup(barcode: "1")])
     }
 
-    func testFailedCaptureWithoutARunningScannerStopsWhatTheShutterWoke() {
+    func testFailedCaptureWithoutALiveScannerRecoversWithTheScannerStopped() {
         var flow = makeFlow(in: .recovering)
-        _ = flow.reduce(.shutterTapped)
-        XCTAssertEqual(flow.scanner, .wanted)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: false))
         XCTAssertEqual(flow.reduce(.captureFailed("no photo")), [.stopScanning, .torchOff])
         XCTAssertEqual(flow.phase, .recovering)
         XCTAssertEqual(flow.scanner, .stopped)
@@ -265,7 +310,7 @@ final class FoodCameraFlowTests: XCTestCase {
 
     func testScannerFailureCancelsTheCaptureThatNeededIt() {
         var flow = makeFlow(in: .recovering)
-        _ = flow.reduce(.shutterTapped)
+        _ = flow.reduce(.shutterTapped(hasLiveScanner: true))
         let id = flow.request
         XCTAssertEqual(flow.reduce(.scannerFailed("no camera")), [.cancelWork, .stopScanning, .torchOff])
         XCTAssertEqual(flow.phase, .recovering)
@@ -297,7 +342,7 @@ final class FoodCameraFlowTests: XCTestCase {
         XCTAssertEqual(flow.scanner, .released)
         XCTAssertEqual(flow.reduce(.scannerStarted), [])
         XCTAssertEqual(flow.scanner, .released)
-        XCTAssertEqual(flow.reduce(.shutterTapped), [])
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: false)), [])
         XCTAssertEqual(flow.reduce(.scanAgain(hasLiveScanner: true)), scanAgainEffects(start: true))
         XCTAssertEqual(flow.scanner, .wanted, "Scan again must remount the preview and start it")
     }
@@ -357,6 +402,65 @@ final class FoodCameraFlowTests: XCTestCase {
     }
 
     // MARK: Lifecycle
+
+    func testFreezeFrameBarcodeStartedBeforeScanAgainIsDropped() {
+        var flow = liveScanningFlow()
+        let staleRequest = flow.request
+        _ = flow.reduce(.scanAgain(hasLiveScanner: true))
+        XCTAssertEqual(flow.reduce(.barcodeRecognized("old", still: nil), request: staleRequest), [])
+        XCTAssertEqual(flow.phase, .scanning)
+    }
+
+    // F28: a photo that cannot be imported must not leave the earlier barcode's manual draft behind.
+    func testImportFailureDropsTheRecoveryDestinationOfAnEarlierLookup() {
+        let destination = BarcodeManualFallbackFactory.destination(for: "123")
+        var flow = makeFlow(in: .lookingUp)
+        _ = flow.reduce(.lookupFailed("offline", destination: destination))
+        _ = flow.reduce(.libraryOpened)
+        XCTAssertEqual(flow.recoveryDestination, destination, "Cancelling the picker keeps it")
+        XCTAssertEqual(flow.reduce(.importStarted), [])
+        XCTAssertNil(flow.recoveryDestination)
+        _ = flow.reduce(.importFailed("bad photo"))
+        XCTAssertEqual(flow.phase, .recovering)
+        XCTAssertNil(flow.recoveryDestination)
+
+        var cancelled = makeFlow(in: .lookingUp)
+        _ = cancelled.reduce(.lookupFailed("offline", destination: destination))
+        _ = cancelled.reduce(.libraryOpened)
+        _ = cancelled.reduce(.libraryCancelled)
+        XCTAssertEqual(cancelled.recoveryDestination, destination)
+    }
+
+    func testImportFailureDropsTheDestinationEvenWithoutAnImportStartEvent() {
+        var flow = makeFlow(in: .lookingUp)
+        _ = flow.reduce(.lookupFailed("offline", destination: BarcodeManualFallbackFactory.destination(for: "123")))
+        _ = flow.reduce(.libraryOpened)
+        _ = flow.reduce(.importFailed("bad photo"))
+        XCTAssertNil(flow.recoveryDestination)
+    }
+
+    // F30: after a rejected Log the card shows the error, so every visible control must work.
+    func testRejectedLogMovesToRecoveryWhereTheShutterWorks() {
+        var flow = makeFlow(in: .showingBarcode)
+        XCTAssertEqual(flow.reduce(.logRejected("Name is required.")), [])
+        XCTAssertEqual(flow.phase, .recovering)
+        XCTAssertEqual(flow.content, .error("Name is required."))
+        XCTAssertNil(flow.recoveryDestination)
+        XCTAssertEqual(flow.reduce(.shutterTapped(hasLiveScanner: true)), [.discardMealSession, .startScanning])
+        XCTAssertEqual(flow.phase, .capturing)
+    }
+
+    func testRejectedLogIsAcceptedOnlyOnABarcodeResultAndErrorsCannotReplaceIt() {
+        for phase in FoodCameraFlow.Phase.allTestPhases where phase != .showingBarcode {
+            var flow = makeFlow(in: phase)
+            XCTAssertEqual(flow.reduce(.logRejected("x")), [], "\(phase)")
+            XCTAssertEqual(flow.phase, phase)
+        }
+        var flow = makeFlow(in: .showingBarcode)
+        _ = flow.reduce(.contentChanged(.error("x")))
+        XCTAssertEqual(flow.phase, .showingBarcode)
+        XCTAssertNotEqual(flow.content, .error("x"))
+    }
 
     func testSceneInactiveStopsCaptureAndTorchFromEveryPhase() {
         for phase in FoodCameraFlow.Phase.allTestPhases {
@@ -499,8 +603,8 @@ final class FoodCameraFlowTests: XCTestCase {
     func testDismissedFlowRejectsEventsAndContent() {
         var flow = makeFlow(in: .dismissed)
         let events: [FoodCameraFlow.Event] = [
-            .barcodeRecognized("123", still: nil), .barcodeFromImage("123"), .shutterTapped,
-            .libraryOpened, .libraryCancelled, .imagePicked(photo), .lookupFinished,
+            .barcodeRecognized("123", still: nil), .barcodeFromImage("123"), .shutterTapped(hasLiveScanner: true),
+            .libraryOpened, .libraryCancelled, .imagePicked(photo), .importStarted, .logRejected("x"), .lookupFinished,
             .lookupFailed("x", destination: nil), .scannerFailed("x"), .importFailed("x"), .captureFailed("x"),
             .ocrFinished, .ocrFailed(photo), .mealEstimateUnavailable("late"), .mealEstimateFinished,
             .photoCaptured(photo), .imageBarcodeMissing(photo), .detailsOpened, .scannerStarted,
@@ -563,7 +667,7 @@ final class FoodCameraFlowTests: XCTestCase {
         case .lookingUp:
             _ = flow.reduce(.barcodeRecognized("123", still: nil))
         case .capturing:
-            _ = flow.reduce(.shutterTapped)
+            _ = flow.reduce(.shutterTapped(hasLiveScanner: false))
         case .readingLabel:
             _ = flow.reduce(.libraryOpened)
             _ = flow.reduce(.imagePicked(photo))
