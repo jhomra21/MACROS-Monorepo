@@ -72,4 +72,10 @@ extension Double {
 
         return String(format: "%.1f", self)
     }
+
+    var wholeNumberForDisplay: String {
+        let rounded = self.rounded()
+        guard isFinite, rounded >= Double(Int.min), rounded < Double(Int.max) else { return "N/A" }
+        return String(Int(rounded))
+    }
 }

@@ -111,7 +111,9 @@ struct MacroDashboardRingPanel: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(UndimmedButtonStyle())
-        .accessibilityLabel(isExpanded ? "Collapse nutrition details" : "Expand nutrition details")
+        .accessibilityLabel(
+            "\(isExpanded ? "Collapse" : "Expand") nutrition details, \(totals.calories.wholeNumberForDisplay) calories"
+        )
         .accessibilityHidden(tutorial.isRunning && !tutorial.isAccessibilityTarget(.ringPanel))
         .accessibilityAction(named: Text("Open Sharing"), onOpenSharing)
         .accessibilityAction(named: Text("Show yesterday"), onShowYesterday)

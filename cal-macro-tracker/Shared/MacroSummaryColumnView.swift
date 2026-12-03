@@ -84,6 +84,8 @@ struct MacroSummaryColumnView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: .center)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
     }
 
     var titleLine: some View {
@@ -252,11 +254,12 @@ extension MacroMetric {
         let currentValue = value(from: totals)
         let goalValue = goal(from: goals)
         let overGoalValue = currentValue - goalValue
+        let overGoalDisplay = overGoalValue.wholeNumberForDisplay
 
         return MacroGoalValuePresentation(
-            currentValueText: currentValue.roundedForDisplay,
-            goalValueText: goalValue.roundedForDisplay,
-            overGoalValueText: overGoalValue.hasVisiblePositiveDisplayValue ? "+\(overGoalValue.roundedForDisplay)" : nil
+            currentValueText: currentValue.wholeNumberForDisplay,
+            goalValueText: goalValue.wholeNumberForDisplay,
+            overGoalValueText: overGoalValue.hasVisiblePositiveDisplayValue && overGoalDisplay != "0" ? "+\(overGoalDisplay)" : nil
         )
     }
 }

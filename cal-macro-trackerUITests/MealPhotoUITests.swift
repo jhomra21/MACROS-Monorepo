@@ -52,6 +52,7 @@ final class MealPhotoUITests: XCTestCase {
 
     func testMealExpandsInCardEditsAmountCollapsesAndLogs() throws {
         let app = launch(mock: "typical-plate", pro: true, delayMilliseconds: 2500)
+        save(app, "today-before-log")
         chooseLibraryPhoto(app)
 
         let summary = app.buttons["meal-photo-summary"]
@@ -91,6 +92,19 @@ final class MealPhotoUITests: XCTestCase {
 
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
+        let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 10), "Today ring accessibility summary missing")
+        XCTAssertNil(ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
+        for macro in ["Protein", "Carbs", "Fat"] {
+            let label = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "\(macro),")).firstMatch
+            XCTAssertTrue(label.waitForExistence(timeout: 10), "Today \(macro.lowercased()) accessibility summary missing")
+            XCTAssertNil(
+                label.label.range(of: #"\d+\.\d"#, options: .regularExpression),
+                "\(macro) should be announced as a whole number: \(label.label)"
+            )
+        }
+        save(app, "today-after-log")
         XCTAssertTrue(scrollTo(oilLabel(app), in: app), "Logged oil is missing from Today")
         XCTAssertTrue(
             scrollTo(app.staticTexts["Rice, brown, long-grain, cooked"], in: app),

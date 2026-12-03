@@ -157,7 +157,7 @@ struct MacroRingSetView: View, Animatable {
 
             if let centerValueFontSize {
                 VStack(spacing: showsGoalSubtitle ? 4 : 0) {
-                    Text(totals.calories.roundedForDisplay)
+                    Text(totals.calories.wholeNumberForDisplay)
                         .font(.system(size: centerValueFontSize, weight: .bold, design: .rounded))
                         .contentTransition(.numericText())
                         .minimumScaleFactor(0.7)
