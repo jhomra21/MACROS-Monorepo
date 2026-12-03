@@ -99,11 +99,11 @@ struct SharingPersonScreen: View {
                             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
                         } else {
                             HStack(spacing: 16) {
-                                Text("P \(totals.protein.roundedForDisplay) g")
+                                Text("P \(totals.protein.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
-                                Text("C \(totals.carbs.roundedForDisplay) g")
+                                Text("C \(totals.carbs.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
-                                Text("F \(totals.fat.roundedForDisplay) g")
+                                Text("F \(totals.fat.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
                             }
                             .font(.subheadline)
