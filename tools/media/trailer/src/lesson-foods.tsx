@@ -201,7 +201,7 @@ export const Croissant: React.FC = () => {
 
 // ---------------------------------------------------------------- breakfast sandwich
 
-const lathe = (profile: readonly (readonly [number, number])[], colorAt: (y: number, r: number) => THREE.Color) => {
+export const lathe = (profile: readonly (readonly [number, number])[], colorAt: (y: number, r: number) => THREE.Color) => {
   const geometry = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 56);
   geometry.computeVertexNormals();
 
@@ -324,7 +324,7 @@ export const EggBites: React.FC = () => {
 
 // ---------------------------------------------------------------- oatmeal with banana
 
-const buildBowl = () => lathe([[0.001, 0], [0.5, 0], [0.56, 0.05], [0.9, 0.42], [1.06, 0.66], [1.03, 0.7], [0.97, 0.66], [0.84, 0.45], [0.5, 0.16], [0.001, 0.13]],
+export const buildBowl = () => lathe([[0.001, 0], [0.5, 0], [0.56, 0.05], [0.9, 0.42], [1.06, 0.66], [1.03, 0.7], [0.97, 0.66], [0.84, 0.45], [0.5, 0.16], [0.001, 0.13]],
   (y) => new THREE.Color("#f4f1ea").lerp(new THREE.Color("#d9d4ca"), smoothstep(0.4, 0, y) * 0.5));
 
 const buildOats = () => {
@@ -473,7 +473,7 @@ const fryMatrices = () => {
 };
 
 /** Golden fries standing in a plain red carton that flares toward its open top. */
-const Fries: React.FC = () => {
+export const Fries: React.FC = () => {
   const { carton, fry, fries } = useMemo(() => {
     const box = new THREE.CylinderGeometry(0.62, 0.44, 1.15, 4, 1, true);
     box.rotateY(Math.PI / 4);

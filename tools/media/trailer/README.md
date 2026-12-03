@@ -80,6 +80,19 @@ Each video: the hook question in big type, whole on frame 1 (videos 1, 2 and 9 a
 Transitions are frame-driven in `src/feature-videos.tsx`; no cut is hard. Into the phone (2.6-3.1 s): over 0.4 s the hook text fades and drifts up 40 px and the food shrinks into the table while the studio fades (cubic-bezier(0.4, 0, 0.2, 1)); over 0.5 s the phone rises 480 px into place (cubic-bezier(0.16, 1, 0.3, 1)) and fades in over its first 0.25 s. The recording rests on its first frame until the phone lands and on its last while it leaves, so all 6 s play on a still phone. Out of the phone (9.1-9.5 s): it sinks 288 px and fades out while the answer's words rise in from 9.3 s. Into the end card (12.4-12.8 s): the orange card fades in while the answer fades and drifts up. Video 6 (meal photo) is skipped until the owner's recording is at `public/screens/owner/meal-photo.mp4`.
 
 Raw takes live in the ignored `build/marketing/feature-videos/sources/v2/`. They were recorded on the iPhone 17e with a temporary, uncommitted UI test that drove each flow with pauses (UI test fixture: in-memory demo data, scripted Pro and sharing), while `xcrun simctl io <udid> recordVideo --codec h264 --force <file>.mov` ran from before `xcodebuild test-without-building` until a SIGINT after it. Status bar overridden to 9:41, full bars, battery 100. Flows 1, 2, 4, 5 and 9 came from `release/1.2`, flows 7 and 8 from `release/1.3` (flow 8 for the sharing person screen; flow 7 with `MACROS_FIXTURE_PRO=1`, so the weight card shows its trend and no unlock button). Flows 1 and 9 set `PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE` to the production food search for a read-only search. The widget take is the launch trailer's `b3-widgets.mov`. `scripts/prepare-feature-clips.ts` lists the segments cut from each take; it never speeds footage up and holds the last frame to fill 6 s.
+## TikTok Dec 11-24
+
+Two posts a day: a carousel at midday (`src/carousel-data-dec11.ts`, rendered by `bun run render:carousels`, PNG and JPEG per slide) and a 14.9 s video in the evening (`src/tiktok-video-data.ts`, on the FeatureVideo layout). Output goes to `build/marketing/tiktok-dec/<date>-<HHMM>/` with `caption.txt` and `sources.md`.
+
+```sh
+bun run prepare:tiktok-clips          # cut raw takes into public/screens/tiktok-dec/
+bun run render:tiktok-videos [ids]    # video.mp4, caption.txt, sources.md, a frame sheet
+bun run render:carousels [ids]        # 1.png/1.jpg..., caption.txt, sources.md, a sheet
+```
+
+Video beats can carry a product or label `photo` (Open Food Facts, CC BY-SA, under `public/carousel/`). Guess videos label their two hook foods and add a `reveal` beat in which the winner lifts while the other shrinks back.
+
+Raw takes live in the ignored `build/marketing/tiktok-dec/sources/`. They were recorded on the iPhone 17e from `release/1.3` with a temporary, uncommitted UI test that ran a step list (tap, search, type, stepper taps) with `MACROS_UI_FIXTURE=1` and `MACROS_FIXTURE_PRO=1`, while `xcrun simctl io <udid> recordVideo --codec h264` ran. Restaurant searches set `PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE` to the production food search (read-only). Label scans use `MACROS_FIXTURE_CAMERA_IMAGE` with an Open Food Facts Nutrition Facts photo, cropped to the label when the photo also shows a barcode. Simulator takes have B-frames with out-of-order timestamps, so choose cut points on a 30 fps re-encode (`ffmpeg -vf fps=30`), which is the timeline `scripts/clip-cut.ts` trims on.
 ## Beat sheet
 
 The grid is 120 BPM, so one beat is 0.5 s. Cuts land on it; the type recap words use dotted-eighth beats (0.375 s).

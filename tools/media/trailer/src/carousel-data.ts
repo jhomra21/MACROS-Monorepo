@@ -1,5 +1,6 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
+import { DEC11_CAROUSELS } from "./carousel-data-dec11";
 
 /** A real app frame for the last slide: `clip` is a recording under public/, `at` the second to grab. */
 export type AppFrame = { clip: string; at: number };
@@ -42,7 +43,7 @@ const TB = "https://www.tacobell.com/nutrition/info";
 
 const OFF = "https://world.openfoodfacts.org/product";
 
-export const CAROUSELS: readonly Carousel[] = [
+const DEC3_CAROUSELS: readonly Carousel[] = [
   {
     id: "chick-fil-a-protein",
     dir: "2026-12-03-1200",
@@ -272,4 +273,7 @@ export const CAROUSELS: readonly Carousel[] = [
     },
     frames: { "recent-search.png": { clip: "screens/feature-videos/recent-foods.mp4", at: 2.5 } },
     notes: "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The 3D foods are our own unbranded renders. The last slide is a real frame of MACROS's Add Food screen with recent foods (recent-foods take, 2.5 s).",
-  },];
+  },
+];
+
+export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS];

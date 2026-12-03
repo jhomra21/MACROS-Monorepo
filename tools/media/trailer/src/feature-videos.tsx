@@ -1,11 +1,12 @@
 import React, { Suspense } from "react";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, Composition, Easing, Freeze, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Composition, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { BezelFrame } from "./bezel-clip";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
 import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood } from "./feature-video-data";
+import { TIKTOK_VIDEOS } from "./tiktok-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { CameraRig, Studio } from "./three-kit";
 import { AssetHold, AssetsReady } from "./three-marketing-video";
@@ -36,13 +37,27 @@ const FOOD_AT = [540, 1130] as const;
 /** Seconds a beat's text takes to fade and drift up before `beat.to`. */
 const TEXT_EXIT = 0.4;
 
-/** Big centred type. With a food under it the text sits at the top of the safe area, otherwise in its middle. */
+/** Every video the FeatureVideo compositions can render: the outcome videos and the Dec 11-24 TikTok posts. */
+const ALL_VIDEOS: readonly FeatureVideo[] = [...FEATURE_VIDEOS, ...TIKTOK_VIDEOS];
+
+/** A product or label photo on a white card under the beat's text, inside the safe area (y 620-1440). */
+const BeatPhoto: React.FC<{ src: string }> = ({ src }) =>
+  <div style={{ position: "absolute", left: 200, top: 620, width: 680, height: 820, borderRadius: 40, background: "#fff", padding: 24, boxSizing: "border-box" }}>
+    <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 20 }} />
+  </div>;
+
+/** Big centred type. With a food or photo under it the text sits at the top of the safe area, otherwise in its middle. */
 const TextBeat: React.FC<{ beat: Beat; t: number; atTop?: boolean }> = ({ beat, t, atTop = false }) => {
   if (t < beat.from || t >= beat.to) return null;
   const exit = progress(t, beat.to - TEXT_EXIT, beat.to, exitEase);
+  const top = atTop || beat.photo !== undefined;
+  const enter = beat.instant ? 1 : progress(t, beat.from, beat.from + 0.4, enterEase);
 
-  return (
-    <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top + (atTop ? 30 : 0), width: SAFE.width, height: atTop ? undefined : SAFE.bottom - SAFE.top,
+  return (<>
+    {beat.photo && <AbsoluteFill style={{ opacity: (1 - exit) * enter, transform: `translateY(${(1 - enter) * 60 - exit * 40}px)` }}>
+      <BeatPhoto src={beat.photo} />
+    </AbsoluteFill>}
+    <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top + (top ? 30 : 0), width: SAFE.width, height: top ? undefined : SAFE.bottom - SAFE.top,
       display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - exit, transform: `translateY(${-exit * 40}px)` }}>
       <div style={{ textAlign: "center", textWrap: "balance", color: "#fff", fontFamily, fontSize: beat.size, lineHeight: 1.02, letterSpacing: "-0.045em", fontWeight: 700 }}>
         {beat.text.split(" ").map((word, index) => {
@@ -52,18 +67,36 @@ const TextBeat: React.FC<{ beat: Beat; t: number; atTop?: boolean }> = ({ beat, 
         })}
       </div>
     </div>
-  );
+  </>);
 };
 
-/** A hook food on the studio table, turning slowly; it pops in with the question and shrinks into the table as the foods leave (`exit` 0 to 1). */
-const HookFoodScene: React.FC<{ food: HookFood; t: number; exit: number }> = ({ food: { food, scale, at = FOOD_AT }, t, exit }) => {
-  const grow = Math.max(0, pop(t, 0.15, { damping: 13, stiffness: 110 }));
+/** How a guess video's foods answer: from `at` the winner grows and lifts, the others shrink back. 0 before, 1 once settled. */
+type Reveal = { at: number; winner: number };
 
-  return <group position={onTable(at[0], at[1], 0)} rotation={[0, 0.5 + t * 0.35, 0]} scale={scale * grow * (1 - exit * 0.4)}>{CAROUSEL_FOODS[food].model}</group>;
+/** A hook food on the studio table, turning slowly; it pops in with the question and shrinks into the table as the foods leave (`exit` 0 to 1). */
+const HookFoodScene: React.FC<{ food: HookFood; index: number; t: number; exit: number; reveal?: Reveal }> = ({ food: { food, scale, at = FOOD_AT }, index, t, exit, reveal }) => {
+  const grow = Math.max(0, pop(t, 0.15, { damping: 13, stiffness: 110 }));
+  const answered = reveal ? Math.min(1, Math.max(0, pop(t, reveal.at, { damping: 14, stiffness: 120 }))) : 0;
+  const won = reveal?.winner === index;
+  const [x, y, z] = onTable(at[0], at[1], 0);
+
+  return <group position={[x, y + (won ? answered * 0.9 : 0), z]} rotation={[0, 0.5 + t * 0.35, 0]}
+    scale={scale * grow * (1 - exit * 0.4) * (won ? 1 + answered * 0.2 : 1 - answered * 0.3)}>{CAROUSEL_FOODS[food].model}</group>;
+};
+
+/** Names under guess-video foods, faded with them; a loser's name dims once the answer is in. */
+const FoodLabels: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: number; reveal?: Reveal }> = ({ foods, t, exitAt, reveal }) => {
+  const exit = progress(t, exitAt - TEXT_EXIT, exitAt, exitEase);
+  const answered = reveal ? progress(t, reveal.at, reveal.at + 0.4, exitEase) : 0;
+
+  return <AbsoluteFill style={{ opacity: (1 - exit) * progress(t, 0.3, 0.6, linear) }}>
+    {foods.map(({ label, at = FOOD_AT }, i) => label && <div key={label} style={{ position: "absolute", left: at[0] - 200, top: at[1] + 150, width: 400, textAlign: "center",
+      color: "#fff", fontFamily, fontSize: 64, fontWeight: 700, letterSpacing: "-0.02em", opacity: reveal && reveal.winner !== i ? 1 - answered * 0.6 : 1 }}>{label}</div>)}
+  </AbsoluteFill>;
 };
 
 /** Over the last text's exit before the phone the foods shrink into the table and the whole studio fades to the page colour, while the phone rises over it. */
-const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: number }> = ({ foods, t, exitAt }) => {
+const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: number; reveal?: Reveal }> = ({ foods, t, exitAt, reveal }) => {
   const exit = progress(t, exitAt - TEXT_EXIT, exitAt, exitEase);
 
   return (
@@ -72,7 +105,7 @@ const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: 
         <Suspense fallback={<AssetHold />}>
           <Studio />
           <CameraRig t={t} position={[[0, TABLE_CAMERA.position]]} target={[[0, TABLE_CAMERA.target]]} />
-          {foods.map((food) => <HookFoodScene key={food.food} food={food} t={t} exit={exit} />)}
+          {foods.map((food, index) => <HookFoodScene key={food.food} food={food} index={index} t={t} exit={exit} reveal={reveal} />)}
           <AssetsReady />
         </Suspense>
       </ThreeCanvas>
@@ -115,22 +148,25 @@ const FeatureAppShot: React.FC<{ video: FeatureVideo; t: number }> = ({ video, t
 
 const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => {
   const frame = useCurrentFrame();
-  const video = FEATURE_VIDEOS.find((item) => item.id === id);
+  const video = ALL_VIDEOS.find((item) => item.id === id);
 
   if (!video) throw new Error(`Unknown feature video: ${id}`);
 
   const t = frame / FPS_3D;
   const endFrom = video.durationSeconds - 2.5;
   const { foods } = video.hook;
-  const foodsLeaveAt = (video.setup ?? video.hook).to;
+  const foodsLeaveAt = (video.reveal ?? video.setup ?? video.hook).to;
+  const reveal = video.reveal && { at: video.reveal.from, winner: video.reveal.winner };
 
   return (
     <AbsoluteFill style={{ background: "#050609", overflow: "hidden", fontFamily }}>
-      {foods && t < foodsLeaveAt && <HookFoodCanvas foods={foods} t={t} exitAt={foodsLeaveAt} />}
+      {foods && t < foodsLeaveAt && <HookFoodCanvas foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
+      {foods && t < foodsLeaveAt && <FoodLabels foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
       <TextBeat beat={video.hook} t={t} atTop={foods !== undefined} />
       {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined} />}
+      {video.reveal && <TextBeat beat={video.reveal} t={t} atTop />}
       <FeatureAppShot video={video} t={t} />
-      <TextBeat beat={video.answer} t={t} />
+      {video.answer && <TextBeat beat={video.answer} t={t} />}
       <Sequence from={Math.round(endFrom * FPS_3D)} durationInFrames={Math.round((video.durationSeconds - endFrom) * FPS_3D)} layout="none">
         <AbsoluteFill style={{ background: "#FF9F0A", opacity: progress(t, endFrom, endFrom + TEXT_EXIT, exitEase) }}>
           <LessonEndCard cta={CTA} />
@@ -140,7 +176,7 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
   );
 };
 
-export const FeatureVideoCompositions = () => FEATURE_VIDEOS.map((video) => (
+export const FeatureVideoCompositions = () => ALL_VIDEOS.map((video) => (
   <Composition key={video.id} id={video.composition} component={FeatureVideoComposition} width={1080} height={1920}
     fps={FPS_3D} durationInFrames={Math.round(video.durationSeconds * FPS_3D)} defaultProps={{ video: video.id }} />
 ));

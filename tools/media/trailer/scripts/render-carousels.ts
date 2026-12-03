@@ -24,10 +24,14 @@ for (const post of CAROUSELS) {
     if (!existsSync(`${FRAMES_DIR}/${file}`)) run(["curl", "-sSfL", "--max-time", "60", "-A", "MACROS-media/1.0", "-o", `${FRAMES_DIR}/${file}`, url]);
   }
 
-  post.slides.forEach((_, i) => run([
-    "bunx", "remotion", "still", "src/index.ts", "CarouselSlide", `${dir}/${i + 1}.png`, "--frame=0", "--image-format=png", "--gl=angle",
-    `--props=${JSON.stringify({ post: post.id, index: i + 1 })}`, "--overwrite",
-  ]));
+  post.slides.forEach((_, i) => {
+    run([
+      "bunx", "remotion", "still", "src/index.ts", "CarouselSlide", `${dir}/${i + 1}.png`, "--frame=0", "--image-format=png", "--gl=angle",
+      `--props=${JSON.stringify({ post: post.id, index: i + 1 })}`, "--overwrite",
+    ]);
+    // TikTok photo posts take JPEG only.
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", `${dir}/${i + 1}.png`, "-q:v", "2", `${dir}/${i + 1}.jpg`]);
+  });
 
   writeFileSync(`${dir}/caption.txt`, `${post.caption}\n`);
   const lines = post.sources.map(({ item, value, url }) => `| ${item} | ${value} | ${url} |`);

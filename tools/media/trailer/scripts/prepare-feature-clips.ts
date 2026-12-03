@@ -2,16 +2,13 @@
 // Cuts only remove idle frames and nothing is sped up; `hold` rests the last frame.
 import { existsSync, mkdirSync } from "node:fs";
 import { FEATURE_VIDEOS } from "../src/feature-video-data";
-import { fromRoot, run } from "./paths.ts";
-
-type Segment = readonly [from: number, to: number];
+import { type Segment, cutClip, duration } from "./clip-cut.ts";
+import { fromRoot } from "./paths.ts";
 
 /** Raw simulator takes (1170 x 2532; the widget take is 1320 x 2868) recorded with `simctl io recordVideo` while a UI test drove each flow (README, "Feature videos"). */
 const RAW = fromRoot("build/marketing/feature-videos/sources/v2");
 
 const OUT = fromRoot("tools/media/trailer/public/screens/feature-videos");
-
-const ENCODE = ["-an", "-c:v", "libx264", "-crf", "12", "-preset", "fast", "-r", "30", "-g", "30", "-pix_fmt", "yuv420p"];
 
 const CLIP_SECONDS = FEATURE_VIDEOS[0].app.to - FEATURE_VIDEOS[0].app.from;
 
@@ -35,19 +32,6 @@ const CUTS = {
   "big-mac": [[52.8, 54.4], [60.5, 61.1], [62.4, 63.4], [67.4, 68.4], [72.6, 74.4]],
 } satisfies Record<string, readonly Segment[]>;
 
-const duration = (segments: readonly Segment[]) => segments.reduce((sum, [from, to]) => sum + to - from, 0);
-
-/** Simulator recordings are variable frame rate, so fps=30 runs before trimming by frame. */
-function cut(input: string, output: string, segments: readonly Segment[]) {
-  const hold = Number((CLIP_SECONDS - duration(segments)).toFixed(3));
-
-  if (hold < 0) throw new Error(`${output}: segments exceed ${CLIP_SECONDS} s`);
-  const parts = segments.map(([from, to], i) => `[0:v]fps=30,trim=start_frame=${Math.round(from * 30)}:end_frame=${Math.round(to * 30)},setpts=PTS-STARTPTS[s${i}]`);
-  const joined = segments.map((_, i) => `[s${i}]`).join("");
-  const graph = `${parts.join(";")};${joined}concat=n=${segments.length}:v=1:a=0,tpad=stop_mode=clone:stop_duration=${hold},trim=end_frame=${Math.round(CLIP_SECONDS * 30)}`;
-  run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", input, "-filter_complex", graph, ...ENCODE, "-y", output]);
-}
-
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, segments] of Object.entries(CUTS)) {
@@ -58,6 +42,6 @@ for (const [id, segments] of Object.entries(CUTS)) {
     continue;
   }
 
-  cut(input, `${OUT}/${id}.mp4`, segments);
+  cutClip(input, `${OUT}/${id}.mp4`, segments, CLIP_SECONDS);
   console.log(`${id}: ${duration(segments).toFixed(2)} s of footage`);
 }

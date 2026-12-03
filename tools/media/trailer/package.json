@@ -14,6 +14,8 @@
     "prepare:feature-clips": "bun scripts/prepare-feature-clips.ts",
     "render:feature-videos": "bun scripts/render-feature-videos.ts",
     "render:carousels": "bun scripts/render-carousels.ts",
+    "prepare:tiktok-clips": "bun scripts/prepare-tiktok-clips.ts",
+    "render:tiktok-videos": "bun scripts/render-tiktok-videos.ts",
     "render:slides:instagram": "bun scripts/render-slides.ts --format=instagram",
     "sheets:slides": "bun scripts/slide-sheets.ts",
     "contrast": "bun scripts/contrast.ts"

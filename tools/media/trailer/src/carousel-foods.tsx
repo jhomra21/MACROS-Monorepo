@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { BurgerAndFries, Croissant, EggBites, Oatmeal, PeanutButter, Sandwich, Strawberries, Wrap } from "./lesson-foods";
 import { ProteinBar } from "./three-bar";
+import { Almonds, Bagel, BagelSandwich, BakedPotato, Chips, Cookie, Donut, Fries, Grapes, IceCream, Popcorn, Raisins, SaladBowl, SoupBowl, YogurtBowl } from "./dec-foods";
 import { Avocado, Broccoli, Chicken, Egg, FOOD_ENV, Plate, Rice, useDisposed, useNoiseMap } from "./three-foods";
 
 /** Grilled chicken bites: the grilled breast model at nugget size, heaped loosely. Each entry is x, z and a turn. */
@@ -103,6 +104,21 @@ export const CAROUSEL_FOODS = {
   taco: { model: <Taco />, scale: 1.1 },
   eggnog: { model: <Eggnog />, scale: 1.2 },
   breakfastPlatter: { model: <BreakfastPlatter />, scale: 1.1 },
+  saladBowl: { model: <SaladBowl />, scale: 1.3 },
+  soupBowl: { model: <SoupBowl />, scale: 1.3 },
+  yogurtBowl: { model: <YogurtBowl />, scale: 1.3 },
+  iceCream: { model: <IceCream />, scale: 1.3 },
+  bagel: { model: <Bagel />, scale: 1.3 },
+  bagelSandwich: { model: <BagelSandwich />, scale: 1.2 },
+  donut: { model: <Donut />, scale: 1.3 },
+  cookie: { model: <Cookie />, scale: 1.3 },
+  popcorn: { model: <Popcorn />, scale: 1.2 },
+  chips: { model: <Chips />, scale: 1.2 },
+  grapes: { model: <Grapes />, scale: 1.2 },
+  raisins: { model: <Raisins />, scale: 1.4 },
+  almonds: { model: <Almonds />, scale: 1.4 },
+  fries: { model: <Fries />, scale: 1.2 },
+  bakedPotato: { model: <BakedPotato />, scale: 1.2 },
 } satisfies Record<string, { model: React.ReactNode; scale: number }>;
 
 export type CarouselFood = keyof typeof CAROUSEL_FOODS;
