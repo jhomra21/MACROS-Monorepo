@@ -53,14 +53,10 @@ extension FoodCameraSheet {
         }
     }
 
-    func foundBarcode(_ barcode: String, fromImage: Bool = false) {
-        guard fromImage == false else {
-            send(.barcodeFromImage(barcode))
-            return
-        }
+    /// The frame must be captured before `.barcodeRecognized` stops scanning; on failure the card shows the dim only.
+    func foundBarcode(_ barcode: String) {
         guard barcodeCaptureTask == nil else { return }
-        // The frame must be captured before `.barcodeRecognized` stops scanning; on failure the card shows the dim only.
-        frozenImage = nil
+        let request = flow.request
         barcodeCaptureTask = Task {
             var photo: UIImage?
             if let scanner = scannerController?.scanner, scanner.isScanning {
@@ -68,25 +64,11 @@ extension FoodCameraSheet {
             }
             guard Task.isCancelled == false else { return }
             barcodeCaptureTask = nil
-            guard flow.phase == .scanning else { return }
-            frozenImage = photo.map(Self.screenSizedStill)
-            send(.barcodeRecognized(barcode))
+            send(.barcodeRecognized(barcode, still: photo.map { FoodCameraFlow.Photo($0).still }), request: request)
         }
     }
 
-    /// Keeps one screen-sized copy instead of the full-resolution capture.
-    static func screenSizedStill(_ image: UIImage) -> UIImage {
-        let longEdge: CGFloat = 1200
-        let scale = min(1, longEdge / max(image.size.width, image.size.height))
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let format = UIGraphicsImageRendererFormat.default()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
-    }
-
-    func resolveBarcode(_ barcode: String) async {
+    func resolveBarcode(_ barcode: String, request: FoodCameraFlow.RequestID) async {
         detectionFeedbackToken += 1
         do {
             let resolver = BarcodeLookupResolver(foodRepository: foodRepository, client: OpenFoodFactsClient())
@@ -97,40 +79,33 @@ extension FoodCameraSheet {
                 draft = try await resolver.resolveRemoteDraft(barcode: barcode)
             }
             try Task.checkCancellation()
-            send(.lookupFinished)
-            send(.contentChanged(.barcode(draft, servings: flow.servings, logged: false)))
+            send(.lookupFinished, request: request)
+            send(.contentChanged(.barcode(draft, servings: flow.servings, logged: false)), request: request)
         } catch {
             guard ScanCancellation.isCancellation(error) == false, Task.isCancelled == false else { return }
             let recovery = BarcodeScanErrorRecovery(
                 error: error,
                 destination: BarcodeManualFallbackFactory.destination(for: barcode)
             )
-            send(.lookupFailed(barcode))
-            send(.recoveryDestinationChanged(recovery.destination))
-            send(.contentChanged(.error(recovery.message)))
+            send(.lookupFailed(recovery.message, destination: recovery.destination), request: request)
         }
     }
 
     func captureLabel() {
-        send(.shutterTapped)
+        send(.shutterTapped(hasLiveScanner: canLiveScan))
     }
 
-    /// The live scanner stops whenever a photo result or failure is on screen, so a shutter tap there must wake it again;
-    /// only a device without a live scanner falls back to the system camera.
+    /// The shutter wakes a stopped live scanner (the flow asks for `.startScanning` first); only a device without one uses the system camera.
     private func capturedImage() async throws -> UIImage? {
         #if DEBUG
         if let path = UITestFixture.current?.cameraCapturePath, let image = UIImage(contentsOfFile: path) { return image }
         #endif
         guard canLiveScan else { return nil }
         guard let scannerController else { throw ScannerNotReady() }
-        if scannerController.scanner.isScanning == false {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { frozenImage = nil }
-            try scannerController.startScanning()
-        }
         return try await scannerController.scanner.capturePhoto()
     }
 
-    func capturePhoto() async {
+    func capturePhoto(request: FoodCameraFlow.RequestID) async {
         do {
             guard let image = try await capturedImage() else {
                 let canCaptureStill =
@@ -138,55 +113,45 @@ extension FoodCameraSheet {
                     && AVCaptureDevice.authorizationStatus(for: .video) != .denied
                 useStillCamera = canCaptureStill
                 if canCaptureStill == false {
-                    send(.captureFailed)
-                    send(.contentChanged(.error("Camera capture is unavailable. Choose a photo from your library.")))
+                    send(.captureFailed("Camera capture is unavailable. Choose a photo from your library."), request: request)
                 }
                 return
             }
             try Task.checkCancellation()
-            pendingImage = image
-            frozenImage = Self.screenSizedStill(image)
-            send(.photoCaptured)
+            send(.photoCaptured(FoodCameraFlow.Photo(image)), request: request)
         } catch {
             guard Task.isCancelled == false else { return }
-            send(.captureFailed)
-            send(.contentChanged(.error("Couldn’t capture that photo. Try again or choose a photo from your library.")))
+            send(
+                .captureFailed("Couldn’t capture that photo. Try again or choose a photo from your library."),
+                request: request)
         }
     }
 
-    func processPendingImage() async {
-        guard let image = pendingImage else { return }
-        frozenImage = Self.screenSizedStill(image)
+    func processImage(_ photo: FoodCameraFlow.Photo, request: FoodCameraFlow.RequestID) async {
         do {
-            let barcode = try await barcodeScanner.scanBarcode(from: image)
+            let barcode = try await barcodeScanner.scanBarcode(from: photo.full)
             try Task.checkCancellation()
-            foundBarcode(barcode, fromImage: true)
+            send(.barcodeFromImage(barcode), request: request)
         } catch {
             guard ScanCancellation.isCancellation(error) == false, Task.isCancelled == false else { return }
-            send(.imageBarcodeMissing)
+            send(.imageBarcodeMissing(photo), request: request)
         }
     }
 
-    func readPendingLabel() async {
-        guard let image = pendingImage else { return }
-        await readLabel(image)
-        pendingImage = nil
-    }
-
-    func readLabel(_ image: UIImage) async {
+    func readLabel(_ photo: FoodCameraFlow.Photo, request: FoodCameraFlow.RequestID) async {
         do {
-            async let recognizedText = labelRecognizer.recognizeText(in: image)
-            async let jpegData = ImageJPEGEncoder.jpegData(from: image, compressionQuality: 0.9)
+            async let recognizedText = labelRecognizer.recognizeText(in: photo.full)
+            async let jpegData = ImageJPEGEncoder.jpegData(from: photo.full, compressionQuality: 0.9)
             let parsed = NutritionLabelParser.parse(recognizedText: try await recognizedText)
             let encodedImage = await jpegData
             try Task.checkCancellation()
             guard parsed.missingRequiredNutrients.count < 4 else {
-                send(.ocrUnusable)
+                send(.ocrFailed(photo), request: request)
                 return
             }
             captureImageData = encodedImage
             labelInitialDraft = parsed.draft
-            send(.ocrFinished)
+            send(.ocrFinished, request: request)
             send(
                 .contentChanged(
                     .label(
@@ -195,10 +160,10 @@ extension FoodCameraSheet {
                         missingNutrients: parsed.missingRequiredNutrients,
                         servings: 1,
                         logged: false
-                    )))
+                    )), request: request)
         } catch {
             guard ScanCancellation.isCancellation(error) == false, Task.isCancelled == false else { return }
-            send(.ocrFailed)
+            send(.ocrFailed(photo), request: request)
         }
     }
 
@@ -217,7 +182,7 @@ extension FoodCameraSheet {
         )
         guard action.canLog else {
             if case .label = result { return }
-            send(.contentChanged(.error(action.validationError?.localizedDescription ?? "Review the food details before logging.")))
+            send(.logRejected(action.validationError?.localizedDescription ?? "Review the food details before logging."))
             return
         }
         send(.logTapped)
@@ -299,18 +264,11 @@ extension FoodCameraSheet {
         editor.numericText.retainsPresentedNutrientText = true
         detailsEditor = editor
         detailsExpanded = true
-        suspendScannerForDetails()
-    }
-
-    private func suspendScannerForDetails() {
-        scannerController?.stopScanning()
-        pendingScannerStart = false
-        scannerSuspendedForDetails = true
-        scannerController = nil
+        send(.detailsOpened)
     }
 
     func showManualRecovery() {
-        guard let recoveryDestination else {
+        guard let recoveryDestination = flow.recoveryDestination else {
             route = .manual
             return
         }
@@ -321,52 +279,38 @@ extension FoodCameraSheet {
         )
         detailsEditor?.numericText.retainsPresentedNutrientText = true
         detailsExpanded = true
-        suspendScannerForDetails()
     }
 
     func resumeScanning() {
-        mealSession?.finish()
-        mealSession = nil
         detailsEditor = nil
         detailsExpanded = false
-        scannerSuspendedForDetails = false
         labelInitialDraft = nil
         captureImageData = nil
-        send(.scanAgain)
-        guard flow.phase == .scanning else { return }
-        // The simulator has no live preview. Hardware keeps the still until startScanner succeeds.
-        if !canLiveScan { frozenImage = nil }
-        send(.recoveryDestinationChanged(nil))
-        send(.contentChanged(.hint("Scan a barcode or label, or snap your meal.")))
+        send(.scanAgain(hasLiveScanner: canLiveScan))
     }
 
     func showError(_ message: String) {
         guard Task.isCancelled == false else { return }
-        send(flow.phase == .readingLabel ? .importFailed : .scannerFailed)
-        permissionDenied = AVCaptureDevice.authorizationStatus(for: .video) == .denied
-        send(.contentChanged(.error(message)))
+        send(.scannerFailed(message))
+        send(.cameraAccessChecked(denied: AVCaptureDevice.authorizationStatus(for: .video) == .denied))
     }
 
-    func showImportError(_ message: String) {
+    func showImportError(_ message: String, request: FoodCameraFlow.RequestID) {
         guard Task.isCancelled == false else { return }
-        send(.importFailed)
-        send(.contentChanged(.error(message)))
+        send(.importFailed(message), request: request)
     }
 
-    func startProcessing(_ operation: @escaping @MainActor () async -> Void) {
+    func startProcessing(_ operation: @escaping @MainActor (FoodCameraFlow.RequestID) async -> Void) {
+        let request = flow.request
         processingTask?.cancel()
-        processingTask = Task { await operation() }
+        processingTask = Task { await operation(request) }
     }
 
     func startScanner() {
-        guard let scannerController else {
-            pendingScannerStart = true
-            return
-        }
-        pendingScannerStart = false
+        guard let scannerController else { return }
         do {
             try scannerController.startScanning()
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { frozenImage = nil }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { send(.scannerStarted) }
         } catch {
             showError(error.localizedDescription)
         }
