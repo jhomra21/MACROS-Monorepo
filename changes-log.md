@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-03 Version 1.3, build 53
+
+Read-only daily and aggregate totals now use whole-number display in Sharing, the share-screen accessibility label, and selected Insights chart values; stored values and calculations are unchanged. Build 53 also includes the reviewed camera state-machine and whole-number food-row fixes. Validation: format check and quality build passed; unit suite 418/418 and the six requested UI suites 50/50 passed.
+
 ## 2026-12-03 Whole-number food rows
 
 Read-only food rows that show logged totals (Today and history rows, logged meal details, and a shared person's food list) now show calories and protein, carbs, and fat grams as whole numbers. Editors, search results, pre-save previews, and summary totals keep their values. Stored data and nutrition math are unchanged. Validation: format, build, Oxlint, and unit 393/393 passed; UI suite passed except the known `CameraDetailsPerformanceUITests` failure, which also fails on base.
