@@ -141,13 +141,13 @@ struct SharingPersonScreen: View {
                             HStack {
                                 Text(food.name).font(.headline)
                                 Spacer()
-                                Text("\(food.calories.roundedForDisplay) kcal")
+                                Text("\(food.calories.wholeNumberForDisplay) kcal")
                                     .foregroundStyle(.secondary)
                                     .contentTransition(.numericText())
                             }
                             Text(
                                 "\(food.quantityText) · "
-                                    + MacroSummaryText.line(protein: food.protein, carbs: food.carbs, fat: food.fat)
+                                    + MacroSummaryText.line(protein: food.protein, carbs: food.carbs, fat: food.fat, wholeNumbers: true)
                             )
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

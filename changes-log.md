@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-03 Whole-number food rows
+
+Read-only food rows that show logged totals (Today and history rows, logged meal details, and a shared person's food list) now show calories and protein, carbs, and fat grams as whole numbers. Editors, search results, pre-save previews, and summary totals keep their values. Stored data and nutrition math are unchanged. Validation: format, build, Oxlint, and unit 393/393 passed; UI suite passed except the known `CameraDetailsPerformanceUITests` failure, which also fails on base.
+
 ## 2026-12-02 Today ring whole-number display
 
 Today’s ring calories and macro grams now display as whole numbers after logging, while logged food values and nutrition math retain their fractions. The accessibility summaries announce the same whole-number values. The shared ring/summary components also cover their widget callers. Validation: format and quality build passed; unit suite 393/393, full MealPhoto UI class 19/19, and fractional-food Today UI scenario 1/1 passed.
