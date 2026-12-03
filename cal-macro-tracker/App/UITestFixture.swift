@@ -15,6 +15,8 @@ struct UITestFixture {
     let exportDirectory: URL?
     /// A still the camera sheet imports on appear, standing in for the Photos picker, which the simulator cannot script.
     let cameraImagePath: String?
+    /// A still the shutter captures, standing in for the live scanner, which the simulator does not have.
+    let cameraCapturePath: String?
     /// Rendering a share image takes milliseconds, too fast for a test to see the busy state.
     let holdsShareRender: Bool
     /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
@@ -37,6 +39,7 @@ struct UITestFixture {
             isRemoteOffline: environment["MACROS_FIXTURE_REMOTE"] == "offline",
             exportDirectory: environment["MACROS_EXPORT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) },
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
+            cameraCapturePath: environment["MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
             cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
@@ -134,6 +137,7 @@ struct FoodImageFixture {
     let root: URL
     let offlineFlag: URL?
     let isOffline: Bool
+    let searchesExactQueryOnly: Bool
 
     init?(environment: [String: String]) {
         guard let directory = environment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] else { return nil }
@@ -144,6 +148,7 @@ struct FoodImageFixture {
             isDirectory: true)
         offlineFlag = environment["MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG"].map { URL(fileURLWithPath: $0) }
         isOffline = environment["MACROS_FIXTURE_FOOD_IMAGES"] == "offline"
+        searchesExactQueryOnly = environment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] == "1"
     }
 
     var searchPageURL: URL { searchPage ?? directory.appending(path: "search.json") }

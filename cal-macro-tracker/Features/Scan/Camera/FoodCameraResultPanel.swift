@@ -502,67 +502,94 @@ struct FoodCameraResultPanel: View {
                 }
             }
             .padding(12)
-            .background(PlatformColors.cameraCardRowBackground, in: .rect(cornerRadius: 16))
-            .clipShape(.rect(cornerRadius: 16))
+            .modifier(PackagedRowSurface(isTappable: selected == nil))
+            .contentShape(.rect(cornerRadius: 16))
+            .onTapGesture { if selected == nil { onSelectRemote(result) } }
         }
     }
 
     private func packagedHeader(_ result: RemoteSearchResult, selected: SelectedRemote?) -> some View {
         let isAccessibility = dynamicTypeSize.isAccessibilitySize
         let name = selected?.draft.name ?? result.name
-        let brand = FoodBrandDisplay.format(selected?.draft.brand ?? result.brand)
+        // Rows that share a truncated name must still differ, so the list adds the serving to the brand.
+        let secondary = [
+            FoodBrandDisplay.format(selected?.draft.brand ?? result.brand),
+            selected == nil ? Self.rowServing(result.servingDescription) : nil
+        ]
+        .compactMap { $0 }.joined(separator: " · ")
         let calories = selected.map { Self.totals($0.draft, servings: $0.servings).calories } ?? result.nutritionPreview?.calories
+        let hasNutrition = result.nutritionPreview != nil
         let layout =
             isAccessibility
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             HStack(spacing: 12) {
-                if let selected, !isAccessibility {
-                    macroRing(Self.totals(selected.draft, servings: selected.servings))
-                        .transition(PackagedMorph.enter)
+                if !isAccessibility {
+                    if let selected {
+                        macroRing(Self.totals(selected.draft, servings: selected.servings))
+                            .transition(PackagedMorph.enter)
+                    } else {
+                        FoodThumbnailView(imageKey: result.imageKey, name: result.name)
+                            .transition(PackagedMorph.enter)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.headline)
-                        .lineLimit(isAccessibility ? nil : (selected == nil ? 1 : 2))
+                        .lineLimit(isAccessibility ? nil : 2)
+                        .multilineTextAlignment(.leading)
                         // Cross-fading a re-wrapped name draws its old and new lines over each other.
                         .contentTransition(.identity)
-                    if let brand {
-                        Text(brand)
+                    if !secondary.isEmpty {
+                        Text(secondary)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                            .lineLimit(isAccessibility ? nil : 1)
+                            .lineLimit(isAccessibility ? nil : 2)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let calories {
-                Text("\(calories.roundedForDisplay) kcal")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .fixedSize()
-            } else {
-                Text("Nutrition missing")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                if let calories, hasNutrition {
+                    Text("\(calories.roundedForDisplay) kcal")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .fixedSize()
+                } else if selected == nil {
+                    Text("Add nutrition")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                if selected == nil {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                }
             }
         }
         .padding(.trailing, selected == nil ? 0 : headerTrailingInset)
-        .contentShape(.rect)
-        .onTapGesture { if selected == nil { onSelectRemote(result) } }
         .accessibilityElement(children: selected == nil ? .combine : .contain)
         .accessibilityAddTraits(selected == nil ? .isButton : [])
         .accessibilityIdentifier(selected == nil ? "packaged-search-result-\(result.id)" : "packaged-search-selected")
     }
 
+    private static func rowServing(_ description: String) -> String? {
+        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty || trimmed == FoodDraft.defaultServingDescription ? nil : trimmed
+    }
+
     private func packagedDetail(_ selected: SelectedRemote) -> some View {
         let totals = Self.totals(selected.draft, servings: selected.servings)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(MacroSummaryText.line(protein: totals.protein, carbs: totals.carbs, fat: totals.fat, separator: " • ", unit: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-                .padding(.top, 8)
+            if selected.result.nutritionPreview != nil {
+                Text(MacroSummaryText.line(protein: totals.protein, carbs: totals.carbs, fat: totals.fat, separator: " • ", unit: ""))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .padding(.top, 8)
+            }
             ForEach(Array(selected.result.reviewNotes.enumerated()), id: \.offset) { _, note in
                 Text(note)
                     .font(.footnote)
@@ -595,5 +622,19 @@ struct FoodCameraResultPanel: View {
             reduceMotion
                 ? .opacity
                 : .asymmetric(insertion: .opacity.combined(with: .offset(y: -12)).animation(PackagedMorph.enterFade), removal: .opacity))
+    }
+}
+
+/// A result row: a filled surface that darkens while pressed, so the list reads as tappable rows rather than static text.
+private struct PackagedRowSurface: ViewModifier {
+    let isTappable: Bool
+    @State private var isPressed = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(isPressed ? AnyShapeStyle(.fill.secondary) : AnyShapeStyle(.fill.tertiary), in: .rect(cornerRadius: 16))
+            .clipShape(.rect(cornerRadius: 16))
+            // Never completes, so it only reports the press; the tap gesture still selects the row.
+            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 24, pressing: { isPressed = isTappable && $0 }, perform: {})
     }
 }

@@ -5,6 +5,8 @@ import SwiftUI
 import UIKit
 import VisionKit
 
+private struct ScannerNotReady: Error {}
+
 extension FoodCameraSheet {
     var foodRepository: FoodItemRepository {
         FoodItemRepository(modelContext: modelContext)
@@ -113,9 +115,24 @@ extension FoodCameraSheet {
         send(.shutterTapped)
     }
 
+    /// The live scanner stops whenever a photo result or failure is on screen, so a shutter tap there must wake it again;
+    /// only a device without a live scanner falls back to the system camera.
+    private func capturedImage() async throws -> UIImage? {
+        #if DEBUG
+        if let path = UITestFixture.current?.cameraCapturePath, let image = UIImage(contentsOfFile: path) { return image }
+        #endif
+        guard canLiveScan else { return nil }
+        guard let scannerController else { throw ScannerNotReady() }
+        if scannerController.scanner.isScanning == false {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { frozenImage = nil }
+            try scannerController.startScanning()
+        }
+        return try await scannerController.scanner.capturePhoto()
+    }
+
     func capturePhoto() async {
         do {
-            guard let scanner = scannerController?.scanner, scanner.isScanning else {
+            guard let image = try await capturedImage() else {
                 let canCaptureStill =
                     UIImagePickerController.isSourceTypeAvailable(.camera)
                     && AVCaptureDevice.authorizationStatus(for: .video) != .denied
@@ -126,7 +143,6 @@ extension FoodCameraSheet {
                 }
                 return
             }
-            let image = try await scanner.capturePhoto()
             try Task.checkCancellation()
             pendingImage = image
             frozenImage = Self.screenSizedStill(image)

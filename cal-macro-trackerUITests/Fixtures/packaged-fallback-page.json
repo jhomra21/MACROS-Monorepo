@@ -1,0 +1,87 @@
+{
+  "query": "Crunchy Peanut Butter",
+  "results": [
+    {
+      "id": "central-market-no-nutrition",
+      "source": "usda",
+      "externalProductID": "central-market-no-nutrition",
+      "sourceName": "USDA",
+      "sourceURL": null,
+      "name": "All-natural Crunchy Peanut Butter",
+      "brand": "H-E-B, Central Market",
+      "barcode": null,
+      "servingDescription": "2 Tbsp (32 g)",
+      "gramsPerServing": 32,
+      "nutrition": {
+        "calories": null,
+        "protein": null,
+        "fat": null,
+        "carbs": null
+      },
+      "requiredReviewNutrients": [
+        "calories",
+        "protein",
+        "fat",
+        "carbs"
+      ]
+    },
+    {
+      "id": "usda-crunchy",
+      "source": "usda",
+      "externalProductID": "usda-crunchy",
+      "sourceName": "USDA",
+      "sourceURL": null,
+      "name": "Peanut butter, crunchy",
+      "brand": "Generic",
+      "barcode": null,
+      "servingDescription": "2 Tbsp (32 g)",
+      "gramsPerServing": 32,
+      "nutrition": {
+        "calories": 190,
+        "protein": 7,
+        "fat": 16,
+        "carbs": 7
+      },
+      "requiredReviewNutrients": []
+    },
+    {
+      "id": "usda-crunchy-duplicate",
+      "source": "usda",
+      "externalProductID": "usda-crunchy-duplicate",
+      "sourceName": "USDA",
+      "sourceURL": null,
+      "name": "Peanut butter, crunchy",
+      "brand": "Generic",
+      "barcode": null,
+      "servingDescription": "2 Tbsp (32 g)",
+      "gramsPerServing": 32,
+      "nutrition": {
+        "calories": 190,
+        "protein": 7,
+        "fat": 16,
+        "carbs": 7
+      },
+      "requiredReviewNutrients": []
+    },
+    {
+      "id": "usda-crunchy-bilo",
+      "source": "usda",
+      "externalProductID": "usda-crunchy-bilo",
+      "sourceName": "USDA",
+      "sourceURL": null,
+      "name": "Peanut butter, crunchy",
+      "brand": "Bi-Lo",
+      "barcode": null,
+      "servingDescription": "2 Tbsp (32 g)",
+      "gramsPerServing": 32,
+      "nutrition": {
+        "calories": 180,
+        "protein": 7,
+        "fat": 16,
+        "carbs": 7
+      },
+      "requiredReviewNutrients": []
+    }
+  ],
+  "nextCursor": null
+}
