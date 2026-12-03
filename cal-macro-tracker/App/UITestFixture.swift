@@ -27,6 +27,8 @@ struct UITestFixture {
     let highestBadgeDays: Int
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
     let seedsSharedWidget: Bool
+    /// Logs one Today food with fractional nutrients, so row rounding can be checked on the real list.
+    let seedsFractionalFood: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
 
@@ -45,6 +47,7 @@ struct UITestFixture {
             cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
+            seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",
             foodImages: FoodImageFixture(environment: environment)
         )
     }()
