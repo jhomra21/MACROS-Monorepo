@@ -8,8 +8,6 @@ import VisionKit
 
 struct FoodCameraSheet: View {
     static let zoomTransitionID = "food-camera"
-    static let cameraAccessDeniedMessage =
-        "Camera access is off. Allow camera access in Settings, or choose a photo from your library."
 
     private static let sideButtonDiameter: CGFloat = 44
     private static let shutterDiameter: CGFloat = 66
@@ -38,50 +36,39 @@ struct FoodCameraSheet: View {
     @State private var detailsButtonSize: CGSize = .zero
     @State private var isCameraDismissalActive = false
     @State var scannerController: FoodCameraScannerController?
-    @State var pendingScannerStart = false
     @State var selectedPhoto: PhotosPickerItem?
     @State var importingPhoto = false
     @State var showingLibraryPicker = false
-    @State var panelContent: FoodCameraResultPanel.Content = .hint(
-        "Scan a barcode or label, or snap your meal."
-    )
     @State var labelInitialDraft: FoodDraft?
     @State var flow = FoodCameraFlow()
     @State var processingTask: Task<Void, Never>?
     @State var barcodeCaptureTask: Task<Void, Never>?
     @State var useStillCamera = false
     @State var captureImageData: Data?
-    @State var pendingImage: UIImage?
-    @State var frozenImage: UIImage?
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
     @State var packagedExit: PackagedMorph.Exit?
-    @State var scannerSuspendedForDetails = false
     @State private var isKeyboardVisible = false
     @State private var pendingExit: CameraDetailsExit?
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @State var storedRecoveryDestination: BarcodeScanLogFoodDestination?
     @State var route: FoodCameraRoute?
     @State var mealSession: MealPhotoSession?
     @State private var mealPicker: MealPhotoPickerTarget?
     @State private var isMealPhotoPaywallPresented = false
-    @State private var offersMealPhotoPaywall = false
     @State var feedbackToken = 0
     @State var detectionFeedbackToken = 0
-    @State var permissionDenied = false
     @State var logError: String?
 
     let barcodeScanner = BarcodeImageScanner()
     let labelRecognizer = NutritionLabelTextRecognizer()
     @State var torch = FoodCameraTorch()
-    @State var torchIsOn = false
     @State private var isCameraOptionsExpanded = false
     @Namespace private var optionsNamespace
     private var canEstimateMeal: Bool {
         MealPhotoTrial.canScan(hasPro: entitlements.canUse(.mealPhotoScan), used: trialScansUsed)
     }
 
-    var result: FoodCameraResultPanel.Content { panelContent }
+    var result: FoodCameraResultPanel.Content { flow.content }
 
     /// Packaged results and their selected detail keep their whole content in view, so they get more of the screen than a barcode or label card.
     private static func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
@@ -95,11 +82,6 @@ struct FoodCameraSheet: View {
         reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.4, bounce: 0.15)
     }
 
-    var recoveryDestination: BarcodeScanLogFoodDestination? {
-        get { storedRecoveryDestination }
-        nonmutating set { send(.recoveryDestinationChanged(newValue)) }
-    }
-
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
@@ -110,14 +92,14 @@ struct FoodCameraSheet: View {
                     ? geometry.size.height : min(geometry.size.height * 0.75, max(0, geometry.size.height - 170))
                 layout {
                     stagedResultPanel(
-                        maxHeight: geometry.size.height * Self.compactHeightFraction(for: panelContent.kind),
+                        maxHeight: geometry.size.height * Self.compactHeightFraction(for: result.kind),
                         expandedHeight: expandedHeight
                     )
                     .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
                     .zIndex(1)
                     cameraViewport(bottomSafeAreaInset: geometry.safeAreaInsets.bottom)
                 }
-                .animation(resultContentAnimation, value: panelContent.kind)
+                .animation(resultContentAnimation, value: result.kind)
                 .animation(resultContentAnimation, value: resultContentHeight)
                 .animation(detailsExpansionAnimation, value: detailsExpanded)
                 .animation(layoutAnimation, value: isKeyboardVisible)
@@ -149,10 +131,7 @@ struct FoodCameraSheet: View {
             .sheet(isPresented: $useStillCamera) {
                 CameraImagePicker(onImagePicked: { image in
                     useStillCamera = false
-                    if flow.phase == .scanning { send(.libraryOpened) }
-                    pendingImage = image
-                    send(.imagePicked)
-                    recoveryDestination = nil
+                    send(.imagePicked(FoodCameraFlow.Photo(image)))
                 }) {
                     useStillCamera = false
                     resumeScanning()
@@ -164,46 +143,33 @@ struct FoodCameraSheet: View {
                 guard flow.phase == .library, importingPhoto == false else { return }
                 importingPhoto = true
                 selectedPhoto = nil
-                recoveryDestination = nil
-                startProcessing {
+                startProcessing { request in
                     defer { importingPhoto = false }
                     await ScanStillImageImport.loadSelectedPhoto(
                         item,
                         clearSelection: {},
-                        processImage: { image in
-                            pendingImage = image
-                            send(.imagePicked)
-                        },
-                        onError: { showImportError($0) }
+                        processImage: { send(.imagePicked(FoodCameraFlow.Photo($0)), request: request) },
+                        onError: { showImportError($0, request: request) }
                     )
                 }
             }
             .onChange(of: showingLibraryPicker) { _, isPresented in
                 guard isPresented == false, selectedPhoto == nil, importingPhoto == false else { return }
                 send(.libraryCancelled)
-                if flow.phase == .scanning { frozenImage = nil }
             }
             .onChange(of: route) { _, destination in
                 if destination != nil { isCameraOptionsExpanded = false }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active, AVCaptureDevice.authorizationStatus(for: .video) == .denied {
-                    permissionDenied = true
-                    if flow.phase == .scanning {
-                        send(.contentChanged(.error(Self.cameraAccessDeniedMessage)))
-                    }
-                }
                 if phase == .active {
+                    send(.cameraAccessChecked(denied: AVCaptureDevice.authorizationStatus(for: .video) == .denied))
                     send(.sceneActive)
                 } else {
                     send(.sceneInactive)
                 }
             }
             .onAppear {
-                permissionDenied = AVCaptureDevice.authorizationStatus(for: .video) == .denied
-                if permissionDenied {
-                    send(.contentChanged(.error(Self.cameraAccessDeniedMessage)))
-                }
+                send(.cameraAccessChecked(denied: AVCaptureDevice.authorizationStatus(for: .video) == .denied))
             }
             .onAppear {
                 if flow.phase != .dismissed { send(.sceneActive) }
@@ -251,8 +217,6 @@ struct FoodCameraSheet: View {
         }
         .onChange(of: isPresented) { _, presented in
             if presented == false {
-                frozenImage = nil
-                mealSession?.finish()
                 send(.dismissed)
             }
         }
@@ -329,9 +293,9 @@ struct FoodCameraSheet: View {
             onSelectRemote: selectPackagedSearchResult,
             onResults: showPackagedSearchResults,
             onScanAgain: { requestExit(.scanAgain) },
-            showSettings: permissionDenied,
+            showSettings: flow.cameraAccessDenied,
             onSettings: openSettings,
-            showsMealPhotoPaywallOffer: offersMealPhotoPaywall,
+            showsMealPhotoPaywallOffer: flow.offersMealPhotoPaywall,
             onMealPhotoPaywall: { isMealPhotoPaywallPresented = true },
             showsActionButtons: !hasDetailsActions,
             gramsAmount: detailsEditor?.quantityMode == .grams ? detailsEditor?.gramsAmount : nil,
@@ -538,7 +502,7 @@ struct FoodCameraSheet: View {
 
     private var resultContentAnimation: Animation? {
         guard cameraCardVisible else { return nil }
-        if [.packagedSearch, .remoteFood, .meal].contains(panelContent.kind) { return resultSelectionAnimation }
+        if [.packagedSearch, .remoteFood, .meal].contains(result.kind) { return resultSelectionAnimation }
         return layoutAnimation
     }
 
@@ -590,8 +554,8 @@ struct FoodCameraSheet: View {
 
             // Keep the captured still through a cold restart, until startScanning succeeds.
             Color.clear.overlay {
-                if let frozenImage {
-                    Image(uiImage: frozenImage)
+                if let still = flow.still {
+                    Image(uiImage: still)
                         .resizable()
                         .scaledToFill()
                         .transition(.opacity)
@@ -599,7 +563,7 @@ struct FoodCameraSheet: View {
             }
             .clipped()
             .allowsHitTesting(false)
-            .animation(fadeAnimation, value: frozenImage != nil)
+            .animation(fadeAnimation, value: flow.still != nil)
 
             Color.black.opacity(isResultFrozen ? 0.2 : 0)
                 .allowsHitTesting(false)
@@ -718,7 +682,7 @@ struct FoodCameraSheet: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Photograph nutrition label")
-            .disabled(busy)
+            .disabled(flow.isBusy)
             .modifier(FrozenHidden(isHidden: isResultFrozen, reduceMotion: reduceMotion))
             Spacer()
             Color.clear
@@ -731,17 +695,16 @@ struct FoodCameraSheet: View {
                                     id: "photo",
                                     systemImage: "photo",
                                     label: "Choose a Photo",
-                                    disabled: busy
+                                    disabled: flow.isBusy
                                 ) {
-                                    guard busy == false else { return }
+                                    guard flow.isBusy == false else { return }
                                     isCameraOptionsExpanded = false
                                     send(.libraryOpened)
                                     #if DEBUG
                                     if let path = UITestFixture.current?.cameraImagePath,
                                         let image = UIImage(contentsOfFile: path)
                                     {
-                                        pendingImage = image
-                                        send(.imagePicked)
+                                        send(.imagePicked(FoodCameraFlow.Photo(image)))
                                     } else {
                                         showingLibraryPicker = true
                                     }
@@ -751,9 +714,9 @@ struct FoodCameraSheet: View {
                                 }
                                 cameraOptionButton(
                                     id: "torch",
-                                    systemImage: torchIsOn ? "bolt.fill" : "bolt.slash.fill",
+                                    systemImage: flow.torchIsOn ? "bolt.fill" : "bolt.slash.fill",
                                     label: torch.isAvailable
-                                        ? (torchIsOn ? "Turn Flash Off" : "Turn Flash On")
+                                        ? (flow.torchIsOn ? "Turn Flash Off" : "Turn Flash On")
                                         : "Flash Unavailable",
                                     disabled: torch.isAvailable == false || active == false
                                 ) {
@@ -811,78 +774,66 @@ struct FoodCameraSheet: View {
         .accessibilityLabel(label)
     }
 
-    @discardableResult
-    func send(_ event: FoodCameraFlow.Event) -> [FoodCameraFlow.Effect] {
-        let effects = flow.reduce(event)
-        for effect in effects {
-            switch effect {
-            case .startScanning:
-                startScanner()
-            case .stopScanning:
-                pendingScannerStart = false
-                barcodeCaptureTask?.cancel()
-                barcodeCaptureTask = nil
-                scannerController?.stopScanning()
-            case .torchOn:
-                torch.set(on: true)
-                torchIsOn = torch.isAvailable
-            case .torchOff:
-                torch.set(on: false)
-                torchIsOn = false
-            case .cancelWork:
-                processingTask?.cancel()
-                processingTask = nil
-            case .content(let content):
-                panelContent = content
-            case .recoveryDestination(let destination):
-                storedRecoveryDestination = destination
-            case let .lookup(barcode):
-                send(.contentChanged(.message("Looking up…")))
-                startProcessing { await resolveBarcode(barcode) }
-            case .scanImage:
-                guard pendingImage != nil else { continue }
-                send(.contentChanged(.message("Looking for a barcode…")))
-                startProcessing { await processPendingImage() }
-            case .capturePhoto:
-                recoveryDestination = nil
-                send(.contentChanged(.message("Reading label…")))
-                startProcessing { await capturePhoto() }
-            case .readLabel:
-                guard pendingImage != nil else { continue }
-                send(.contentChanged(.message("Reading label…")))
-                startProcessing { await readPendingLabel() }
-            case .estimateMeal:
-                guard let image = pendingImage else { continue }
-                offersMealPhotoPaywall = false
-                guard canEstimateMeal else {
-                    offersMealPhotoPaywall = true
-                    send(
-                        .mealEstimateUnavailable(
-                            "Meal photo estimates need Pro or an available free scan. You can still enter foods manually."
-                        ))
-                    continue
-                }
-                send(.contentChanged(.message("Estimating your meal…")))
-                self.pendingImage = nil
-                startProcessing { await estimateMeal(image) }
-            case .log(let servings):
-                logBarcode(servings: servings)
+    /// Applies an event, then runs the effects it returns. Async work passes the request id it was started with so a stale result is dropped.
+    func send(_ event: FoodCameraFlow.Event, request: FoodCameraFlow.RequestID? = nil) {
+        for effect in flow.reduce(event, request: request) { run(effect) }
+    }
+
+    private func run(_ effect: FoodCameraFlow.Effect) {
+        switch effect {
+        case .startScanning:
+            startScanner()
+        case .stopScanning:
+            barcodeCaptureTask?.cancel()
+            barcodeCaptureTask = nil
+            scannerController?.stopScanning()
+        case .releaseScanner:
+            run(.stopScanning)
+            scannerController = nil
+        case .torchOn:
+            torch.set(on: true)
+        case .torchOff:
+            torch.set(on: false)
+        case .cancelWork:
+            processingTask?.cancel()
+            processingTask = nil
+        case .discardMealSession:
+            mealSession?.finish()
+            mealSession = nil
+        case let .lookup(barcode):
+            startProcessing { await resolveBarcode(barcode, request: $0) }
+        case let .scanImage(photo):
+            startProcessing { await processImage(photo, request: $0) }
+        case .capturePhoto:
+            startProcessing { await capturePhoto(request: $0) }
+        case let .readLabel(photo):
+            startProcessing { await readLabel(photo, request: $0) }
+        case let .estimateMeal(photo):
+            guard canEstimateMeal else {
+                send(
+                    .mealEstimateUnavailable(
+                        "Meal photo estimates need Pro or an available free scan. You can still enter foods manually.",
+                        offersPaywall: true
+                    ))
+                return
             }
+            startProcessing { await estimateMeal(photo, request: $0) }
+        case .log(let servings):
+            logBarcode(servings: servings)
         }
-        return effects
     }
 
     private var preview: some View {
         Group {
-            if canLiveScan && !scannerSuspendedForDetails {
+            if canLiveScan && flow.scanner != .released {
                 FoodCameraPreview(
                     onReady: { controller in
-                        guard !scannerSuspendedForDetails else {
+                        guard flow.scanner != .released else {
                             controller.stopScanning()
                             return
                         }
                         scannerController = controller
-                        if pendingScannerStart { startScanner() }
+                        if flow.scanner == .wanted { startScanner() }
                     },
                     onBarcode: { foundBarcode($0) }
                 )
@@ -904,12 +855,7 @@ struct FoodCameraSheet: View {
 
     /// A photo is being read or estimated; the frozen photo and its overlay are the only status, as for a meal.
     var isProcessingPhoto: Bool {
-        (flow.phase == .readingLabel && frozenImage != nil) || flow.phase == .estimatingMeal
-    }
-
-    var busy: Bool {
-        flow.phase == .lookingUp || flow.phase == .capturing || flow.phase == .readingLabel
-            || flow.phase == .library || flow.phase == .estimatingMeal || flow.isSaving
+        flow.phase == .readingLabel || flow.phase == .estimatingMeal
     }
 
     private func mealPhotoFallbackCopy(_ message: MealPhotoMessage) -> String {
@@ -927,7 +873,7 @@ struct FoodCameraSheet: View {
 
     /// Searches the product's own words first, then the text Vision reads off the photo, so a readable label never dead-ends.
     @MainActor
-    private func showPackagedSearch(message: MealPhotoMessage, image: UIImage) async {
+    private func showPackagedSearch(message: MealPhotoMessage, image: UIImage, request: FoodCameraFlow.RequestID) async {
         let productQueries = message.product.map(PackagedPhotoSearchQuery.candidates(for:)) ?? []
         var match = await firstPackagedMatches(for: productQueries)
         var exactQuery = productQueries.first
@@ -941,7 +887,7 @@ struct FoodCameraSheet: View {
             match = await firstPackagedMatches(for: textQueries)
         }
         guard !Task.isCancelled, let match else {
-            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)), request: request)
             return
         }
         let product = message.product
@@ -953,8 +899,8 @@ struct FoodCameraSheet: View {
             match.query == exactQuery
             ? (displayName.isEmpty ? "Looks like a packaged product" : "Looks like \(displayName)")
             : "Closest matches for \(displayName.isEmpty ? match.query : displayName)"
-        send(.remoteResultsShown)
-        panelContent = .packagedSearch(title, Array(match.results.prefix(3)))
+        send(.remoteResultsShown, request: request)
+        send(.contentChanged(.packagedSearch(title, Array(match.results.prefix(3)))), request: request)
     }
 
     /// The first query that finds anything wins. A failed request ends the search: shorter queries would fail the same way.
@@ -977,23 +923,23 @@ struct FoodCameraSheet: View {
     }
 
     @MainActor
-    private func estimateMeal(_ image: UIImage) async {
+    private func estimateMeal(_ photo: FoodCameraFlow.Photo, request: FoodCameraFlow.RequestID) async {
+        guard !Task.isCancelled else { return }
         let session = MealPhotoSession()
         mealSession = session
-        await session.scan(image, matcher: MealPhotoMatcher(modelContext: modelContext)) {
+        await session.scan(photo.full, matcher: MealPhotoMatcher(modelContext: modelContext)) {
             trialScansUsed = MealPhotoTrial.used(afterSuccessfulScan: trialScansUsed, hasPro: entitlements.hasPro)
-            send(.mealEstimateFinished)
         }
         guard !Task.isCancelled else { return }
         switch session.phase {
         case .estimating:
             break
         case .review:
-            send(.contentChanged(.meal))
+            send(.mealEstimateFinished, request: request)
         case let .message(message) where message.fallbackReason == .packaged:
-            await showPackagedSearch(message: message, image: image)
+            await showPackagedSearch(message: message, image: photo.full, request: request)
         case let .message(message):
-            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)), request: request)
         }
     }
 
