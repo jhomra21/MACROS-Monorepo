@@ -56,6 +56,7 @@ extension FoodCameraSheet {
     /// The frame must be captured before `.barcodeRecognized` stops scanning; on failure the card shows the dim only.
     func foundBarcode(_ barcode: String) {
         guard barcodeCaptureTask == nil else { return }
+        let request = flow.request
         barcodeCaptureTask = Task {
             var photo: UIImage?
             if let scanner = scannerController?.scanner, scanner.isScanning {
@@ -63,7 +64,7 @@ extension FoodCameraSheet {
             }
             guard Task.isCancelled == false else { return }
             barcodeCaptureTask = nil
-            send(.barcodeRecognized(barcode, still: photo.map { FoodCameraFlow.Photo($0).still }))
+            send(.barcodeRecognized(barcode, still: photo.map { FoodCameraFlow.Photo($0).still }), request: request)
         }
     }
 
@@ -91,7 +92,7 @@ extension FoodCameraSheet {
     }
 
     func captureLabel() {
-        send(.shutterTapped)
+        send(.shutterTapped(hasLiveScanner: canLiveScan))
     }
 
     /// The shutter wakes a stopped live scanner (the flow asks for `.startScanning` first); only a device without one uses the system camera.
@@ -181,7 +182,7 @@ extension FoodCameraSheet {
         )
         guard action.canLog else {
             if case .label = result { return }
-            send(.contentChanged(.error(action.validationError?.localizedDescription ?? "Review the food details before logging.")))
+            send(.logRejected(action.validationError?.localizedDescription ?? "Review the food details before logging."))
             return
         }
         send(.logTapped)

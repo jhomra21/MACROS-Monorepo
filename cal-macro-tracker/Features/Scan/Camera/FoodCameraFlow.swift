@@ -59,7 +59,8 @@ struct FoodCameraFlow {
     enum Event {
         case barcodeRecognized(String, still: UIImage?)
         case barcodeFromImage(String)
-        case shutterTapped
+        /// `hasLiveScanner` is false on a device without one; the capture then falls back to the system camera.
+        case shutterTapped(hasLiveScanner: Bool)
         case torchToggled
         case libraryOpened
         case libraryCancelled
@@ -70,6 +71,7 @@ struct FoodCameraFlow {
         case detailsOpened
         case scannerStarted
         case scannerFailed(String)
+        case importStarted
         case importFailed(String)
         case captureFailed(String)
         case ocrFinished
@@ -82,6 +84,8 @@ struct FoodCameraFlow {
         case photoCaptured(Photo)
         case imageBarcodeMissing(Photo)
         case logTapped
+        /// The food in the card cannot be logged as it is; the card gives way to the error.
+        case logRejected(String)
         case logFinished
         case scanAgain(hasLiveScanner: Bool)
         case servingsChanged(Double)
@@ -126,6 +130,8 @@ struct FoodCameraFlow {
     private var libraryPausedScanning = false
     private var phaseBeforeLibrary: Phase = .scanning
     private var didNavigateAway = false
+    /// The shutter request that waits for the live scanner to report started before it captures.
+    private var pendingCaptureRequest: RequestID?
 
     var isInFlight: Bool {
         phase == .lookingUp || phase == .capturing || phase == .readingLabel || phase == .estimatingMeal
@@ -192,12 +198,14 @@ struct FoodCameraFlow {
             return [.stopScanning, .torchOff, .lookup(barcode: barcode)]
         case .barcodeFromImage:
             return []
-        case .shutterTapped where (phase == .scanning || phase == .recovering) && isInactive == false:
+        case .shutterTapped(let hasLiveScanner) where (phase == .scanning || phase == .recovering) && isInactive == false:
             phase = .capturing
             recoveryDestination = nil
             startRequest("Reading label…")
-            // A failed photo leaves the scanner stopped; the shutter must wake it or capture falls back to the system camera.
-            return [.discardMealSession] + (scanner == .running ? [] : [.startScanning]) + [.capturePhoto]
+            guard hasLiveScanner, scanner != .running else { return [.discardMealSession, .capturePhoto] }
+            // A failed photo or a preview that is still mounting leaves no running scanner; capture waits for `scannerStarted`.
+            pendingCaptureRequest = request
+            return [.discardMealSession, .startScanning]
         case .shutterTapped:
             return []
         case .libraryOpened where phase == .scanning || phase == .showingBarcode || phase == .showingLabel || phase == .recovering:
@@ -240,7 +248,8 @@ struct FoodCameraFlow {
             // A scanner that is still running keeps scanning under the error, so barcodes and the torch stay usable.
             guard scanner != .running else {
                 phase = .scanning
-                return []
+                // A barcode seen during the capture was dropped; the coordinator must report barcodes again.
+                return [.startScanning]
             }
             phase = .recovering
             return [.stopScanning, .torchOff]
@@ -295,7 +304,9 @@ struct FoodCameraFlow {
         case .scannerStarted where scanner == .wanted:
             scanner = .running
             still = nil
-            return []
+            guard pendingCaptureRequest == request, phase == .capturing else { return [] }
+            pendingCaptureRequest = nil
+            return [.capturePhoto]
         case .scannerStarted:
             return []
         case .scannerFailed(let message) where phase == .scanning || phase == .capturing:
@@ -305,8 +316,14 @@ struct FoodCameraFlow {
             return [.cancelWork, .stopScanning, .torchOff]
         case .scannerFailed:
             return []
+        case .importStarted where phase == .library:
+            recoveryDestination = nil
+            return []
+        case .importStarted:
+            return []
         case .importFailed(let message) where phase == .readingLabel || phase == .library:
             phase = .recovering
+            recoveryDestination = nil
             setContent(.error(message))
             return [.torchOff]
         case .importFailed:
@@ -315,6 +332,13 @@ struct FoodCameraFlow {
             isSaving = true
             return [.log(servings: servings)]
         case .logTapped:
+            return []
+        case .logRejected(let message) where phase == .showingBarcode:
+            phase = .recovering
+            recoveryDestination = nil
+            setContent(.error(message))
+            return []
+        case .logRejected:
             return []
         case .logFinished where isSaving:
             isSaving = false
@@ -353,7 +377,7 @@ struct FoodCameraFlow {
                 return []
             }
             didNavigateAway = false
-            return phase == .scanning ? [.startScanning] : []
+            return phase == .scanning || pendingCaptureRequest == request ? [.startScanning] : []
         case .navigationAway:
             isInactive = true
             didNavigateAway = true
@@ -375,7 +399,7 @@ struct FoodCameraFlow {
         case .scanning:
             return kind == .hint || kind == .error
         case .showingBarcode:
-            return [.barcode, .barcodeLogged, .remoteFood, .remoteFoodLogged, .error].contains(kind)
+            return [.barcode, .barcodeLogged, .remoteFood, .remoteFoodLogged].contains(kind)
         case .showingLabel:
             return [.label, .labelLogged, .error].contains(kind)
         case .showingMealPhoto:

@@ -143,6 +143,7 @@ struct FoodCameraSheet: View {
                 guard flow.phase == .library, importingPhoto == false else { return }
                 importingPhoto = true
                 selectedPhoto = nil
+                send(.importStarted)
                 startProcessing { request in
                     defer { importingPhoto = false }
                     await ScanStillImageImport.loadSelectedPhoto(
@@ -795,6 +796,8 @@ struct FoodCameraSheet: View {
         case .torchOff:
             torch.set(on: false)
         case .cancelWork:
+            barcodeCaptureTask?.cancel()
+            barcodeCaptureTask = nil
             processingTask?.cancel()
             processingTask = nil
         case .discardMealSession:
