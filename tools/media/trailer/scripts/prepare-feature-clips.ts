@@ -27,8 +27,8 @@ const CUTS = {
   "nutrition-insights": [[14.2, 15.4], [16.9, 21.55]],
   // Today, tap Insights; the 30-day weight card shows each weigh-in as a dot under the trend line. The range menu is cut out.
   "weight-trends": [[15.6, 20.4], [23.2, 24.4]],
-  // Today's 90-day streak line opens Insights; the streak card; Plan a flex day; Saturday becomes the flex day.
-  streaks: [[12.2, 14.2], [17.5, 18.5], [23.0, 26.0]],
+  // Pro unlocked: Today's 90-day streak line opens Insights; the streak card; Plan a flex day; Saturday becomes the flex day.
+  streaks: [[17.9, 20.7], [23.4, 25.0], [28.2, 29.8]],
   // Share menu, Live sharing, the people list, Alex's rings with what Alex sees from you.
   sharing: [[13.2, 14.2], [17.6, 19.6], [22.8, 25.8]],
   // Today at 1310 of 2200 kcal, Add Food opens; "big mac" typed; McDonald's Big Mac at 580 kcal; tap it, Log Food; Today at 1890, under the goal.
