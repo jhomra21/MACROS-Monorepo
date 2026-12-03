@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-02 Today ring whole-number display
+
+Today’s ring calories and macro grams now display as whole numbers after logging, while logged food values and nutrition math retain their fractions. The accessibility summaries announce the same whole-number values. The shared ring/summary components also cover their widget callers. Validation: format and quality build passed; unit suite 393/393, full MealPhoto UI class 19/19, and fractional-food Today UI scenario 1/1 passed.
+
 ## 2026-12-02 Camera card fixes (build 51 reports)
 
 The packaged result card is always the dark camera glass (same as barcode and label), sized up to 70% of the screen so a selected result shows its whole Servings section above the Details and Log footer. Rows now have a thumbnail or placeholder, a name up to two lines, brand and serving beneath it, calories and a chevron, and a pressed state. Results are deduplicated, rows with no nutrition rank last and read "Add nutrition", never "0 kcal". Root causes: after a failed photo the live scanner is stopped, so the shutter found no scanning scanner and opened the system camera; the shutter now restarts our scanner first, and the system camera only remains as the fallback for devices without live scanning. A packaged photo searched only one query, and the Worker needs every word to match, so a store brand such as "Central Market" returned nothing; the search now drops words in steps, then falls back to Vision text. Validation: format, build, 393 unit and 46 of 47 UI tests pass; the one UI failure (`CameraDetailsPerformanceUITests`) passes alone on this branch and on release/1.3.
@@ -86,6 +90,10 @@ Includes the food brand name cleanup; the Worker brand cleanup is live as versio
 ## 2026-12-01 Version 1.3, build 51
 
 Adds camera meal capture, packaged-food photo search, and native meal review. Merge `41c15ed2`, release commit `923694e3`. Validation: Oxlint clean, Worker check and 123 tests passed, formatting and Release build passed, unit suite 393/393 and `MealPhotoUITests` 15/15 passed. Internal TestFlight upload succeeded; no App Review submission or App Store metadata changes.
+
+## 2026-12-02 Version 1.3, build 52
+
+Includes the Today ring whole-number display fix and build 51 camera-card fixes. Validation: formatting and quality build passed; unit suite 393/393 and `MealPhotoUITests` 19/19 passed, with the fractional-food Today scenario 1/1. TestFlight upload succeeded at 22:35 CST, build upload ID `1e591bfb-cec2-46b8-9547-73288fd7ba5b`; no App Review submission or TestFlight group changes.
 
 ## 2026-11-29 Version 1.3, build 49
 
