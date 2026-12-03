@@ -41,7 +41,10 @@ final class CameraStateMachineUITests: XCTestCase {
         openCameraAndChooseLibraryPhoto(app)
         XCTAssertTrue(app.staticTexts[Self.notFoodMessage].waitForExistence(timeout: 15))
 
-        viewportButton(app, "Retake").tap()
+        let retake = viewportButton(app, "Retake")
+        XCTAssertTrue(retake.waitForExistence(timeout: 10))
+        sleep(1)
+        retake.tap()
         XCTAssertTrue(hintExists(app), "Retake must restore the live hint")
         XCTAssertFalse(app.staticTexts[Self.notFoodMessage].exists)
         XCTAssertTrue(shutter(app).isEnabled)
