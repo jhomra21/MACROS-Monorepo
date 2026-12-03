@@ -60,7 +60,8 @@ const CUTS = {
   // Add Food search for "dominos sandwich", keyboard dismissed: Domino's sandwiches, matching the nutrition guide.
   "dominos-sandwich": { seconds: 4, segments: [[30.1, 34.1]] },
   // Today at 1310, the "turkey" results, Turkey, Light Meat (1 medium slice, 17.3 g protein), Log Food; Today at 1393.4.
-  "turkey-log": { seconds: 5.1, segments: [[13.5, 14.6], [23.2, 24.8], [27.0, 28.4], [30.4, 31.4]] },
+  // The take leaves the app for the Home Screen at 30.9 s, so the cut ends there and Today holds.
+  "turkey-log": { seconds: 5.1, segments: [[13.5, 14.6], [23.2, 24.8], [27.0, 28.4], [30.4, 30.9]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });
