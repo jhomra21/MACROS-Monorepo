@@ -40,10 +40,11 @@ const TEXT_EXIT = 0.4;
 /** Every video the FeatureVideo compositions can render: the outcome videos and the Dec 11-24 TikTok posts. */
 const ALL_VIDEOS: readonly FeatureVideo[] = [...FEATURE_VIDEOS, ...TIKTOK_VIDEOS];
 
-/** A product or label photo on a white card under the beat's text, inside the safe area (y 620-1440). */
+/** A product or label photo on a white card under the beat's text, inside the safe area (y 620-1440), credited as CC BY-SA asks. */
 const BeatPhoto: React.FC<{ src: string }> = ({ src }) =>
-  <div style={{ position: "absolute", left: 200, top: 620, width: 680, height: 820, borderRadius: 40, background: "#fff", padding: 24, boxSizing: "border-box" }}>
+  <div style={{ position: "absolute", left: 200, top: 620, width: 680, height: 820, borderRadius: 40, background: "#fff", padding: "24px 24px 56px", boxSizing: "border-box" }}>
     <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 20 }} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 16, textAlign: "center", color: "#6b6b6b", fontFamily, fontSize: 22, fontWeight: 500 }}>Photo: Open Food Facts contributors, CC BY-SA</div>
   </div>;
 
 /** Big centred type. With a food or photo under it the text sits at the top of the safe area, otherwise in its middle. */

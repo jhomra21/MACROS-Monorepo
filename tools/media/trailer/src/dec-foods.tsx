@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Fries, buildBowl } from "./lesson-foods";
-import { FOOD_ENV, fbm, paint, smoothstep, useDisposed, useNoiseMap } from "./three-foods";
+import { FOOD_ENV, Plate, fbm, paint, smoothstep, useDisposed, useNoiseMap } from "./three-foods";
 import { mulberry32 } from "./three-motion";
 
 /** More generic, unbranded foods for the carousels and videos. Each sits on y = 0 and is about 2 units wide at scale 1. */
@@ -280,4 +280,152 @@ export const BakedPotato: React.FC = () => {
   return <mesh geometry={potato} position={[0, 0.5, 0]} castShadow receiveShadow>
     <meshStandardMaterial vertexColors roughness={0.8} bumpMap={bump} bumpScale={2.5} envMapIntensity={FOOD_ENV} />
   </mesh>;
+};
+
+// ---------------------------------------------------------------- holiday table
+
+/** A blueberry muffin: a domed, cracked top over a pleated paper cup. */
+export const Muffin: React.FC = () => {
+  const cup = useGeometry(() => {
+    const geometry = new THREE.CylinderGeometry(0.72, 0.56, 0.75, 48, 1, true);
+    const position = geometry.attributes.position;
+
+    for (let i = 0; i < position.count; i++) {
+      const angle = Math.atan2(position.getZ(i), position.getX(i));
+      const k = 1 + Math.cos(angle * 24) * 0.025;
+      position.setXYZ(i, position.getX(i) * k, position.getY(i), position.getZ(i) * k);
+    }
+
+    geometry.translate(0, 0.375, 0);
+    geometry.computeVertexNormals();
+
+    return geometry;
+  });
+
+  const top = useGeometry(() => paint(lumpy(31, 0.12, [0.95, 0.62, 0.95]), (x, y, z) => new THREE.Color("#d9a35b").lerp(new THREE.Color("#a8682c"), smoothstep(0.1, 0.55, y) * 0.7 + fbm(x * 5, y * 5, z * 5) * 0.3)));
+  const berry = useGeometry(() => new THREE.SphereGeometry(1, 14, 10));
+  const berries = useMemo(() => heap(61, 10, 0.55, 0.18, 0.1, ["#2d2a5c", "#3a2f6b", "#241f4a"], 1.2), []);
+  const bump = useNoiseMap();
+
+  return <group>
+    <mesh geometry={cup} castShadow receiveShadow><meshStandardMaterial color="#f1ece2" roughness={0.7} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV} /></mesh>
+    <mesh geometry={top} position={[0, 0.78, 0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.75} bumpMap={bump} bumpScale={2.5} envMapIntensity={FOOD_ENV} /></mesh>
+    <Pieces geometry={berry} pieces={berries} roughness={0.35} clearcoat={0.5} />
+  </group>;
+};
+
+/** The pizza wedge: its radius and the angle it spans, centred on the viewer's side. */
+const SLICE = { radius: 1.9, start: Math.PI - Math.PI / 8, length: Math.PI / 4 } as const;
+
+const onSlice = (r: number, t: number, y: number) => new THREE.Vector3(r * Math.sin(SLICE.start + t * SLICE.length), y, r * Math.cos(SLICE.start + t * SLICE.length));
+
+/** A slice of cheese pizza: sauce at the edges, browned cheese on top, a raised crust along the far edge, tip toward the viewer. */
+export const PizzaSlice: React.FC = () => {
+  const bump = useNoiseMap();
+
+  const cheese = useGeometry(() => paint(new THREE.CylinderGeometry(SLICE.radius - 0.16, SLICE.radius - 0.16, 0.06, 48, 6, false, SLICE.start + 0.02, SLICE.length - 0.04),
+    (x, _y, z) => new THREE.Color("#f4cf62").lerp(new THREE.Color("#c98a3a"), smoothstep(0.5, 0.62, fbm(x * 6, 3, z * 6)) * 0.8).lerp(new THREE.Color("#c4402a"), smoothstep(0.55, 0.65, fbm(x * 4 + 9, 1, z * 4)) * 0.9)));
+
+  const crust = useGeometry(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => onSlice(SLICE.radius - 0.12, i / 8, 0.17))), 32, 0.17, 12));
+
+  return <group position={[0, 0, SLICE.radius / 2]}>
+    <mesh position={[0, 0.07, 0]} castShadow receiveShadow>
+      <cylinderGeometry args={[SLICE.radius, SLICE.radius, 0.14, 48, 1, false, SLICE.start, SLICE.length]} />
+      <meshStandardMaterial color="#b83a24" roughness={0.6} bumpMap={bump} bumpScale={1.5} envMapIntensity={FOOD_ENV} />
+    </mesh>
+    <mesh geometry={cheese} position={[0, 0.16, 0]} castShadow receiveShadow>
+      <meshPhysicalMaterial vertexColors roughness={0.4} clearcoat={0.5} bumpMap={bump} bumpScale={2} envMapIntensity={FOOD_ENV * 1.3} />
+    </mesh>
+    <mesh geometry={crust} castShadow receiveShadow><meshStandardMaterial color="#c98a3e" roughness={0.65} bumpMap={bump} bumpScale={1.5} envMapIntensity={FOOD_ENV} /></mesh>
+  </group>;
+};
+
+export const MashedPotatoes: React.FC = () => {
+  const mound = useGeometry(() => lumpy(71, 0.14, [0.85, 0.45, 0.85]));
+
+  return <InBowl>
+    <Surface y={0.6} color="#f1e6c8" roughness={0.7} />
+    <mesh geometry={mound} position={[0, 0.62, 0]} castShadow receiveShadow><meshStandardMaterial color="#f3e9cc" roughness={0.7} envMapIntensity={FOOD_ENV * 1.4} /></mesh>
+    <mesh position={[0.05, 1.08, 0.05]} rotation={[0.2, 0.5, 0.1]} castShadow><boxGeometry args={[0.24, 0.12, 0.24]} /><meshPhysicalMaterial color="#f6d76b" roughness={0.3} clearcoat={0.6} envMapIntensity={FOOD_ENV * 1.4} /></mesh>
+  </InBowl>;
+};
+
+export const Stuffing: React.FC = () => {
+  const cube = useGeometry(() => lumpy(73, 0.18, [1, 1, 1]).scale(0.8, 0.8, 0.8));
+  const herb = useGeometry(() => buildChip());
+  const cubes = useMemo(() => heap(79, 46, 0.86, 0.5, 0.16, ["#b7783a", "#9a5f2a", "#cf9550", "#8a5224"], 0.5), []);
+  const herbs = useMemo(() => heap(83, 12, 0.7, 0.45, 0.07, ["#4f7d2a", "#3e6b22"], 0.7), []);
+  const bump = useNoiseMap();
+
+  return <InBowl>
+    <Surface y={0.55} color="#8a5224" roughness={0.8} />
+    <instancedMesh args={[cube, undefined, cubes.length]} castShadow receiveShadow ref={place(cubes)}>
+      <meshStandardMaterial roughness={0.8} bumpMap={bump} bumpScale={2} envMapIntensity={FOOD_ENV * 1.4} />
+    </instancedMesh>
+    <Pieces geometry={herb} pieces={herbs} roughness={0.5} side={THREE.DoubleSide} />
+  </InBowl>;
+};
+
+export const DinnerRoll: React.FC = () => {
+  const roll = useGeometry(() => paint(lumpy(89, 0.06, [1, 0.72, 0.9]), (x, y, z) => new THREE.Color("#ead3a0").lerp(new THREE.Color("#b5732f"), smoothstep(-0.2, 0.5, y) * 0.85 + fbm(x * 4, y * 4, z * 4) * 0.15)));
+  const bump = useNoiseMap();
+
+  return <mesh geometry={roll} position={[0, 0.62, 0]} castShadow receiveShadow>
+    <meshPhysicalMaterial vertexColors roughness={0.45} clearcoat={0.5} clearcoatRoughness={0.4} bumpMap={bump} bumpScale={0.8} envMapIntensity={FOOD_ENV} />
+  </mesh>;
+};
+
+export const CranberrySauce: React.FC = () => {
+  const berry = useGeometry(() => new THREE.SphereGeometry(1, 16, 12));
+  const berries = useMemo(() => heap(97, 26, 0.8, 0.12, 0.12, ["#8e1020", "#a3172a", "#7a0c1a"], 0.52), []);
+
+  return <InBowl>
+    <Surface y={0.58} color="#7d0f1e" roughness={0.12} clearcoat={1} />
+    <Pieces geometry={berry} pieces={berries} roughness={0.2} clearcoat={0.9} />
+  </InBowl>;
+};
+
+/** Three slices of roast turkey breast fanned out, pale inside with a browned edge. */
+export const TurkeySlices: React.FC = () => {
+  const slice = useGeometry(() => paint(lumpy(101, 0.05, [0.95, 0.08, 0.58]), (x, y, z) => new THREE.Color("#e2c69a").lerp(new THREE.Color("#9a5a26"), smoothstep(0.75, 0.95, Math.hypot(x / 0.95, z / 0.58)) + fbm(x * 6, y * 6, z * 6) * 0.12)));
+
+  return <group>
+    <group scale={0.7}><Plate /></group>
+    {([[-0.55, 0.16, 0.35, 0.45], [0, 0.25, 0, 0.05], [0.55, 0.34, -0.35, -0.35]] as const).map(([x, y, z, turn]) => <mesh key={x} geometry={slice} position={[x, y, z]} rotation={[0.08, turn, 0.12]} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={0.6} envMapIntensity={FOOD_ENV * 1.3} />
+    </mesh>)}
+  </group>;
+};
+
+const MUG = [[0.001, 0], [0.5, 0], [0.56, 0.05], [0.6, 1.2], [0.62, 1.25], [0.55, 1.25], [0.53, 0.12], [0.001, 0.12]] as const;
+
+/** A white mug of hot cocoa with marshmallows on top. */
+export const Cocoa: React.FC = () => {
+  const mug = useGeometry(() => new THREE.LatheGeometry(MUG.map(([r, y]) => new THREE.Vector2(r, y)), 64));
+  const mallow = useGeometry(() => new THREE.BoxGeometry(1, 1, 1));
+  const mallows = useMemo(() => heap(103, 7, 0.38, 0.05, 0.14, ["#fbf8f1", "#f4efe4"], 1.03), []);
+
+  return <group>
+    <mesh geometry={mug} castShadow receiveShadow><meshPhysicalMaterial color="#f7f3ec" roughness={0.25} clearcoat={0.6} side={THREE.DoubleSide} envMapIntensity={FOOD_ENV * 2} /></mesh>
+    <mesh position={[0, 1.08, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.56, 48]} /><meshPhysicalMaterial color="#5a3220" roughness={0.3} clearcoat={0.7} envMapIntensity={FOOD_ENV * 1.5} /></mesh>
+    <Pieces geometry={mallow} pieces={mallows} roughness={0.8} />
+    <mesh position={[0.6, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <torusGeometry args={[0.28, 0.07, 12, 32, Math.PI]} />
+      <meshPhysicalMaterial color="#f7f3ec" roughness={0.25} clearcoat={0.6} envMapIntensity={FOOD_ENV * 2} />
+    </mesh>
+  </group>;
+};
+
+const GLASS = [[0.001, 0], [0.48, 0], [0.5, 0.06], [0.56, 1.45], [0.52, 1.45], [0.47, 0.1], [0.001, 0.1]] as const;
+
+/** A clear glass of apple juice. */
+export const AppleJuice: React.FC = () => {
+  const glass = useGeometry(() => new THREE.LatheGeometry(GLASS.map(([r, y]) => new THREE.Vector2(r, y)), 64));
+
+  return <group>
+    <mesh position={[0, 0.62, 0]} castShadow><cylinderGeometry args={[0.52, 0.48, 1.04, 48]} /><meshPhysicalMaterial color="#e3a33a" roughness={0.1} clearcoat={1} envMapIntensity={FOOD_ENV * 2} /></mesh>
+    <mesh geometry={glass} castShadow receiveShadow>
+      <meshPhysicalMaterial color="#ffffff" roughness={0.08} transmission={0.85} thickness={0.1} transparent opacity={0.35} side={THREE.DoubleSide} envMapIntensity={1} />
+    </mesh>
+  </group>;
 };

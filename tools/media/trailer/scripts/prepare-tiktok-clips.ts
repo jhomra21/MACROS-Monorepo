@@ -23,6 +23,18 @@ const CUTS = {
   "bagel-log": { seconds: 5.1, segments: [[15.0, 16.2], [23.2, 24.8], [37.0, 38.2], [38.4, 38.9]] },
   // Today at 1310 of 2200, the "cookie" results, the Cookie entry, Log Food; Today at 1546, still under the goal.
   "cookie-log": { seconds: 6, segments: [[13.0, 14.4], [23.4, 24.6], [27.0, 28.6], [30.2, 31.8]] },
+  // A photo of the Barilla Thin Spaghetti label: 200 kcal a serving, each tap of the servings stepper up to 2, then Logged (typing cut).
+  "pasta-scan": { seconds: 6, segments: [[24.6, 25.4], [25.8, 27.0], [28.4, 29.1], [30.2, 30.9], [32.1, 32.8], [34.0, 34.9], [48.0, 49.0]] },
+  // Today at 1310, the "muffin" results, Muffin, Fruit (1 medium), Log Food; Today at 1797.5.
+  "muffin-log": { seconds: 5.1, segments: [[12.8, 13.8], [22.0, 23.4], [25.4, 27.2], [29.0, 29.9]] },
+  // Today at 1310, the "blackened tenders" results, the Popeyes 5-piece entry at 47 g protein, Log Food; Today at 1590.
+  "popeyes-log": { seconds: 6, segments: [[13.0, 14.2], [27.0, 28.8], [31.6, 33.2], [35.6, 37.0]] },
+  // Add Food search for "wake-up wrap", keyboard dismissed: Dunkin' wraps with calories and protein.
+  "dunkin-search": { seconds: 4, segments: [[27.6, 31.6]] },
+  // Add Food search for "popeyes tenders", keyboard dismissed.
+  "popeyes-search": { seconds: 4, segments: [[25.0, 29.0]] },
+  // Add Food search for "stuffing", keyboard dismissed: the generic stuffing results.
+  "stuffing-search": { seconds: 4, segments: [[24.3, 28.3]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });

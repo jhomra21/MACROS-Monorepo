@@ -8,6 +8,10 @@ const PANERA_CONTENT = "https://www.panerabread.com/content/panerabread_com/en-u
 
 const FDC = "https://fdc.nal.usda.gov/food-details";
 
+const DUNKIN = "https://assets.ctfassets.net/ubkcphxhphh0/6eWteuQMjRtyQjxnYls5a1/978d4208c77de257455362434eb59b90/DD_W9_nutrition_guide.pdf";
+
+const POPEYES = "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf";
+
 const OFF = "https://world.openfoodfacts.org/product";
 
 /** Open Food Facts photo URL for a product image id, as the product page lists it. */
@@ -111,5 +115,90 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     },
     frames: { "yogurt-scan.png": { clip: "screens/tiktok-dec/yogurt-scan.mp4", at: 2.5 } },
     notes: `${OFF_NOTE} All four are Aldi brands (Elevation, Friendly Farms, Simms). "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 250 cal / 20 g, 100 / 18, 90 / 12 and 80 / 12. The hook slide's 3D foods are our own unbranded renders. The last slide is a real frame of MACROS scanning the Friendly Farms Greek yogurt's Nutrition Facts label photo (the card reads 100 kcal).`,
+  },
+  {
+    id: "dunkin-breakfast",
+    dir: "2026-12-14-1200",
+    slides: [
+      { kind: "hook", text: "What should you get at Dunkin' for breakfast?", size: 112, sub: "Protein picks for the drive-thru", foods: ["breakfastSandwich", "eggBites", "wrap"] },
+      { kind: "item", kicker: "Dunkin'", title: "Sourdough Breakfast Sandwich", food: "breakfastSandwich", stat: "30 g protein", accent: "protein", note: "The most protein of these four." },
+      { kind: "item", kicker: "Dunkin'", title: "Turkey Sausage Sandwich on English Muffin", titleSize: 72, food: "sausageSandwich", stat: "22 g protein", accent: "protein", note: "Egg, cheese and turkey sausage. Lighter than the sourdough." },
+      { kind: "item", kicker: "Dunkin'", title: "Bacon & Cheddar Omelet Bites", food: "eggBites", stat: "17 g protein", accent: "protein", note: "Two bites. Easy to eat in the car." },
+      { kind: "item", kicker: "Dunkin'", title: "Turkey Sausage Wake-Up Wrap", food: "wrap", stat: "11 g protein", accent: "protein", note: "The fewest calories of these four." },
+      { kind: "item", kicker: "One thing to watch", title: "Peppermint Mocha Coffee Chiller", food: "eggnog", stat: "790 calories", statSize: 124, accent: "carbs", note: "That's a medium. Count your drink too." },
+      { kind: "app", text: "Look it up before you order", screenshot: "dunkin-search.png", question: "What's your usual Dunkin' order?" },
+    ],
+    caption: caption(
+      "Dunkin high protein breakfast",
+      "Sourdough Breakfast Sandwich, Turkey Sausage Sandwich on English Muffin, Bacon & Cheddar Omelet Bites and the Turkey Sausage Wake-Up Wrap. Numbers are from Dunkin's own nutrition guide.",
+      "#Dunkin #HighProtein #HighProteinBreakfast #WeightLoss #MACROSapp",
+      "What's your usual Dunkin' order?",
+    ),
+    sources: [
+      { item: "Sourdough Breakfast Sandwich, 1 sandwich", value: "30 g protein (630 cal)", url: DUNKIN },
+      { item: "Turkey Sausage Sandwich on English Muffin, 1 sandwich", value: "22 g protein (460 cal)", url: DUNKIN },
+      { item: "Bacon & Cheddar Omelet Bites, 2 bites", value: "17 g protein (280 cal)", url: DUNKIN },
+      { item: "Turkey Sausage Wake Up Wrap, 1 wrap", value: "11 g protein (230 cal)", url: DUNKIN },
+      { item: "Peppermint Mocha Coffee Chiller, medium", value: "790 cal", url: DUNKIN },
+    ],
+    frames: { "dunkin-search.png": { clip: "screens/tiktok-dec/dunkin-search.mp4", at: 3.0 } },
+    notes: "Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 630 cal / 30 g, 460 / 22, 280 / 17 and 230 / 11. The 3D foods are our own unbranded renders (the drink is our generic creamy drink in a glass). The last slide is a real frame of the MACROS food search for \"wake-up wrap\", which lists Dunkin' wraps.",
+  },
+  {
+    id: "holiday-sides-cost",
+    dir: "2026-12-15-1200",
+    slides: [
+      { kind: "hook", text: "Which holiday side costs you more calories?", size: 108, sub: "Guess before you swipe", foods: ["stuffing", "turkey", "cranberrySauce"] },
+      { kind: "pair", title: "Which costs more?", left: { food: "stuffing", label: "Stuffing", scale: 1.3 }, right: { food: "mashedPotatoes", label: "Mashed potatoes", scale: 1.3 }, stat: "390 calories", accent: "carbs", note: "That's the stuffing, one cup. The same cup of mashed potatoes has a lot less." },
+      { kind: "pair", title: "Which costs more?", left: { food: "dinnerRoll", label: "Dinner roll", scale: 0.95 }, right: { food: "cranberrySauce", label: "Cranberry sauce", scale: 0.85 }, stat: "110 calories", accent: "carbs", note: "That's the cranberry sauce, a 1/4 cup scoop. More than the roll." },
+      { kind: "pair", title: "Which costs more?", left: { food: "cocoa", label: "Hot cocoa", scale: 1.1 }, right: { food: "appleJuice", label: "Apple juice", scale: 1.1 }, stat: "190 calories", accent: "carbs", note: "That's the hot cocoa, one cup made with milk. More than the juice." },
+      { kind: "item", kicker: "The easy win", title: "Turkey breast", food: "turkey", stat: "26 g protein", accent: "protein", note: "A 3 oz serving. The most protein on the table." },
+      { kind: "app", text: "Look up every side", screenshot: "stuffing-search.png", question: "Which side do you never skip?" },
+    ],
+    caption: caption(
+      "holiday side dishes calories",
+      "Stuffing or mashed potatoes, a dinner roll or cranberry sauce, hot cocoa or apple juice. Guess which costs more, then swipe. Numbers are from USDA FoodData Central.",
+      "#HolidayEating #CalorieDeficit #Christmas #WeightLoss #MACROSapp",
+      "Which side do you never skip?",
+    ),
+    sources: [
+      { item: "Bread stuffing, from dry mix, prepared (FDC 174931), 1 cup (2 x the FDC 1/2 cup portion of 100 g)", value: "195 kcal per 100 g, so 390 cal", url: `${FDC}/174931/nutrients` },
+      { item: "Potatoes, mashed, home-prepared, whole milk and butter (FDC 168555), 1 cup (210 g)", value: "113 kcal per 100 g, so 237 cal (not shown)", url: `${FDC}/168555/nutrients` },
+      { item: "Cranberry sauce, canned, sweetened (FDC 173961), 1/4 cup (1/4 of the FDC cup of 277 g, 69 g)", value: "159 kcal per 100 g, so 110 cal", url: `${FDC}/173961/nutrients` },
+      { item: "Rolls, dinner, plain (FDC 172793), 1 roll (1 oz, 28 g)", value: "310 kcal per 100 g, so 87 cal (not shown)", url: `${FDC}/172793/nutrients` },
+      { item: "Hot cocoa, homemade (FDC 171277), 1 cup (250 g)", value: "77 kcal per 100 g, so 193 cal, shown as 190", url: `${FDC}/171277/nutrients` },
+      { item: "Apple juice, unsweetened (FDC 167771), 1 cup (248 g)", value: "46 kcal per 100 g, so 114 cal (not shown)", url: `${FDC}/167771/nutrients` },
+      { item: "Turkey, whole, breast, meat only, roasted (FDC 171496), 3 oz (85 g)", value: "30.13 g protein per 100 g, so 25.6 g, shown as 26 g", url: `${FDC}/171496/nutrients` },
+    ],
+    frames: { "stuffing-search.png": { clip: "screens/tiktok-dec/stuffing-search.mp4", at: 3.0 } },
+    notes: "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. One number per slide: only the side that costs more is written on screen; the other side's value is in this file. The 3D foods are our own unbranded renders. The last slide is a real frame of the MACROS food search for \"stuffing\".",
+  },
+  {
+    id: "popeyes-protein",
+    dir: "2026-12-16-1200",
+    slides: [
+      { kind: "hook", text: "What should you order at Popeyes?", sub: "High-protein picks that still taste like Popeyes", foods: ["grilledNuggets", "wrap", "fries"] },
+      { kind: "item", kicker: "Popeyes", title: "Blackened Tenders, 5 pieces", food: "grilledNuggets", stat: "47 g protein", accent: "protein", note: "Not breaded. The most protein for the fewest calories here." },
+      { kind: "item", kicker: "Popeyes", title: "Classic Tenders, 3 pieces", food: "grilledNuggets", stat: "35 g protein", accent: "protein", note: "If you want them crispy, keep it to three." },
+      { kind: "item", kicker: "Popeyes", title: "Classic Tender Blackened Ranch Wrap", titleSize: 76, food: "wrap", stat: "19 g protein", accent: "protein", note: "A wrap that still feels like a meal." },
+      { kind: "item", kicker: "Popeyes", title: "Chicken leg", food: "chicken", stat: "15 g protein", accent: "protein", note: "One piece of bone-in chicken. Easy to fit." },
+      { kind: "item", kicker: "One thing to watch", title: "Large Cajun Fries", food: "fries", stat: "740 calories", statSize: 124, accent: "carbs", note: "That's the large. A regular is a lot less." },
+      { kind: "app", text: "Look it up before you order", screenshot: "popeyes-search.png", question: "What's your go-to Popeyes order?" },
+    ],
+    caption: caption(
+      "Popeyes high protein order",
+      "Blackened Tenders, Classic Tenders, the Blackened Ranch Tender Wrap and a chicken leg. Watch the large fries. Numbers are from Popeyes' own nutrition guide.",
+      "#Popeyes #HighProtein #FastFood #WeightLoss #MACROSapp",
+      "What's your go-to Popeyes order?",
+    ),
+    sources: [
+      { item: "Tenders, Blackened, 5 pieces", value: "47 g protein (280 cal)", url: POPEYES },
+      { item: "Tenders, Classic or Spicy, 3 pieces", value: "35 g protein (390 cal)", url: POPEYES },
+      { item: "Classic Tender Blackened Ranch Wrap", value: "19 g protein (430 cal)", url: POPEYES },
+      { item: "Leg (each)", value: "15 g protein (200 cal)", url: POPEYES },
+      { item: "Cajun Fries, large", value: "740 cal (regular 270 cal, not shown)", url: POPEYES },
+    ],
+    frames: { "popeyes-search.png": { clip: "screens/tiktok-dec/popeyes-search.mp4", at: 3.0 } },
+    notes: "Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. \"Most protein for the fewest calories here\" compares the four picks: 280 cal / 47 g, 390 / 35, 430 / 19 and 200 / 15. The 3D foods are our own unbranded renders. The last slide is a real frame of the MACROS food search for \"popeyes tenders\".",
   },
 ];
