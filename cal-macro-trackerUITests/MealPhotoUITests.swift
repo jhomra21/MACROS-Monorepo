@@ -208,6 +208,9 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"].exists)
         XCTAssertTrue(app.buttons["Details"].exists)
+        let detailCard = app.descendants(matching: .any)["camera-result-card"].firstMatch.frame
+        XCTAssertTrue(
+            detailCard.contains(app.staticTexts["Servings"].frame), "The Servings section must sit inside the card, not be clipped")
         let cameraLog = app.buttons["Log"]
         XCTAssertTrue(cameraLog.waitForExistence(timeout: 10), "Selected result should expose camera Log action")
         XCTAssertTrue(cameraLog.isEnabled, "The selected result should be ready to log")
@@ -271,6 +274,104 @@ final class MealPhotoUITests: XCTestCase {
         sleep(2)
     }
 
+    func testPackagedStoreBrandFallsBackToGenericMatchesRankedWithNutritionFirst() {
+        let app = launch(
+            mock: "packaged-store-brand", pro: true, foodSearchFixture: true,
+            searchPage: "packaged-fallback-page.json", exactSearch: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(
+            app.staticTexts["Closest matches for Central Market Unsalted All-Natural Crunchy Peanut Butter"]
+                .waitForExistence(timeout: 20),
+            "A store brand with no branded match must still show the closest generic matches: \(app.debugDescription)")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'"))
+        XCTAssertEqual(rows.count, 3, "The exact duplicate must collapse")
+        XCTAssertFalse(app.buttons["packaged-search-result-usda-crunchy-duplicate"].exists)
+        let withNutrition = app.buttons["packaged-search-result-usda-crunchy"]
+        let withoutNutrition = app.buttons["packaged-search-result-central-market-no-nutrition"]
+        XCTAssertTrue(withNutrition.label.contains("190 kcal"), withNutrition.label)
+        XCTAssertTrue(withNutrition.label.contains("Generic"), withNutrition.label)
+        XCTAssertTrue(withNutrition.label.contains("2 Tbsp (32 g)"), "Serving separates look-alike rows: \(withNutrition.label)")
+        XCTAssertTrue(withoutNutrition.label.contains("Add nutrition"), withoutNutrition.label)
+        XCTAssertFalse(withoutNutrition.label.contains("0 kcal"), withoutNutrition.label)
+        XCTAssertLessThan(withNutrition.frame.minY, withoutNutrition.frame.minY, "Rows without nutrition rank last")
+        save(app, "packaged-rows-light")
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-store-brand", pro: true, extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true, searchPage: "packaged-fallback-page.json", exactSearch: true)
+        chooseLibraryPhoto(dark)
+        XCTAssertTrue(dark.buttons["packaged-search-result-usda-crunchy"].waitForExistence(timeout: 20))
+        sleep(1)
+        save(dark, "packaged-rows-dark")
+    }
+
+    func testMissingNutritionDetailFitsInsideOneCard() {
+        let app = launch(
+            mock: "packaged-with-product", pro: true, foodSearchFixture: true,
+            searchPage: "packaged-no-nutrition-page.json")
+        chooseLibraryPhoto(app)
+        let row = app.buttons["packaged-search-result-del-monte-corn"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        XCTAssertTrue(row.label.contains("Add nutrition"), row.label)
+        XCTAssertFalse(row.label.contains("0 kcal"), "Missing nutrition must never read as 0 kcal: \(row.label)")
+        save(app, "packaged-missing-nutrition-list")
+
+        row.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        let card = app.descendants(matching: .any)["camera-result-card"].firstMatch
+        let servings = app.staticTexts["Servings"]
+        let total = app.staticTexts["105 g total"]
+        let footer = app.buttons["Add nutrition"]
+        _ = footer.waitForExistence(timeout: 10)
+        save(app, "packaged-detail-light")
+        for element in [servings, total, footer] {
+            XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) missing")
+            XCTAssertTrue(card.frame.contains(element.frame), "Detail must sit fully inside the card: \(element.frame) in \(card.frame)")
+        }
+        XCTAssertLessThanOrEqual(total.frame.maxY, footer.frame.minY, "The footer action must not cover the Servings content")
+        XCTAssertEqual(footer.label, "Add nutrition")
+        XCTAssertFalse(app.staticTexts["0 kcal"].exists)
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-with-product", pro: true, extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true, searchPage: "packaged-no-nutrition-page.json")
+        chooseLibraryPhoto(dark)
+        dark.buttons["packaged-search-result-del-monte-corn"].tap()
+        XCTAssertTrue(dark.staticTexts["105 g total"].waitForExistence(timeout: 10))
+        sleep(1)
+        save(dark, "packaged-detail-dark")
+    }
+
+    func testShutterAfterFailedMealPhotoCapturesWithOwnCamera() {
+        let app = launch(mock: "not-food", pro: true, delayMilliseconds: 3000, captureStill: true)
+        chooseLibraryPhoto(app)
+        let failure = app.staticTexts["No meal found. Enter food manually or try another photo."]
+        XCTAssertTrue(failure.waitForExistence(timeout: 15))
+        save(app, "failure-before-shutter")
+
+        app.buttons["Photograph nutrition label"].tap()
+        XCTAssertTrue(loadingOverlay(app).waitForExistence(timeout: 10), "The shutter must run our own capture and read the new photo")
+        XCTAssertFalse(app.staticTexts["Camera capture is unavailable. Choose a photo from your library."].exists)
+        XCTAssertFalse(app.staticTexts["Reading label…"].exists, "The card must not stay on a stale status")
+        XCTAssertTrue(failure.waitForExistence(timeout: 15), "The new photo fails the same way and returns to the failure card")
+        XCTAssertTrue(viewportButton(app, "Retake").exists)
+        save(app, "failure-after-shutter")
+    }
+
+    func testRetakeAfterFailedMealPhotoReturnsToLiveHint() {
+        let app = launch(mock: "not-food", pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts["No meal found. Enter food manually or try another photo."].waitForExistence(timeout: 15))
+        viewportButton(app, "Retake").tap()
+        let hint = app.staticTexts["Scan a barcode or label, or snap your meal."]
+        let simulatorHint = app.staticTexts["Camera unavailable. Choose a photo of a barcode or label, or a meal."]
+        XCTAssertTrue(hint.waitForExistence(timeout: 10) || simulatorHint.waitForExistence(timeout: 3), "Retake must restore the live hint")
+        XCTAssertFalse(app.staticTexts["No meal found. Enter food manually or try another photo."].exists)
+        XCTAssertFalse(app.staticTexts["Reading label…"].exists)
+        XCTAssertTrue(app.buttons["Photograph nutrition label"].isEnabled, "The shutter is ready for a new photo")
+    }
     func testUnclearMealFallsBackToManualEntry() {
         let app = launch(mock: "unclear", pro: true)
         chooseLibraryPhoto(app)
@@ -306,7 +407,10 @@ final class MealPhotoUITests: XCTestCase {
         trialUsed: Int = 0,
         delayMilliseconds: Int = 800,
         extraArguments: [String] = [],
-        foodSearchFixture: Bool = false
+        foodSearchFixture: Bool = false,
+        searchPage: String = "packaged-search-page.json",
+        exactSearch: Bool = false,
+        captureStill: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
@@ -325,7 +429,11 @@ final class MealPhotoUITests: XCTestCase {
             let fixtureDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtureDirectory.path
             app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] =
-                fixtureDirectory.appending(path: "Fixtures/packaged-search-page.json").path
+                fixtureDirectory.appending(path: "Fixtures/\(searchPage)").path
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] = exactSearch ? "1" : "0"
+        }
+        if captureStill {
+            app.launchEnvironment["MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE"] = photoPath(packaged: false)
         }
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")

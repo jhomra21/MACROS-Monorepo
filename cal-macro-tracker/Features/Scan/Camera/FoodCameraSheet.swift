@@ -83,6 +83,14 @@ struct FoodCameraSheet: View {
 
     var result: FoodCameraResultPanel.Content { panelContent }
 
+    /// Packaged results and their selected detail keep their whole content in view, so they get more of the screen than a barcode or label card.
+    private static func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
+        switch kind {
+        case .packagedSearch, .remoteFood: 0.7
+        default: 0.45
+        }
+    }
+
     var resultSelectionAnimation: Animation {
         reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.4, bounce: 0.15)
     }
@@ -102,7 +110,7 @@ struct FoodCameraSheet: View {
                     ? geometry.size.height : min(geometry.size.height * 0.75, max(0, geometry.size.height - 170))
                 layout {
                     stagedResultPanel(
-                        maxHeight: geometry.size.height * (panelContent.kind == .packagedSearch ? 0.6 : 0.45),
+                        maxHeight: geometry.size.height * Self.compactHeightFraction(for: panelContent.kind),
                         expandedHeight: expandedHeight
                     )
                     .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
@@ -147,8 +155,7 @@ struct FoodCameraSheet: View {
                     recoveryDestination = nil
                 }) {
                     useStillCamera = false
-                    send(.scanAgain)
-                    recoveryDestination = nil
+                    resumeScanning()
                 }
                 .ignoresSafeArea()
             }
@@ -400,7 +407,7 @@ struct FoodCameraSheet: View {
                             ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
-        .cameraResultCard(opaque: result.kind == .packagedSearch || result.kind == .remoteFood || result.kind == .remoteFoodLogged)
+        .cameraResultCard()
     }
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
@@ -470,7 +477,10 @@ struct FoodCameraSheet: View {
         result.kind == .barcode || result.kind == .label || result.kind == .remoteFood
     }
 
-    private var compactDetailsTitle: String { result.kind == .label ? "Edit details" : "Details" }
+    private var compactDetailsTitle: String {
+        if case let .remoteFood(_, _, selected, _, _, _) = result, selected.nutritionPreview == nil { return "Add nutrition" }
+        return result.kind == .label ? "Edit details" : "Details"
+    }
 
     private var showsCompactLog: Bool {
         if detailsEditor != nil { return true }
@@ -505,7 +515,7 @@ struct FoodCameraSheet: View {
     private func stagedResultPanel(maxHeight: CGFloat, expandedHeight: CGFloat) -> some View {
         let panelColorScheme: ColorScheme
         switch result {
-        case .packagedSearch, .remoteFood, .meal:
+        case .meal:
             #if DEBUG
             panelColorScheme = UITestFixture.current?.cameraColorScheme == "dark" ? .dark : .light
             #else
@@ -915,39 +925,46 @@ struct FoodCameraSheet: View {
         }
     }
 
+    /// Searches the product's own words first, then the text Vision reads off the photo, so a readable label never dead-ends.
     @MainActor
     private func showPackagedSearch(message: MealPhotoMessage, image: UIImage) async {
-        var query = message.product?.searchQuery
-        if query == nil {
+        let productQueries = message.product.map(PackagedPhotoSearchQuery.candidates(for:)) ?? []
+        var match = await firstPackagedMatches(for: productQueries)
+        var exactQuery = productQueries.first
+        if match == nil, !Task.isCancelled {
             let scanImage = SendableScanImage(value: image)
             let recognizedText = await Task.detached(priority: .userInitiated) {
                 PackagedPhotoSearchQuery.recognizedText(in: scanImage.value)
             }.value
-            query = PackagedPhotoSearchQuery.fromVisibleText(recognizedText)
+            let textQueries = PackagedPhotoSearchQuery.candidates(fromVisibleText: recognizedText).filter { !productQueries.contains($0) }
+            exactQuery = exactQuery ?? textQueries.first
+            match = await firstPackagedMatches(for: textQueries)
         }
-        guard let query else {
+        guard !Task.isCancelled, let match else {
             send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
             return
         }
-        do {
-            let page = try await FoodSearchClient().searchFoods(query: query)
-            guard !Task.isCancelled, page.results.isEmpty == false else {
-                send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
-                return
-            }
-            let product = message.product
-            let displayName = [product?.brand, product?.variant, product?.name]
-                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            send(.remoteResultsShown)
-            panelContent = .packagedSearch(
-                displayName.isEmpty ? "Looks like a packaged product" : "Looks like \(displayName)",
-                Array(page.results.prefix(3))
-            )
-        } catch {
-            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)))
+        let product = message.product
+        let displayName = [product?.brand, product?.variant, product?.name]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        let title =
+            match.query == exactQuery
+            ? (displayName.isEmpty ? "Looks like a packaged product" : "Looks like \(displayName)")
+            : "Closest matches for \(displayName.isEmpty ? match.query : displayName)"
+        send(.remoteResultsShown)
+        panelContent = .packagedSearch(title, Array(match.results.prefix(3)))
+    }
+
+    /// The first query that finds anything wins. A failed request ends the search: shorter queries would fail the same way.
+    private func firstPackagedMatches(for queries: [String]) async -> (query: String, results: [RemoteSearchResult])? {
+        for query in queries {
+            guard !Task.isCancelled, let page = try? await FoodSearchClient().searchFoods(query: query) else { return nil }
+            let results = PackagedSearchRanking.ranked(page.results)
+            if !results.isEmpty { return (query, results) }
         }
+        return nil
     }
 
     private var hasActionableResult: Bool {

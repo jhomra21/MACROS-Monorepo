@@ -1,0 +1,30 @@
+{
+  "query": "Whole kernel golden sweet corn Del Monte",
+  "results": [
+    {
+      "id": "del-monte-corn",
+      "source": "openFoodFacts",
+      "externalProductID": "del-monte-corn",
+      "sourceName": "Open Food Facts",
+      "sourceURL": null,
+      "name": "Whole kernel golden sweet corn - Del Monte",
+      "brand": "Del-Monte, Del Monte Foods",
+      "barcode": null,
+      "servingDescription": "1/2 cup (105 g)",
+      "gramsPerServing": 105,
+      "nutrition": {
+        "calories": null,
+        "protein": null,
+        "fat": null,
+        "carbs": null
+      },
+      "requiredReviewNutrients": [
+        "calories",
+        "protein",
+        "fat",
+        "carbs"
+      ]
+    }
+  ],
+  "nextCursor": null
+}
