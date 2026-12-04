@@ -29,7 +29,12 @@ If none applies, make no change and record that result.
 
 ## Weekly checks
 
-Once a week, review Bing Webmaster Tools and its AI Performance report. Also run a signed-out Google check for `macros ios` and `macros app`.
+Once a week, on Mondays:
+
+- Review Bing Webmaster Tools for `https://macrosios.com/`: Search Performance, AI Performance, Sitemaps (last crawl and URLs discovered), and URL Inspection for any sitemap page Bing has not indexed. If the sitemap's last crawl is more than 14 days old, resubmit it there.
+- Run signed-out searches on Google, Bing, and Brave (`search.brave.com`) for `macros ios`, `macros app`, and `site:macrosios.com`. Brave runs its own index and has no site-owner console, so these searches are the only Brave check. Record where macrosios.com ranks for each brand query and which pages each `site:` search lists.
+
+Put the weekly numbers in the day's log line.
 
 Draft ideas for outside sites in [backlog.md](backlog.md). This workflow never posts or submits to another site.
 
