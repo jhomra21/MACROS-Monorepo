@@ -70,6 +70,18 @@ const CUTS = {
   // Today at 1310, the "skinnypop" results, SkinnyPop Popcorn (150 kcal), Log Food, Today at 1460; then the Lay's results,
   // Lay's Classic Potato Chips (160 kcal), Log Food, Today at 1620. Typing and searching are cut.
   "popcorn-chips-log": { seconds: 7.6, segments: [[54.5, 55.5], [65.6, 66.6], [69.6, 71.6], [82.5, 83.5], [89.4, 92.0]] },
+  // Today at 1310, the "chalupa supreme" results (Beef 350 kcal at the top), then the Crunchy Taco Supreme results, Log Food,
+  // Today at 1500. Typing and searching are cut.
+  "taco-swap-log": { seconds: 7.6, segments: [[21.0, 22.0], [30.2, 32.6], [36.4, 37.8], [41.0, 42.0], [45.4, 47.2]] },
+  // A photo of the Nutella label: finding foods, the card at 200 kcal (renaming cut), each tap of the servings stepper to 2
+  // (400 kcal), then Logged.
+  "nutella-scan": { seconds: 6, segments: [[27.6, 28.6], [40.0, 40.8], [45.7, 46.3], [46.9, 47.5], [48.1, 48.7], [50.7, 51.7], [55.7, 57.1]] },
+  // Today at 1310, the Chick-fil-A Chicken Sandwich (420 kcal), Log Food, Today at 1730; then the Cobb Salad (830 kcal),
+  // Log Food, Today at 2560. Typing and searching are cut.
+  "cobb-sandwich-log": { seconds: 7.6, segments: [[19.0, 19.9], [28.5, 29.7], [32.5, 33.4], [37.3, 38.3], [47.5, 48.7], [51.5, 52.4], [55.3, 56.8]] },
+  // Today at 1310, the Mitten Shaped Shortbread cookie (410 kcal), Log Food, Today at 1720; then the 20 fl oz Signature
+  // Hot Chocolate (420 kcal), Log Food, Today at 2140. Typing and searching are cut.
+  "cookie-cocoa-log": { seconds: 7.6, segments: [[13.0, 13.9], [23.3, 24.5], [26.0, 26.9], [30.3, 31.3], [41.3, 42.5], [45.5, 46.4], [50.3, 51.8]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });
