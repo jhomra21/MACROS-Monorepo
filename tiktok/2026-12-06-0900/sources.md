@@ -7,4 +7,18 @@
 | Great Value Greek Plain nonfat yogurt, 3/4 cup (170 g) | 17 g protein (100 cal), from the label photo | https://world.openfoodfacts.org/product/0078742016856 |
 | Great Value Low-Moisture Part-Skim Mozzarella String Cheese, 1 stick (28 g) | 7 g protein (80 cal), from the label photo | https://world.openfoodfacts.org/product/0078742158792 |
 
-Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). The hook slide's 3D foods are our own unbranded renders. The last slide is a real frame of the owner's MACROS barcode scan.
+Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). "Most protein here" compares the four picks per listed serving: 25, 18, 17 and 7 g. The problem and recap slides use our own unbranded 3D foods.
+Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-04): Oikos Pro Plain's Nutrition Facts label photo (Open Food Facts, nutrition_en.166) scanned, then named "Oikos Pro Plain": the card reads 160 kcal, P 25, 3/4 cup (170 g).
+
+## Hook candidates (hooks.md)
+
+1. H11: The lazy way to hit your protein at Walmart (chosen: "lazy" beat "easiest" in the study, 9 words, the viewer's wish)
+2. H1: Shop with me at Walmart for 25g of protein
+3. H4: Build my high-protein snack run at Walmart
+4. H16: Which Walmart snack has the most protein?
+5. H3: Walmart snack redo: same craving, more protein
+6. H5: If the snack aisle wins every time, grab these
+7. H6: I don't care how busy you are, grab these
+8. H15: You're skipping protein if you only grab chips
+9. H2: So I wanted protein and got told to skip snacks?
+10. H14: Regular chips or 18g of protein chips?
