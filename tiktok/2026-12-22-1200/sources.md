@@ -11,7 +11,7 @@
 | Grapes, red or green, raw (FDC 174683) | 69 kcal per 100 g, so 200 cal is about 290 g | https://fdc.nal.usda.gov/food-details/174683/nutrients |
 | Cookies, chocolate chip, commercially prepared (FDC 172716) | 492 kcal per 100 g, so 200 cal is about 41 g (about three 12.9 g cookies) | https://fdc.nal.usda.gov/food-details/172716/nutrients |
 
-Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 200 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. The 3D foods are our own unbranded renders, sized roughly by volume. Slide 3 is a real frame of MACROS's generic turkey breast entry before logging.
+Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 200 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images); they show the food, not the exact amount. Slide 3 is a real frame of MACROS's generic turkey breast entry before logging.
 
 ## Hook candidates (hooks.md)
 
@@ -25,3 +25,16 @@ Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 10
 8. H15: You're hungry again soon if you pick the pastry
 9. H2: So I'm on a deficit and always hungry?
 10. H3: Breakfast redo: same calories, way fuller
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| wm-blueberry-muffin.jpg | Renee Comet | Public domain | https://commons.wikimedia.org/wiki/File:Muffin_NIH.jpg | https://upload.wikimedia.org/wikipedia/commons/8/8a/Muffin_NIH.jpg | none |
+| wm-glazed-donut.jpg | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Pastry-Donut-Cake-Glazed.jpg | https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg | none |
+| wm-croissant.jpg | Maffeth.opiana | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Croissant_3.jpg | https://upload.wikimedia.org/wikipedia/commons/a/a6/Croissant_3.jpg | none |
+| wm-plain-yogurt.jpg | Alabama Extension | CC0 | https://commons.wikimedia.org/wiki/File:Plain_Yogurt.jpg | https://upload.wikimedia.org/wikipedia/commons/1/1b/Plain_Yogurt.jpg | none |
+| wm-fried-eggs.jpg | Balise42 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Two_fried_eggs.jpg | https://upload.wikimedia.org/wikipedia/commons/b/b1/Two_fried_eggs.jpg | none |
+| wm-turkey-breast.jpg | Sarah Stierch | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | https://upload.wikimedia.org/wikipedia/commons/f/f5/Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | none |
+| wm-grapes.png | Andrikkos | Public domain | https://commons.wikimedia.org/wiki/File:Grapes_bunch_green.png | https://upload.wikimedia.org/wikipedia/commons/1/1e/Grapes_bunch_green.png | none |
+| wm-chocolate-chip-cookie.jpg | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Choc-Chip-Cookie.jpg | https://upload.wikimedia.org/wikipedia/commons/1/16/Choc-Chip-Cookie.jpg | none |
