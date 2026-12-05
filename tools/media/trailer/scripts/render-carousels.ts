@@ -1,5 +1,7 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { CAROUSELS } from "../src/carousel-data.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { CAROUSELS, type CarouselSlideData } from "../src/carousel-data.ts";
+import { imagesSection, type ImageFile } from "../src/product-images.ts";
+import { ensureImages } from "./images.ts";
 import { fromRoot, run } from "./paths.ts";
 
 const OUT_DIR = fromRoot("build/marketing/tiktok-dec");
@@ -7,6 +9,20 @@ const OUT_DIR = fromRoot("build/marketing/tiktok-dec");
 const FRAMES_DIR = fromRoot("tools/media/trailer/public/carousel");
 
 const requested = process.argv[2]?.split(",");
+
+/** Every product photo a slide shows. */
+const slideImages = (slide: CarouselSlideData): readonly ImageFile[] => {
+  switch (slide.kind) {
+    case "hook":
+      return slide.images ?? [];
+    case "item":
+      return slide.photo ? [slide.photo] : [];
+    case "pair":
+      return [slide.left, slide.right].flatMap((side) => "image" in side ? [side.image] : []);
+    case "app":
+      return [];
+  }
+};
 
 mkdirSync(FRAMES_DIR, { recursive: true });
 
@@ -20,9 +36,8 @@ for (const post of CAROUSELS) {
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", String(at), "-i", fromRoot(`tools/media/trailer/public/${clip}`), "-frames:v", "1", `${FRAMES_DIR}/${file}`]);
   }
 
-  for (const [file, url] of Object.entries(post.photos ?? {})) {
-    if (!existsSync(`${FRAMES_DIR}/${file}`)) run(["curl", "-sSfL", "--max-time", "60", "-A", "MACROS-media/1.0", "-o", `${FRAMES_DIR}/${file}`, url]);
-  }
+  const images = post.slides.flatMap(slideImages);
+  ensureImages(images);
 
   post.slides.forEach((_, i) => {
     run([
@@ -35,7 +50,7 @@ for (const post of CAROUSELS) {
 
   writeFileSync(`${dir}/caption.txt`, `${post.caption}\n`);
   const lines = post.sources.map(({ item, value, url }) => `| ${item} | ${value} | ${url} |`);
-  writeFileSync(`${dir}/sources.md`, ["# Sources", "", "| Item | Number | Official source |", "| --- | --- | --- |", ...lines, "", ...(post.notes ? [post.notes, ""] : [])].join("\n"));
+  writeFileSync(`${dir}/sources.md`, ["# Sources", "", "| Item | Number | Official source |", "| --- | --- | --- |", ...lines, "", ...(post.notes ? [post.notes, ""] : []), ...imagesSection(images)].join("\n"));
 
   const inputs = post.slides.flatMap((_, i) => ["-i", `${dir}/${i + 1}.png`]);
   run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", ...inputs, "-filter_complex",

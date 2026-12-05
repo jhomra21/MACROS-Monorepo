@@ -3,9 +3,11 @@ import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { BezelFrame } from "./bezel-clip";
 import { CAROUSEL_FOODS, type CarouselFood } from "./carousel-foods";
-import { CAROUSELS, type CarouselSlideData } from "./carousel-data";
+import { CAROUSELS, type CarouselSlideData, type PairSide } from "./carousel-data";
 import { fontFamily } from "./font";
 import { TABLE_CAMERA, onTable } from "./stage";
+import { PhotoCard, type CardBox } from "./photo-card";
+import type { ImageFile } from "./product-images";
 import { INK } from "./styles";
 import { CameraRig, Studio } from "./three-kit";
 import { AssetHold, AssetsReady } from "./three-marketing-video";
@@ -62,6 +64,37 @@ const FoodStage: React.FC<{ foods: readonly CarouselFood[]; scales?: readonly nu
     </ThreeCanvas>
   </AbsoluteFill>;
 
+/** Product photo cards under a hook's text: two side by side, or two over one. */
+const HOOK_CARDS = new Map<number, readonly CardBox[]>([
+  [2, [{ left: 140, top: 800, width: 390, height: 560 }, { left: 550, top: 800, width: 390, height: 560 }]],
+  [3, [{ left: 170, top: 710, width: 360, height: 370 }, { left: 550, top: 710, width: 360, height: 370 }, { left: 360, top: 1100, width: 360, height: 370 }]],
+]);
+
+const PhotoCards: React.FC<{ files: readonly ImageFile[]; boxes: readonly CardBox[] }> = ({ files, boxes }) =>
+  <>{files.map((file, i) => <PhotoCard key={`${file}${i}`} file={file} box={boxes[i]} />)}</>;
+
+const hookCards = (count: number) => {
+  const boxes = HOOK_CARDS.get(count);
+
+  if (!boxes) throw new Error(`No hook layout for ${count} photos`);
+
+  return boxes;
+};
+
+const ITEM_CARD: CardBox = { left: 290, top: 540, width: 500, height: 560 };
+
+const PAIR_CARDS: readonly CardBox[] = [{ left: 140, top: 520, width: 390, height: 490 }, { left: 550, top: 520, width: 390, height: 490 }];
+
+/** A pair shows either two product photos or two 3D foods at their true relative scale; sides are never mixed. */
+const PairVisual: React.FC<{ sides: readonly PairSide[] }> = ({ sides }) => {
+  const images = sides.flatMap((side) => "image" in side ? [side.image] : []);
+  const foods = sides.flatMap((side) => "food" in side ? [side] : []);
+
+  return images.length > 0
+    ? <PhotoCards files={images} boxes={PAIR_CARDS} />
+    : <FoodStage foods={foods.map((side) => side.food)} scales={foods.map((side) => side.scale * PAIR_SIZE)} />;
+};
+
 const muted = INK.muted;
 
 /** Pair foods keep their relative scale; this sets how large both read on the slide. */
@@ -70,7 +103,8 @@ const PAIR_SIZE = 1.05;
 /** A hook with foods puts its text above the table; a text-only hook centres it in the safe area. */
 const HookSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "hook" }> }> = ({ slide }) => <>
   {slide.foods && <FoodStage foods={slide.foods} size={1.3} />}
-  <Text top={SAFE.top + 20} height={slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124}>{slide.text}</Text>
+  {slide.images && <PhotoCards files={slide.images} boxes={hookCards(slide.images.length)} />}
+  <Text top={SAFE.top + 20} height={slide.images ? 470 : slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124}>{slide.text}</Text>
   {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
 </>;
 
@@ -81,10 +115,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
     case "item":
       return <>
         {slide.food && <FoodStage foods={[slide.food]} size={2} />}
-        {slide.photo && <div style={{ position: "absolute", left: 290, top: 540, width: 500, height: 520, borderRadius: 36, background: "#fff", padding: 28, boxSizing: "border-box" }}>
-          <Img src={staticFile(`carousel/${slide.photo}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-        </div>}
-        {slide.credit && <Text top={1064} height={40} size={26} weight={500} color={muted}>{slide.credit}</Text>}
+        {slide.photo && <PhotoCard file={slide.photo} box={ITEM_CARD} />}
         {slide.kicker && <Text top={SAFE.top + 10} height={70} size={46} weight={500} color={muted}>{slide.kicker}</Text>}
         <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start">{slide.title}</Text>
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
@@ -92,7 +123,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
       </>;
     case "pair":
       return <>
-        <FoodStage foods={[slide.left.food, slide.right.food]} scales={[slide.left.scale * PAIR_SIZE, slide.right.scale * PAIR_SIZE]} />
+        <PairVisual sides={[slide.left, slide.right]} />
         <Text top={SAFE.top + 10} height={300} size={slide.titleSize ?? 96}>{slide.title}</Text>
         {[slide.left, slide.right].map((side, i) =>
           <div key={side.label} style={{ position: "absolute", left: i === 0 ? SAFE.left : 540 + 10, top: 1040, width: SAFE.width / 2 - 10, height: 140, display: "flex", alignItems: "flex-start", justifyContent: "center",
@@ -118,7 +149,7 @@ export const CarouselSlide: React.FC<CarouselSlideProps> = ({ post, index }) => 
   if (!slide) throw new Error(`Unknown carousel slide ${post} #${index}`);
 
   // Slides without the 3D studio (the app shot, product photos) get a soft glow in place of its light pool.
-  const studio = (slide.kind === "hook" && slide.foods !== undefined) || slide.kind === "pair" || (slide.kind === "item" && slide.food !== undefined);
+  const studio = (slide.kind === "hook" && slide.foods !== undefined) || (slide.kind === "pair" && "food" in slide.left) || (slide.kind === "item" && slide.food !== undefined);
   const background = studio ? "#050609" : "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)";
 
   return <AbsoluteFill style={{ background, fontFamily }}><Slide slide={slide} /></AbsoluteFill>;

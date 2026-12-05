@@ -1,22 +1,24 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
+import type { ImageFile } from "./product-images";
 import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
 
 /** A real app frame for the app slide: `clip` is a recording under public/, `at` the second to grab. */
 export type AppFrame = { clip: string; at: number };
 
 export type CarouselSlideData =
-  /** Without `foods` the hook is text alone, centred in the safe area. */
-  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[] }
-  /** One pick or fact: a title, one food (3D) or a product photo, and at most one number in `stat`. */
-  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: string; credit?: string; stat: string; statSize?: number; accent: Accent; note?: string }
-  /** `scale` on a side is in model units, so the two foods keep their true size relation. */
+  /** Without `foods` (3D) or `images` (product photos) the hook is text alone, centred in the safe area. */
+  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[]; images?: readonly ImageFile[] }
+  /** One pick or fact: a title, a product photo (or a 3D food on older posts), and at most one number in `stat`. */
+  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: ImageFile; stat: string; statSize?: number; accent: Accent; note?: string }
+  /** Both sides are product photos, or both 3D foods (older posts). */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
   /** A real app screenshot in the bezel, with an optional question for the comments under it. */
   | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string };
 
-type PairSide = { food: CarouselFood; label: string; scale: number };
+/** A 3D side's `scale` is in model units, so the two foods keep their true size relation. */
+export type PairSide = { food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string };
 
 /** One source line per number shown or written: what it is and the official page or label it came from. */
 export type Source = { item: string; value: string; url: string };
@@ -30,8 +32,6 @@ export type Carousel = {
   sources: readonly Source[];
   /** App frames cut from a recording on render, by screenshot file name. Stills already under public/carousel/ need no entry. */
   frames?: Readonly<Record<string, AppFrame>>;
-  /** Open Food Facts product photos (CC BY-SA) by file name, downloaded on render. */
-  photos?: Readonly<Record<string, string>>;
   notes?: string;
 };
 
@@ -152,13 +152,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-06-0900",
     slides: [
       { kind: "hook", text: "The lazy way to hit your protein at Walmart", size: 132 },
-      { kind: "hook", text: "You want a snack. You also want protein.", size: 100, foods: ["chips", "cookie", "donut"] },
+      { kind: "hook", text: "You want a snack. You also want protein.", size: 100, images: ["wm-potato-chips.jpg", "wm-chocolate-chip-cookie.jpg", "wm-glazed-donut.jpg"] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "oikos-scan.png", credit: OFF_LABEL_CREDIT },
-      { kind: "item", title: "Oikos Pro Plain", photo: "off-0036632042590.jpg", credit: OFF_CREDIT, stat: "25 g protein", accent: "protein", note: "One serving. Most protein here." },
-      { kind: "item", title: "Quest Nacho Cheese Protein Chips", photo: "off-0888849006632.jpg", credit: OFF_CREDIT, stat: "18 g protein", accent: "protein", note: "For when you want chips." },
-      { kind: "item", title: "Great Value Greek Plain Yogurt", photo: "off-0078742016856.jpg", credit: OFF_CREDIT, stat: "17 g protein", accent: "protein", note: "Store brand. Still solid." },
-      { kind: "item", title: "Great Value String Cheese", photo: "off-0078742158792.jpg", credit: OFF_CREDIT, stat: "7 g protein", accent: "protein", note: "Easy to keep in your bag." },
-      { kind: "hook", text: "Yogurt for the most protein. Quest chips for the crunch.", size: 96, foods: ["yogurtBowl", "chips", "stringCheese"] },
+      { kind: "item", title: "Oikos Pro Plain", photo: "off-0036632042590.jpg", stat: "25 g protein", accent: "protein", note: "One serving. Most protein here." },
+      { kind: "item", title: "Quest Nacho Cheese Protein Chips", photo: "off-0888849006632.jpg", stat: "18 g protein", accent: "protein", note: "For when you want chips." },
+      { kind: "item", title: "Great Value Greek Plain Yogurt", photo: "off-0078742016856.jpg", stat: "17 g protein", accent: "protein", note: "Store brand. Still solid." },
+      { kind: "item", title: "Great Value String Cheese", photo: "off-0078742158792.jpg", stat: "7 g protein", accent: "protein", note: "Easy to keep in your bag." },
+      { kind: "hook", text: "Yogurt for the most protein. Quest chips for the crunch.", size: 96, images: ["off-0036632042590.jpg", "off-0888849006632.jpg", "off-0078742158792.jpg"] },
     ],
     caption: [
       "high protein snacks at Walmart",
@@ -172,14 +172,8 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Great Value Greek Plain nonfat yogurt, 3/4 cup (170 g)", value: "17 g protein (100 cal), from the label photo", url: `${OFF}/0078742016856` },
       { item: "Great Value Low-Moisture Part-Skim Mozzarella String Cheese, 1 stick (28 g)", value: "7 g protein (80 cal), from the label photo", url: `${OFF}/0078742158792` },
     ],
-    photos: {
-      "off-0036632042590.jpg": "https://images.openfoodfacts.org/images/products/003/663/204/2590/front_en.164.full.jpg",
-      "off-0888849006632.jpg": "https://images.openfoodfacts.org/images/products/088/884/900/6632/front_en.530.full.jpg",
-      "off-0078742016856.jpg": "https://images.openfoodfacts.org/images/products/007/874/201/6856/front_en.312.full.jpg",
-      "off-0078742158792.jpg": "https://images.openfoodfacts.org/images/products/007/874/215/8792/front_en.4.full.jpg",
-    },
     notes: [
-      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). \"Most protein here\" compares the four picks per listed serving: 25, 18, 17 and 7 g. The problem and recap slides use our own unbranded 3D foods.",
+      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). \"Most protein here\" compares the four picks per listed serving: 25, 18, 17 and 7 g. The problem slide shows plain chips, a cookie and a donut (Wikimedia Commons photos); the recap shows Oikos Pro, the Quest chips and the string cheese again. Every image, its owner and licence are under Images.",
       APP_STILL("Oikos Pro Plain's Nutrition Facts label photo (Open Food Facts, nutrition_en.166) scanned, then named \"Oikos Pro Plain\": the card reads 160 kcal, P 25, 3/4 cup (170 g)"),
       hookCandidates([
         "H11: The lazy way to hit your protein at Walmart (chosen: \"lazy\" beat \"easiest\" in the study, 9 words, the viewer's wish)",
@@ -330,9 +324,9 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { kind: "hook", text: "What one serving of holiday snacks really looks like", size: 124 },
       { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, foods: ["cookie", "eggnog", "cookie"] },
       { kind: "app", text: "Count them out. Log them.", screenshot: "kisses-log.png", credit: OFF_CREDIT },
-      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", credit: OFF_CREDIT, stat: "160 calories", accent: "carbs", note: "Count them out once." },
-      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", credit: OFF_CREDIT, stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
-      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", credit: OFF_CREDIT, stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
+      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", stat: "160 calories", accent: "carbs", note: "Count them out once." },
+      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
+      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
       { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", food: "eggnog", stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
       { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, foods: ["cookie", "eggnog", "cookie"] },
     ],
@@ -348,11 +342,6 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Reese's Peanut Butter Trees, 1 piece (34 g)", value: "170 cal, from the label photo", url: `${OFF}/0034000473038` },
       { item: "Eggnog, 1 cup (254 g), FDC 171258", value: "88 kcal per 100 g, so about 220 cal", url: `${FDC}/171258/nutrients` },
     ],
-    photos: {
-      "off-0034000122967.jpg": "https://images.openfoodfacts.org/images/products/003/400/012/2967/front_en.26.full.jpg",
-      "off-0037466015842.jpg": "https://images.openfoodfacts.org/images/products/003/746/601/5842/front_en.5.full.jpg",
-      "off-0034000473038.jpg": "https://images.openfoodfacts.org/images/products/003/400/047/3038/front_en.21.full.jpg",
-    },
     notes: [
       "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The 3D foods are our own unbranded renders.",
       APP_STILL("Hershey kisses (7 pieces, 32 g, 160 kcal) logged from the food search: Today reads 1470 of 2200 kcal with the Kisses at the top of the list"),

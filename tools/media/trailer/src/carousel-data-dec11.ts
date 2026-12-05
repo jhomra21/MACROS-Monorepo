@@ -1,5 +1,5 @@
 import type { Carousel } from "./carousel-data";
-import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
+import { APP_STILL, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
 
 /** Dec 11-24 carousels on the slideshow structure: text-only hook, the problem, a real app frame on slide 3, one pick and one number per slide, then a soft recap. */
 
@@ -20,10 +20,6 @@ const CHIPOTLE = "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/U
 const DOMINOS = "https://www.dominos.com/cms/assets/7d2e19df-e360-41eb-a367-5ab794ab2ebc";
 
 const OFF = "https://world.openfoodfacts.org/product";
-
-/** Open Food Facts photo URL for a product image id, as the product page lists it. */
-const offImage = (code: string, image: string) =>
-  `https://images.openfoodfacts.org/images/products/${code.slice(0, 3)}/${code.slice(3, 6)}/${code.slice(6, 9)}/${code.slice(9)}/${image}.full.jpg`;
 
 const OFF_NOTE = "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each number was read off the product's Nutrition Facts label photo on its Open Food Facts page, not the database fields.";
 
@@ -127,10 +123,10 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { kind: "hook", text: "The lazy way to hit your protein at Aldi", size: 132 },
       { kind: "hook", text: "The snack aisle is mostly chips and candy.", size: 104, foods: ["chips", "cookie", "iceCream"] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "yogurt-scan.png", credit: OFF_LABEL_CREDIT },
-      { kind: "item", title: "Elevation High Protein Bar", photo: "off-4099100116366.jpg", credit: OFF_CREDIT, stat: "20 g protein", accent: "protein", note: "Most protein here." },
-      { kind: "item", title: "Friendly Farms Nonfat Greek Yogurt", photo: "off-0041498146566.jpg", credit: OFF_CREDIT, stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
-      { kind: "item", title: "Friendly Farms Lowfat Cottage Cheese", photo: "off-4099100131871.jpg", credit: OFF_CREDIT, stat: "12 g protein", accent: "protein", note: "Easy with fruit." },
-      { kind: "item", title: "Simms Original Beef Jerky", photo: "off-4099100133554.jpg", credit: OFF_CREDIT, stat: "80 calories", accent: "carbs", note: "Fewest calories here." },
+      { kind: "item", title: "Elevation High Protein Bar", photo: "off-4099100116366.jpg", stat: "20 g protein", accent: "protein", note: "Most protein here." },
+      { kind: "item", title: "Friendly Farms Nonfat Greek Yogurt", photo: "off-0041498146566.jpg", stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
+      { kind: "item", title: "Friendly Farms Lowfat Cottage Cheese", photo: "off-4099100131871.jpg", stat: "12 g protein", accent: "protein", note: "Easy with fruit." },
+      { kind: "item", title: "Simms Original Beef Jerky", photo: "off-4099100133554.jpg", stat: "80 calories", accent: "carbs", note: "Fewest calories here." },
       { kind: "hook", text: "Elevation bar for protein. Jerky for the fewest calories.", size: 96, foods: ["proteinBar", "yogurtBowl", "jerky"] },
     ],
     caption: caption(
@@ -145,12 +141,6 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { item: "Friendly Farms Lowfat Cottage Cheese, 2% milkfat, 1/2 cup (114 g)", value: "12 g protein (90 cal), from the label photo", url: `${OFF}/4099100131871` },
       { item: "Simms Original Beef Jerky, 1 oz (28 g)", value: "12 g protein (80 cal), from the label photo", url: `${OFF}/4099100133554` },
     ],
-    photos: {
-      "off-4099100116366.jpg": offImage("4099100116366", "front_en.122"),
-      "off-0041498146566.jpg": offImage("0041498146566", "front_en.13"),
-      "off-4099100131871.jpg": offImage("4099100131871", "front_en.64"),
-      "off-4099100133554.jpg": offImage("4099100133554", "front_en.3"),
-    },
     frames: { "yogurt-scan.png": { clip: "screens/tiktok-dec/yogurt-scan.mp4", at: 2.5 } },
     notes: [
       `${OFF_NOTE} All four are Aldi brands (Elevation, Friendly Farms, Simms). "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 250 cal / 20 g, 100 / 18, 90 / 12 and 80 / 12. The hook slide's 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS scanning the Friendly Farms Greek yogurt's Nutrition Facts label photo (the card reads 100 kcal).`,
@@ -306,10 +296,10 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { kind: "hook", text: "The lazy way to hit your protein at Costco", size: 132 },
       { kind: "hook", text: "Bulk snacks make it easy to overdo it.", size: 104, foods: ["chips", "muffin", "cookie"] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "kirkland-scan.png", credit: OFF_LABEL_CREDIT },
-      { kind: "item", title: "Kirkland Signature Albacore Tuna", photo: "off-0096619335237.jpg", credit: OFF_CREDIT, stat: "42 g protein", accent: "protein", note: "Per can, drained. Most protein." },
-      { kind: "item", title: "Kirkland Signature Protein Bar", photo: "off-0096619356270.jpg", credit: OFF_CREDIT, stat: "21 g protein", accent: "protein", note: "Easy to keep in your bag." },
-      { kind: "item", title: "Kirkland Signature Greek Yogurt", photo: "off-0000019667553.jpg", credit: OFF_CREDIT, stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
-      { kind: "item", title: "Kirkland Signature Organic Egg Whites", photo: "off-0096619637058.jpg", credit: OFF_CREDIT, stat: "25 calories", accent: "carbs", note: "Fewest calories here." },
+      { kind: "item", title: "Kirkland Signature Albacore Tuna", photo: "off-0096619335237.jpg", stat: "42 g protein", accent: "protein", note: "Per can, drained. Most protein." },
+      { kind: "item", title: "Kirkland Signature Protein Bar", photo: "off-0096619356270.jpg", stat: "21 g protein", accent: "protein", note: "Easy to keep in your bag." },
+      { kind: "item", title: "Kirkland Signature Greek Yogurt", photo: "off-0000019667553.jpg", stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
+      { kind: "item", title: "Kirkland Signature Organic Egg Whites", photo: "off-0096619637058.jpg", stat: "25 calories", accent: "carbs", note: "Fewest calories here." },
       { kind: "hook", text: "Tuna for protein. Egg whites for the fewest calories.", size: 96, foods: ["chicken", "yogurtBowl", "proteinBar"] },
     ],
     caption: caption(
@@ -324,12 +314,6 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { item: "Kirkland Signature Plain Greek Yogurt, 0% milkfat, 2/3 cup (170 g)", value: "18 g protein (100 cal), from the label photo", url: `${OFF}/19667553` },
       { item: "Kirkland Signature Organic Egg Whites, 3 Tbsp (46 g)", value: "5 g protein (25 cal), from the label photo", url: `${OFF}/0096619637058` },
     ],
-    photos: {
-      "off-0096619335237.jpg": offImage("0096619335237", "front_en.3"),
-      "off-0096619356270.jpg": offImage("0096619356270", "front_en.3"),
-      "off-0000019667553.jpg": offImage("0000019667553", "front_en.3"),
-      "off-0096619637058.jpg": offImage("0096619637058", "front_en.3"),
-    },
     notes: [
       `${OFF_NOTE} "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 180 cal / 42 g, 180 / 21, 100 / 18 and 25 / 5. Open Food Facts' database field for the bar (and the app's search entry for it) differs from the label photo; the slide uses the label. The problem and recap slides use our own unbranded 3D foods.`,
       APP_STILL("the Kirkland Signature Plain Greek Yogurt's Nutrition Facts label photo (Open Food Facts, nutrition_en.7) scanned, then named \"Kirkland Greek Yogurt\": the card reads 100 kcal, P 18, 2/3 cup (170 g)"),
