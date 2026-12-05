@@ -1,5 +1,21 @@
-# Sources: 2026-12-05-1830 6:30 PM video (outcome-2-one-tap)
+# Sources
 
-The overlay text has no nutrition numbers in it.
+| Item | Number | Official source |
+| --- | --- | --- |
+| McDonald's Cheeseburger | 300 cal (shown in the app frames) | https://www.mcdonalds.com/us/en-us/product/cheeseburger.html |
+| McDonald's World Famous Fries, medium | 320 cal | https://www.mcdonalds.com/us/en-us/product/medium-french-fries.html |
 
-App footage: a real simulator recording of MACROS, the recent-foods (Add Food, the Oatmeal with banana chip, Log Food, Today fills) take. Any numbers inside the phone are the app's own demo data or its food database, shown as the app displays them.
+Values are from each product page's Nutrition Summary on mcdonalds.com (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the McDonald's Cheeseburger (300 kcal, Today 1310 to 1610) and then Medium World Famous Fries (320 kcal, Today 1610 to 1930); both entries come from McDonald's US nutrition pages. Typing and search waits are cut; nothing is sped up. The 3D foods are our own unbranded renders.
+
+## Hook candidates (hooks.md)
+
+1. H16: Cheeseburger or medium fries. Which has more calories? (chosen: names both foods on frame 1, the guess holds until the app logs both)
+2. H16: Which has more calories at McDonald's, burger or fries?
+3. H16: Trying to lose weight? Which has more calories?
+4. H14: Same tray, two picks. Which costs you more?
+5. H1: Order with me at McDonald's on a deficit
+6. H15: You're eating more calories if you pick this side
+7. H6: I don't care how hungry you are, guess this one
+8. H16: Fries or cheeseburger? Lock in your guess
+9. H5: If you're on a deficit at McDonald's, watch this
+10. H16: Burger or fries, which one costs more calories?

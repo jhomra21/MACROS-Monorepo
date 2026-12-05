@@ -8,8 +8,8 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Thu Dec 3, 6:30 PM | `2026-12-03-1830` | Video: Want to lose weight without feeling hungry? (200-calorie plates, 14.9 s) |
 | Fri Dec 4, 12:00 PM | `2026-12-04-1200` | Carousel: Same calories. Which would you pick? (6 slides) |
 | Fri Dec 4, 6:30 PM | `2026-12-04-1830` | Video: Want to lose weight without giving up snacks? (protein bar scan, 14.9 s) |
-| Sat Dec 5, 11:00 AM (weekend slot; folder says 1200) | `2026-12-05-1200` | Carousel: McDonald's high-protein breakfast (7 slides) |
-| Sat Dec 5, 6:30 PM | `2026-12-05-1830` | Video: Want to finally stick with tracking? (one-tap logging) |
+| Sat Dec 5, 11:00 AM (weekend slot; folder says 1200) | `2026-12-05-1200` | Carousel: The lazy way to eat high protein at McDonald's (7 slides) |
+| Sat Dec 5, 6:30 PM | `2026-12-05-1830` | Video: Cheeseburger or medium fries. Which has more calories? (guess, answer in the app, 14.9 s) |
 | Sun Dec 6, 9:00 AM | `2026-12-06-0900` | Carousel: High-protein snacks at Walmart (Open Food Facts photos, 6 slides) |
 | Sun Dec 6, 6:30 PM | `2026-12-06-1830` | Video: Want to stop guessing what's left for dinner? (widgets) |
 | Mon Dec 7, 12:00 PM | `2026-12-07-1200` | Carousel: What should you order at Taco Bell? (6 slides) |
