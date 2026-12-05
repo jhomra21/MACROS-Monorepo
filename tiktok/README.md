@@ -12,7 +12,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Sat Dec 5, 6:30 PM | `2026-12-05-1830` | Video: Cheeseburger or medium fries. Which has more calories? (guess, answer in the app, 14.9 s) |
 | Sun Dec 6, 9:00 AM | `2026-12-06-0900` | Carousel: The lazy way to hit your protein at Walmart (slideshow, Oikos Pro label scan, 8 slides) |
 | Sun Dec 6, 6:30 PM | `2026-12-06-1830` | Video: Big bowl of popcorn or 15 chips. Which has more calories? (guess, answer in the app, 14.9 s) |
-| Mon Dec 7, 12:00 PM | `2026-12-07-1200` | Carousel: What should you order at Taco Bell? (6 slides) |
+| Mon Dec 7, 12:00 PM | `2026-12-07-1200` | Carousel: Order with me at Taco Bell for 33g of protein (slideshow, Taco Bell search, 8 slides) |
 | Mon Dec 7, 6:30 PM | `2026-12-07-1830` | Video: Chalupa Supreme redo: same place, fewer calories (swap, answer in the app, 14.9 s) |
 | Tue Dec 8, 12:00 PM | `2026-12-08-1200` | Carousel: Foods that cost more calories than you think (7 slides) |
 | Tue Dec 8, 6:30 PM | `2026-12-08-1830` | Video: You're eating more than you think if you eyeball this (Nutella label, real label scan, 14.9 s) |
