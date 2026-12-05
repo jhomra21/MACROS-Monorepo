@@ -8,7 +8,7 @@
 | Homestyle Chicken Noodle Soup, bowl | 14 g protein (180 cal) | https://www.panerabread.com/en-us/menu/products/homestyle-chicken-noodle-soup.html |
 | Chipotle Chicken Avo Melt, whole | 1,000 cal | https://www.panerabread.com/en-us/menu/products/chipotle-chicken-avo-melt.html |
 
-Values are from the Nutrition & Allergens table on each Panera product page (US), fetched 2026-12-02. "Most protein" and "fewest calories" compare the four picks: 580 cal / 40 g, 520 / 32, 610 / 31 and 180 / 14. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for "panera chicken".
+Values are from the Nutrition & Allergens table on each Panera product page (US), fetched 2026-12-02. "Most protein" and "fewest calories" compare the four picks: 580 cal / 40 g, 520 / 32, 610 / 31 and 180 / 14. Photos are Panera's own product images from each item's panerabread.com page (listed under Images). Slide 3 is a real frame of the MACROS food search for "panera chicken".
 
 ## Hook candidates (hooks.md)
 
@@ -22,3 +22,13 @@ Values are from the Nutrition & Allergens table on each Panera product page (US)
 8. H15: You're eating a whole day if you get the melt
 9. H3: Panera lunch redo: more protein, fewer calories
 10. H2: So I wanted Panera and got told to skip it?
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| panera-chipotle-chicken-avo-melt.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/chipotle-chicken-avo-melt.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/chipotle-chicken-avo-melt-whole-bt.jpg | 1500:1500:274:38 |
+| panera-green-goddess-cobb.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/green-goddess-chicken-cobb-salad.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/green-goddess-chicken-cobb-salad-sliced-chicken-whole.jpg | 1500:1500:274:38 |
+| panera-steak-and-wake.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/content/panerabread_com/en-us/menu/products/steak-and-wake.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/ciabatta-steak-egg-and-cheese.jpg | 1500:1500:274:38 |
+| panera-chicken-roma-asiago-bagel-stack.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/chicken-roma-asiago-bagel-stack.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/chicken-roma-asiago-bagel-melt-whole.jpg | 1500:1500:274:38 |
+| panera-homestyle-chicken-noodle-soup.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/homestyle-chicken-noodle-soup.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/homestyle-chicken-noodle-soup-bowl.jpg | 1500:1500:0:38 |
