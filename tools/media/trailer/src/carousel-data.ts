@@ -236,13 +236,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-08-1200",
     slides: [
       { kind: "hook", text: "You're eating more than you think if you eyeball these", size: 112 },
-      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", food: "rice", stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
+      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", photo: "wm-panda-fried-rice.jpg", stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
       { kind: "app", text: "Log the real amount", screenshot: "panda-rice-sheet.png" },
-      { kind: "item", kicker: "One whole avocado", title: "Avocado", food: "avocado", stat: "320 calories", accent: "fat", note: "Still a great food." },
-      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", food: "peanutButter", stat: "190 calories", accent: "fat", note: "Level, not heaping." },
-      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", food: "sauceCup", stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
-      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", food: "croissant", stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
-      { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, foods: ["avocado", "peanutButter", "croissant"] },
+      { kind: "item", kicker: "One whole avocado", title: "Avocado", photo: "wm-avocado.jpg", stat: "320 calories", accent: "fat", note: "Still a great food." },
+      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", photo: "wm-peanut-butter.jpg", stat: "190 calories", accent: "fat", note: "Level, not heaping." },
+      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", photo: "cfa-sauce.png", stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
+      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", photo: "sbux-butter-croissant.png", stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
+      { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, images: ["wm-avocado.jpg", "wm-peanut-butter.jpg", "sbux-butter-croissant.png"] },
     ],
     caption: [
       "foods with more calories than you think",
@@ -258,7 +258,7 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Starbucks Butter Croissant", value: "250 cal", url: "https://www.starbucks.com/menu/product/1033/single/nutrition" },
     ],
     notes: [
-      "USDA values are FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights (one avocado 201 g, 2 tbsp peanut butter 32 g): 321.6 and 191.4 kcal, rounded to 320 and 190. \"More than any Panda entree\": the same page lists every entree between 180 cal (Mushroom Chicken) and 560 cal (The Original Orange Chicken). Chain values fetched 2026-12-02. The 3D foods are our own unbranded renders.",
+      "USDA values are FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights (one avocado 201 g, 2 tbsp peanut butter 32 g): 321.6 and 191.4 kcal, rounded to 320 and 190. \"More than any Panda entree\": the same page lists every entree between 180 cal (Mushroom Chicken) and 560 cal (The Original Orange Chicken). Chain values fetched 2026-12-02. Photos: Chick-fil-A's and Starbucks' own product images from their sites; avocado and peanut butter from Wikimedia Commons. pandaexpress.com blocks automated requests, so the fried rice is a Wikimedia Commons photo of a Panda Express meal, cropped to its fried rice. Every image, owner, licence and crop is under Images.",
       APP_STILL("Panda Express Fried Rice (12 oz) from the food search, before logging: 610 kcal, matching Panda's page"),
       hookCandidates([
         "H15: You're eating more than you think if you eyeball these (chosen: names the viewer's fear, 10 words, no number to doubt)",
@@ -279,13 +279,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-09-1200",
     slides: [
       { kind: "hook", text: "If you're stuck at the airport, eat this", size: 132 },
-      { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, foods: ["fries", "pizzaSlice", "donut"] },
+      { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, images: ["wm-fries.jpg", "wm-cheese-pizza-slice.jpg", "wm-glazed-donut.jpg"] },
       { kind: "app", text: "Look it up at the gate", screenshot: "nuggets-search.png" },
-      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", food: "grilledNuggets", stat: "38 g protein", accent: "protein", note: "Light and filling." },
-      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", food: "chicken", stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
-      { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", food: "breakfastSandwich", stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
-      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, food: "eggBites", stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
-      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, foods: ["grilledNuggets", "chicken", "eggBites"] },
+      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", photo: "cfa-grilled-nuggets-12.png", stat: "38 g protein", accent: "protein", note: "Light and filling." },
+      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", photo: "wm-teriyaki-chicken.jpg", stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
+      { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", photo: "mcd-egg-mcmuffin.png", stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
+      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, photo: "sbux-egg-white-egg-bites.png", stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
+      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, images: ["cfa-grilled-nuggets-12.png", "wm-teriyaki-chicken.jpg", "sbux-egg-white-egg-bites.png"] },
     ],
     caption: [
       "healthy airport food options",
@@ -301,7 +301,7 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Starbucks Egg White & Roasted Red Pepper Egg Bites", value: "12 g protein (170 cal)", url: "https://www.starbucks.com/menu/product/2122117/single/nutrition" },
     ],
     notes: [
-      "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. The 3D foods are our own unbranded renders.",
+      "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. Photos: Chick-fil-A's, McDonald's and Starbucks' own product images from their sites. pandaexpress.com blocks automated requests, so the teriyaki chicken slide shows a Wikimedia Commons photo of grilled teriyaki chicken (not Panda's). The problem slide's fries, pizza and donut are Wikimedia Commons photos. Every image, owner and licence is under Images.",
       APP_STILL("the food search for \"grilled nuggets\": Chick-fil-A's 12 ct Grilled Nuggets at 200 kcal, P 38, matching Chick-fil-A's page"),
       hookCandidates([
         "H5: If you're stuck at the airport, eat this (chosen: a panic moment every holiday flyer knows, 8 words)",

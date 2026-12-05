@@ -14,7 +14,7 @@ export type ImageSource = {
   credit: string;
   /** Packshots and photos on white sit whole on the white card; scene photos fill it. */
   fit: "contain" | "cover";
-  /** An ffmpeg crop applied on download, to trim empty backdrop or a badge printed on the brand's image. Recorded in sources.md. */
+  /** An ffmpeg crop (w:h:x:y) applied on download, to trim empty backdrop or a badge printed on the brand's image. Recorded in sources.md. */
   crop?: string;
 };
 
@@ -73,6 +73,13 @@ export const IMAGES = {
   // Wikimedia Commons
   "wm-potato-chips.jpg": commons("Potato-Chips.jpg", "https://upload.wikimedia.org/wikipedia/commons/6/69/Potato-Chips.jpg", "Evan-Amos", "Public domain", "cover"),
   "wm-chocolate-chip-cookie.jpg": commons("Choc-Chip-Cookie.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/16/Choc-Chip-Cookie.jpg", "Evan-Amos", "Public domain"),
+  "wm-avocado.jpg": commons("Avocado Hass - single and halved.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/c9/Avocado_Hass_-_single_and_halved.jpg", "Ivar Leidus", "CC BY-SA 4.0", "cover"),
+  "wm-peanut-butter.jpg": commons("Peanut butter glass 3.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b0/Peanut_butter_glass_3.jpg", "Shisma", "CC BY 4.0", "cover"),
+  "wm-panda-fried-rice.jpg": { ...commons("Panda Express - 9426393542.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/ea/Panda_Express_-_9426393542.jpg", "vagueonthehow", "CC BY 2.0", "cover"), crop: "3500:2100:1450:1400" },
+  "wm-teriyaki-chicken.jpg": commons("Chicken teriyaki.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/c3/Chicken_teriyaki.jpg", "Blue Lotus (Flickr)", "CC BY 2.0", "cover"),
+  "wm-fries.jpg": commons("BK-French-Fries.jpg", "https://upload.wikimedia.org/wikipedia/commons/5/56/BK-French-Fries.jpg", "Evan-Amos", "CC0", "cover"),
+  "wm-cheese-pizza-slice.jpg": commons("Slice of cheese pizza.jpg", "https://upload.wikimedia.org/wikipedia/commons/9/95/Slice_of_cheese_pizza.jpg", "ShakataGaNai", "CC BY 3.0", "cover"),
+  "wm-eggnog.jpg": commons("Glass of eggnog with cinnamon 11.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/10/Glass_of_eggnog_with_cinnamon_11.jpg", "Wheeler Cowperthwaite", "CC BY 2.0", "cover"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
   // Taco Bell (tacobell.com product pages, og:image)
   "tb-cantina-chicken-rolled-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/29158_new_cantina_chicken_rolled_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-rolled-quesadilla", "cover"),
@@ -82,6 +89,16 @@ export const IMAGES = {
   "tb-chalupa-supreme.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22850_chalupa_supreme_1400x800.jpg", "https://www.tacobell.com/food/specialties/chalupa-supreme", "cover"),
   "tb-crunchwrap-supreme.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22362_crunchwrap_supreme_1400x800.jpg", "https://www.tacobell.com/food/specialties/crunchwrap-supreme", "cover"),
   "tb-nachos-bellgrande.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22502_nachos_bellgrande_1400x800.jpg", "https://www.tacobell.com/food/nachos/nachos-bellgrande", "cover"),
+  // Chick-fil-A (chick-fil-a.com menu pages, og:image)
+  "cfa-grilled-nuggets-12.png": brand("Chick-fil-A", "https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/0003s_0041_5BFeed5D_0001s_0001_Entrees_Grilled-Nuggets_12ct.png", "https://www.chick-fil-a.com/menu/catering-entrees/12-ct-grilled-nuggets", "contain", "560:400:120:220"),
+  "cfa-cobb-salad.png": brand("Chick-fil-A", "https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/cobb_friedNug_nodressing_deskv2.png", "https://www.chick-fil-a.com/menu/salads/cobb-salad", "contain", "700:480:62:228"),
+  "cfa-sauce.png": brand("Chick-fil-A", "https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/Sauce_CFA-Sauce_Desk.png", "https://www.chick-fil-a.com/menu/sauces/chick-fil-a-sauce", "contain", "400:480:206:145"),
+  "cfa-chicken-sandwich.png": brand("Chick-fil-A", "https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/Jul19_CFASandwich_desktop800.png", "https://www.chick-fil-a.com/menu/entrees/chick-fil-a-chicken-sandwich", "contain", "760:460:40:210"),
+  // Starbucks (starbucks.com product pages; image URL from the page's product data)
+  "sbux-butter-croissant.png": brand("Starbucks", "https://cloudassets.starbucks.com/is/image/sbuxcorp/SBX20210915_Croissant-onGreen?wid=1500&fmt=png-alpha", "https://www.starbucks.com/menu/product/1033/single", "cover", "760:760:386:387"),
+  "sbux-egg-white-egg-bites.png": brand("Starbucks", "https://cloudassets.starbucks.com/is/image/sbuxcorp/EggWhiteRoastedRedPepperEggBites?wid=1500&fmt=png-alpha", "https://www.starbucks.com/menu/product/2122117/single", "cover", "760:760:394:378"),
+  // McDonald's (mcdonalds.com product page)
+  "mcd-egg-mcmuffin.png": brand("McDonald's", "https://s7d1.scene7.com/is/image/mcdonalds/DC_202602_0046_EggMcMuffin_Protein_1564x1564?wid=1564&hei=1564&fmt=png-alpha", "https://www.mcdonalds.com/us/en-us/product/egg-mcmuffin.html", "contain", "1300:1000:140:540"),
 } satisfies Record<string, ImageSource>;
 
 export type ImageFile = keyof typeof IMAGES;

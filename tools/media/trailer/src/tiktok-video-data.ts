@@ -466,7 +466,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     // The answer stays hidden until the app logs both: the phone holds the whole 7.6 s take, then the answer line.
     hook: { from: 0, to: 2.95, instant: true, text: "Salad or chicken sandwich. Which has more calories?", size: 100,
-      foods: pair({ food: "saladBowl", scale: 1.2, label: "Cobb salad" }, { food: "chickenSandwich", scale: 1.2, label: "Sandwich" }) },
+      images: [{ image: "cfa-cobb-salad.png", label: "Cobb salad" }, { image: "cfa-chicken-sandwich.png", label: "Sandwich" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/cobb-sandwich-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "The salad. 830 calories.", size: 120 },
     sources: [
@@ -474,7 +474,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Chick-fil-A Cobb Salad (nuggets, toppings and dressing)", value: "830 cal", url: "https://www.chick-fil-a.com/menu/salads/cobb-salad" },
     ],
     notes: [
-      "Values are from each item's page on chick-fil-a.com, checked 2026-12-04; the Cobb Salad page says its values are per salad and include toppings and dressing. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Chick-fil-A Chicken Sandwich (420 kcal, Today 1310 to 1730) and then the Chick-fil-A Cobb Salad (830 kcal, Today 1730 to 2560). Typing and search waits are cut; nothing is sped up. The 3D foods are our own unbranded renders. The Dec 9 carousel uses Chick-fil-A's Grilled Nuggets, not these items.",
+      "Values are from each item's page on chick-fil-a.com, checked 2026-12-04; the Cobb Salad page says its values are per salad and include toppings and dressing. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Chick-fil-A Chicken Sandwich (420 kcal, Today 1310 to 1730) and then the Chick-fil-A Cobb Salad (830 kcal, Today 1730 to 2560). Typing and search waits are cut; nothing is sped up. The opening frames show Chick-fil-A's own Cobb Salad and Chicken Sandwich images from chick-fil-a.com (listed under Images). The Dec 9 carousel uses Chick-fil-A's Grilled Nuggets, not these items.",
       "",
       "## Hook candidates (hooks.md)",
       "",
