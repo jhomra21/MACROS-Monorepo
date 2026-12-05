@@ -7,7 +7,7 @@
 | Cranberry sauce, whole, canned (FDC 167803 lists 1/4 cup = 70 g) | Portion only, no nutrition number shown | https://fdc.nal.usda.gov/food-details/167803/nutrients |
 | Pie, pumpkin (FDC 172787 lists 1 slice = 133 g) | Portion only, no nutrition number shown | https://fdc.nal.usda.gov/food-details/172787/nutrients |
 
-A how-to post: the only numbers on screen are portion sizes, each one a portion USDA FoodData Central lists for that food. No calories are shown. The 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS's generic Bread Stuffing entry (1 cup) before logging.
+A how-to post: the only numbers on screen are portion sizes, each one a portion USDA FoodData Central lists for that food. No calories are shown. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images). Slide 3 is a real frame of MACROS's generic Bread Stuffing entry (1 cup) before logging.
 
 ## Hook candidates (hooks.md)
 
@@ -21,3 +21,12 @@ A how-to post: the only numbers on screen are portion sizes, each one a portion 
 8. H15: You're guessing calories if you skip the gravy
 9. H10: Watch how someone on a deficit does Christmas dinner
 10. H12: 2 years of skipping holiday dinners and I found this
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| wm-turkey-breast.jpg | Sarah Stierch | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | https://upload.wikimedia.org/wikipedia/commons/f/f5/Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | none |
+| wm-mashed-potatoes.jpg | Renee Comet | Public domain | https://commons.wikimedia.org/wiki/File:MashedPotatoes.jpg | https://upload.wikimedia.org/wikipedia/commons/3/39/MashedPotatoes.jpg | none |
+| wm-pumpkin-pie.jpg | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pumpkin-Pie-Slice.jpg | https://upload.wikimedia.org/wikipedia/commons/8/84/Pumpkin-Pie-Slice.jpg | none |
+| wm-cranberry-sauce.jpg | Burkhard Mücke | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cranberry_sauce_for_roast_turkey.jpg | https://upload.wikimedia.org/wikipedia/commons/6/6b/Cranberry_sauce_for_roast_turkey.jpg | none |
