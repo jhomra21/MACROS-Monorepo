@@ -8,4 +8,18 @@
 | McDonald's Egg McMuffin | 17 g protein (310 cal) | https://www.mcdonalds.com/us/en-us/product/egg-mcmuffin.html |
 | Starbucks Egg White & Roasted Red Pepper Egg Bites | 12 g protein (170 cal) | https://www.starbucks.com/menu/product/2122117/single/nutrition |
 
-"The lightest pick here" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. "Works offline" refers to logging in MACROS (on-device log); restaurant search needs a connection. The 3D foods are our own unbranded renders. The last slide is a real frame of MACROS logging a Chick-fil-A item (restaurant-menus take, 5.5 s).
+"The lightest pick here" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. The 3D foods are our own unbranded renders.
+Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-04): the food search for "grilled nuggets": Chick-fil-A's 12 ct Grilled Nuggets at 200 kcal, P 38, matching Chick-fil-A's page.
+
+## Hook candidates (hooks.md)
+
+1. H5: If you're stuck at the airport, eat this (chosen: a panic moment every holiday flyer knows, 8 words)
+2. Flying for the holidays? Eat this at the airport
+3. H11: The lazy way to eat well at the airport
+4. H1: Order with me at the airport for 38g of protein
+5. H16: Which airport food has the most protein?
+6. H6: I don't care how delayed you are, skip the pretzel
+7. H2: So my flight got delayed and I'm starving?
+8. H4: Build my airport day: 4 chains, all high protein
+9. H15: You're overeating if the food court picks for you
+10. H9: New for holiday travel: the airport protein list
