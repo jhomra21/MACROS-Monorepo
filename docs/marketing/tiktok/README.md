@@ -1,0 +1,48 @@
+# TikTok improvement loop
+
+A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO workflow](../../seo/daily.md). Each day changes at most two upcoming posts, and every change cites a number from this folder.
+
+- [playbook.md](playbook.md): what we post and why, with the evidence behind each rule.
+- [hooks.md](hooks.md): hook bank. Slide 1 or frame 1 always comes from here.
+- [competitors.md](competitors.md): saved TikTok searches and the weekly snapshot.
+- [posts.csv](posts.csv): one row per post, with its format and its views at 24 and 72 hours.
+- [log.md](log.md): one dated line per run.
+- [../video-checklist.md](../video-checklist.md): pre-publish checklist for every post.
+- Hook reference image: [reference/volume-hooks-2026-12.jpg](reference/volume-hooks-2026-12.jpg) (@usevolume, Dec 2026).
+
+## Daily run (10:30 CST)
+
+1. Read TikTok Studio > Posts in the T3 preview browser (default profile, @macrosios). Run the extractor in `tools/marketing/studio-extract.js` with `preview_evaluate` while scrolling the list, and save the rows to `build/evidence/<date>-tiktok/studio.tsv`.
+2. From `tools/marketing`, run `bun run score -- build/evidence/<date>-tiktok/studio.tsv`. It fills `views_24h` and `views_72h` in posts.csv for posts that crossed 24 or 72 hours, and prints each format's median at 72 hours against the account median of the last 14 posts, with a decision per the rules below. Never edit numbers by hand.
+3. Apply the decisions to posts scheduled in the next 48 hours, at most two changes:
+   - A post whose format is marked **retire** is replaced by the best **double** format.
+   - A post with a hook not taken from hooks.md gets one from it (slide 1 or frame 1 only).
+   - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
+4. Media changes go to an Opus 5.5 (medium) worker only (owner rule for marketing media). Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
+5. Append one line to log.md: numbers read, decisions, what changed (or "changed nothing" and why). Commit with the same worker or on Windows.
+
+## Weekly run (Mondays, after the daily run)
+
+1. Run every search in competitors.md in TikTok search (Videos tab). Record the top 10 per search: views, format (video or photo), hook text, account type (creator, brand, app). Add any hook pattern with 50K+ views and likes at least 2% of views to hooks.md with its source.
+2. Plan the next 14 slots: about 70% proven formats (**double** or **keep**), 20% remakes of winners, 10% new tests from hooks.md. A test format keeps its slots until it has 10 posts.
+3. Note any owner-only items (filming POV clips, replying to comments asking for the app) in log.md.
+
+## Decision rules
+
+Account median = median 72 h views of the last 14 posts.
+
+| Status | Rule |
+| --- | --- |
+| test | fewer than 10 posts in the format |
+| double | 10+ posts and format median at least 1.5x account median: give it 2 more slots a week |
+| keep | 10+ posts, between 0.6x and 1.5x |
+| retire | 10+ posts and format median below 0.6x: stop scheduling it |
+| winner (post) | one post at 1.5x account median or more: remake within 3 days |
+
+Views decide reach; comments that ask for the app and installs decide value. Note both in the log when present.
+
+## Limits
+
+- TikTok Studio has no export; the extractor reads the visible list, so it must scroll the whole list.
+- Owner posts the inbox drafts by hand, so the real post time can drift from the planned slot. posts.csv records the Studio time.
+- The loop never posts, comments, replies to DMs, or buys anything.

@@ -1,0 +1,55 @@
+# TikTok playbook
+
+What @macrosios posts, and the evidence for each rule. The [video checklist](../video-checklist.md) holds the full 32-lesson rule set; this page adds our own numbers and the slideshow structure.
+
+## Our numbers (TikTok Studio, Dec 4 2026, 21 posts)
+
+| Format | Posts | Views | Note |
+| --- | --- | --- | --- |
+| restaurant ranked list (carousel) | 5 | 587, 462, 315, 298, 170 | Starbucks, Chipotle, Chick-fil-A, 4 chains, Starbucks breakfast |
+| swaps (carousel) | 1 | 567 | 5 fast-food swaps |
+| label truth (carousel) | 2 | 532, 297 | chip bag servings, protein bar label |
+| same calories (carousel) | 1 | 333 | 200-calorie pairs |
+| store finds (carousel) | 4 | 310, 235, 182, 122 | snacks under 100, Target, Costco x2 |
+| app feature (video or slide) | 9 | 62 to 133, plus 121 and 124 in Dec | "coming soon" posts, Dec 1 and Dec 3 videos |
+
+Account median so far: about 235. Carousels about food decisions run 2 to 5 times the app-feature posts. This matches the study's reason 1: posts that describe the app look like ads.
+
+## Slideshow structure (carousels)
+
+From @julscales (1.2M views on slideshows, $5k app revenue in 45 days) and the study's reason 23:
+
+1. Slide 1: the hook. One line, 10 words or less, big text, nothing else. Speaks to the viewer's problem, wish or fear.
+2. Slide 2: the problem. Make them feel it.
+3. Slide 3: the app moment. A native-looking MACROS screen doing the job (search, scan, logged ring). People drop off after slide 3, so the app must be there, not at the end.
+4. Slides 4 to 6: the real value (the list, the numbers, the swaps), one idea per slide.
+5. Last slide: soft recap. No hard sell, never a price.
+
+Rules that carry over: one idea per slide, 10 words max per slide, screenshots that look like the phone and not like an ad, test new hooks before new formats.
+
+## Video structure
+
+- 15 seconds or less, the hook written large on frame 1, app in close-up by second 2 or 3.
+- Hide the result until the end (guess formats). Cal Scan's same-plate guess videos hit 16.5M and 18M.
+- Outcome first, never a feature tour. Feature videos are our weakest posts (about 120 views).
+- Owner rules: no Free, Pro, price or upsell UI on screen; no feature pills; no math or ratios; one number per beat; no em dashes; real app use in the unmodified bezel; safe area x 120 to 940, y 200 to 1480.
+
+## Competitor signal (Dec 4 2026, TikTok search)
+
+- "Same calories, more food" comparisons by creators: 50K to 970K views. Our carousel version did 333. A video with real food and hands is the next test.
+- High-protein fast-food orders: creator videos 43K to 136K; app brand accounts (LeanBites, MenuFit partners, grubwcam) about 150 to 500. Our 300 to 590 is already above app accounts.
+- Seasonal Starbucks drinks ("100 cal Starbucks holiday drink", "macro-friendly Starbucks"): 17K to 50K in November and December.
+- "Lazy way to lose weight" (KittyWeight for the Jurney app): 570K. The word "lazy" beat "easiest" 5.2M to 11.8K in the study (reason 8).
+- "Comment the app you use" and "drop what you use and I'll rate it" posts collect comments (14.5K views).
+- MyFitnessPal's brand account (256K followers) gets 1.5K to 5K per post with dietitian order and recipe videos; brand polish does not travel.
+
+## Owner-only items
+
+- Film POV clips: a real phone in hand, a finger tapping MACROS (study reason 15: 16 of the 24 biggest videos).
+- Film a real "same calories, more food" plate pair for the video version.
+- Reply to comments asking for the app (reason 12).
+
+## Sources
+
+- Bookmarks: @julscales slideshow thread and article (Nov 29, Dec 4), @usevolume hook threads and the 10-format hook image (Dec 2 to 4), David Attias' write-up of Jeremy Pitault's 1,633-video study (Nov 28), Nevo David on Postiz's content machine (Dec 1), Drake's Thumbwise month-one numbers (Nov 29).
+- Raw copies: `build/evidence/2026-12-04-marketing-loop/` (ignored).
