@@ -67,6 +67,9 @@ const CUTS = {
   // Today at 1310, Add Food, the McDonald's Cheeseburger (300 kcal), Log Food, Today at 1610; then Medium World Famous Fries
   // (320 kcal), Log Food, Today at 1930. Typing and searching are cut.
   "burger-fries-log": { seconds: 7.6, segments: [[26.8, 27.8], [34.6, 35.6], [41.2, 43.2], [56.2, 57.2], [63.2, 65.8]] },
+  // Today at 1310, the "skinnypop" results, SkinnyPop Popcorn (150 kcal), Log Food, Today at 1460; then the Lay's results,
+  // Lay's Classic Potato Chips (160 kcal), Log Food, Today at 1620. Typing and searching are cut.
+  "popcorn-chips-log": { seconds: 7.6, segments: [[54.5, 55.5], [65.6, 66.6], [69.6, 71.6], [82.5, 83.5], [89.4, 92.0]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });
