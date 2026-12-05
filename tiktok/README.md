@@ -8,7 +8,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Fri Dec 11, 6:30 PM | `2026-12-11-1830` | P1 label video | Want ice cream and still lose weight? Tub label, 2.5 servings, real label scan (14.9 s) |
 | Sat Dec 12, 11:00 AM | `2026-12-12-1100` | T2 same calories | Same calories, way more food. Snack pairs (slideshow, popcorn search, 8 slides) |
 | Sat Dec 12, 5:00 PM | `2026-12-12-1700` | T1 guess video | Which has more calories? Bagel or glazed donut (14.9 s) |
-| Sun Dec 13, 9:00 AM | `2026-12-13-0900` | Store finds | What should you grab at Aldi for protein? Open Food Facts photos (6 slides) |
+| Sun Dec 13, 9:00 AM | `2026-12-13-0900` | Store finds | The lazy way to hit your protein at Aldi (slideshow, yogurt label scan, 8 slides) |
 | Sun Dec 13, 6:30 PM | `2026-12-13-1830` | APP outcome video | Want cookies and still lose weight? (14.9 s) |
 | Mon Dec 14, 12:00 PM | `2026-12-14-1200` | P2 chain carousel | What should you get at Dunkin' for breakfast? (7 slides) |
 | Mon Dec 14, 6:30 PM | `2026-12-14-1830` | P1 label video | Want pasta and still lose weight? Box label, 2 oz dry, real label scan (14.9 s) |
