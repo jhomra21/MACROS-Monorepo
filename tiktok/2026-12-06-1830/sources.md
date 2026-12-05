@@ -22,7 +22,7 @@ Values are from each brand's own Nutrition Facts panel (SkinnyPop on hersheyland
 
 ## Images
 
-| File | Owner | Licence | Source page | Image URL |
-| --- | --- | --- | --- | --- |
-| off-0850251004087.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0850251004087 | https://images.openfoodfacts.org/images/products/085/025/100/4087/front_en.16.full.jpg |
-| off-0028400160148.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0028400160148 | https://images.openfoodfacts.org/images/products/002/840/016/0148/front_en.17.full.jpg |
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| off-0850251004087.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0850251004087 | https://images.openfoodfacts.org/images/products/085/025/100/4087/front_en.16.full.jpg | none |
+| off-0028400160148.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0028400160148 | https://images.openfoodfacts.org/images/products/002/840/016/0148/front_en.17.full.jpg | none |
