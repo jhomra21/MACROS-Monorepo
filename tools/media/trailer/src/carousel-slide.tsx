@@ -84,6 +84,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         {slide.photo && <div style={{ position: "absolute", left: 290, top: 540, width: 500, height: 520, borderRadius: 36, background: "#fff", padding: 28, boxSizing: "border-box" }}>
           <Img src={staticFile(`carousel/${slide.photo}`)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
         </div>}
+        {slide.credit && <Text top={1064} height={40} size={26} weight={500} color={muted}>{slide.credit}</Text>}
         {slide.kicker && <Text top={SAFE.top + 10} height={70} size={46} weight={500} color={muted}>{slide.kicker}</Text>}
         <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start">{slide.title}</Text>
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>

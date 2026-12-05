@@ -1,15 +1,16 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
+import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
 
-/** A real app frame for the last slide: `clip` is a recording under public/, `at` the second to grab. */
+/** A real app frame for the app slide: `clip` is a recording under public/, `at` the second to grab. */
 export type AppFrame = { clip: string; at: number };
 
 export type CarouselSlideData =
   /** Without `foods` the hook is text alone, centred in the safe area. */
   | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[] }
   /** One pick or fact: a title, one food (3D) or a product photo, and at most one number in `stat`. */
-  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: string; stat: string; statSize?: number; accent: Accent; note?: string }
+  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: string; credit?: string; stat: string; statSize?: number; accent: Accent; note?: string }
   /** `scale` on a side is in model units, so the two foods keep their true size relation. */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
   /** A real app screenshot in the bezel, with an optional question for the comments under it. */
@@ -27,8 +28,8 @@ export type Carousel = {
   slides: readonly CarouselSlideData[];
   caption: string;
   sources: readonly Source[];
-  /** Real app frames the slides use, by screenshot file name. */
-  frames: Readonly<Record<string, AppFrame>>;
+  /** App frames cut from a recording on render, by screenshot file name. Stills already under public/carousel/ need no entry. */
+  frames?: Readonly<Record<string, AppFrame>>;
   /** Open Food Facts product photos (CC BY-SA) by file name, downloaded on render. */
   photos?: Readonly<Record<string, string>>;
   notes?: string;
@@ -150,12 +151,14 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     id: "walmart-protein-snacks",
     dir: "2026-12-06-0900",
     slides: [
-      { kind: "hook", text: "High-protein snacks to grab at Walmart", sub: "Easy picks for your next run", foods: ["proteinBar", "egg", "chicken"] },
-      { kind: "item", kicker: "Walmart find", title: "Oikos Pro Plain", photo: "off-0036632042590.jpg", stat: "25 g protein", accent: "protein", note: "per 3/4 cup. The most protein here." },
-      { kind: "item", kicker: "Walmart find", title: "Quest Nacho Cheese Protein Chips", photo: "off-0888849006632.jpg", stat: "18 g protein", accent: "protein", note: "per bag. For when you want chips." },
-      { kind: "item", kicker: "Walmart find", title: "Great Value Greek Plain Yogurt", photo: "off-0078742016856.jpg", stat: "17 g protein", accent: "protein", note: "per 3/4 cup. Store brand, still solid." },
-      { kind: "item", kicker: "Walmart find", title: "Great Value String Cheese", photo: "off-0078742158792.jpg", stat: "7 g protein", accent: "protein", note: "per stick. Easy to keep in your bag." },
-      { kind: "app", text: "Scan it, log it, done", screenshot: "scan-card.png", question: "What's your favorite Walmart snack?", credit: "Photos: Open Food Facts contributors, CC BY-SA" },
+      { kind: "hook", text: "The lazy way to hit your protein at Walmart", size: 132 },
+      { kind: "hook", text: "You want a snack. You also want protein.", size: 100, foods: ["chips", "cookie", "donut"] },
+      { kind: "app", text: "Scan the label. Log it.", screenshot: "oikos-scan.png", credit: OFF_LABEL_CREDIT },
+      { kind: "item", title: "Oikos Pro Plain", photo: "off-0036632042590.jpg", credit: OFF_CREDIT, stat: "25 g protein", accent: "protein", note: "One serving. Most protein here." },
+      { kind: "item", title: "Quest Nacho Cheese Protein Chips", photo: "off-0888849006632.jpg", credit: OFF_CREDIT, stat: "18 g protein", accent: "protein", note: "For when you want chips." },
+      { kind: "item", title: "Great Value Greek Plain Yogurt", photo: "off-0078742016856.jpg", credit: OFF_CREDIT, stat: "17 g protein", accent: "protein", note: "Store brand. Still solid." },
+      { kind: "item", title: "Great Value String Cheese", photo: "off-0078742158792.jpg", credit: OFF_CREDIT, stat: "7 g protein", accent: "protein", note: "Easy to keep in your bag." },
+      { kind: "hook", text: "Yogurt for the most protein. Quest chips for the crunch.", size: 96, foods: ["yogurtBowl", "chips", "stringCheese"] },
     ],
     caption: [
       "high protein snacks at Walmart",
@@ -175,19 +178,35 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       "off-0078742016856.jpg": "https://images.openfoodfacts.org/images/products/007/874/201/6856/front_en.312.full.jpg",
       "off-0078742158792.jpg": "https://images.openfoodfacts.org/images/products/007/874/215/8792/front_en.4.full.jpg",
     },
-    frames: { "scan-card.png": { clip: "screens/scan/owner-bar-scan.mp4", at: 2.4 } },
-    notes: "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). The hook slide's 3D foods are our own unbranded renders. The last slide is a real frame of the owner's MACROS barcode scan.",
+    notes: [
+      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each product page links its photos and the Nutrition Facts label photo; the numbers were read off the label photo, not the database fields. All four are sold at Walmart (Great Value is Walmart's store brand). \"Most protein here\" compares the four picks per listed serving: 25, 18, 17 and 7 g. The problem and recap slides use our own unbranded 3D foods.",
+      APP_STILL("Oikos Pro Plain's Nutrition Facts label photo (Open Food Facts, nutrition_en.166) scanned, then named \"Oikos Pro Plain\": the card reads 160 kcal, P 25, 3/4 cup (170 g)"),
+      hookCandidates([
+        "H11: The lazy way to hit your protein at Walmart (chosen: \"lazy\" beat \"easiest\" in the study, 9 words, the viewer's wish)",
+        "H1: Shop with me at Walmart for 25g of protein",
+        "H4: Build my high-protein snack run at Walmart",
+        "H16: Which Walmart snack has the most protein?",
+        "H3: Walmart snack redo: same craving, more protein",
+        "H5: If the snack aisle wins every time, grab these",
+        "H6: I don't care how busy you are, grab these",
+        "H15: You're skipping protein if you only grab chips",
+        "H2: So I wanted protein and got told to skip snacks?",
+        "H14: Regular chips or 18g of protein chips?",
+      ]),
+    ].join("\n"),
   },
   {
     id: "taco-bell-protein",
     dir: "2026-12-07-1200",
     slides: [
-      { kind: "hook", text: "What should you order at Taco Bell?", sub: "High-protein picks that still hit the craving", foods: ["taco", "wrap", "rice"] },
-      { kind: "item", kicker: "Taco Bell", title: "Cantina Chicken Rolled Quesadilla", food: "wrap", stat: "33 g protein", accent: "protein", note: "The most protein of these four." },
-      { kind: "item", kicker: "Taco Bell", title: "Chicken Quesadilla", food: "wrap", stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
-      { kind: "item", kicker: "Taco Bell", title: "Cantina Chicken Bowl", food: "rice", stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken in one bowl." },
-      { kind: "item", kicker: "Taco Bell", title: "Chicken Soft Taco", food: "taco", stat: "12 g protein", accent: "protein", note: "The fewest calories here. Get two." },
-      { kind: "app", text: "Know your order before you go", screenshot: "today-after.png", question: "What's your Taco Bell order?" },
+      { kind: "hook", text: "Order with me at Taco Bell for 33g of protein", size: 128 },
+      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, foods: ["taco", "wrap", "taco"] },
+      { kind: "app", text: "Look it up before you order", screenshot: "tacobell-search.png" },
+      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", food: "wrap", stat: "33 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Quesadilla", food: "wrap", stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
+      { kind: "item", title: "Cantina Chicken Bowl", food: "rice", stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
+      { kind: "item", title: "Chicken Soft Taco", food: "taco", stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
+      { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, foods: ["wrap", "taco", "rice"] },
     ],
     caption: [
       "Taco Bell high protein order",
@@ -201,47 +220,78 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Cantina Chicken Bowl", value: "26 g protein (580 cal)", url: TB },
       { item: "Soft Taco - Chicken", value: "12 g protein (160 cal)", url: TB },
     ],
-    frames: { "today-after.png": { clip: "screens/feature-videos/big-mac.mp4", at: 5.5 } },
-    notes: "All values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), fetched 2026-12-02. \"Fewest calories here\" compares the four picks: 570, 490, 580 and 160. The 3D foods are our own unbranded renders; The last slide is a real frame of the MACROS Today screen after logging (big-mac take, 5.5 s).",
+    notes: [
+      "All values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 570 cal / 33 g, 490 / 26, 580 / 26 and 160 / 12. The 3D foods are our own unbranded renders.",
+      APP_STILL("the food search for \"taco bell cantina chicken\": Cantina Chicken Bowl 580 kcal P 26 and Cantina Chicken Rolled Quesadilla 570 kcal P 33, matching Taco Bell's table"),
+      hookCandidates([
+        "H1: Order with me at Taco Bell for 33g of protein (chosen: H1 is the restaurant format our best posts use, 10 words, one number)",
+        "H11: The lazy way to eat high protein at Taco Bell",
+        "H1: Order with me at Taco Bell on a deficit",
+        "H3: Taco Bell order redo: more protein, same craving",
+        "H16: Which Taco Bell order has the most protein?",
+        "H5: If Taco Bell is calling, order this",
+        "H6: I don't care how late it is, order this",
+        "H15: You're skipping protein if you only get tacos",
+        "H2: So I wanted Taco Bell and got told to skip it?",
+        "H8: It's a quesadilla. This one has 33g of protein",
+      ]),
+    ].join("\n"),
   },
   {
     id: "hidden-calories",
     dir: "2026-12-08-1200",
     slides: [
-      { kind: "hook", text: "Foods that cost more calories than you think", size: 112, foods: ["avocado", "peanutButter", "croissant"] },
-      { kind: "item", kicker: "One whole avocado", title: "Avocado", food: "avocado", stat: "320 calories", accent: "fat", note: "Still a great food. Just count the whole thing." },
-      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", food: "peanutButter", stat: "190 calories", accent: "fat", note: "A real two tablespoons, not a heaping spoon." },
+      { kind: "hook", text: "You're eating more than you think if you eyeball these", size: 112 },
+      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", food: "rice", stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
+      { kind: "app", text: "Log the real amount", screenshot: "panda-rice-sheet.png" },
+      { kind: "item", kicker: "One whole avocado", title: "Avocado", food: "avocado", stat: "320 calories", accent: "fat", note: "Still a great food." },
+      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", food: "peanutButter", stat: "190 calories", accent: "fat", note: "Level, not heaping." },
       { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", food: "sauceCup", stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
-      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", food: "croissant", stat: "250 calories", accent: "carbs", note: "Small, light, and not so light." },
-      { kind: "item", kicker: "Panda Express", title: "Fried Rice side", food: "rice", stat: "610 calories", accent: "carbs", note: "More than any Panda entree." },
-      { kind: "app", text: "Log the real amount", screenshot: "search-results.png", question: "Which one surprised you?" },
+      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", food: "croissant", stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
+      { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, foods: ["avocado", "peanutButter", "croissant"] },
     ],
     caption: [
       "foods with more calories than you think",
-      "Avocado, peanut butter, Chick-fil-A Sauce, a Starbucks butter croissant and Panda Express fried rice. None of them are bad. They just count more than they look.",
+      "Panda Express fried rice, avocado, peanut butter, Chick-fil-A Sauce and a Starbucks butter croissant. None of them are bad. They just count more than they look.",
       "#CalorieDeficit #WeightLoss #CalorieCounting #NutritionTips #MACROSapp",
       "Which one surprised you?",
     ].join("\n"),
     sources: [
+      { item: "Panda Express Fried Rice, 12 oz side", value: "610 cal", url: "https://www.pandaexpress.com/nutritioninformation" },
       { item: "Avocado, raw, one whole (201 g), FDC 171705", value: "160 kcal per 100 g, so about 320 cal", url: `${FDC}/171705/nutrients` },
       { item: "Peanut butter, smooth, 2 tbsp (32 g), FDC 172470", value: "598 kcal per 100 g, so about 190 cal", url: `${FDC}/172470/nutrients` },
       { item: "Chick-fil-A Sauce, 1 container", value: "140 cal", url: `${CFA}/sauces/chick-fil-a-sauce` },
       { item: "Starbucks Butter Croissant", value: "250 cal", url: "https://www.starbucks.com/menu/product/1033/single/nutrition" },
-      { item: "Panda Express Fried Rice, 12 oz side", value: "610 cal", url: "https://www.pandaexpress.com/nutritioninformation" },
     ],
-    frames: { "search-results.png": { clip: "screens/feature-videos/big-mac.mp4", at: 2.6 } },
-    notes: "USDA values are FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights (one avocado 201 g, 2 tbsp peanut butter 32 g): 321.6 and 191.4 kcal, rounded to 320 and 190. \"More than any Panda entree\": the same page lists every entree between 180 cal (Mushroom Chicken) and 560 cal (The Original Orange Chicken). Chain values fetched 2026-12-02. The 3D foods are our own unbranded renders. The last slide is a real frame of the MACROS food search (big-mac take, 2.6 s).",
+    notes: [
+      "USDA values are FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights (one avocado 201 g, 2 tbsp peanut butter 32 g): 321.6 and 191.4 kcal, rounded to 320 and 190. \"More than any Panda entree\": the same page lists every entree between 180 cal (Mushroom Chicken) and 560 cal (The Original Orange Chicken). Chain values fetched 2026-12-02. The 3D foods are our own unbranded renders.",
+      APP_STILL("Panda Express Fried Rice (12 oz) from the food search, before logging: 610 kcal, matching Panda's page"),
+      hookCandidates([
+        "H15: You're eating more than you think if you eyeball these (chosen: names the viewer's fear, 10 words, no number to doubt)",
+        "Foods that cost more calories than you think",
+        "H6: I don't care how healthy it is, count the avocado",
+        "H16: Avocado or croissant, which has more calories?",
+        "H8: It's a side of rice. It's 610 calories",
+        "H5: If you're stuck on a plateau, check these",
+        "H2: So I eat healthy and still can't lose weight?",
+        "H13: My trainer showed me how to read a serving",
+        "H11: The lazy way to find hidden calories",
+        "H15: You're eating 2 servings if you heap the spoon",
+      ]),
+    ].join("\n"),
   },
   {
     id: "airport-picks",
     dir: "2026-12-09-1200",
     slides: [
-      { kind: "hook", text: "Flying for the holidays? Eat this at the airport", size: 108, foods: ["grilledNuggets", "eggBites", "chicken"] },
-      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets", food: "grilledNuggets", stat: "38 g protein", accent: "protein", note: "Get the 12 count. Light and filling." },
-      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", food: "chicken", stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens, not fried rice." },
+      { kind: "hook", text: "If you're stuck at the airport, eat this", size: 132 },
+      { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, foods: ["fries", "pizzaSlice", "donut"] },
+      { kind: "app", text: "Look it up at the gate", screenshot: "nuggets-search.png" },
+      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", food: "grilledNuggets", stat: "38 g protein", accent: "protein", note: "Light and filling." },
+      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", food: "chicken", stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
       { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", food: "breakfastSandwich", stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
-      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, food: "eggBites", stat: "12 g protein", accent: "protein", note: "The lightest pick here." },
-      { kind: "app", text: "Log it at the gate. Works offline.", screenshot: "cfa-log.png", question: "Which airport food do you always get?" },
+      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, food: "eggBites", stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
+      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, foods: ["grilledNuggets", "chicken", "eggBites"] },
     ],
     caption: [
       "healthy airport food options",
@@ -256,19 +306,35 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "McDonald's Egg McMuffin", value: "17 g protein (310 cal)", url: `${MCD}/egg-mcmuffin.html` },
       { item: "Starbucks Egg White & Roasted Red Pepper Egg Bites", value: "12 g protein (170 cal)", url: "https://www.starbucks.com/menu/product/2122117/single/nutrition" },
     ],
-    frames: { "cfa-log.png": { clip: "screens/feature-videos/restaurant-menus.mp4", at: 5.5 } },
-    notes: "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. \"Works offline\" refers to logging in MACROS (on-device log); restaurant search needs a connection. The 3D foods are our own unbranded renders. The last slide is a real frame of MACROS logging a Chick-fil-A item (restaurant-menus take, 5.5 s).",
+    notes: [
+      "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. The 3D foods are our own unbranded renders.",
+      APP_STILL("the food search for \"grilled nuggets\": Chick-fil-A's 12 ct Grilled Nuggets at 200 kcal, P 38, matching Chick-fil-A's page"),
+      hookCandidates([
+        "H5: If you're stuck at the airport, eat this (chosen: a panic moment every holiday flyer knows, 8 words)",
+        "Flying for the holidays? Eat this at the airport",
+        "H11: The lazy way to eat well at the airport",
+        "H1: Order with me at the airport for 38g of protein",
+        "H16: Which airport food has the most protein?",
+        "H6: I don't care how delayed you are, skip the pretzel",
+        "H2: So my flight got delayed and I'm starving?",
+        "H4: Build my airport day: 4 chains, all high protein",
+        "H15: You're overeating if the food court picks for you",
+        "H9: New for holiday travel: the airport protein list",
+      ]),
+    ].join("\n"),
   },
   {
     id: "holiday-snack-servings",
     dir: "2026-12-10-1200",
     slides: [
-      { kind: "hook", text: "What one serving of holiday snacks looks like", size: 104, foods: ["croissant", "eggnog", "eggBites"] },
-      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", stat: "160 calories", accent: "carbs", note: "Count them out once. You'll be surprised." },
-      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", stat: "220 calories", accent: "carbs", note: "Rich, so three goes a long way." },
-      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
-      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", food: "eggnog", stat: "220 calories", accent: "fat", note: "A small mug, not the whole carton." },
-      { kind: "app", text: "Enjoy it. Log it. Keep going.", screenshot: "recent-search.png", question: "Which holiday treat is your weakness?", credit: "Photos: Open Food Facts contributors, CC BY-SA" },
+      { kind: "hook", text: "What one serving of holiday snacks really looks like", size: 124 },
+      { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, foods: ["cookie", "eggnog", "cookie"] },
+      { kind: "app", text: "Count them out. Log them.", screenshot: "kisses-log.png", credit: OFF_CREDIT },
+      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", credit: OFF_CREDIT, stat: "160 calories", accent: "carbs", note: "Count them out once." },
+      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", credit: OFF_CREDIT, stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
+      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", credit: OFF_CREDIT, stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
+      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", food: "eggnog", stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
+      { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, foods: ["cookie", "eggnog", "cookie"] },
     ],
     caption: [
       "holiday snacks serving size",
@@ -287,9 +353,22 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       "off-0037466015842.jpg": "https://images.openfoodfacts.org/images/products/003/746/601/5842/front_en.5.full.jpg",
       "off-0034000473038.jpg": "https://images.openfoodfacts.org/images/products/003/400/047/3038/front_en.21.full.jpg",
     },
-    frames: { "recent-search.png": { clip: "screens/feature-videos/recent-foods.mp4", at: 2.5 } },
-    notes: "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The 3D foods are our own unbranded renders. The last slide is a real frame of MACROS's Add Food screen with recent foods (recent-foods take, 2.5 s).",
-  },
-];
+    notes: [
+      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The 3D foods are our own unbranded renders.",
+      APP_STILL("Hershey kisses (7 pieces, 32 g, 160 kcal) logged from the food search: Today reads 1470 of 2200 kcal with the Kisses at the top of the list"),
+      hookCandidates([
+        "What one serving of holiday snacks really looks like (chosen: the viewer's question in their words, 9 words, payoff on every slide)",
+        "H15: You're eating 3 servings if you finish the bowl",
+        "H6: I don't care how festive it is, count the Kisses",
+        "H16: Kisses or truffles, which has more calories?",
+        "H5: If the snack table wins every party, do this",
+        "H11: The lazy way to enjoy holiday snacks on a deficit",
+        "H2: So I want holiday treats and got told to skip them?",
+        "H9: New for the holidays: what one serving looks like",
+        "H13: My friend showed me how to count Kisses",
+        "H8: It's one handful. It's 160 calories",
+      ]),
+    ].join("\n"),
+  },];
 
 export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS];

@@ -90,6 +90,8 @@ bun run render:tiktok-videos [ids]    # video.mp4, caption.txt, sources.md, a fr
 bun run render:carousels [ids]        # 1.png/1.jpg..., caption.txt, sources.md, a sheet
 ```
 
+Carousels follow the slideshow structure in `docs/marketing/tiktok/playbook.md`: a text-only hook, the problem, a real MACROS frame on slide 3, one pick and one number per slide, then a soft recap. `sources.md` lists the ten hook candidates (`hookCandidates` in `src/carousel-notes.ts`). Slide 3 is either cut from a take (`frames`) or a still under `public/carousel/` captured from the same Debug build with `MACROS_FIXTURE_PRO=1` (`APP_STILL` notes say which).
+
 Video beats can carry a product or label `photo` (Open Food Facts, CC BY-SA, under `public/carousel/`). Guess videos label their two hook foods and add a `reveal` beat in which the winner lifts while the other shrinks back.
 
 Raw takes live in the ignored `build/marketing/tiktok-dec/sources/`. They were recorded on the iPhone 17e from `release/1.3` with a temporary, uncommitted UI test that ran a step list (tap, search, type, stepper taps) with `MACROS_UI_FIXTURE=1` and `MACROS_FIXTURE_PRO=1`, while `xcrun simctl io <udid> recordVideo --codec h264` ran. Restaurant searches set `PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE` to the production food search (read-only). Label scans use `MACROS_FIXTURE_CAMERA_IMAGE` with an Open Food Facts Nutrition Facts photo, cropped to the label when the photo also shows a barcode. Simulator takes have B-frames with out-of-order timestamps, so choose cut points on a 30 fps re-encode (`ffmpeg -vf fps=30`), which is the timeline `scripts/clip-cut.ts` trims on.

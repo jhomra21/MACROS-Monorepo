@@ -16,7 +16,7 @@ for (const post of CAROUSELS) {
   const dir = `${OUT_DIR}/${post.dir}`;
   mkdirSync(dir, { recursive: true });
 
-  for (const [file, { clip, at }] of Object.entries(post.frames)) {
+  for (const [file, { clip, at }] of Object.entries(post.frames ?? {})) {
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", String(at), "-i", fromRoot(`tools/media/trailer/public/${clip}`), "-frames:v", "1", `${FRAMES_DIR}/${file}`]);
   }
 
