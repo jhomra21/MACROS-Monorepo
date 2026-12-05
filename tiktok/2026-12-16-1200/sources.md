@@ -8,7 +8,7 @@
 | Leg (each) | 15 g protein (200 cal) | https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf |
 | Cajun Fries, large | 740 cal (regular 270 cal, not shown) | https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf |
 
-Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. "Most protein for the fewest calories here" compares the four picks: 280 cal / 47 g, 390 / 35, 430 / 19 and 200 / 15. Photos are Popeyes' own images from popeyes.com. Popeyes.com shows no Blackened Tenders, Blackened Ranch Wrap or single leg image, so those slides use its 5-piece tenders, Chicken Wrap and 2-piece Signature Chicken images (listed under Images). Slide 3 is a real frame of the MACROS food search for "popeyes tenders".
+Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. "Most protein for the fewest calories here" compares the four picks: 280 cal / 47 g, 390 / 35, 430 / 19 and 200 / 15. Photos are Popeyes' own images from popeyes.com, except the chicken leg. Popeyes.com shows no Blackened Tenders image, so that slide and the recap show a card with the item's name and no photo. It shows no Blackened Ranch Wrap image either, so the wrap slide uses its Chicken Wrap image, captioned "Popeyes chicken wrap shown". Its only leg image is a 2-piece with no clean single-leg crop, so the leg slide and the recap show the drumstick cropped from Evan-Amos' CC0 Wikimedia Commons photo of a fried chicken set (listed under Images). Slide 3 is a real frame of the MACROS food search for "popeyes tenders".
 
 ## Hook candidates (hooks.md)
 
@@ -28,7 +28,6 @@ Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. "
 | File | Owner | Licence | Source page | Image URL | Crop |
 | --- | --- | --- | --- | --- | --- |
 | plk-cajun-fries.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/de1f2fe4-5e1c-47b4-a296-cad722c16a60 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/98753edc87425e1d86d027997bd0e181d85d8da9-870x570.png | 490:570:242:0 |
-| plk-tenders-5.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/de1f2fe4-5e1c-47b4-a296-cad722c16a60 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/7790e348c481011f399a42d43f76bea922cabbcf-800x521.png | none |
 | plk-tenders-3.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/de1f2fe4-5e1c-47b4-a296-cad722c16a60 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/47bde75d4494e8632f6218b876ff6759e26b3772-2000x1333.png | 1947:1154:53:39 |
 | plk-chicken-wrap.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/c17aefeb-aabe-4c21-ae57-137eb724f565 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/454338028ecf0cbd4c9eef1e4aa29e7c07d30f98-831x572.png | 794:556:14:14 |
-| plk-signature-chicken-2pc.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/b6d2ad62-af9c-4dfb-8d6d-5f8b642d8f0e | https://www.popeyes.com/images/czqk28jt/prod_plk_us/54d262c2df954b452eaaa38d7c97ac7fe24454e4-2000x1333.png | 1560:1333:287:0 |
+| wm-fried-chicken-leg.jpg | Evan-Amos | CC0 | https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg | https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg | 2215:1440:320:2120 |
