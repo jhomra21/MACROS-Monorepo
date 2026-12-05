@@ -9,7 +9,7 @@
 | Original Hot Chocolate, large | 460 cal | https://assets.ctfassets.net/ubkcphxhphh0/6eWteuQMjRtyQjxnYls5a1/978d4208c77de257455362434eb59b90/DD_W9_nutrition_guide.pdf |
 | Original Hot Chocolate, small | 220 cal | https://assets.ctfassets.net/ubkcphxhphh0/6eWteuQMjRtyQjxnYls5a1/978d4208c77de257455362434eb59b90/DD_W9_nutrition_guide.pdf |
 
-Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. One number per slide: only the drink that costs more is written on screen; the other is in this file. The 3D drinks are our own unbranded renders (a mug for hot chocolate, a glass for lattes). Slide 3 is a real frame of the MACROS food search for "original hot chocolate", which lists Dunkin's sizes (medium 330 kcal).
+Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. One number per slide: only the drink that costs more is written on screen; the other is in this file. Photos are Dunkin's own product images from its dunkindonuts.com menu pages; Dunkin shows one Hot Chocolate image for every size, so the small and large sides use the same image (listed under Images). Slide 3 is a real frame of the MACROS food search for "original hot chocolate", which lists Dunkin's sizes (medium 330 kcal).
 
 ## Hook candidates (hooks.md)
 
@@ -23,3 +23,12 @@ Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026
 8. H2: So I love holiday drinks and got told to quit?
 9. H3: Dunkin' holiday drink redo: same drink, fewer calories
 10. H9: New at Dunkin' for the holidays: the lightest pick
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| dunkin-hot-chocolate.png | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/hot-drinks | https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/ff16e65b-6319-4d79-640b-a0d78bab1400/f=png,w=1500 | 690:1014:398:86 |
+| dunkin-pm-signature-latte.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/hot-drinks | https://thevault.inspirebrands.com/transform/2531d0b6-d022-4422-a25b-0a753ba05465/26_DKN_3196900_T1_OD_W9-App-Product-Imagery_Peppermint-Mocha-Signature-Latte_MBDP_4000x3000 | 1034:1932:982:144 |
+| dunkin-cookie-butter-hot-chocolate.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/holiday-lattes-more | https://thevault.inspirebrands.com/transform/f85156aa-ec16-4503-b2d0-c86aa6d34b4c/26_DKN_3117045_T1_OD_W8-App-Product-Imagery-MBDP_Cookie-Butter-Hot-Chocolate | 1122:2068:938:88 |
+| dunkin-twc-signature-latte.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/hot-drinks | https://thevault.inspirebrands.com/transform/0c6e8b54-122d-4374-a63f-97bcd615b65f/26_DKN_3117045_T1_OD_W8-App-Product-Imagery-MBDP_Toasted-White-Chocolate-Signature-Latte | 1084:2016:938:50 |
