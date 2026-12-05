@@ -14,6 +14,8 @@ export type ImageSource = {
   credit: string;
   /** Packshots and photos on white sit whole on the white card; scene photos fill it. */
   fit: "contain" | "cover";
+  /** An ffmpeg crop applied on download, to trim empty backdrop or a badge printed on the brand's image. Recorded in sources.md. */
+  crop?: string;
 };
 
 const OFF_CREDIT = "Photo: Open Food Facts contributors, CC BY-SA";
@@ -26,6 +28,17 @@ const off = (code: string, image: string): ImageSource => ({
   license: "CC BY-SA 4.0",
   credit: OFF_CREDIT,
   fit: "contain",
+});
+
+/** A restaurant's own product image from its own site (never a delivery app), credited to the brand. */
+const brand = (owner: string, url: string, page: string, fit: ImageSource["fit"] = "contain", crop?: string): ImageSource => ({
+  url,
+  page,
+  owner,
+  license: `${owner}'s own product image from its site, credited on the card`,
+  credit: `Image: ${owner}`,
+  fit,
+  crop,
 });
 
 /** A Wikimedia Commons photo: `file` is the name after File:, `url` the original upload. */
@@ -61,6 +74,14 @@ export const IMAGES = {
   "wm-potato-chips.jpg": commons("Potato-Chips.jpg", "https://upload.wikimedia.org/wikipedia/commons/6/69/Potato-Chips.jpg", "Evan-Amos", "Public domain", "cover"),
   "wm-chocolate-chip-cookie.jpg": commons("Choc-Chip-Cookie.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/16/Choc-Chip-Cookie.jpg", "Evan-Amos", "Public domain"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
+  // Taco Bell (tacobell.com product pages, og:image)
+  "tb-cantina-chicken-rolled-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/29158_new_cantina_chicken_rolled_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-rolled-quesadilla", "cover"),
+  "tb-chicken-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22321_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/quesadillas/chicken-quesadilla", "cover", "640:560:375:130"),
+  "tb-cantina-chicken-bowl.jpg": brand("Taco Bell", "https://www.tacobell.com/images/23473_new_cantina_chicken_bowl_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-bowl", "cover"),
+  "tb-cantina-chicken-soft-taco.jpg": brand("Taco Bell", "https://www.tacobell.com/images/23470_new_cantina_chicken_soft_taco_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-soft-taco", "cover"),
+  "tb-chalupa-supreme.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22850_chalupa_supreme_1400x800.jpg", "https://www.tacobell.com/food/specialties/chalupa-supreme", "cover"),
+  "tb-crunchwrap-supreme.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22362_crunchwrap_supreme_1400x800.jpg", "https://www.tacobell.com/food/specialties/crunchwrap-supreme", "cover"),
+  "tb-nachos-bellgrande.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22502_nachos_bellgrande_1400x800.jpg", "https://www.tacobell.com/food/nachos/nachos-bellgrande", "cover"),
 } satisfies Record<string, ImageSource>;
 
 export type ImageFile = keyof typeof IMAGES;
@@ -71,6 +92,6 @@ export const imagesSection = (files: readonly ImageFile[]) => {
 
   if (unique.length === 0) return [];
 
-  return ["## Images", "", "| File | Owner | Licence | Source page | Image URL |", "| --- | --- | --- | --- | --- |",
-    ...unique.map((file) => `| ${file} | ${IMAGES[file].owner} | ${IMAGES[file].license} | ${IMAGES[file].page} | ${IMAGES[file].url} |`), ""];
+  return ["## Images", "", "| File | Owner | Licence | Source page | Image URL | Crop |", "| --- | --- | --- | --- | --- | --- |",
+    ...unique.map((file) => `| ${file} | ${IMAGES[file].owner} | ${IMAGES[file].license} | ${IMAGES[file].page} | ${IMAGES[file].url} | ${IMAGES[file].crop ?? "none"} |`), ""];
 };

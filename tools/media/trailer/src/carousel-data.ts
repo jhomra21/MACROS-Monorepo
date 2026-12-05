@@ -194,13 +194,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-07-1200",
     slides: [
       { kind: "hook", text: "Order with me at Taco Bell for 33g of protein", size: 128 },
-      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, foods: ["taco", "wrap", "taco"] },
+      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, images: ["tb-nachos-bellgrande.jpg", "tb-crunchwrap-supreme.jpg", "tb-chalupa-supreme.jpg"] },
       { kind: "app", text: "Look it up before you order", screenshot: "tacobell-search.png" },
-      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", food: "wrap", stat: "33 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Chicken Quesadilla", food: "wrap", stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
-      { kind: "item", title: "Cantina Chicken Bowl", food: "rice", stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
-      { kind: "item", title: "Chicken Soft Taco", food: "taco", stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
-      { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, foods: ["wrap", "taco", "rice"] },
+      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", photo: "tb-cantina-chicken-rolled-quesadilla.jpg", stat: "33 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Quesadilla", photo: "tb-chicken-quesadilla.jpg", stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
+      { kind: "item", title: "Cantina Chicken Bowl", photo: "tb-cantina-chicken-bowl.jpg", stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
+      { kind: "item", title: "Chicken Soft Taco", photo: "tb-cantina-chicken-soft-taco.jpg", stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
+      { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, images: ["tb-cantina-chicken-rolled-quesadilla.jpg", "tb-cantina-chicken-soft-taco.jpg", "tb-cantina-chicken-bowl.jpg"] },
     ],
     caption: [
       "Taco Bell high protein order",
@@ -215,7 +215,7 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Soft Taco - Chicken", value: "12 g protein (160 cal)", url: TB },
     ],
     notes: [
-      "All values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 570 cal / 33 g, 490 / 26, 580 / 26 and 160 / 12. The 3D foods are our own unbranded renders.",
+      "All values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 570 cal / 33 g, 490 / 26, 580 / 26 and 160 / 12. Photos are Taco Bell's own product images from each item's tacobell.com page (the problem slide shows Nachos BellGrande, the Crunchwrap Supreme and the Chalupa Supreme). The Chicken Soft Taco slide uses the Cantina Chicken Soft Taco image, Taco Bell's current chicken soft taco. Every image is listed under Images.",
       APP_STILL("the food search for \"taco bell cantina chicken\": Cantina Chicken Bowl 580 kcal P 26 and Cantina Chicken Rolled Quesadilla 570 kcal P 33, matching Taco Bell's table"),
       hookCandidates([
         "H1: Order with me at Taco Bell for 33g of protein (chosen: H1 is the restaurant format our best posts use, 10 words, one number)",

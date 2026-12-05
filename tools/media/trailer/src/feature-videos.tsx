@@ -117,12 +117,12 @@ const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: 
 
 /** Where hook photo cards sit: one large card, or two side by side, under the hook text and inside the safe area. */
 const HOOK_CARD_BOXES = new Map<number, readonly CardBox[]>([
-  [1, [{ left: 250, top: 640, width: 580, height: 680 }]],
+  [1, [{ left: 260, top: 740, width: 560, height: 640 }]],
   [2, [{ left: 140, top: 790, width: 390, height: 490 }, { left: 550, top: 790, width: 390, height: 490 }]],
 ]);
 
 /**
- * Real product photos on cards under the hook. Each card scales in gently (0.92 to 1, staggered 0.08 s) with a fade; on a reveal
+ * Real product photos on cards under the hook. Each card is whole on frame 1 and scales in gently (0.92 to 1, staggered 0.08 s); on a reveal
  * the winner lifts 30 px and grows 6% while the other shrinks back and dims; the cards fade and shrink as the hook leaves.
  */
 const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: number; reveal?: Reveal }> = ({ images, t, exitAt, reveal }) => {
@@ -134,16 +134,16 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
 
   return <AbsoluteFill style={{ opacity: 1 - exit }}>
     {images.map(({ image, label }, i) => {
-      const enter = progress(t, 0.1 + i * 0.08, 0.6 + i * 0.08, enterEase);
+      const enter = progress(t, i * 0.08, 0.5 + i * 0.08, enterEase);
       const won = reveal?.winner === i;
       const lost = reveal !== undefined && !won;
       const scale = (0.92 + 0.08 * enter) * (1 - exit * 0.08) * (won ? 1 + answered * 0.06 : lost ? 1 - answered * 0.08 : 1);
       const box = boxes[i];
 
       return <React.Fragment key={image}>
-        <PhotoCard file={image} box={box} style={{ opacity: enter * (lost ? 1 - answered * 0.5 : 1), transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
+        <PhotoCard file={image} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
         {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: 64,
-          fontWeight: 700, letterSpacing: "-0.02em", opacity: enter * (lost ? 1 - answered * 0.6 : 1) }}>{label}</div>}
+          fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{label}</div>}
       </React.Fragment>;
     })}
   </AbsoluteFill>;

@@ -9,6 +9,8 @@ const userAgent = (url: string) => /wikimedia\.org|openfoodfacts\.org/.test(url)
   ? "MACROS-media/1.0 (https://macrosios.com; jhonra@icloud.com)"
   : "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 
+const SCALE_DOWN = "scale='min(1600,iw)':'min(1600,ih)':force_original_aspect_ratio=decrease";
+
 /** Downloads every listed image that is not under public/carousel/ yet, scaled down to 1600 px on its long edge (never up). */
 export const ensureImages = (files: readonly ImageFile[]) => {
   for (const file of new Set(files)) {
@@ -16,8 +18,10 @@ export const ensureImages = (files: readonly ImageFile[]) => {
 
     if (existsSync(out)) continue;
     const raw = `${out}.download`;
-    run(["curl", "-sSfL", "--max-time", "90", "-A", userAgent(IMAGES[file].url), "-o", raw, IMAGES[file].url]);
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-vf", "scale='min(1600,iw)':'min(1600,ih)':force_original_aspect_ratio=decrease", "-frames:v", "1",
+    const { url, crop } = IMAGES[file];
+    const filters = crop ? [`crop=${crop}`, SCALE_DOWN] : [SCALE_DOWN];
+    run(["curl", "-sSfL", "--max-time", "90", "-A", userAgent(url), "-o", raw, url]);
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-vf", filters.join(","), "-frames:v", "1",
       ...(file.endsWith(".png") ? [] : ["-q:v", "2"]), out]);
     rmSync(raw);
   }

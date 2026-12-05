@@ -393,7 +393,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "What's your Taco Bell swap?",
     ),
     // The swap stays hidden until the app logs it: the phone holds the whole 7.6 s take, then the answer line.
-    hook: { from: 0, to: 2.95, instant: true, text: "Chalupa Supreme redo: same place, fewer calories", size: 104, foods: [{ food: "taco", scale: 1.6 }] },
+    hook: { from: 0, to: 2.95, instant: true, text: "Chalupa Supreme redo: same place, fewer calories", size: 104, images: [{ image: "tb-chalupa-supreme.jpg" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/taco-swap-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "Crunchy Taco Supreme. 190 calories.", size: 108 },
     sources: [
@@ -401,7 +401,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Taco Bell Crunchy Taco Supreme", value: "190 cal", url: "https://www.tacobell.com/nutrition/info" },
     ],
     notes: [
-      "Values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) searching \"chalupa supreme\" (Beef 350 kcal at the top), then logging the Crunchy Taco Supreme (190 kcal; Today 1310 to 1500). Typing and search waits are cut; nothing is sped up. The 3D taco is our own unbranded render. The Dec 7 carousel covers different Taco Bell items (quesadillas, Cantina bowl, chicken soft taco).",
+      "Values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) searching \"chalupa supreme\" (Beef 350 kcal at the top), then logging the Crunchy Taco Supreme (190 kcal; Today 1310 to 1500). Typing and search waits are cut; nothing is sped up. The opening frames show Taco Bell's own Chalupa Supreme image from its tacobell.com page (listed under Images). The Dec 7 carousel covers different Taco Bell items (quesadillas, Cantina bowl, chicken soft taco).",
       "",
       "## Hook candidates (hooks.md)",
       "",
