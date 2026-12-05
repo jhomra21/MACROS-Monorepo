@@ -28,7 +28,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Mon Dec 21, 6:30 PM | `2026-12-21-1830` | APP outcome video | Want to stay on track through the holidays? Insights (14.9 s) |
 | Tue Dec 22, 12:00 PM | `2026-12-22-1200` | T2 same calories | Same calories. Which keeps you fuller? (slideshow, turkey entry, 8 slides) |
 | Tue Dec 22, 6:30 PM | `2026-12-22-1830` | Guess video | Which has more protein? Chipotle chicken or steak (14.9 s) |
-| Wed Dec 23, 12:00 PM | `2026-12-23-1200` | P2 chain carousel | What should you order at Domino's? (7 slides) |
+| Wed Dec 23, 12:00 PM | `2026-12-23-1200` | P2 chain carousel | Order with me at Domino's for 24g of protein (slideshow, Domino's search, 8 slides) |
 | Wed Dec 23, 6:30 PM | `2026-12-23-1830` | APP outcome video | Big holiday dinner and still losing weight? (14.9 s) |
 | Thu Dec 24, 12:00 PM | `2026-12-24-1200` | How-to carousel | How do you log a holiday dinner? (6 slides) |
 | Thu Dec 24, 6:30 PM | `2026-12-24-1830` | Guess video | Which has more protein? Turkey or stuffing (14.9 s) |
