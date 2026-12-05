@@ -32,13 +32,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-11-1200",
     slides: [
       { kind: "hook", text: "Order with me at Panera for 40g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Chipotle Chicken Avo Melt", food: "chickenSandwich", stat: "1,000 calories", statSize: 124, accent: "carbs", note: "One sandwich." },
+      { kind: "item", kicker: "The problem", title: "Chipotle Chicken Avo Melt", photo: "panera-chipotle-chicken-avo-melt.jpg", stat: "1,000 calories", statSize: 124, accent: "carbs", note: "One sandwich." },
       { kind: "app", text: "Look it up before you order", screenshot: "panera-search.png" },
-      { kind: "item", title: "Green Goddess Chicken Cobb Salad", food: "saladBowl", stat: "40 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Steak & Wake", food: "breakfastSandwich", stat: "32 g protein", accent: "protein", note: "Steak and egg on ciabatta." },
-      { kind: "item", title: "Chicken Roma Asiago Bagel Stack", food: "bagelSandwich", stat: "31 g protein", accent: "protein", note: "A bagel that pulls its weight." },
-      { kind: "item", title: "Homestyle Chicken Noodle Soup", food: "soupBowl", stat: "180 calories", accent: "carbs", note: "Fewest calories." },
-      { kind: "hook", text: "Cobb salad for protein. Chicken noodle soup for fewer calories.", size: 96, foods: ["saladBowl", "soupBowl", "bagelSandwich"] },
+      { kind: "item", title: "Green Goddess Chicken Cobb Salad", photo: "panera-green-goddess-cobb.jpg", stat: "40 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Steak & Wake", photo: "panera-steak-and-wake.jpg", stat: "32 g protein", accent: "protein", note: "Steak and egg on ciabatta." },
+      { kind: "item", title: "Chicken Roma Asiago Bagel Stack", photo: "panera-chicken-roma-asiago-bagel-stack.jpg", stat: "31 g protein", accent: "protein", note: "A bagel that pulls its weight." },
+      { kind: "item", title: "Homestyle Chicken Noodle Soup", photo: "panera-homestyle-chicken-noodle-soup.jpg", stat: "180 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "hook", text: "Cobb salad for protein. Chicken noodle soup for fewer calories.", size: 96, images: ["panera-green-goddess-cobb.jpg", "panera-homestyle-chicken-noodle-soup.jpg", "panera-chicken-roma-asiago-bagel-stack.jpg"] },
     ],
     caption: caption(
       "Panera high protein order ideas",
@@ -55,7 +55,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "panera-search.png": { clip: "screens/tiktok-dec/panera-search.mp4", at: 3.0 } },
     notes: [
-      "Values are from the Nutrition & Allergens table on each Panera product page (US), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 580 cal / 40 g, 520 / 32, 610 / 31 and 180 / 14. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for \"panera chicken\".",
+      "Values are from the Nutrition & Allergens table on each Panera product page (US), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 580 cal / 40 g, 520 / 32, 610 / 31 and 180 / 14. Photos are Panera's own product images from each item's panerabread.com page (listed under Images). Slide 3 is a real frame of the MACROS food search for \"panera chicken\".",
       hookCandidates([
         "H1: Order with me at Panera for 40g of protein (chosen: the restaurant format our best posts use, 9 words, one number)",
         "H11: The lazy way to eat high protein at Panera",
@@ -75,13 +75,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-12-1100",
     slides: [
       { kind: "hook", text: "Same calories, way more food", size: 140 },
-      { kind: "hook", text: "Snacking on a deficit leaves you hungry.", size: 104, foods: ["chips", "cookie", "donut"] },
+      { kind: "hook", text: "Snacking on a deficit leaves you hungry.", size: 104, images: ["wm-potato-chips.jpg", "wm-chocolate-chip-cookie.jpg", "wm-glazed-donut.jpg"] },
       { kind: "app", text: "Search it. See the calories.", screenshot: "popcorn-search.png" },
-      { kind: "pair", title: "Which would you pick?", left: { food: "popcorn", label: "Popcorn", scale: 1.55 }, right: { food: "chips", label: "Potato chips", scale: 0.95 }, stat: "150 calories each", accent: "carbs", note: "One is a big bowl. One is a handful." },
-      { kind: "pair", title: "Which would you pick?", left: { food: "grapes", label: "Grapes", scale: 1.4 }, right: { food: "raisins", label: "Raisins", scale: 0.85 }, stat: "150 calories each", accent: "carbs", note: "Same fruit. Way more to eat on one side." },
-      { kind: "pair", title: "Which would you pick?", left: { food: "bakedPotato", label: "Baked potato", scale: 1.25 }, right: { food: "fries", label: "Fries", scale: 0.85 }, stat: "150 calories each", accent: "carbs", note: "A whole potato or a few fries." },
-      { kind: "pair", title: "Which would you pick?", left: { food: "yogurtBowl", label: "Greek yogurt", scale: 1.35 }, right: { food: "iceCream", label: "Ice cream", scale: 0.95 }, stat: "150 calories each", accent: "protein", note: "The yogurt brings way more protein." },
-      { kind: "hook", text: "Pick the side that fills you up.", size: 100, foods: ["popcorn", "grapes", "bakedPotato"] },
+      { kind: "pair", title: "Which would you pick?", left: { image: "wm-popcorn.jpg", label: "Popcorn" }, right: { image: "wm-potato-chips.jpg", label: "Potato chips" }, stat: "150 calories each", accent: "carbs", note: "One is a big bowl. One is a handful." },
+      { kind: "pair", title: "Which would you pick?", left: { image: "wm-grapes.png", label: "Grapes" }, right: { image: "wm-raisins.jpg", label: "Raisins" }, stat: "150 calories each", accent: "carbs", note: "Same fruit. Way more to eat on one side." },
+      { kind: "pair", title: "Which would you pick?", left: { image: "wm-baked-potato.jpg", label: "Baked potato" }, right: { image: "wm-fries.jpg", label: "Fries" }, stat: "150 calories each", accent: "carbs", note: "A whole potato or a few fries." },
+      { kind: "pair", title: "Which would you pick?", left: { image: "wm-plain-yogurt.jpg", label: "Greek yogurt" }, right: { image: "wm-vanilla-ice-cream.jpg", label: "Ice cream" }, stat: "150 calories each", accent: "protein", note: "The yogurt brings way more protein." },
+      { kind: "hook", text: "Pick the side that fills you up.", size: 100, images: ["wm-popcorn.jpg", "wm-grapes.png", "wm-baked-potato.jpg"] },
     ],
     caption: caption(
       "same calories different snacks",
@@ -101,7 +101,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "popcorn-search.png": { clip: "screens/tiktok-dec/popcorn-search.mp4", at: 3.0 } },
     notes: [
-      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 150 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. The 3D foods are our own unbranded renders, sized roughly by volume. Slide 3 is a real frame of the MACROS food search for \"popcorn\".",
+      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 150 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images); they show the food, not the exact amount. Slide 3 is a real frame of the MACROS food search for \"popcorn\".",
       hookCandidates([
         "H14: Same calories, way more food (chosen: H14 is the format behind 50K to 970K creator posts, 5 words)",
         "H14: 150 calories of chips or 150 calories of this?",
@@ -121,13 +121,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-13-0900",
     slides: [
       { kind: "hook", text: "The lazy way to hit your protein at Aldi", size: 132 },
-      { kind: "hook", text: "The snack aisle is mostly chips and candy.", size: 104, foods: ["chips", "cookie", "iceCream"] },
+      { kind: "hook", text: "The snack aisle is mostly chips and candy.", size: 104, images: ["wm-potato-chips.jpg", "wm-chocolate-chip-cookie.jpg", "wm-vanilla-ice-cream.jpg"] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "yogurt-scan.png", credit: OFF_LABEL_CREDIT },
       { kind: "item", title: "Elevation High Protein Bar", photo: "off-4099100116366.jpg", stat: "20 g protein", accent: "protein", note: "Most protein here." },
       { kind: "item", title: "Friendly Farms Nonfat Greek Yogurt", photo: "off-0041498146566.jpg", stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
       { kind: "item", title: "Friendly Farms Lowfat Cottage Cheese", photo: "off-4099100131871.jpg", stat: "12 g protein", accent: "protein", note: "Easy with fruit." },
       { kind: "item", title: "Simms Original Beef Jerky", photo: "off-4099100133554.jpg", stat: "80 calories", accent: "carbs", note: "Fewest calories here." },
-      { kind: "hook", text: "Elevation bar for protein. Jerky for the fewest calories.", size: 96, foods: ["proteinBar", "yogurtBowl", "jerky"] },
+      { kind: "hook", text: "Elevation bar for protein. Jerky for the fewest calories.", size: 96, images: ["off-4099100116366.jpg", "off-0041498146566.jpg", "off-4099100133554.jpg"] },
     ],
     caption: caption(
       "Aldi high protein finds",
@@ -143,7 +143,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "yogurt-scan.png": { clip: "screens/tiktok-dec/yogurt-scan.mp4", at: 2.5 } },
     notes: [
-      `${OFF_NOTE} All four are Aldi brands (Elevation, Friendly Farms, Simms). "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 250 cal / 20 g, 100 / 18, 90 / 12 and 80 / 12. The hook slide's 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS scanning the Friendly Farms Greek yogurt's Nutrition Facts label photo (the card reads 100 kcal).`,
+      `${OFF_NOTE} All four are Aldi brands (Elevation, Friendly Farms, Simms). "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 250 cal / 20 g, 100 / 18, 90 / 12 and 80 / 12. The problem slide shows chips, a cookie and ice cream (Wikimedia Commons photos); the recap shows the Elevation bar, Friendly Farms yogurt and Simms jerky again. Slide 3 is a real frame of MACROS scanning the Friendly Farms Greek yogurt's Nutrition Facts label photo (the card reads 100 kcal).`,
       hookCandidates([
         "H11: The lazy way to hit your protein at Aldi (chosen: \"lazy\" beat \"easiest\" in the study, 9 words, the viewer's wish)",
         "H1: Shop with me at Aldi for 20g of protein",
@@ -163,13 +163,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-14-1200",
     slides: [
       { kind: "hook", text: "Order with me at Dunkin' for 30g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Peppermint Mocha Coffee Chiller", food: "eggnog", stat: "790 calories", statSize: 124, accent: "carbs", note: "One medium drink." },
+      { kind: "item", kicker: "The problem", title: "Peppermint Mocha Coffee Chiller", photo: "dunkin-pm-coffee-chiller.jpg", stat: "790 calories", statSize: 124, accent: "carbs", note: "One medium drink." },
       { kind: "app", text: "Look it up before you order", screenshot: "dunkin-search.png" },
-      { kind: "item", title: "Sourdough Breakfast Sandwich", food: "breakfastSandwich", stat: "30 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Turkey Sausage Sandwich on English Muffin", titleSize: 72, food: "sausageSandwich", stat: "22 g protein", accent: "protein", note: "Lighter than the sourdough." },
-      { kind: "item", title: "Bacon & Cheddar Omelet Bites", food: "eggBites", stat: "17 g protein", accent: "protein", note: "Easy to eat in the car." },
-      { kind: "item", title: "Turkey Sausage Wake-Up Wrap", food: "wrap", stat: "230 calories", accent: "carbs", note: "Fewest calories." },
-      { kind: "hook", text: "Sourdough for protein. Wake-Up Wrap for fewer calories.", size: 96, foods: ["breakfastSandwich", "eggBites", "wrap"] },
+      { kind: "item", title: "Sourdough Breakfast Sandwich", photo: "dunkin-sourdough-breakfast-sandwich.png", stat: "30 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Turkey Sausage Sandwich on English Muffin", titleSize: 72, photo: "dunkin-turkey-sausage-egg-cheese.png", stat: "22 g protein", accent: "protein", note: "Lighter than the sourdough." },
+      { kind: "item", title: "Bacon & Cheddar Omelet Bites", photo: "dunkin-omelet-bites.png", stat: "17 g protein", accent: "protein", note: "Easy to eat in the car." },
+      { kind: "item", title: "Turkey Sausage Wake-Up Wrap", photo: "dunkin-turkey-sausage-wake-up-wrap.jpg", stat: "230 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "hook", text: "Sourdough for protein. Wake-Up Wrap for fewer calories.", size: 96, images: ["dunkin-sourdough-breakfast-sandwich.png", "dunkin-omelet-bites.png", "dunkin-turkey-sausage-wake-up-wrap.jpg"] },
     ],
     caption: caption(
       "Dunkin high protein breakfast",
@@ -186,7 +186,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "dunkin-search.png": { clip: "screens/tiktok-dec/dunkin-search.mp4", at: 3.0 } },
     notes: [
-      "Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 630 cal / 30 g, 460 / 22, 280 / 17 and 230 / 11. The 3D foods are our own unbranded renders (the drink is our generic creamy drink in a glass). Slide 3 is a real frame of the MACROS food search for \"wake-up wrap\", which lists Dunkin' wraps.",
+      "Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. \"Most protein\" and \"fewest calories\" compare the four picks: 630 cal / 30 g, 460 / 22, 280 / 17 and 230 / 11. Photos are Dunkin's own product images from its dunkindonuts.com menu pages (listed under Images). Slide 3 is a real frame of the MACROS food search for \"wake-up wrap\", which lists Dunkin' wraps.",
       hookCandidates([
         "H1: Order with me at Dunkin' for 30g of protein (chosen: the restaurant format our best posts use, 8 words, one number)",
         "H11: The lazy way to eat high protein at Dunkin'",
@@ -206,13 +206,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-15-1200",
     slides: [
       { kind: "hook", text: "Which holiday side costs you more calories?", size: 132 },
-      { kind: "hook", text: "One holiday plate adds up fast.", size: 104, foods: ["stuffing", "mashedPotatoes", "dinnerRoll"] },
+      { kind: "hook", text: "One holiday plate adds up fast.", size: 104, images: ["wm-stuffing.jpg", "wm-mashed-potatoes.jpg", "wm-dinner-rolls.jpg"] },
       { kind: "app", text: "Look up every side", screenshot: "stuffing-search.png" },
-      { kind: "pair", title: "Which costs more?", left: { food: "stuffing", label: "Stuffing", scale: 1.3 }, right: { food: "mashedPotatoes", label: "Mashed potatoes", scale: 1.3 }, stat: "390 calories", accent: "carbs", note: "That's the stuffing, one cup. The same cup of mashed potatoes has a lot less." },
-      { kind: "pair", title: "Which costs more?", left: { food: "dinnerRoll", label: "Dinner roll", scale: 0.95 }, right: { food: "cranberrySauce", label: "Cranberry sauce", scale: 0.85 }, stat: "110 calories", accent: "carbs", note: "That's the cranberry sauce, a 1/4 cup scoop. More than the roll." },
-      { kind: "pair", title: "Which costs more?", left: { food: "cocoa", label: "Hot cocoa", scale: 1.1 }, right: { food: "appleJuice", label: "Apple juice", scale: 1.1 }, stat: "190 calories", accent: "carbs", note: "That's the hot cocoa, one cup made with milk. More than the juice." },
-      { kind: "item", title: "Turkey breast", food: "turkey", stat: "26 g protein", accent: "protein", note: "A 3 oz serving. The easy win." },
-      { kind: "hook", text: "Load up on turkey. Go easy on the stuffing.", size: 100, foods: ["turkey", "cranberrySauce", "stuffing"] },
+      { kind: "pair", title: "Which costs more?", left: { image: "wm-stuffing.jpg", label: "Stuffing" }, right: { image: "wm-mashed-potatoes.jpg", label: "Mashed potatoes" }, stat: "390 calories", accent: "carbs", note: "That's the stuffing, one cup. The same cup of mashed potatoes has a lot less." },
+      { kind: "pair", title: "Which costs more?", left: { image: "wm-dinner-rolls.jpg", label: "Dinner roll" }, right: { image: "wm-cranberry-sauce.jpg", label: "Cranberry sauce" }, stat: "110 calories", accent: "carbs", note: "That's the cranberry sauce, a 1/4 cup scoop. More than the roll." },
+      { kind: "pair", title: "Which costs more?", left: { image: "wm-hot-cocoa.jpg", label: "Hot cocoa" }, right: { image: "wm-apple-juice.jpg", label: "Apple juice" }, stat: "190 calories", accent: "carbs", note: "That's the hot cocoa, one cup made with milk. More than the juice." },
+      { kind: "item", title: "Turkey breast", photo: "wm-turkey-breast.jpg", stat: "26 g protein", accent: "protein", note: "A 3 oz serving. The easy win." },
+      { kind: "hook", text: "Load up on turkey. Go easy on the stuffing.", size: 100, images: ["wm-turkey-breast.jpg", "wm-cranberry-sauce.jpg", "wm-stuffing.jpg"] },
     ],
     caption: caption(
       "holiday side dishes calories",
@@ -231,7 +231,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "stuffing-search.png": { clip: "screens/tiktok-dec/stuffing-search.mp4", at: 3.0 } },
     notes: [
-      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. One number per slide: only the side that costs more is written on screen; the other side's value is in this file. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for \"stuffing\".",
+      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. One number per slide: only the side that costs more is written on screen; the other side's value is in this file. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images). Slide 3 is a real frame of the MACROS food search for \"stuffing\".",
       hookCandidates([
         "H16: Which holiday side costs you more calories? (chosen: guess format, holds the answer to each swipe, 7 words)",
         "H16: Stuffing or mashed potatoes, which has more calories?",
@@ -251,13 +251,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-16-1200",
     slides: [
       { kind: "hook", text: "Order with me at Popeyes for 47g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Large Cajun Fries", food: "fries", stat: "740 calories", statSize: 124, accent: "carbs", note: "One large side." },
+      { kind: "item", kicker: "The problem", title: "Large Cajun Fries", photo: "plk-cajun-fries.png", stat: "740 calories", statSize: 124, accent: "carbs", note: "One large side." },
       { kind: "app", text: "Look it up before you order", screenshot: "popeyes-search.png" },
-      { kind: "item", title: "Blackened Tenders, 5 pieces", food: "grilledNuggets", stat: "47 g protein", accent: "protein", note: "Not breaded. Most protein." },
-      { kind: "item", title: "Classic Tenders, 3 pieces", food: "grilledNuggets", stat: "35 g protein", accent: "protein", note: "Crispy, kept to three." },
-      { kind: "item", title: "Classic Tender Blackened Ranch Wrap", titleSize: 76, food: "wrap", stat: "19 g protein", accent: "protein", note: "A wrap that feels like a meal." },
-      { kind: "item", title: "Chicken leg", food: "chicken", stat: "200 calories", accent: "carbs", note: "Fewest calories." },
-      { kind: "hook", text: "Blackened tenders for protein. Keep the fries regular.", size: 96, foods: ["grilledNuggets", "chicken", "fries"] },
+      { kind: "item", title: "Blackened Tenders, 5 pieces", photo: "plk-tenders-5.png", stat: "47 g protein", accent: "protein", note: "Not breaded. Most protein." },
+      { kind: "item", title: "Classic Tenders, 3 pieces", photo: "plk-tenders-3.png", stat: "35 g protein", accent: "protein", note: "Crispy, kept to three." },
+      { kind: "item", title: "Classic Tender Blackened Ranch Wrap", titleSize: 76, photo: "plk-chicken-wrap.png", stat: "19 g protein", accent: "protein", note: "A wrap that feels like a meal." },
+      { kind: "item", title: "Chicken leg", photo: "plk-signature-chicken-2pc.png", stat: "200 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "hook", text: "Blackened tenders for protein. Keep the fries regular.", size: 96, images: ["plk-tenders-5.png", "plk-signature-chicken-2pc.png", "plk-cajun-fries.png"] },
     ],
     caption: caption(
       "Popeyes high protein order",
@@ -274,7 +274,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "popeyes-search.png": { clip: "screens/tiktok-dec/popeyes-search.mp4", at: 3.0 } },
     notes: [
-      "Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. \"Most protein for the fewest calories here\" compares the four picks: 280 cal / 47 g, 390 / 35, 430 / 19 and 200 / 15. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for \"popeyes tenders\".",
+      "Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. \"Most protein for the fewest calories here\" compares the four picks: 280 cal / 47 g, 390 / 35, 430 / 19 and 200 / 15. Photos are Popeyes' own images from popeyes.com. Popeyes.com shows no Blackened Tenders, Blackened Ranch Wrap or single leg image, so those slides use its 5-piece tenders, Chicken Wrap and 2-piece Signature Chicken images (listed under Images). Slide 3 is a real frame of the MACROS food search for \"popeyes tenders\".",
       hookCandidates([
         "H1: Order with me at Popeyes for 47g of protein (chosen: the restaurant format our best posts use, 8 words, one number)",
         "H11: The lazy way to eat high protein at Popeyes",
@@ -294,13 +294,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-17-1200",
     slides: [
       { kind: "hook", text: "The lazy way to hit your protein at Costco", size: 132 },
-      { kind: "hook", text: "Bulk snacks make it easy to overdo it.", size: 104, foods: ["chips", "muffin", "cookie"] },
+      { kind: "hook", text: "Bulk snacks make it easy to overdo it.", size: 104, images: ["wm-potato-chips.jpg", "wm-blueberry-muffin.jpg", "wm-chocolate-chip-cookie.jpg"] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "kirkland-scan.png", credit: OFF_LABEL_CREDIT },
       { kind: "item", title: "Kirkland Signature Albacore Tuna", photo: "off-0096619335237.jpg", stat: "42 g protein", accent: "protein", note: "Per can, drained. Most protein." },
       { kind: "item", title: "Kirkland Signature Protein Bar", photo: "off-0096619356270.jpg", stat: "21 g protein", accent: "protein", note: "Easy to keep in your bag." },
       { kind: "item", title: "Kirkland Signature Greek Yogurt", photo: "off-0000019667553.jpg", stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
       { kind: "item", title: "Kirkland Signature Organic Egg Whites", photo: "off-0096619637058.jpg", stat: "25 calories", accent: "carbs", note: "Fewest calories here." },
-      { kind: "hook", text: "Tuna for protein. Egg whites for the fewest calories.", size: 96, foods: ["chicken", "yogurtBowl", "proteinBar"] },
+      { kind: "hook", text: "Tuna for protein. Egg whites for the fewest calories.", size: 96, images: ["off-0096619335237.jpg", "off-0096619637058.jpg", "off-0000019667553.jpg"] },
     ],
     caption: caption(
       "Costco high protein finds",
@@ -315,7 +315,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { item: "Kirkland Signature Organic Egg Whites, 3 Tbsp (46 g)", value: "5 g protein (25 cal), from the label photo", url: `${OFF}/0096619637058` },
     ],
     notes: [
-      `${OFF_NOTE} "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 180 cal / 42 g, 180 / 21, 100 / 18 and 25 / 5. Open Food Facts' database field for the bar (and the app's search entry for it) differs from the label photo; the slide uses the label. The problem and recap slides use our own unbranded 3D foods.`,
+      `${OFF_NOTE} "The most protein here" and "the fewest calories here" compare the four picks per listed serving: 180 cal / 42 g, 180 / 21, 100 / 18 and 25 / 5. Open Food Facts' database field for the bar (and the app's search entry for it) differs from the label photo; the slide uses the label. The problem slide shows chips, a muffin and a cookie (Wikimedia Commons photos); the recap shows the Kirkland tuna, egg whites and Greek yogurt again.`,
       APP_STILL("the Kirkland Signature Plain Greek Yogurt's Nutrition Facts label photo (Open Food Facts, nutrition_en.7) scanned, then named \"Kirkland Greek Yogurt\": the card reads 100 kcal, P 18, 2/3 cup (170 g)"),
       hookCandidates([
         "H11: The lazy way to hit your protein at Costco (chosen: \"lazy\" beat \"easiest\" in the study, 9 words, the viewer's wish)",
@@ -336,13 +336,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-18-1200",
     slides: [
       { kind: "hook", text: "Order with me at Five Guys for 39g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Regular fries", food: "fries", stat: "953 calories", statSize: 124, accent: "carbs", note: "That's the regular size." },
+      { kind: "item", kicker: "The problem", title: "Regular fries", photo: "fg-fries.jpg", stat: "953 calories", statSize: 124, accent: "carbs", note: "That's the regular size." },
       { kind: "app", text: "Look it up before you order", screenshot: "fiveguys-search.png" },
-      { kind: "item", title: "Hamburger", food: "sausageSandwich", stat: "39 g protein", accent: "protein", note: "Two patties. Most protein." },
-      { kind: "item", title: "Little Hamburger", food: "sausageSandwich", stat: "23 g protein", accent: "protein", note: "One patty. Still a real burger." },
-      { kind: "item", title: "Hot Dog", food: "hotDog", stat: "17 g protein", accent: "protein", note: "A beef hot dog on a bun." },
-      { kind: "item", title: "Little Hamburger, lettuce wrap", titleSize: 80, food: "saladBowl", stat: "16 g protein", accent: "protein", note: "Skip the bun. Fewest calories." },
-      { kind: "hook", text: "Get the burger you want. Share the fries.", size: 100, foods: ["sausageSandwich", "hotDog", "fries"] },
+      { kind: "item", title: "Hamburger", photo: "fg-hamburger.jpg", stat: "39 g protein", accent: "protein", note: "Two patties. Most protein." },
+      { kind: "item", title: "Little Hamburger", photo: "fg-little-hamburger.jpg", stat: "23 g protein", accent: "protein", note: "One patty. Still a real burger." },
+      { kind: "item", title: "Hot Dog", photo: "fg-hot-dog.jpg", stat: "17 g protein", accent: "protein", note: "A beef hot dog on a bun." },
+      { kind: "item", title: "Little Hamburger, lettuce wrap", titleSize: 80, photo: "fg-lettuce.jpg", stat: "16 g protein", accent: "protein", note: "Skip the bun. Fewest calories." },
+      { kind: "hook", text: "Get the burger you want. Share the fries.", size: 100, images: ["fg-hamburger.jpg", "fg-hot-dog.jpg", "fg-fries.jpg"] },
     ],
     caption: caption(
       "Five Guys high protein order",
@@ -359,7 +359,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "fiveguys-search.png": { clip: "screens/tiktok-dec/fiveguys-search.mp4", at: 3.0 } },
     notes: [
-      "Five Guys' US Nutrition & Allergen Guide (September 2026) lists burgers and hot dogs by part, so each pick is the sum of its parts as shown above. The guide gives no weight for a lettuce wrap, so its calories assume one listed lettuce serving; the protein is the patty's. \"Most protein\" and \"fewest calories\" compare the four picks. The 3D foods are our own unbranded renders (the lettuce wrap is shown as a salad bowl). Slide 3 is a real frame of the MACROS food search for \"five guys\".",
+      "Five Guys' US Nutrition & Allergen Guide (September 2026) lists burgers and hot dogs by part, so each pick is the sum of its parts as shown above. The guide gives no weight for a lettuce wrap, so its calories assume one listed lettuce serving; the protein is the patty's. \"Most protein\" and \"fewest calories\" compare the four picks. Photos are Five Guys' own images from its fiveguys.com menu pages; Five Guys shows no lettuce-wrap burger, so that slide shows its lettuce topping image (listed under Images). Slide 3 is a real frame of the MACROS food search for \"five guys\".",
       hookCandidates([
         "H1: Order with me at Five Guys for 39g of protein (chosen: the restaurant format our best posts use, 10 words, one number)",
         "H11: The lazy way to eat high protein at Five Guys",
@@ -379,13 +379,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-19-1100",
     slides: [
       { kind: "hook", text: "How do you build a high-protein Chipotle bowl?", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Chips", food: "chips", stat: "540 calories", statSize: 124, accent: "carbs", note: "One regular bag." },
+      { kind: "item", kicker: "The problem", title: "Chips", photo: "cmg-chips.png", stat: "540 calories", statSize: 124, accent: "carbs", note: "One regular bag." },
       { kind: "app", text: "Log your bowl one scoop at a time", screenshot: "chipotle-sheet.png" },
-      { kind: "item", title: "Chicken", food: "chicken", stat: "32 g protein", accent: "protein", note: "One scoop. Most protein of any meat." },
-      { kind: "item", title: "Barbacoa", food: "grilledNuggets", stat: "24 g protein", accent: "protein", note: "Shredded beef. One scoop." },
-      { kind: "item", title: "Steak", food: "grilledNuggets", stat: "150 calories", accent: "carbs", note: "Fewest calories of these three." },
-      { kind: "item", title: "Black beans", food: "rice", stat: "8 g protein", accent: "protein", note: "Extra protein in one scoop." },
-      { kind: "hook", text: "Chicken first. Add beans. Share the chips.", size: 104, foods: ["saladBowl", "chicken", "rice"] },
+      { kind: "item", title: "Chicken", photo: "cmg-chicken.png", stat: "32 g protein", accent: "protein", note: "One scoop. Most protein of any meat." },
+      { kind: "item", title: "Barbacoa", photo: "cmg-barbacoa.png", stat: "24 g protein", accent: "protein", note: "Shredded beef. One scoop." },
+      { kind: "item", title: "Steak", photo: "cmg-steak.png", stat: "150 calories", accent: "carbs", note: "Fewest calories of these three." },
+      { kind: "item", title: "Black beans", photo: "cmg-black-beans.png", stat: "8 g protein", accent: "protein", note: "Extra protein in one scoop." },
+      { kind: "hook", text: "Chicken first. Add beans. Share the chips.", size: 104, images: ["cmg-burrito-bowl.png", "cmg-chicken.png", "cmg-black-beans.png"] },
     ],
     caption: caption(
       "Chipotle high protein bowl",
@@ -402,7 +402,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "chipotle-sheet.png": { clip: "screens/tiktok-dec/chipotle-log.mp4", at: 3.4 } },
     notes: [
-      "Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. \"The most protein of any meat\" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). \"Fewest calories of these three\" compares chicken 180, barbacoa 170 and steak 150. The 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging.",
+      "Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. \"The most protein of any meat\" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). \"Fewest calories of these three\" compares chicken 180, barbacoa 170 and steak 150. Photos are Chipotle's own images from its chipotle.com order page (listed under Images). Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging.",
       hookCandidates([
         "How do you build a high-protein Chipotle bowl? (chosen: the viewer's question in their words, 8 words, payoff on every slide)",
         "H1: Order with me at Chipotle for 32g of protein",
@@ -422,13 +422,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-20-0900",
     slides: [
       { kind: "hook", text: "If you're stuck at a gas station, grab this", size: 132 },
-      { kind: "hook", text: "Road trip. Gas station. Nothing but chips.", size: 104, foods: ["chips", "donut", "hotDog"] },
+      { kind: "hook", text: "Road trip. Gas station. Nothing but chips.", size: 104, images: ["wm-potato-chips.jpg", "wm-glazed-donut.jpg", "wm-hot-dog.jpg"] },
       { kind: "app", text: "Log it before you pull away", screenshot: "greek-sheet-2.png" },
-      { kind: "item", title: "Plain Greek yogurt cup", food: "yogurtBowl", stat: "17 g protein", accent: "protein", note: "Nonfat. Most protein here." },
-      { kind: "item", title: "Hard-boiled eggs, two", food: "boiledEggs", stat: "13 g protein", accent: "protein", note: "Usually by the sandwiches." },
-      { kind: "item", title: "Beef jerky, one ounce", food: "jerky", stat: "9 g protein", accent: "protein", note: "Most bags hold more than one." },
-      { kind: "item", title: "String cheese, one stick", food: "stringCheese", stat: "83 calories", accent: "carbs", note: "Fewest calories here." },
-      { kind: "hook", text: "Yogurt or eggs first. Jerky and cheese for the road.", size: 96, foods: ["yogurtBowl", "boiledEggs", "jerky"] },
+      { kind: "item", title: "Plain Greek yogurt cup", photo: "wm-plain-yogurt.jpg", stat: "17 g protein", accent: "protein", note: "Nonfat. Most protein here." },
+      { kind: "item", title: "Hard-boiled eggs, two", photo: "wm-boiled-egg.jpg", stat: "13 g protein", accent: "protein", note: "Usually by the sandwiches." },
+      { kind: "item", title: "Beef jerky, one ounce", photo: "wm-beef-jerky.jpg", stat: "9 g protein", accent: "protein", note: "Most bags hold more than one." },
+      { kind: "item", title: "String cheese, one stick", photo: "wm-string-cheese.jpg", stat: "83 calories", accent: "carbs", note: "Fewest calories here." },
+      { kind: "hook", text: "Yogurt or eggs first. Jerky and cheese for the road.", size: 96, images: ["wm-plain-yogurt.jpg", "wm-boiled-egg.jpg", "wm-beef-jerky.jpg"] },
     ],
     caption: caption(
       "high protein gas station snacks",
@@ -444,7 +444,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "greek-sheet-2.png": { clip: "screens/tiktok-dec/greek-log.mp4", at: 4.4 } },
     notes: [
-      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. \"Most protein here\" and \"fewest calories here\" compare the four picks above: 17 g / 100 cal, 13 / 155, 9 / 116 and 7 / 83. The 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS's generic Greek Yogurt entry (3/4 cup, 17 g protein) before logging.",
+      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. \"Most protein here\" and \"fewest calories here\" compare the four picks above: 17 g / 100 cal, 13 / 155, 9 / 116 and 7 / 83. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images). Slide 3 is a real frame of MACROS's generic Greek Yogurt entry (3/4 cup, 17 g protein) before logging.",
       hookCandidates([
         "H5: If you're stuck at a gas station, grab this (chosen: a panic moment every road-tripper knows, 9 words)",
         "What should you grab at a gas station for protein?",
@@ -464,13 +464,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-21-1200",
     slides: [
       { kind: "hook", text: "Which holiday drink costs you more calories?", size: 132 },
-      { kind: "hook", text: "Holiday drinks add up before lunch.", size: 104, foods: ["cocoa", "eggnog"] },
+      { kind: "hook", text: "Holiday drinks add up before lunch.", size: 104, images: ["dunkin-hot-chocolate.png", "dunkin-pm-signature-latte.jpg"] },
       { kind: "app", text: "Look up your drink first", screenshot: "dunkin-cocoa-search.png" },
-      { kind: "pair", title: "Which costs more?", left: { food: "eggnog", label: "Peppermint mocha latte", scale: 1.1 }, right: { food: "cocoa", label: "Hot chocolate", scale: 1.1 }, stat: "410 calories", accent: "carbs", note: "That's the latte, medium. The hot chocolate has less." },
-      { kind: "pair", title: "Which costs more?", left: { food: "cocoa", label: "Cookie butter hot chocolate", scale: 1.1 }, right: { food: "eggnog", label: "White chocolate latte", scale: 1.1 }, stat: "520 calories", accent: "carbs", note: "That's the cookie butter hot chocolate, medium." },
-      { kind: "pair", title: "Which costs more?", left: { food: "cocoa", label: "Small hot chocolate", scale: 0.85 }, right: { food: "cocoa", label: "Large hot chocolate", scale: 1.25 }, stat: "460 calories", accent: "carbs", note: "That's the large. Same drink, just more of it." },
-      { kind: "item", title: "Order the small", statSize: 124, food: "cocoa", stat: "220 calories", accent: "protein", note: "A small Original Hot Chocolate." },
-      { kind: "hook", text: "Love the drink. Just order the small.", size: 104, foods: ["cocoa", "eggnog"] },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-pm-signature-latte.jpg", label: "Peppermint mocha latte" }, right: { image: "dunkin-hot-chocolate.png", label: "Hot chocolate" }, stat: "410 calories", accent: "carbs", note: "That's the latte, medium. The hot chocolate has less." },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-cookie-butter-hot-chocolate.jpg", label: "Cookie butter hot chocolate" }, right: { image: "dunkin-twc-signature-latte.jpg", label: "White chocolate latte" }, stat: "520 calories", accent: "carbs", note: "That's the cookie butter hot chocolate, medium." },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-hot-chocolate.png", label: "Small hot chocolate" }, right: { image: "dunkin-hot-chocolate.png", label: "Large hot chocolate" }, stat: "460 calories", accent: "carbs", note: "That's the large. Same drink, just more of it." },
+      { kind: "item", title: "Order the small", statSize: 124, photo: "dunkin-hot-chocolate.png", stat: "220 calories", accent: "protein", note: "A small Original Hot Chocolate." },
+      { kind: "hook", text: "Love the drink. Just order the small.", size: 104, images: ["dunkin-hot-chocolate.png", "dunkin-pm-signature-latte.jpg"] },
     ],
     caption: caption(
       "Dunkin holiday drinks calories",
@@ -488,7 +488,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "dunkin-cocoa-search.png": { clip: "screens/tiktok-dec/dunkin-cocoa-search.mp4", at: 3.0 } },
     notes: [
-      "Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. One number per slide: only the drink that costs more is written on screen; the other is in this file. The 3D drinks are our own unbranded renders (a mug for hot chocolate, a glass for lattes). Slide 3 is a real frame of the MACROS food search for \"original hot chocolate\", which lists Dunkin's sizes (medium 330 kcal).",
+      "Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. One number per slide: only the drink that costs more is written on screen; the other is in this file. Photos are Dunkin's own product images from its dunkindonuts.com menu pages; Dunkin shows one Hot Chocolate image for every size, so the small and large sides use the same image (listed under Images). Slide 3 is a real frame of the MACROS food search for \"original hot chocolate\", which lists Dunkin's sizes (medium 330 kcal).",
       hookCandidates([
         "H16: Which holiday drink costs you more calories? (chosen: guess format, holds the answer to each swipe, 7 words)",
         "H16: Peppermint mocha or hot chocolate, which costs more?",
@@ -508,13 +508,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-22-1200",
     slides: [
       { kind: "hook", text: "Same calories. Which keeps you fuller?", size: 136 },
-      { kind: "hook", text: "Hungry an hour after you eat?", size: 104, foods: ["muffin", "donut", "croissant"] },
+      { kind: "hook", text: "Hungry an hour after you eat?", size: 104, images: ["wm-blueberry-muffin.jpg", "wm-glazed-donut.jpg", "wm-croissant.jpg"] },
       { kind: "app", text: "Log what fills you up", screenshot: "turkey-sheet.png" },
-      { kind: "pair", title: "Which keeps you fuller?", left: { food: "yogurtBowl", label: "Greek yogurt", scale: 1.5 }, right: { food: "muffin", label: "Blueberry muffin", scale: 0.85 }, stat: "200 calories each", accent: "protein", note: "Two cups of yogurt or about half a muffin." },
-      { kind: "pair", title: "Which keeps you fuller?", left: { food: "egg", label: "Fried eggs", scale: 1.5 }, right: { food: "donut", label: "Glazed donut", scale: 1.0 }, stat: "200 calories each", accent: "protein", note: "About two eggs or less than one donut." },
-      { kind: "pair", title: "Which keeps you fuller?", left: { food: "turkey", label: "Turkey breast", scale: 1.3 }, right: { food: "croissant", label: "Croissant", scale: 1.0 }, stat: "200 calories each", accent: "protein", note: "The turkey brings way more protein." },
-      { kind: "pair", title: "Which keeps you fuller?", left: { food: "grapes", label: "Grapes", scale: 1.5 }, right: { food: "cookie", label: "Cookies", scale: 0.9 }, stat: "200 calories each", accent: "carbs", note: "A big bowl, or a few cookies." },
-      { kind: "hook", text: "Same calories. Pick the side that keeps you full.", size: 96, foods: ["yogurtBowl", "egg", "turkey"] },
+      { kind: "pair", title: "Which keeps you fuller?", left: { image: "wm-plain-yogurt.jpg", label: "Greek yogurt" }, right: { image: "wm-blueberry-muffin.jpg", label: "Blueberry muffin" }, stat: "200 calories each", accent: "protein", note: "Two cups of yogurt or about half a muffin." },
+      { kind: "pair", title: "Which keeps you fuller?", left: { image: "wm-fried-eggs.jpg", label: "Fried eggs" }, right: { image: "wm-glazed-donut.jpg", label: "Glazed donut" }, stat: "200 calories each", accent: "protein", note: "About two eggs or less than one donut." },
+      { kind: "pair", title: "Which keeps you fuller?", left: { image: "wm-turkey-breast.jpg", label: "Turkey breast" }, right: { image: "wm-croissant.jpg", label: "Croissant" }, stat: "200 calories each", accent: "protein", note: "The turkey brings way more protein." },
+      { kind: "pair", title: "Which keeps you fuller?", left: { image: "wm-grapes.png", label: "Grapes" }, right: { image: "wm-chocolate-chip-cookie.jpg", label: "Cookies" }, stat: "200 calories each", accent: "carbs", note: "A big bowl, or a few cookies." },
+      { kind: "hook", text: "Same calories. Pick the side that keeps you full.", size: 96, images: ["wm-plain-yogurt.jpg", "wm-fried-eggs.jpg", "wm-turkey-breast.jpg"] },
     ],
     caption: caption(
       "same calories more food",
@@ -534,7 +534,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "turkey-sheet.png": { clip: "screens/tiktok-dec/turkey-log.mp4", at: 3.4 } },
     notes: [
-      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 200 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. The 3D foods are our own unbranded renders, sized roughly by volume. Slide 3 is a real frame of MACROS's generic turkey breast entry before logging.",
+      "Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g. Each amount is 200 kcal / (kcal per 100 g) x 100, with FDC's own portion weights for the plain-language sizes. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images); they show the food, not the exact amount. Slide 3 is a real frame of MACROS's generic turkey breast entry before logging.",
       hookCandidates([
         "H14: Same calories. Which keeps you fuller? (chosen: H14 with a question that holds each swipe, 6 words)",
         "H14: Same calories, way more food",
@@ -554,13 +554,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-23-1200",
     slides: [
       { kind: "hook", text: "Order with me at Domino's for 24g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "5-Cheese Mac & Cheese", food: "macAndCheese", stat: "830 calories", statSize: 124, accent: "carbs", note: "One dish." },
+      { kind: "item", kicker: "The problem", title: "5-Cheese Mac & Cheese", photo: "dpz-5-cheese-mac.png", stat: "830 calories", statSize: 124, accent: "carbs", note: "One dish." },
       { kind: "app", text: "Look it up before you order", screenshot: "dominos-search.png" },
-      { kind: "item", title: "Chicken Parm Sandwich, half", food: "chickenSandwich", stat: "24 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Chicken Bacon Ranch Sandwich, half", titleSize: 76, food: "chickenSandwich", stat: "23 g protein", accent: "protein", note: "Share the other half." },
-      { kind: "item", title: "Hot Buffalo Wings, 4 pieces", food: "grilledNuggets", stat: "15 g protein", accent: "protein", note: "Bone-in, sauce on." },
-      { kind: "item", title: "Plain Wings, 4 pieces", food: "grilledNuggets", stat: "250 calories", accent: "carbs", note: "No sauce. Fewest calories." },
-      { kind: "hook", text: "Half a sandwich or wings. Plan for the mac.", size: 100, foods: ["chickenSandwich", "grilledNuggets", "pizzaSlice"] },
+      { kind: "item", title: "Chicken Parm Sandwich, half", photo: "dpz-chicken-parm.png", stat: "24 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Bacon Ranch Sandwich, half", titleSize: 76, photo: "dpz-chicken-bacon-ranch.png", stat: "23 g protein", accent: "protein", note: "Share the other half." },
+      { kind: "item", title: "Hot Buffalo Wings, 4 pieces", photo: "dpz-hot-buffalo-wings.png", stat: "15 g protein", accent: "protein", note: "Bone-in, sauce on." },
+      { kind: "item", title: "Plain Wings, 4 pieces", photo: "dpz-plain-wings.png", stat: "250 calories", accent: "carbs", note: "No sauce. Fewest calories." },
+      { kind: "hook", text: "Half a sandwich or wings. Plan for the mac.", size: 100, images: ["dpz-chicken-parm.png", "dpz-plain-wings.png", "dpz-5-cheese-mac.png"] },
     ],
     caption: caption(
       "Dominos high protein order",
@@ -577,7 +577,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "dominos-search.png": { clip: "screens/tiktok-dec/dominos-sandwich.mp4", at: 3.0 } },
     notes: [
-      "Values are from Domino's US Nutrition Guide (January 2026 table, \"Sandwiches, Pasta, Chicken & Sides\"), fetched 2026-12-02. The guide lists sandwiches per 1/2 sandwich. \"Most protein\" and \"fewest calories\" compare the four picks: 400 cal / 24 g, 450 / 23, 260 / 15 and 250 / 14. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for \"dominos sandwich\" (its values match the guide).",
+      "Values are from Domino's US Nutrition Guide (January 2026 table, \"Sandwiches, Pasta, Chicken & Sides\"), fetched 2026-12-02. The guide lists sandwiches per 1/2 sandwich. \"Most protein\" and \"fewest calories\" compare the four picks: 400 cal / 24 g, 450 / 23, 260 / 15 and 250 / 14. Photos are Domino's own images from its dominos.com menu pages; they show whole sandwiches and full wing orders, while the numbers are per half sandwich and per 4 pieces (listed under Images). Slide 3 is a real frame of the MACROS food search for \"dominos sandwich\" (its values match the guide).",
       hookCandidates([
         "H1: Order with me at Domino's for 24g of protein (chosen: the restaurant format our best posts use, 8 words, one number)",
         "H11: The lazy way to eat high protein at Domino's",
@@ -597,13 +597,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-24-1200",
     slides: [
       { kind: "hook", text: "The lazy way to log Christmas dinner", size: 140 },
-      { kind: "hook", text: "Holiday dinner feels impossible to log.", size: 104, foods: ["turkey", "mashedPotatoes", "pumpkinPie"] },
+      { kind: "hook", text: "Holiday dinner feels impossible to log.", size: 104, images: ["wm-turkey-breast.jpg", "wm-mashed-potatoes.jpg", "wm-pumpkin-pie.jpg"] },
       { kind: "app", text: "Log it. Then enjoy dinner.", screenshot: "stuffing-sheet.png" },
-      { kind: "item", kicker: "Step 1", title: "Start with the turkey", food: "turkey", stat: "3 oz", accent: "protein", note: "Weigh it once so you know what it looks like." },
-      { kind: "item", kicker: "Step 2", title: "Scoop the sides", food: "mashedPotatoes", stat: "1 cup", accent: "carbs", note: "Use a measuring cup the first time, then eyeball it." },
-      { kind: "item", kicker: "Step 3", title: "Count the extras", food: "cranberrySauce", stat: "1/4 cup", accent: "carbs", note: "Sauce, gravy and butter add up. Log them too." },
-      { kind: "item", kicker: "Step 4", title: "Log dessert, then enjoy it", food: "pumpkinPie", stat: "1 slice", accent: "fat", note: "One slice is part of the plan, not a slip." },
-      { kind: "hook", text: "Log it once. Then enjoy dinner.", size: 104, foods: ["turkey", "mashedPotatoes", "cranberrySauce"] },
+      { kind: "item", kicker: "Step 1", title: "Start with the turkey", photo: "wm-turkey-breast.jpg", stat: "3 oz", accent: "protein", note: "Weigh it once so you know what it looks like." },
+      { kind: "item", kicker: "Step 2", title: "Scoop the sides", photo: "wm-mashed-potatoes.jpg", stat: "1 cup", accent: "carbs", note: "Use a measuring cup the first time, then eyeball it." },
+      { kind: "item", kicker: "Step 3", title: "Count the extras", photo: "wm-cranberry-sauce.jpg", stat: "1/4 cup", accent: "carbs", note: "Sauce, gravy and butter add up. Log them too." },
+      { kind: "item", kicker: "Step 4", title: "Log dessert, then enjoy it", photo: "wm-pumpkin-pie.jpg", stat: "1 slice", accent: "fat", note: "One slice is part of the plan, not a slip." },
+      { kind: "hook", text: "Log it once. Then enjoy dinner.", size: 104, images: ["wm-turkey-breast.jpg", "wm-mashed-potatoes.jpg", "wm-cranberry-sauce.jpg"] },
     ],
     caption: caption(
       "how to track calories on Christmas",
@@ -619,7 +619,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     ],
     frames: { "stuffing-sheet.png": { clip: "screens/tiktok-dec/stuffing-log.mp4", at: 3.8 } },
     notes: [
-      "A how-to post: the only numbers on screen are portion sizes, each one a portion USDA FoodData Central lists for that food. No calories are shown. The 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS's generic Bread Stuffing entry (1 cup) before logging.",
+      "A how-to post: the only numbers on screen are portion sizes, each one a portion USDA FoodData Central lists for that food. No calories are shown. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images). Slide 3 is a real frame of MACROS's generic Bread Stuffing entry (1 cup) before logging.",
       hookCandidates([
         "H11: The lazy way to log Christmas dinner (chosen: \"lazy\" beat \"easiest\" in the study, 7 words, the viewer's wish)",
         "How do you log a holiday dinner?",
