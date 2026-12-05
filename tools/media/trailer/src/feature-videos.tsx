@@ -6,7 +6,7 @@ import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
 import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
-import { PhotoCard, type CardBox } from "./photo-card";
+import { FaceCard, type CardBox } from "./photo-card";
 import { TIKTOK_VIDEOS } from "./tiktok-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { CameraRig, Studio } from "./three-kit";
@@ -133,15 +133,15 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
   const answered = reveal ? progress(t, reveal.at, reveal.at + 0.45, enterEase) : 0;
 
   return <AbsoluteFill style={{ opacity: 1 - exit }}>
-    {images.map(({ image, label }, i) => {
+    {images.map(({ label, ...face }, i) => {
       const enter = progress(t, i * 0.08, 0.5 + i * 0.08, enterEase);
       const won = reveal?.winner === i;
       const lost = reveal !== undefined && !won;
       const scale = (0.92 + 0.08 * enter) * (1 - exit * 0.08) * (won ? 1 + answered * 0.06 : lost ? 1 - answered * 0.08 : 1);
       const box = boxes[i];
 
-      return <React.Fragment key={image}>
-        <PhotoCard file={image} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
+      return <React.Fragment key={i}>
+        <FaceCard face={face} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
         {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: 64,
           fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{label}</div>}
       </React.Fragment>;

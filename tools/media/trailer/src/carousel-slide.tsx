@@ -6,8 +6,8 @@ import { CAROUSEL_FOODS, type CarouselFood } from "./carousel-foods";
 import { CAROUSELS, type CarouselSlideData, type PairSide } from "./carousel-data";
 import { fontFamily } from "./font";
 import { TABLE_CAMERA, onTable } from "./stage";
-import { PhotoCard, type CardBox } from "./photo-card";
-import type { ImageFile } from "./product-images";
+import { FaceCard, type CardBox } from "./photo-card";
+import type { CardFace } from "./product-images";
 import { INK } from "./styles";
 import { CameraRig, Studio } from "./three-kit";
 import { AssetHold, AssetsReady } from "./three-marketing-video";
@@ -70,8 +70,8 @@ const HOOK_CARDS = new Map<number, readonly CardBox[]>([
   [3, [{ left: 170, top: 710, width: 360, height: 370 }, { left: 550, top: 710, width: 360, height: 370 }, { left: 360, top: 1100, width: 360, height: 370 }]],
 ]);
 
-const PhotoCards: React.FC<{ files: readonly ImageFile[]; boxes: readonly CardBox[] }> = ({ files, boxes }) =>
-  <>{files.map((file, i) => <PhotoCard key={`${file}${i}`} file={file} box={boxes[i]} />)}</>;
+const FaceCards: React.FC<{ faces: readonly CardFace[]; boxes: readonly CardBox[] }> = ({ faces, boxes }) =>
+  <>{faces.map((face, i) => <FaceCard key={i} face={face} box={boxes[i]} />)}</>;
 
 const hookCards = (count: number) => {
   const boxes = HOOK_CARDS.get(count);
@@ -85,13 +85,17 @@ const ITEM_CARD: CardBox = { left: 290, top: 540, width: 500, height: 560 };
 
 const PAIR_CARDS: readonly CardBox[] = [{ left: 140, top: 520, width: 390, height: 490 }, { left: 550, top: 520, width: 390, height: 490 }];
 
+/** A photo side's `scale` shrinks its card about the bottom centre of its slot, so both cards stand on one line. */
+const scaledCard = ({ left, top, width, height }: CardBox, scale: number): CardBox =>
+  ({ left: left + width * (1 - scale) / 2, top: top + height * (1 - scale), width: width * scale, height: height * scale });
+
 /** A pair shows either two product photos or two 3D foods at their true relative scale; sides are never mixed. */
 const PairVisual: React.FC<{ sides: readonly PairSide[] }> = ({ sides }) => {
-  const images = sides.flatMap((side) => "image" in side ? [side.image] : []);
+  const images = sides.flatMap((side, i) => "image" in side ? [{ ...side, box: scaledCard(PAIR_CARDS[i], side.scale ?? 1) }] : []);
   const foods = sides.flatMap((side) => "food" in side ? [side] : []);
 
   return images.length > 0
-    ? <PhotoCards files={images} boxes={PAIR_CARDS} />
+    ? <>{images.map(({ image, box }, i) => <FaceCard key={i} face={{ image }} box={box} />)}</>
     : <FoodStage foods={foods.map((side) => side.food)} scales={foods.map((side) => side.scale * PAIR_SIZE)} />;
 };
 
@@ -103,7 +107,7 @@ const PAIR_SIZE = 1.05;
 /** A hook with foods puts its text above the table; a text-only hook centres it in the safe area. */
 const HookSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "hook" }> }> = ({ slide }) => <>
   {slide.foods && <FoodStage foods={slide.foods} size={1.3} />}
-  {slide.images && <PhotoCards files={slide.images} boxes={hookCards(slide.images.length)} />}
+  {slide.images && <FaceCards faces={slide.images} boxes={hookCards(slide.images.length)} />}
   <Text top={SAFE.top + 20} height={slide.images ? 470 : slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124}>{slide.text}</Text>
   {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
 </>;
@@ -115,7 +119,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
     case "item":
       return <>
         {slide.food && <FoodStage foods={[slide.food]} size={2} />}
-        {slide.photo && <PhotoCard file={slide.photo} box={ITEM_CARD} />}
+        {slide.photo && <FaceCard face={slide.photo} box={ITEM_CARD} />}
         {slide.kicker && <Text top={SAFE.top + 10} height={70} size={46} weight={500} color={muted}>{slide.kicker}</Text>}
         <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start">{slide.title}</Text>
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>

@@ -144,13 +144,13 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#HighProtein #FastFood #Popeyes #WeightLoss #MACROSapp",
       "What's your go-to protein order?",
     ),
-    hook: { from: 0, to: 2.95, instant: true, text: "Want fast food and still hit your protein?", size: 100, images: [{ image: "plk-tenders-5.png" }] },
+    hook: { from: 0, to: 2.95, instant: true, text: "Want fast food and still hit your protein?", size: 100, images: [{ name: "Popeyes Blackened Tenders" }] },
     app: { from: 3.1, to: 9.1, clip: "screens/tiktok-dec/popeyes-log.mp4" },
     answer: { from: 9.3, to: 12.8, text: "Look it up before you order.", size: 120 },
     sources: [
       { item: "Popeyes Tenders, Blackened, 5 pieces (shown in the app frames)", value: "47 g protein (280 cal)", url: "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf" },
     ],
-    notes: "No nutrition number is written on screen or in the caption; the app frames show the Popeyes entry as the app lists it (280 kcal, 47 g protein), which matches Popeyes' November 2026 nutrition PDF. Today goes from 1310 to 1590. The opening frames show Popeyes' own 5-piece tenders image from popeyes.com (it shows no Blackened Tenders image; listed under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1 and the production food search (read-only).",
+    notes: "No nutrition number is written on screen or in the caption; the app frames show the Popeyes entry as the app lists it (280 kcal, 47 g protein), which matches Popeyes' November 2026 nutrition PDF. Today goes from 1310 to 1590. popeyes.com shows no Blackened Tenders image, so the opening frames show a card with the item's name and no photo. Recorded on release/1.3 with MACROS_FIXTURE_PRO=1 and the production food search (read-only).",
   },
   {
     id: "greek-protein",

@@ -1,7 +1,7 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
-import type { ImageFile } from "./product-images";
+import type { CardFace, ImageFile } from "./product-images";
 import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
 
 /** A real app frame for the app slide: `clip` is a recording under public/, `at` the second to grab. */
@@ -9,16 +9,16 @@ export type AppFrame = { clip: string; at: number };
 
 export type CarouselSlideData =
   /** Without `foods` (3D) or `images` (product photos) the hook is text alone, centred in the safe area. */
-  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[]; images?: readonly ImageFile[] }
+  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[]; images?: readonly CardFace[] }
   /** One pick or fact: a title, a product photo (or a 3D food on older posts), and at most one number in `stat`. */
-  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: ImageFile; stat: string; statSize?: number; accent: Accent; note?: string }
+  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: CardFace; stat: string; statSize?: number; accent: Accent; note?: string }
   /** Both sides are product photos, or both 3D foods (older posts). */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
   /** A real app screenshot in the bezel, with an optional question for the comments under it. */
   | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string };
 
-/** A 3D side's `scale` is in model units, so the two foods keep their true size relation. */
-export type PairSide = { food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string };
+/** A 3D side's `scale` is in model units, so the two foods keep their true size relation; a photo side's `scale` (default 1) sizes its card. */
+export type PairSide = { food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number };
 
 /** One source line per number shown or written: what it is and the official page or label it came from. */
 export type Source = { item: string; value: string; url: string };
@@ -152,13 +152,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-06-0900",
     slides: [
       { kind: "hook", text: "The lazy way to hit your protein at Walmart", size: 132 },
-      { kind: "hook", text: "You want a snack. You also want protein.", size: 100, images: ["wm-potato-chips.jpg", "wm-chocolate-chip-cookie.jpg", "wm-glazed-donut.jpg"] },
+      { kind: "hook", text: "You want a snack. You also want protein.", size: 100, images: [{ image: "wm-potato-chips.jpg" }, { image: "wm-chocolate-chip-cookie.jpg" }, { image: "wm-glazed-donut.jpg" }] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "oikos-scan.png", credit: OFF_LABEL_CREDIT },
-      { kind: "item", title: "Oikos Pro Plain", photo: "off-0036632042590.jpg", stat: "25 g protein", accent: "protein", note: "One serving. Most protein here." },
-      { kind: "item", title: "Quest Nacho Cheese Protein Chips", photo: "off-0888849006632.jpg", stat: "18 g protein", accent: "protein", note: "For when you want chips." },
-      { kind: "item", title: "Great Value Greek Plain Yogurt", photo: "off-0078742016856.jpg", stat: "17 g protein", accent: "protein", note: "Store brand. Still solid." },
-      { kind: "item", title: "Great Value String Cheese", photo: "off-0078742158792.jpg", stat: "7 g protein", accent: "protein", note: "Easy to keep in your bag." },
-      { kind: "hook", text: "Yogurt for the most protein. Quest chips for the crunch.", size: 96, images: ["off-0036632042590.jpg", "off-0888849006632.jpg", "off-0078742158792.jpg"] },
+      { kind: "item", title: "Oikos Pro Plain", photo: { image: "off-0036632042590.jpg" }, stat: "25 g protein", accent: "protein", note: "One serving. Most protein here." },
+      { kind: "item", title: "Quest Nacho Cheese Protein Chips", photo: { image: "off-0888849006632.jpg" }, stat: "18 g protein", accent: "protein", note: "For when you want chips." },
+      { kind: "item", title: "Great Value Greek Plain Yogurt", photo: { image: "off-0078742016856.jpg" }, stat: "17 g protein", accent: "protein", note: "Store brand. Still solid." },
+      { kind: "item", title: "Great Value String Cheese", photo: { image: "off-0078742158792.jpg" }, stat: "7 g protein", accent: "protein", note: "Easy to keep in your bag." },
+      { kind: "hook", text: "Yogurt for the most protein. Quest chips for the crunch.", size: 96, images: [{ image: "off-0036632042590.jpg" }, { image: "off-0888849006632.jpg" }, { image: "off-0078742158792.jpg" }] },
     ],
     caption: [
       "high protein snacks at Walmart",
@@ -194,13 +194,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-07-1200",
     slides: [
       { kind: "hook", text: "Order with me at Taco Bell for 33g of protein", size: 128 },
-      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, images: ["tb-nachos-bellgrande.jpg", "tb-crunchwrap-supreme.jpg", "tb-chalupa-supreme.jpg"] },
+      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, images: [{ image: "tb-nachos-bellgrande.jpg" }, { image: "tb-crunchwrap-supreme.jpg" }, { image: "tb-chalupa-supreme.jpg" }] },
       { kind: "app", text: "Look it up before you order", screenshot: "tacobell-search.png" },
-      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", photo: "tb-cantina-chicken-rolled-quesadilla.jpg", stat: "33 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Chicken Quesadilla", photo: "tb-chicken-quesadilla.jpg", stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
-      { kind: "item", title: "Cantina Chicken Bowl", photo: "tb-cantina-chicken-bowl.jpg", stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
-      { kind: "item", title: "Chicken Soft Taco", photo: "tb-cantina-chicken-soft-taco.jpg", stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
-      { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, images: ["tb-cantina-chicken-rolled-quesadilla.jpg", "tb-cantina-chicken-soft-taco.jpg", "tb-cantina-chicken-bowl.jpg"] },
+      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", photo: { image: "tb-cantina-chicken-rolled-quesadilla.jpg" }, stat: "33 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Quesadilla", photo: { image: "tb-chicken-quesadilla.jpg" }, stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
+      { kind: "item", title: "Cantina Chicken Bowl", photo: { image: "tb-cantina-chicken-bowl.jpg" }, stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
+      { kind: "item", title: "Chicken Soft Taco", photo: { image: "tb-cantina-chicken-soft-taco.jpg" }, stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
+      { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, images: [{ image: "tb-cantina-chicken-rolled-quesadilla.jpg" }, { image: "tb-cantina-chicken-soft-taco.jpg" }, { image: "tb-cantina-chicken-bowl.jpg" }] },
     ],
     caption: [
       "Taco Bell high protein order",
@@ -236,13 +236,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-08-1200",
     slides: [
       { kind: "hook", text: "You're eating more than you think if you eyeball these", size: 112 },
-      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", photo: "wm-panda-fried-rice.jpg", stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
+      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", photo: { image: "wm-panda-fried-rice.jpg" }, stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
       { kind: "app", text: "Log the real amount", screenshot: "panda-rice-sheet.png" },
-      { kind: "item", kicker: "One whole avocado", title: "Avocado", photo: "wm-avocado.jpg", stat: "320 calories", accent: "fat", note: "Still a great food." },
-      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", photo: "wm-peanut-butter.jpg", stat: "190 calories", accent: "fat", note: "Level, not heaping." },
-      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", photo: "cfa-sauce.png", stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
-      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", photo: "sbux-butter-croissant.png", stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
-      { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, images: ["wm-avocado.jpg", "wm-peanut-butter.jpg", "sbux-butter-croissant.png"] },
+      { kind: "item", kicker: "One whole avocado", title: "Avocado", photo: { image: "wm-avocado.jpg" }, stat: "320 calories", accent: "fat", note: "Still a great food." },
+      { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", photo: { image: "wm-peanut-butter.jpg" }, stat: "190 calories", accent: "fat", note: "Level, not heaping." },
+      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", photo: { image: "cfa-sauce.png" }, stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
+      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", photo: { image: "sbux-butter-croissant.png" }, stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
+      { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, images: [{ image: "wm-avocado.jpg" }, { image: "wm-peanut-butter.jpg" }, { image: "sbux-butter-croissant.png" }] },
     ],
     caption: [
       "foods with more calories than you think",
@@ -279,13 +279,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-09-1200",
     slides: [
       { kind: "hook", text: "If you're stuck at the airport, eat this", size: 132 },
-      { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, images: ["wm-fries.jpg", "wm-cheese-pizza-slice.jpg", "wm-glazed-donut.jpg"] },
+      { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, images: [{ image: "wm-fries.jpg" }, { image: "wm-cheese-pizza-slice.jpg" }, { image: "wm-glazed-donut.jpg" }] },
       { kind: "app", text: "Look it up at the gate", screenshot: "nuggets-search.png" },
-      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", photo: "cfa-grilled-nuggets-12.png", stat: "38 g protein", accent: "protein", note: "Light and filling." },
-      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", photo: "wm-teriyaki-chicken.jpg", stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
-      { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", photo: "mcd-egg-mcmuffin.png", stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
-      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, photo: "sbux-egg-white-egg-bites.png", stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
-      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, images: ["cfa-grilled-nuggets-12.png", "wm-teriyaki-chicken.jpg", "sbux-egg-white-egg-bites.png"] },
+      { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", photo: { image: "cfa-grilled-nuggets-12.png" }, stat: "38 g protein", accent: "protein", note: "Light and filling." },
+      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", photo: { image: "wm-teriyaki-chicken.jpg" }, stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
+      { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", photo: { image: "mcd-egg-mcmuffin.png" }, stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
+      { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, photo: { image: "sbux-egg-white-egg-bites.png" }, stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
+      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, images: [{ image: "cfa-grilled-nuggets-12.png" }, { image: "wm-teriyaki-chicken.jpg" }, { image: "sbux-egg-white-egg-bites.png" }] },
     ],
     caption: [
       "healthy airport food options",
@@ -322,13 +322,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-10-1200",
     slides: [
       { kind: "hook", text: "What one serving of holiday snacks really looks like", size: 124 },
-      { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, images: ["off-0034000122967.jpg", "wm-eggnog.jpg", "off-0034000473038.jpg"] },
+      { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, images: [{ image: "off-0034000122967.jpg" }, { image: "wm-eggnog.jpg" }, { image: "off-0034000473038.jpg" }] },
       { kind: "app", text: "Count them out. Log them.", screenshot: "kisses-log.png", credit: OFF_CREDIT },
-      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", stat: "160 calories", accent: "carbs", note: "Count them out once." },
-      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
-      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
-      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", photo: "wm-eggnog.jpg", stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
-      { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, images: ["off-0034000122967.jpg", "off-0037466015842.jpg", "wm-eggnog.jpg"] },
+      { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: { image: "off-0034000122967.jpg" }, stat: "160 calories", accent: "carbs", note: "Count them out once." },
+      { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: { image: "off-0037466015842.jpg" }, stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
+      { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: { image: "off-0034000473038.jpg" }, stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
+      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", photo: { image: "wm-eggnog.jpg" }, stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
+      { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, images: [{ image: "off-0034000122967.jpg" }, { image: "off-0037466015842.jpg" }, { image: "wm-eggnog.jpg" }] },
     ],
     caption: [
       "holiday snacks serving size",

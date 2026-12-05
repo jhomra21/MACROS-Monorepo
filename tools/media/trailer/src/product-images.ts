@@ -106,7 +106,7 @@ export const IMAGES = {
   "wm-pumpkin-pie.jpg": commons("Pumpkin-Pie-Slice.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/84/Pumpkin-Pie-Slice.jpg", "Evan-Amos", "CC BY-SA 3.0", "contain"),
   "wm-plain-bagel.jpg": commons("Bagel-Plain-Alt.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bagel-Plain-Alt.jpg", "Evan-Amos", "Public domain", "contain"),
   "wm-almonds.jpg": commons("Almonds 1.jpg", "https://upload.wikimedia.org/wikipedia/commons/0/06/Almonds_1.jpg", "David R. Tribble", "CC BY-SA 3.0", "cover"),
-  "wm-fried-chicken-leg.jpg": commons("Fried-Chicken-Set.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "contain", "2340:1500:200:2000"),
+  "wm-fried-chicken-leg.jpg": commons("Fried-Chicken-Set.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "contain", "2215:1440:320:2120"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
   // Taco Bell (tacobell.com product pages, og:image)
   "tb-cantina-chicken-rolled-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/29158_new_cantina_chicken_rolled_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-rolled-quesadilla", "cover"),
@@ -179,9 +179,9 @@ export type ImageFile = keyof typeof IMAGES;
  * What a card shows: a photo; a photo with a short line under it saying how it differs from the item named (a whole sandwich for a half);
  * or, where no accurate photo exists, the item's name alone, so a card never shows the wrong food.
  */
-export type CardFace = ImageFile | { image: ImageFile; caption: string } | { name: string };
+export type CardFace = { image: ImageFile; caption?: string } | { name: string };
 
-export const faceImages = (face: CardFace): readonly ImageFile[] => typeof face === "string" ? [face] : "image" in face ? [face.image] : [];
+export const faceImages = (face: CardFace): readonly ImageFile[] => "image" in face ? [face.image] : [];
 
 /** The "## Images" section of sources.md: every image a post shows, with its owner, licence and source. */
 export const imagesSection = (files: readonly ImageFile[]) => {

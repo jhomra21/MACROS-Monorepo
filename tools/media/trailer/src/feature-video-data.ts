@@ -1,6 +1,6 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Source } from "./carousel-data";
-import type { ImageFile } from "./product-images";
+import type { CardFace } from "./product-images";
 
 /** `instant` beats are fully drawn on their first frame instead of revealing word by word. `photo` (under public/) is a product or label photo shown under the text. */
 export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean; photo?: string };
@@ -9,7 +9,7 @@ export type Beat = { from: number; to: number; text: string; size: number; insta
 export type HookFood = { food: CarouselFood; scale: number; at?: readonly [number, number]; label?: string };
 
 /** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. */
-export type HookImage = { image: ImageFile; label?: string };
+export type HookImage = CardFace & { label?: string };
 
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */

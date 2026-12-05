@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { CAROUSELS, type CarouselSlideData } from "../src/carousel-data.ts";
-import { imagesSection, type ImageFile } from "../src/product-images.ts";
+import { faceImages, imagesSection, type ImageFile } from "../src/product-images.ts";
 import { ensureImages } from "./images.ts";
 import { fromRoot, run } from "./paths.ts";
 
@@ -14,9 +14,9 @@ const requested = process.argv[2]?.split(",");
 const slideImages = (slide: CarouselSlideData): readonly ImageFile[] => {
   switch (slide.kind) {
     case "hook":
-      return slide.images ?? [];
+      return (slide.images ?? []).flatMap(faceImages);
     case "item":
-      return slide.photo ? [slide.photo] : [];
+      return slide.photo ? faceImages(slide.photo) : [];
     case "pair":
       return [slide.left, slide.right].flatMap((side) => "image" in side ? [side.image] : []);
     case "app":

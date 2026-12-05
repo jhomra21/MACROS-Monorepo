@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { imagesSection } from "../src/product-images.ts";
+import { faceImages, imagesSection } from "../src/product-images.ts";
 import { TIKTOK_VIDEOS } from "../src/tiktok-video-data.ts";
 import { ensureImages } from "./images.ts";
 import { fromRoot, run } from "./paths.ts";
@@ -21,7 +21,7 @@ for (const video of TIKTOK_VIDEOS) {
     if (file && !existsSync(`${PUBLIC_DIR}/${file}`)) throw new Error(`${video.id}: missing ${file}`);
   }
 
-  const images = (video.hook.images ?? []).map(({ image }) => image);
+  const images = (video.hook.images ?? []).flatMap(faceImages);
   ensureImages(images);
   const dir = `${OUT_DIR}/${video.dir}`;
   mkdirSync(dir, { recursive: true });
