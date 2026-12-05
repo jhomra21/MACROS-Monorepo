@@ -1,4 +1,4 @@
-import type { FeatureVideo, HookFood } from "./feature-video-data";
+import type { FeatureVideo } from "./feature-video-data";
 
 /**
  * Dec 11-24 TikTok videos, all 14.9 s on the FeatureVideo layout. Each opens on the outcome the viewer wants as a question,
@@ -31,9 +31,6 @@ const GUESS_SETUP = { from: 2.2, to: 4.0, text: "Comment your guess.", size: 116
 const GUESS_REVEAL = { from: 4.0, to: 6.4 } as const;
 
 const GUESS_APP = { from: 6.9, to: 12.0 } as const; // 5.1 s, the length of each guess clip
-
-/** Two foods side by side on the table for a guess. */
-const pair = (left: Omit<HookFood, "at">, right: Omit<HookFood, "at">): readonly HookFood[] => [{ ...left, at: [320, 1060] }, { ...right, at: [760, 1060] }];
 
 export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
   {
@@ -320,7 +317,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     // The answer stays hidden until the app logs both: the phone holds the whole 7.6 s take, then the answer line.
     hook: { from: 0, to: 2.95, instant: true, text: "Cheeseburger or medium fries. Which has more calories?", size: 100,
-      foods: pair({ food: "burger", scale: 1.15, label: "Cheeseburger" }, { food: "fries", scale: 1.25, label: "Fries" }) },
+      images: [{ image: "mcd-cheeseburger.png", label: "Cheeseburger" }, { image: "mcd-medium-fries.png", label: "Fries" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/burger-fries-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "The fries. 320 calories.", size: 120 },
     sources: [
@@ -328,7 +325,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "McDonald's World Famous Fries, medium", value: "320 cal", url: "https://www.mcdonalds.com/us/en-us/product/medium-french-fries.html" },
     ],
     notes: [
-      "Values are from each product page's Nutrition Summary on mcdonalds.com (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the McDonald's Cheeseburger (300 kcal, Today 1310 to 1610) and then Medium World Famous Fries (320 kcal, Today 1610 to 1930); both entries come from McDonald's US nutrition pages. Typing and search waits are cut; nothing is sped up. The 3D foods are our own unbranded renders.",
+      "Values are from each product page's Nutrition Summary on mcdonalds.com (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the McDonald's Cheeseburger (300 kcal, Today 1310 to 1610) and then Medium World Famous Fries (320 kcal, Today 1610 to 1930); both entries come from McDonald's US nutrition pages. Typing and search waits are cut; nothing is sped up. The opening frames show McDonald's own Cheeseburger and medium World Famous Fries images from mcdonalds.com (listed under Images).",
       "",
       "## Hook candidates (hooks.md)",
       "",

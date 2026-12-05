@@ -16,6 +16,8 @@ export type ImageSource = {
   fit: "contain" | "cover";
   /** An ffmpeg crop (w:h:x:y) applied on download, to trim empty backdrop or a badge printed on the brand's image. Recorded in sources.md. */
   crop?: string;
+  /** Long-edge cap on download in px (default 1600), for large brand originals the cards never need in full. */
+  maxEdge?: number;
 };
 
 const OFF_CREDIT = "Photo: Open Food Facts contributors, CC BY-SA";
@@ -35,7 +37,7 @@ const brand = (owner: string, url: string, page: string, fit: ImageSource["fit"]
   url,
   page,
   owner,
-  license: `${owner}'s own product image from its site, credited on the card`,
+  license: `${owner.endsWith("'s") ? owner : `${owner}'s`} own product image from its site, credited on the card`,
   credit: `Image: ${owner}`,
   fit,
   crop,
@@ -104,6 +106,7 @@ export const IMAGES = {
   "wm-pumpkin-pie.jpg": commons("Pumpkin-Pie-Slice.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/84/Pumpkin-Pie-Slice.jpg", "Evan-Amos", "CC BY-SA 3.0", "contain"),
   "wm-plain-bagel.jpg": commons("Bagel-Plain-Alt.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bagel-Plain-Alt.jpg", "Evan-Amos", "Public domain", "contain"),
   "wm-almonds.jpg": commons("Almonds 1.jpg", "https://upload.wikimedia.org/wikipedia/commons/0/06/Almonds_1.jpg", "David R. Tribble", "CC BY-SA 3.0", "cover"),
+  "wm-fried-chicken-leg.jpg": commons("Fried-Chicken-Set.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "contain", "2340:1500:200:2000"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
   // Taco Bell (tacobell.com product pages, og:image)
   "tb-cantina-chicken-rolled-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/29158_new_cantina_chicken_rolled_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-rolled-quesadilla", "cover"),
@@ -123,6 +126,8 @@ export const IMAGES = {
   "sbux-egg-white-egg-bites.png": brand("Starbucks", "https://cloudassets.starbucks.com/is/image/sbuxcorp/EggWhiteRoastedRedPepperEggBites?wid=1500&fmt=png-alpha", "https://www.starbucks.com/menu/product/2122117/single", "cover", "760:760:394:378"),
   // McDonald's (mcdonalds.com product page)
   "mcd-egg-mcmuffin.png": brand("McDonald's", "https://s7d1.scene7.com/is/image/mcdonalds/DC_202602_0046_EggMcMuffin_Protein_1564x1564?wid=1564&hei=1564&fmt=png-alpha", "https://www.mcdonalds.com/us/en-us/product/egg-mcmuffin.html", "contain", "1300:1000:140:540"),
+  "mcd-cheeseburger.png": brand("McDonald's", "https://s7d1.scene7.com/is/image/mcdonalds/DC_202302_0003-999_CheeseburgerAlt_Protein_1564x1564?wid=1564&hei=1564&fmt=png-alpha", "https://www.mcdonalds.com/us/en-us/product/cheeseburger.html", "contain", "1360:900:110:600"),
+  "mcd-medium-fries.png": brand("McDonald's", "https://s7d1.scene7.com/is/image/mcdonalds/DC_202002_8932_MediumFries_1564x1564-1?wid=1564&hei=1564&fmt=png-alpha", "https://www.mcdonalds.com/us/en-us/product/medium-french-fries.html", "contain", "1340:1360:190:180"),
   // Panera (panerabread.com product pages; the original of each page's hero image, saved through a browser)
   "panera-mitten-cookie.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/mitten-cookie-bt.jpg", "https://www.panerabread.com/en-us/menu/products/mitten-cookie.html", "cover", "1400:1400:150:80"),
   "panera-signature-hot-chocolate.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/signature-hot-chocolate-medium.jpg", "https://www.panerabread.com/en-us/menu/products/signature-hot-chocolate.html", "cover", "1500:1500:274:76"),
@@ -161,14 +166,22 @@ export const IMAGES = {
   "cmg-black-beans.png": brand("Chipotle", "https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-5051--black-beans/web-desktop/order.png", "https://www.chipotle.com/order/build/burrito-bowl", "contain", "462:452:29:33"),
   "cmg-burrito-bowl.png": brand("Chipotle", "https://www.chipotle.com/content/dam/chipotle/menu/meal-types/burrito-bowl/web-desktop/order.png", "https://www.chipotle.com/order/build/burrito-bowl", "contain", "644:476:103:71"),
   // Domino's (dominos.com menu pages)
-  "dpz-5-cheese-mac.png": brand("Domino's", "https://www.dominos.com/cms/assets/281d4d36-ca81-4789-b3c2-91a1deeaeb01", "https://www.dominos.com/menu/pasta", "contain", "5000:4326:0:674"),
-  "dpz-chicken-parm.png": brand("Domino's", "https://www.dominos.com/cms/assets/e36abdda-8939-4ace-a4c0-0143b7b31120", "https://www.dominos.com/menu/sandwich", "contain", "4360:2514:304:1420"),
-  "dpz-chicken-bacon-ranch.png": brand("Domino's", "https://www.dominos.com/cms/assets/409e3875-7647-41b9-86b1-4ba3ef231f0a", "https://www.dominos.com/menu/sandwich", "contain", "4576:2702:166:1212"),
-  "dpz-hot-buffalo-wings.png": brand("Domino's", "https://www.dominos.com/cms/assets/bef7d005-195c-45eb-935d-ac9ec462dd34", "https://www.dominos.com/menu/wings", "contain", "5000:3710:0:854"),
-  "dpz-plain-wings.png": brand("Domino's", "https://www.dominos.com/cms/assets/3f0c7768-c606-49b8-889a-190c20181536", "https://www.dominos.com/menu/wings", "contain", "5000:3772:0:820"),
+  "dpz-5-cheese-mac.png": { ...brand("Domino's", "https://www.dominos.com/cms/assets/281d4d36-ca81-4789-b3c2-91a1deeaeb01", "https://www.dominos.com/menu/pasta", "contain", "5000:4326:0:674"), maxEdge: 900 },
+  "dpz-chicken-parm.png": { ...brand("Domino's", "https://www.dominos.com/cms/assets/e36abdda-8939-4ace-a4c0-0143b7b31120", "https://www.dominos.com/menu/sandwich", "contain", "4360:2514:304:1420"), maxEdge: 900 },
+  "dpz-chicken-bacon-ranch.png": { ...brand("Domino's", "https://www.dominos.com/cms/assets/409e3875-7647-41b9-86b1-4ba3ef231f0a", "https://www.dominos.com/menu/sandwich", "contain", "4576:2702:166:1212"), maxEdge: 900 },
+  "dpz-hot-buffalo-wings.png": { ...brand("Domino's", "https://www.dominos.com/cms/assets/bef7d005-195c-45eb-935d-ac9ec462dd34", "https://www.dominos.com/menu/wings", "contain", "5000:3710:0:854"), maxEdge: 900 },
+  "dpz-plain-wings.png": { ...brand("Domino's", "https://www.dominos.com/cms/assets/3f0c7768-c606-49b8-889a-190c20181536", "https://www.dominos.com/menu/wings", "contain", "5000:3772:0:820"), maxEdge: 900 },
 } satisfies Record<string, ImageSource>;
 
 export type ImageFile = keyof typeof IMAGES;
+
+/**
+ * What a card shows: a photo; a photo with a short line under it saying how it differs from the item named (a whole sandwich for a half);
+ * or, where no accurate photo exists, the item's name alone, so a card never shows the wrong food.
+ */
+export type CardFace = ImageFile | { image: ImageFile; caption: string } | { name: string };
+
+export const faceImages = (face: CardFace): readonly ImageFile[] => typeof face === "string" ? [face] : "image" in face ? [face.image] : [];
 
 /** The "## Images" section of sources.md: every image a post shows, with its owner, licence and source. */
 export const imagesSection = (files: readonly ImageFile[]) => {
