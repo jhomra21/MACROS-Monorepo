@@ -20,7 +20,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Thu Dec 17, 6:30 PM | `2026-12-17-1830` | APP outcome video | Want more protein without trying hard? (14.9 s) |
 | Fri Dec 18, 12:00 PM | `2026-12-18-1200` | P2 chain carousel | Order with me at Five Guys for 39g of protein (slideshow, Five Guys search, 8 slides) |
 | Fri Dec 18, 6:30 PM | `2026-12-18-1830` | T1 guess video | Which has more calories? Almonds or a boiled egg (14.9 s) |
-| Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | How do you build a high-protein Chipotle bowl? (7 slides) |
+| Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | How do you build a high-protein Chipotle bowl? (slideshow, Chipotle chicken entry, 8 slides) |
 | Sat Dec 19, 5:00 PM | `2026-12-19-1700` | APP outcome video | Want pizza night and still lose weight? (14.9 s) |
 | Sun Dec 20, 9:00 AM | `2026-12-20-0900` | Store finds | What should you grab at a gas station for protein? (7 slides) |
 | Sun Dec 20, 6:30 PM | `2026-12-20-1830` | Label myth video | Is cooking spray really zero calories? (14.9 s) |
