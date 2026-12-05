@@ -12,7 +12,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Sun Dec 13, 6:30 PM | `2026-12-13-1830` | APP outcome video | Want cookies and still lose weight? (14.9 s) |
 | Mon Dec 14, 12:00 PM | `2026-12-14-1200` | P2 chain carousel | Order with me at Dunkin' for 30g of protein (slideshow, Dunkin' search, 8 slides) |
 | Mon Dec 14, 6:30 PM | `2026-12-14-1830` | P1 label video | Want pasta and still lose weight? Box label, 2 oz dry, real label scan (14.9 s) |
-| Tue Dec 15, 12:00 PM | `2026-12-15-1200` | T2 costs more | Which holiday side costs you more calories? (6 slides) |
+| Tue Dec 15, 12:00 PM | `2026-12-15-1200` | T2 costs more | Which holiday side costs you more calories? (slideshow, stuffing search, 8 slides) |
 | Tue Dec 15, 6:30 PM | `2026-12-15-1830` | T1 guess video | Which has more calories? Muffin or pizza slice (14.9 s) |
 | Wed Dec 16, 12:00 PM | `2026-12-16-1200` | P2 chain carousel | What should you order at Popeyes? (7 slides) |
 | Wed Dec 16, 6:30 PM | `2026-12-16-1830` | APP outcome video | Want fast food and still hit your protein? (14.9 s) |
