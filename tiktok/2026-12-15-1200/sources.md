@@ -10,7 +10,7 @@
 | Apple juice, unsweetened (FDC 167771), 1 cup (248 g) | 46 kcal per 100 g, so 114 cal (not shown) | https://fdc.nal.usda.gov/food-details/167771/nutrients |
 | Turkey, whole, breast, meat only, roasted (FDC 171496), 3 oz (85 g) | 30.13 g protein per 100 g, so 25.6 g, shown as 26 g | https://fdc.nal.usda.gov/food-details/171496/nutrients |
 
-Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. One number per slide: only the side that costs more is written on screen; the other side's value is in this file. The 3D foods are our own unbranded renders. Slide 3 is a real frame of the MACROS food search for "stuffing".
+Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 100 g, scaled by FDC's own portion weights. One number per slide: only the side that costs more is written on screen; the other side's value is in this file. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images). Slide 3 is a real frame of the MACROS food search for "stuffing".
 
 ## Hook candidates (hooks.md)
 
@@ -24,3 +24,15 @@ Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 10
 8. H2: So it's Christmas and I'm told to skip the sides?
 9. H13: My trainer showed me which side to skip
 10. H8: It's just a side. It's 390 calories
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| wm-stuffing.jpg | Dorevabelfiore | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stuffing_for_Thanksgiving_Dinner.jpg | https://upload.wikimedia.org/wikipedia/commons/b/b4/Stuffing_for_Thanksgiving_Dinner.jpg | none |
+| wm-mashed-potatoes.jpg | Renee Comet | Public domain | https://commons.wikimedia.org/wiki/File:MashedPotatoes.jpg | https://upload.wikimedia.org/wikipedia/commons/3/39/MashedPotatoes.jpg | none |
+| wm-dinner-rolls.jpg | hawaiianfoodrecipe | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Hawaiian_sweet_bread_rolls.jpg | https://upload.wikimedia.org/wikipedia/commons/1/17/Hawaiian_sweet_bread_rolls.jpg | none |
+| wm-cranberry-sauce.jpg | Burkhard Mücke | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cranberry_sauce_for_roast_turkey.jpg | https://upload.wikimedia.org/wikipedia/commons/6/6b/Cranberry_sauce_for_roast_turkey.jpg | none |
+| wm-hot-cocoa.jpg | Bahnfrend | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dark_Hot_Chocolate,_San_Churro_Leederville,_2026_(02).jpg | https://upload.wikimedia.org/wikipedia/commons/7/76/Dark_Hot_Chocolate%2C_San_Churro_Leederville%2C_2026_%2802%29.jpg | none |
+| wm-apple-juice.jpg | Emanuel Jöbstl, Martin Thoma | CC0 | https://commons.wikimedia.org/wiki/File:EmiMa-068.jpg | https://upload.wikimedia.org/wikipedia/commons/7/7b/EmiMa-068.jpg | none |
+| wm-turkey-breast.jpg | Sarah Stierch | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | https://upload.wikimedia.org/wikipedia/commons/f/f5/Cooked_turkey_breast_-_November_2023_-_Sarah_Stierch.jpg | none |
