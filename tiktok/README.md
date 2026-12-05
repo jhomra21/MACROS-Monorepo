@@ -18,7 +18,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Tue Dec 8, 6:30 PM | `2026-12-08-1830` | Video: You're eating more than you think if you eyeball this (Nutella label, real label scan, 14.9 s) |
 | Wed Dec 9, 12:00 PM | `2026-12-09-1200` | Carousel: If you're stuck at the airport, eat this (slideshow, grilled nuggets search, 8 slides) |
 | Wed Dec 9, 6:30 PM | `2026-12-09-1830` | Video: Salad or chicken sandwich. Which has more calories? (Chick-fil-A guess, answer in the app, 14.9 s) |
-| Thu Dec 10, 12:00 PM | `2026-12-10-1200` | Carousel: What one serving of holiday snacks looks like (6 slides) |
+| Thu Dec 10, 12:00 PM | `2026-12-10-1200` | Carousel: What one serving of holiday snacks really looks like (slideshow, Kisses logged, 8 slides, 1470 kcal ring) |
 | Thu Dec 10, 6:30 PM | `2026-12-10-1830` | Video: Holiday cookie or large hot chocolate. Which has more calories? (Panera guess, answer in the app, 14.9 s) |
 
 Source code: branch `media/tiktok-dec3-10`, `tools/media/trailer` (`bun run render:carousels`, `bun run render:tiktok-videos`).
