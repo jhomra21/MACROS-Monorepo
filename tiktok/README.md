@@ -30,7 +30,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Tue Dec 22, 6:30 PM | `2026-12-22-1830` | Guess video | Which has more protein? Chipotle chicken or steak (14.9 s) |
 | Wed Dec 23, 12:00 PM | `2026-12-23-1200` | P2 chain carousel | Order with me at Domino's for 24g of protein (slideshow, Domino's search, 8 slides) |
 | Wed Dec 23, 6:30 PM | `2026-12-23-1830` | APP outcome video | Big holiday dinner and still losing weight? (14.9 s) |
-| Thu Dec 24, 12:00 PM | `2026-12-24-1200` | How-to carousel | How do you log a holiday dinner? (6 slides) |
+| Thu Dec 24, 12:00 PM | `2026-12-24-1200` | How-to carousel | The lazy way to log Christmas dinner (slideshow, stuffing entry, 8 slides) |
 | Thu Dec 24, 6:30 PM | `2026-12-24-1830` | Guess video | Which has more protein? Turkey or stuffing (14.9 s) |
 
 Changes from the research calendar, to avoid repeating Dec 3-10 chains and foods: Panera replaces Chick-fil-A, Aldi replaces Walmart, Dunkin' and Popeyes replace McDonald's and Taco Bell. Gas station snacks moved to Dec 20 morning and Costco to Dec 17. Planned label videos for share-size candy, cereal and Kirkland yogurt were dropped: the app's label scan read 0 calories on those Open Food Facts photos, or the photos disagreed on servings, so they could not show a real, correct scan. The Dec 11 video was re-rendered on Dec 14 to add the Open Food Facts photo credit under its product and label photos. The Dec 24 video was re-cut so its app clip ends on Today at 1393.4 before the recording leaves the app; the phone never shows the Home Screen.
