@@ -282,10 +282,10 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { kind: "hook", text: "Delayed flight. Food court. Starving.", size: 108, images: [{ image: "wm-fries.jpg" }, { image: "wm-cheese-pizza-slice.jpg" }, { image: "wm-glazed-donut.jpg" }] },
       { kind: "app", text: "Look it up at the gate", screenshot: "nuggets-search.png" },
       { kind: "item", kicker: "Chick-fil-A", title: "Grilled Nuggets, 12 count", photo: { image: "cfa-grilled-nuggets-12.png" }, stat: "38 g protein", accent: "protein", note: "Light and filling." },
-      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", photo: { image: "wm-teriyaki-chicken.jpg" }, stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
+      { kind: "item", kicker: "Panda Express", title: "Grilled Teriyaki Chicken", photo: { image: "wm-teriyaki-chicken.jpg", caption: "Similar dish shown" }, stat: "38 g protein", accent: "protein", note: "Pair it with Super Greens." },
       { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", photo: { image: "mcd-egg-mcmuffin.png" }, stat: "17 g protein", accent: "protein", note: "The early-flight classic." },
       { kind: "item", kicker: "Starbucks", title: "Egg White & Roasted Red Pepper Egg Bites", titleSize: 80, photo: { image: "sbux-egg-white-egg-bites.png" }, stat: "170 calories", accent: "carbs", note: "The lightest pick here." },
-      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, images: [{ image: "cfa-grilled-nuggets-12.png" }, { image: "wm-teriyaki-chicken.jpg" }, { image: "sbux-egg-white-egg-bites.png" }] },
+      { kind: "hook", text: "Grilled nuggets or teriyaki chicken. Skip the fried stuff.", size: 96, images: [{ image: "cfa-grilled-nuggets-12.png" }, { image: "wm-teriyaki-chicken.jpg", caption: "Similar dish shown" }, { image: "sbux-egg-white-egg-bites.png" }] },
     ],
     caption: [
       "healthy airport food options",
@@ -301,7 +301,7 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Starbucks Egg White & Roasted Red Pepper Egg Bites", value: "12 g protein (170 cal)", url: "https://www.starbucks.com/menu/product/2122117/single/nutrition" },
     ],
     notes: [
-      "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. Photos: Chick-fil-A's, McDonald's and Starbucks' own product images from their sites. pandaexpress.com blocks automated requests, so the teriyaki chicken slide shows a Wikimedia Commons photo of grilled teriyaki chicken (not Panda's). The problem slide's fries, pizza and donut are Wikimedia Commons photos. Every image, owner and licence is under Images.",
+      "\"The lightest pick here\" compares the four picks: 200, 280, 310 and 170 cal. Values fetched 2026-12-02. Photos: Chick-fil-A's, McDonald's and Starbucks' own product images from their sites. pandaexpress.com blocks automated requests and, on 2026-12-05, a real browser too (\"Access is temporarily restricted\"), so the teriyaki chicken slide and the recap show a Wikimedia Commons photo of grilled teriyaki chicken (not Panda's), captioned \"Similar dish shown\". The problem slide's fries, pizza and donut are Wikimedia Commons photos. Every image, owner and licence is under Images.",
       APP_STILL("the food search for \"grilled nuggets\": Chick-fil-A's 12 ct Grilled Nuggets at 200 kcal, P 38, matching Chick-fil-A's page"),
       hookCandidates([
         "H5: If you're stuck at the airport, eat this (chosen: a panic moment every holiday flyer knows, 8 words)",
