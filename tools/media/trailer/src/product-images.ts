@@ -55,8 +55,8 @@ export const IMAGES = {
   "off-0096619356270.jpg": off("0096619356270", "front_en.3"),
   "off-0000019667553.jpg": off("0000019667553", "front_en.3"),
   "off-0096619637058.jpg": off("0096619637058", "front_en.3"),
-  "off-0816925022313.jpg": off("0816925022313", "front_en.11"),
-  "off-0028400323826.jpg": off("0028400323826", "front_en.17"),
+  "off-0850251004087.jpg": off("0850251004087", "front_en.16"),
+  "off-0028400160148.jpg": off("0028400160148", "front_en.17"),
   // Wikimedia Commons
   "wm-potato-chips.jpg": commons("Potato-Chips.jpg", "https://upload.wikimedia.org/wikipedia/commons/6/69/Potato-Chips.jpg", "Evan-Amos", "Public domain", "cover"),
   "wm-chocolate-chip-cookie.jpg": commons("Choc-Chip-Cookie.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/16/Choc-Chip-Cookie.jpg", "Evan-Amos", "Public domain"),

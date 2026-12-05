@@ -357,7 +357,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     // The answer stays hidden until the app logs both: the phone holds the whole 7.6 s take, then the answer line.
     hook: { from: 0, to: 2.95, instant: true, text: "Big bowl of popcorn or 15\u00a0chips. Which has more calories?", size: 96,
-      foods: pair({ food: "popcorn", scale: 1.3, label: "Popcorn" }, { food: "chips", scale: 1.2, label: "Chips" }) },
+      images: [{ image: "off-0850251004087.jpg", label: "Popcorn" }, { image: "off-0028400160148.jpg", label: "Chips" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/popcorn-chips-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "The chips. 160 calories.", size: 120 },
     sources: [
@@ -365,7 +365,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Lay's Classic Potato Chips, about 15 chips (28 g)", value: "160 cal", url: "https://www.lays.com/products/lays-classic-potato-chips" },
     ],
     notes: [
-      "Values are from each brand's own Nutrition Facts panel (SkinnyPop on hersheyland.com, Lay's SmartLabel on lays.com), checked 2026-12-04. Both servings weigh 28 g. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging SkinnyPop Popcorn (150 kcal, Today 1310 to 1460) and then Lay's Classic Potato Chips (160 kcal, Today 1460 to 1620). The app's SkinnyPop entry is USDA Branded Foods data that still lists the older 3.75 cup serving; the current bag says 3 cups for the same 28 g and the same 150 calories. Typing and search waits are cut; nothing is sped up. The 3D foods are our own unbranded renders.",
+      "Values are from each brand's own Nutrition Facts panel (SkinnyPop on hersheyland.com, Lay's SmartLabel on lays.com), checked 2026-12-04. Both servings weigh 28 g. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging SkinnyPop Popcorn (150 kcal, Today 1310 to 1460) and then Lay's Classic Potato Chips (160 kcal, Today 1460 to 1620). The app's SkinnyPop entry is USDA Branded Foods data that still lists the older 3.75 cup serving; the current bag says 3 cups for the same 28 g and the same 150 calories. Typing and search waits are cut; nothing is sped up. The opening frames show the SkinnyPop Original and Lay's Classic bags (Open Food Facts photos); every image, its owner and licence are under Images.",
       "",
       "## Hook candidates (hooks.md)",
       "",

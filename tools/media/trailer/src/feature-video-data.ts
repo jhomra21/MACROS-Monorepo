@@ -1,5 +1,6 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Source } from "./carousel-data";
+import type { ImageFile } from "./product-images";
 
 /** `instant` beats are fully drawn on their first frame instead of revealing word by word. `photo` (under public/) is a product or label photo shown under the text. */
 export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean; photo?: string };
@@ -7,16 +8,19 @@ export type Beat = { from: number; to: number; text: string; size: number; insta
 /** A 3D food on the studio table under the opening text, only when it is the food the video is about. `scale` is in model units; `at` is a screen point on the table; `label` names it under the food. */
 export type HookFood = { food: CarouselFood; scale: number; at?: readonly [number, number]; label?: string };
 
+/** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. */
+export type HookImage = { image: ImageFile; label?: string };
+
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
   id: string;
   composition: string;
   durationSeconds: number;
   caption: string;
-  hook: Beat & { foods?: readonly HookFood[] };
+  hook: Beat & { foods?: readonly HookFood[]; images?: readonly HookImage[] };
   /** A second line over the same foods, after the hook and before the phone rises. */
   setup?: Beat;
-  /** Guess videos: the answer over the same foods; hook food `winner` lifts while the others shrink back. */
+  /** Guess videos: the answer over the same foods or photos; hook food or photo `winner` lifts while the others shrink back. */
   reveal?: Beat & { winner: number };
   answer?: Beat;
   /** TikTok posts: the folder under tiktok/ (`<date>-<slot>`), and every number on screen or in the caption with its official source. */

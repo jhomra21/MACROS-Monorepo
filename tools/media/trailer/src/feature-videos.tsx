@@ -5,7 +5,8 @@ import { BezelFrame } from "./bezel-clip";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
-import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood } from "./feature-video-data";
+import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
+import { PhotoCard, type CardBox } from "./photo-card";
 import { TIKTOK_VIDEOS } from "./tiktok-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { CameraRig, Studio } from "./three-kit";
@@ -114,6 +115,39 @@ const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: 
   );
 };
 
+/** Where hook photo cards sit: one large card, or two side by side, under the hook text and inside the safe area. */
+const HOOK_CARD_BOXES = new Map<number, readonly CardBox[]>([
+  [1, [{ left: 250, top: 640, width: 580, height: 680 }]],
+  [2, [{ left: 140, top: 790, width: 390, height: 490 }, { left: 550, top: 790, width: 390, height: 490 }]],
+]);
+
+/**
+ * Real product photos on cards under the hook. Each card scales in gently (0.92 to 1, staggered 0.08 s) with a fade; on a reveal
+ * the winner lifts 30 px and grows 6% while the other shrinks back and dims; the cards fade and shrink as the hook leaves.
+ */
+const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: number; reveal?: Reveal }> = ({ images, t, exitAt, reveal }) => {
+  const boxes = HOOK_CARD_BOXES.get(images.length);
+
+  if (!boxes) throw new Error(`No hook card layout for ${images.length} photos`);
+  const exit = progress(t, exitAt - TEXT_EXIT, exitAt, exitEase);
+  const answered = reveal ? progress(t, reveal.at, reveal.at + 0.45, enterEase) : 0;
+
+  return <AbsoluteFill style={{ opacity: 1 - exit }}>
+    {images.map(({ image, label }, i) => {
+      const enter = progress(t, 0.1 + i * 0.08, 0.6 + i * 0.08, enterEase);
+      const won = reveal?.winner === i;
+      const lost = reveal !== undefined && !won;
+      const scale = (0.92 + 0.08 * enter) * (1 - exit * 0.08) * (won ? 1 + answered * 0.06 : lost ? 1 - answered * 0.08 : 1);
+      const box = boxes[i];
+
+      return <React.Fragment key={image}>
+        <PhotoCard file={image} box={box} style={{ opacity: enter * (lost ? 1 - answered * 0.5 : 1), transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
+        {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: 64,
+          fontWeight: 700, letterSpacing: "-0.02em", opacity: enter * (lost ? 1 - answered * 0.6 : 1) }}>{label}</div>}
+      </React.Fragment>;
+    })}
+  </AbsoluteFill>;
+};
 /** Seconds the phone takes to rise into place before its recording plays, and to sink away after it. */
 const PHONE_IN = 0.5;
 
@@ -155,7 +189,7 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
 
   const t = frame / FPS_3D;
   const endFrom = video.durationSeconds - 2.5;
-  const { foods } = video.hook;
+  const { foods, images } = video.hook;
   const foodsLeaveAt = (video.reveal ?? video.setup ?? video.hook).to;
   const reveal = video.reveal && { at: video.reveal.from, winner: video.reveal.winner };
 
@@ -163,8 +197,9 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
     <AbsoluteFill style={{ background: "#050609", overflow: "hidden", fontFamily }}>
       {foods && t < foodsLeaveAt && <HookFoodCanvas foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
       {foods && t < foodsLeaveAt && <FoodLabels foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
-      <TextBeat beat={video.hook} t={t} atTop={foods !== undefined} />
-      {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined} />}
+      {images && t < foodsLeaveAt && <HookCards images={images} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
+      <TextBeat beat={video.hook} t={t} atTop={foods !== undefined || images !== undefined} />
+      {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined || images !== undefined} />}
       {video.reveal && <TextBeat beat={video.reveal} t={t} atTop />}
       <FeatureAppShot video={video} t={t} />
       {video.answer && <TextBeat beat={video.answer} t={t} />}
