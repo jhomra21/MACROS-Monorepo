@@ -62,6 +62,11 @@ const CUTS = {
   // Today at 1310, the "turkey" results, Turkey, Light Meat (1 medium slice, 17.3 g protein), Log Food; Today at 1393.4.
   // The take leaves the app for the Home Screen at 30.9 s, so the cut ends there and Today holds.
   "turkey-log": { seconds: 5.1, segments: [[13.5, 14.6], [23.2, 24.8], [27.0, 28.4], [30.4, 30.9]] },
+  // The "egg mcmuffin" results, McDonald's Egg McMuffin (310 kcal), Log Food, then Today at 1620. Carousel app frame.
+  "mcmuffin-log": { seconds: 4, segments: [[149.5, 150.5], [154.0, 155.0], [158.0, 160.0]] },
+  // Today at 1310, Add Food, the McDonald's Cheeseburger (300 kcal), Log Food, Today at 1610; then Medium World Famous Fries
+  // (320 kcal), Log Food, Today at 1930. Typing and searching are cut.
+  "burger-fries-log": { seconds: 7.6, segments: [[26.8, 27.8], [34.6, 35.6], [41.2, 43.2], [56.2, 57.2], [63.2, 65.8]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });

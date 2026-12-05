@@ -6,13 +6,14 @@ import { DEC11_CAROUSELS } from "./carousel-data-dec11";
 export type AppFrame = { clip: string; at: number };
 
 export type CarouselSlideData =
-  | { kind: "hook"; text: string; size?: number; sub?: string; foods: readonly CarouselFood[] }
+  /** Without `foods` the hook is text alone, centred in the safe area. */
+  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[] }
   /** One pick or fact: a title, one food (3D) or a product photo, and at most one number in `stat`. */
   | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: string; stat: string; statSize?: number; accent: Accent; note?: string }
   /** `scale` on a side is in model units, so the two foods keep their true size relation. */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
-  /** The last slide: a real app screenshot in the bezel and a question for the comments. */
-  | { kind: "app"; text: string; screenshot: string; question: string; credit?: string };
+  /** A real app screenshot in the bezel, with an optional question for the comments under it. */
+  | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string };
 
 type PairSide = { food: CarouselFood; label: string; scale: number };
 
@@ -105,30 +106,45 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     id: "mcdonalds-breakfast",
     dir: "2026-12-05-1200",
     slides: [
-      { kind: "hook", text: "What should you get at McDonald's for breakfast?", size: 112, sub: "High-protein picks for busy mornings", foods: ["sausageSandwich", "breakfastSandwich", "eggBites"] },
-      { kind: "item", kicker: "McDonald's", title: "Steak, Egg & Cheese McMuffin", food: "breakfastSandwich", stat: "28 g protein", accent: "protein", note: "The most protein of these four." },
-      { kind: "item", kicker: "McDonald's", title: "Egg McMuffin", food: "breakfastSandwich", stat: "17 g protein", accent: "protein", note: "The fewest calories of these four." },
-      { kind: "item", kicker: "McDonald's", title: "Sausage McMuffin with Egg", food: "sausageSandwich", stat: "20 g protein", accent: "protein", note: "More protein than the plain Sausage McMuffin." },
-      { kind: "item", kicker: "McDonald's", title: "Bacon, Egg & Cheese McGriddles", food: "breakfastSandwich", stat: "17 g protein", accent: "protein", note: "Sweet and salty, still a solid pick." },
-      { kind: "item", kicker: "One thing to watch", title: "Big Breakfast with Hotcakes", food: "breakfastPlatter", stat: "1,340 calories", statSize: 124, accent: "carbs", note: "That's one platter. Plan for it." },
-      { kind: "app", text: "Check it before you order", screenshot: "mcd-log.png", question: "What's your McDonald's breakfast order?" },
+      { kind: "hook", text: "The lazy way to eat high protein at McDonald's", size: 140 },
+      { kind: "item", kicker: "The problem", title: "Big Breakfast with Hotcakes", food: "breakfastPlatter", stat: "1,340 calories", statSize: 124, accent: "carbs", note: "One breakfast." },
+      { kind: "app", text: "Log it before you order", screenshot: "mcmuffin-log.png" },
+      { kind: "item", title: "Steak, Egg & Cheese McMuffin", food: "breakfastSandwich", stat: "28 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Sausage McMuffin with Egg", food: "sausageSandwich", stat: "20 g protein", accent: "protein", note: "Close second." },
+      { kind: "item", title: "Egg McMuffin", food: "breakfastSandwich", stat: "310 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "hook", text: "Steak for protein. Egg McMuffin for fewer calories.", size: 100, foods: ["breakfastSandwich", "sausageSandwich", "breakfastSandwich"] },
     ],
     caption: [
       "McDonald's high protein breakfast",
-      "Steak, Egg & Cheese McMuffin, Egg McMuffin, Sausage McMuffin with Egg and the Bacon, Egg & Cheese McGriddles. Numbers are from McDonald's own nutrition pages.",
+      "Steak, Egg & Cheese McMuffin, Sausage McMuffin with Egg or an Egg McMuffin. Numbers are from McDonald's own nutrition pages.",
       "#McDonalds #HighProtein #HighProteinBreakfast #WeightLoss #MACROSapp",
-      "What's your go-to breakfast order?",
+      "Which one are you ordering?",
     ].join("\n"),
     sources: [
       { item: "Steak, Egg & Cheese McMuffin", value: "28 g protein (450 cal)", url: `${MCD}/steak-egg-cheese-mcmuffin.html` },
       { item: "Egg McMuffin", value: "17 g protein (310 cal)", url: `${MCD}/egg-mcmuffin.html` },
       { item: "Sausage McMuffin with Egg", value: "20 g protein (480 cal)", url: `${MCD}/sausage-mcmuffin-with-egg.html` },
       { item: "Sausage McMuffin (for the comparison)", value: "14 g protein (400 cal)", url: `${MCD}/sausage-mcmuffin.html` },
-      { item: "Bacon, Egg & Cheese McGriddles", value: "17 g protein (430 cal)", url: `${MCD}/bacon-egg-cheese-mcgriddles.html` },
       { item: "Big Breakfast with Hotcakes", value: "1,340 cal", url: `${MCD}/big-breakfast-with-hotcakes.html` },
     ],
-    frames: { "mcd-log.png": { clip: "screens/feature-videos/big-mac.mp4", at: 3.6 } },
-    notes: "Values are from each product page's Nutrition Summary on mcdonalds.com (US), fetched 2026-12-02. \"Fewest calories of these four\" compares the four picks: 450, 310, 480 and 430. The 3D foods are our own unbranded renders. The Big Breakfast slide shows a generic breakfast platter. The last slide is a real frame of MACROS logging a McDonald's item (big-mac take, 3.6 s).",
+    frames: { "mcmuffin-log.png": { clip: "screens/tiktok-dec/mcmuffin-log.mp4", at: 3.5 } },
+    notes: [
+      "Values are from each product page's Nutrition Summary on mcdonalds.com (US), fetched 2026-12-02 and re-checked 2026-12-04. \"Most protein\", \"close second\" and \"fewest calories\" compare the three picks: 28 g / 450 cal, 20 g / 480 cal and 17 g / 310 cal. The 3D foods are our own unbranded renders; the Big Breakfast slide shows a generic breakfast platter.",
+      "Slide 3 is a real frame of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day): after searching \"egg mcmuffin\" and logging McDonald's Egg McMuffin (310 kcal, from McDonald's US nutrition page), Today reads 1620 of 2200 kcal with the McMuffin at the top of the list.",
+      "",
+      "## Hook candidates (hooks.md)",
+      "",
+      "1. H11: The lazy way to eat high protein at McDonald's (chosen: \"lazy\" beat \"easiest\" in the study, 9 words, speaks to the viewer's wish)",
+      "2. H1: Order with me at McDonald's for 28g of protein",
+      "3. H1: Order with me at McDonald's on a deficit",
+      "4. H3: McDonald's breakfast redo: more protein, fewer calories",
+      "5. H16: Which McDonald's breakfast has the most protein?",
+      "6. H5: If McDonald's is your breakfast, order this",
+      "7. H6: I don't care how busy you are, get the protein",
+      "8. H15: You're skipping protein if you order the platter",
+      "9. H2: So I wanted protein and got told to skip McDonald's?",
+      "10. H8: It's 1,340 calories. This one is 310 at McDonald's",
+    ].join("\n"),
   },
   {
     id: "walmart-protein-snacks",

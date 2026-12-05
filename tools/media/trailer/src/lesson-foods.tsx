@@ -432,7 +432,7 @@ const seedMatrices = () => {
   });
 };
 
-const Burger: React.FC = () => {
+export const Burger: React.FC = () => {
   const bump = useNoiseMap();
 
   const { bottom, top, patty, lettuce, cheese, seed, seeds } = useMemo(() => ({

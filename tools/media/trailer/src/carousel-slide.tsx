@@ -67,14 +67,17 @@ const muted = INK.muted;
 /** Pair foods keep their relative scale; this sets how large both read on the slide. */
 const PAIR_SIZE = 1.05;
 
+/** A hook with foods puts its text above the table; a text-only hook centres it in the safe area. */
+const HookSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "hook" }> }> = ({ slide }) => <>
+  {slide.foods && <FoodStage foods={slide.foods} size={1.3} />}
+  <Text top={SAFE.top + 20} height={slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124}>{slide.text}</Text>
+  {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
+</>;
+
 const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
   switch (slide.kind) {
     case "hook":
-      return <>
-        <FoodStage foods={slide.foods} size={1.3} />
-        <Text top={SAFE.top + 20} height={520} size={slide.size ?? 124}>{slide.text}</Text>
-        {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
-      </>;
+      return <HookSlide slide={slide} />;
     case "item":
       return <>
         {slide.food && <FoodStage foods={[slide.food]} size={2} />}
@@ -102,7 +105,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         <BezelFrame top={390} height={880}>
           <Img src={staticFile(`carousel/${slide.screenshot}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </BezelFrame>
-        <Text top={1290} height={130} size={66}>{slide.question}</Text>
+        {slide.question && <Text top={1290} height={130} size={66}>{slide.question}</Text>}
         {slide.credit && <Text top={1420} height={50} size={28} weight={500} color={muted}>{slide.credit}</Text>}
       </>;
   }
@@ -114,7 +117,7 @@ export const CarouselSlide: React.FC<CarouselSlideProps> = ({ post, index }) => 
   if (!slide) throw new Error(`Unknown carousel slide ${post} #${index}`);
 
   // Slides without the 3D studio (the app shot, product photos) get a soft glow in place of its light pool.
-  const studio = slide.kind === "hook" || slide.kind === "pair" || (slide.kind === "item" && slide.food !== undefined);
+  const studio = (slide.kind === "hook" && slide.foods !== undefined) || slide.kind === "pair" || (slide.kind === "item" && slide.food !== undefined);
   const background = studio ? "#050609" : "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)";
 
   return <AbsoluteFill style={{ background, fontFamily }}><Slide slide={slide} /></AbsoluteFill>;

@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { BurgerAndFries, Croissant, EggBites, Oatmeal, PeanutButter, Sandwich, Strawberries, Wrap } from "./lesson-foods";
+import { Burger, BurgerAndFries, Croissant, EggBites, Oatmeal, PeanutButter, Sandwich, Strawberries, Wrap } from "./lesson-foods";
 import { ProteinBar } from "./three-bar";
 import { Almonds, AppleJuice, Bagel, BoiledEggs, HotDog, Jerky, MacAndCheese, PieSlice, StringCheese, BagelSandwich, BakedPotato, Chips, Cocoa, Cookie, CranberrySauce, DinnerRoll, Donut, Fries, Grapes, IceCream, MashedPotatoes, Muffin, PizzaSlice, Popcorn, Raisins, SaladBowl, SoupBowl, Stuffing, TurkeySlices, YogurtBowl } from "./dec-foods";
 import { Avocado, Broccoli, Chicken, Egg, FOOD_ENV, Plate, Rice, useDisposed, useNoiseMap } from "./three-foods";
@@ -90,6 +90,7 @@ export const CAROUSEL_FOODS = {
   wrap: { model: <Wrap />, scale: 1.5 },
   sauceCup: { model: <SauceCup />, scale: 1.6 },
   burgerFries: { model: <BurgerAndFries />, scale: 1.05 },
+  burger: { model: <Burger />, scale: 1.2 },
   croissant: { model: <Croissant />, scale: 1.3 },
   eggBites: { model: <EggBites />, scale: 1.3 },
   oatmeal: { model: <Oatmeal />, scale: 1.3 },
