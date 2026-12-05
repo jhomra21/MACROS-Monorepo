@@ -148,6 +148,7 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
     })}
   </AbsoluteFill>;
 };
+
 /** Seconds the phone takes to rise into place before its recording plays, and to sink away after it. */
 const PHONE_IN = 0.5;
 
