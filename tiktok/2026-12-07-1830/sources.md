@@ -1,5 +1,21 @@
-# Sources: 2026-12-07-1830 6:30 PM video (outcome-4-macros)
+# Sources
 
-The overlay text has no nutrition numbers in it.
+| Item | Number | Official source |
+| --- | --- | --- |
+| Taco Bell Chalupa Supreme, Beef | 350 cal (shown in the app frames) | https://www.tacobell.com/nutrition/info |
+| Taco Bell Crunchy Taco Supreme | 190 cal | https://www.tacobell.com/nutrition/info |
 
-App footage: a real simulator recording of MACROS, the nutrition-insights (Insights, the weekly calories and macros charts with the protein average) take. Any numbers inside the phone are the app's own demo data or its food database, shown as the app displays them.
+Values are from Taco Bell's official nutrition table at tacobell.com/nutrition/info (US), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) searching "chalupa supreme" (Beef 350 kcal at the top), then logging the Crunchy Taco Supreme (190 kcal; Today 1310 to 1500). Typing and search waits are cut; nothing is sped up. The 3D taco is our own unbranded render. The Dec 7 carousel covers different Taco Bell items (quesadillas, Cantina bowl, chicken soft taco).
+
+## Hook candidates (hooks.md)
+
+1. H3: Chalupa Supreme redo: same place, fewer calories (chosen: names the order people already get, the swap holds until the app logs it)
+2. H8: It's 350 calories. This one is 190 at Taco Bell
+3. H3: Taco Bell redo: same toppings, fewer calories
+4. H1: Order with me at Taco Bell on a deficit
+5. H11: The lazy way to eat Taco Bell on a deficit
+6. H16: Chalupa or crunchy taco. Which has more calories?
+7. H5: If Taco Bell is dinner tonight, order this
+8. H6: I don't care how hungry you are, swap the shell
+9. H15: You're eating extra calories if you pick this shell
+10. H7: 1 word that cuts your Taco Bell order (the shell)

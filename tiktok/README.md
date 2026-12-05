@@ -13,14 +13,12 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Sun Dec 6, 9:00 AM | `2026-12-06-0900` | Carousel: High-protein snacks at Walmart (Open Food Facts photos, 6 slides) |
 | Sun Dec 6, 6:30 PM | `2026-12-06-1830` | Video: Big bowl of popcorn or 15 chips. Which has more calories? (guess, answer in the app, 14.9 s) |
 | Mon Dec 7, 12:00 PM | `2026-12-07-1200` | Carousel: What should you order at Taco Bell? (6 slides) |
-| Mon Dec 7, 6:30 PM | `2026-12-07-1830` | Video: Want to hit your protein every day? (macros) |
+| Mon Dec 7, 6:30 PM | `2026-12-07-1830` | Video: Chalupa Supreme redo: same place, fewer calories (swap, answer in the app, 14.9 s) |
 | Tue Dec 8, 12:00 PM | `2026-12-08-1200` | Carousel: Foods that cost more calories than you think (7 slides) |
-| Tue Dec 8, 6:30 PM | `2026-12-08-1830` | Video: Want to know if you're really losing weight? (weight trend) |
+| Tue Dec 8, 6:30 PM | `2026-12-08-1830` | Video: You're eating more than you think if you eyeball this (Nutella label, real label scan, 14.9 s) |
 | Wed Dec 9, 12:00 PM | `2026-12-09-1200` | Carousel: Flying for the holidays? Airport picks from 4 chains (6 slides) |
-| Wed Dec 9, 6:30 PM | `2026-12-09-1830` | Video: Want to lose weight and still eat out? (eating out) |
+| Wed Dec 9, 6:30 PM | `2026-12-09-1830` | Video: Salad or chicken sandwich. Which has more calories? (Chick-fil-A guess, answer in the app, 14.9 s) |
 | Thu Dec 10, 12:00 PM | `2026-12-10-1200` | Carousel: What one serving of holiday snacks looks like (6 slides) |
-| Thu Dec 10, 6:30 PM | `2026-12-10-1830` | Video: Want to stick with it through the holidays? (flex day) |
+| Thu Dec 10, 6:30 PM | `2026-12-10-1830` | Video: Holiday cookie or large hot chocolate. Which has more calories? (Panera guess, answer in the app, 14.9 s) |
 
-Review flag: the Dec 10 video's recording shows the app's "Unlock Weight Trends" button for about 2.7 s (see its sources.md).
-
-Source code: branch `media/tiktok-dec3-10`, `tools/media/trailer` (`bun run render:carousels`, `bun run render:feature-videos`).
+Source code: branch `media/tiktok-dec3-10`, `tools/media/trailer` (`bun run render:carousels`, `bun run render:tiktok-videos`).
