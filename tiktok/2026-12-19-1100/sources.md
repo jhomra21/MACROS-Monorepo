@@ -8,7 +8,7 @@
 | Black Beans, 4 oz | 8 g protein (130 cal) | https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf |
 | Chips (regular), 4 oz, serves 2 | 540 cal | https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf |
 
-Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. "The most protein of any meat" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). "Fewest calories of these three" compares chicken 180, barbacoa 170 and steak 150. The 3D foods are our own unbranded renders. Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging.
+Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. "The most protein of any meat" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). "Fewest calories of these three" compares chicken 180, barbacoa 170 and steak 150. Photos are Chipotle's own images from its chipotle.com order page (listed under Images). Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging.
 
 ## Hook candidates (hooks.md)
 
@@ -22,3 +22,14 @@ Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its re
 8. H6: I don't care how good they are, share the chips
 9. H5: If Chipotle is lunch, build it like this
 10. H15: You're eating a meal if you finish the chips
+
+## Images
+
+| File | Owner | Licence | Source page | Image URL | Crop |
+| --- | --- | --- | --- | --- | --- |
+| cmg-chips.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-1002-chips/web-desktop/chips.png | 438:388:34:50 |
+| cmg-chicken.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-6601-chicken/web-desktop/order.png | 386:422:51:39 |
+| cmg-barbacoa.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-6604-barbacoa/web-desktop/order.png | 416:412:53:55 |
+| cmg-steak.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-6602-steak/web-desktop/order.png | 400:434:46:44 |
+| cmg-black-beans.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-5051--black-beans/web-desktop/order.png | 462:452:29:33 |
+| cmg-burrito-bowl.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/meal-types/burrito-bowl/web-desktop/order.png | 644:476:103:71 |
