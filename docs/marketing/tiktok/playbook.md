@@ -43,6 +43,15 @@ Rules that carry over: one idea per slide, 10 words max per slide, screenshots t
 - "Comment the app you use" and "drop what you use and I'll rate it" posts collect comments (14.5K views).
 - MyFitnessPal's brand account (256K followers) gets 1.5K to 5K per post with dietitian order and recipe videos; brand polish does not travel.
 
+## Product images
+
+Owner rule (Dec 5 2026): use real product photos, not 3D renders.
+- Packaged products: Open Food Facts images, credited "Photo: Open Food Facts contributors, CC BY-SA".
+- Restaurant items: the brand's own official product image from its own site, credited "Image: <Brand>".
+- Generic foods: Wikimedia Commons with a free license, credited with author and license.
+- Never DoorDash, Uber Eats, Grubhub, Google Images or stock sites. 3D renders only when no photo exists.
+- Record every image URL, owner and license in the post's sources.md.
+
 ## Owner-only items
 
 - Film POV clips: a real phone in hand, a finger tapping MACROS (study reason 15: 16 of the 24 biggest videos).
