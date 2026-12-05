@@ -9,5 +9,6 @@ Prioritized from the Search Console baseline recorded in [log.md](log.md). Reche
 | 3 | Identify the two crawled-not-indexed pages | On 2026-12-03 the only crawled-not-indexed URL is /rss.xml, a feed, not a page | None needed; recheck if a sitemap page appears there |
 | 4 | Earn external links | Search Console Links reports 1 external link (github.com) as of 2026-12-03 | Prepare listing candidates; get owner approval before contacting or submitting anywhere |
 | 5 | 40/30/30 split example on the macro-goals guide | 2026-12-04: "macros 40 protein 30 30" had 1 impression at position 15 and "40 protein 30 carbs 30 fat" 1 at 42; the guide does not mention a 40/30/30 split | Recheck daily; when the query reaches 3 or more impressions in 28 days, add a worked 40/30/30 example that notes 40% protein and 30% carbs fall outside the adult AMDRs |
+| 6 | /what-is-macros/ snippet | 2026-12-05: 7 impressions at position 9.4, 0 clicks | Recheck daily; when it reaches 20 or more impressions in 28 days with 0 clicks at position 10 or better, review its title and description against the queries it shows for |
 
 Do not ship a backlog item until current Search Console data supports it and the daily selection order allows it.
