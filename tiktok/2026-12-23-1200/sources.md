@@ -8,7 +8,7 @@
 | Plain Wings (no sauce), 4 pieces | 14 g protein (250 cal) | https://www.dominos.com/cms/assets/7d2e19df-e360-41eb-a367-5ab794ab2ebc |
 | 5-Cheese Mac & Cheese, 1 dish | 830 cal | https://www.dominos.com/cms/assets/7d2e19df-e360-41eb-a367-5ab794ab2ebc |
 
-Values are from Domino's US Nutrition Guide (January 2026 table, "Sandwiches, Pasta, Chicken & Sides"), fetched 2026-12-02. The guide lists sandwiches per 1/2 sandwich. "Most protein" and "fewest calories" compare the four picks: 400 cal / 24 g, 450 / 23, 260 / 15 and 250 / 14. Photos are Domino's own images from its dominos.com menu pages; they show whole sandwiches and full wing orders, while the numbers are per half sandwich and per 4 pieces (listed under Images). Slide 3 is a real frame of the MACROS food search for "dominos sandwich" (its values match the guide).
+Values are from Domino's US Nutrition Guide (January 2026 table, "Sandwiches, Pasta, Chicken & Sides"), fetched 2026-12-02. The guide lists sandwiches per 1/2 sandwich. "Most protein" and "fewest calories" compare the four picks: 400 cal / 24 g, 450 / 23, 260 / 15 and 250 / 14. Photos are Domino's own images from its dominos.com menu pages; they show whole sandwiches and full wing orders, while the numbers are per half sandwich and per 4 pieces, so each of those cards is captioned "Whole sandwich shown" or "Full order shown" (listed under Images; downscaled to 900 px on the long edge). Slide 3 is a real frame of the MACROS food search for "dominos sandwich" (its values match the guide).
 
 ## Hook candidates (hooks.md)
 
@@ -27,8 +27,8 @@ Values are from Domino's US Nutrition Guide (January 2026 table, "Sandwiches, Pa
 
 | File | Owner | Licence | Source page | Image URL | Crop |
 | --- | --- | --- | --- | --- | --- |
-| dpz-5-cheese-mac.png | Domino's | Domino's's own product image from its site, credited on the card | https://www.dominos.com/menu/pasta | https://www.dominos.com/cms/assets/281d4d36-ca81-4789-b3c2-91a1deeaeb01 | 5000:4326:0:674 |
-| dpz-chicken-parm.png | Domino's | Domino's's own product image from its site, credited on the card | https://www.dominos.com/menu/sandwich | https://www.dominos.com/cms/assets/e36abdda-8939-4ace-a4c0-0143b7b31120 | 4360:2514:304:1420 |
-| dpz-chicken-bacon-ranch.png | Domino's | Domino's's own product image from its site, credited on the card | https://www.dominos.com/menu/sandwich | https://www.dominos.com/cms/assets/409e3875-7647-41b9-86b1-4ba3ef231f0a | 4576:2702:166:1212 |
-| dpz-hot-buffalo-wings.png | Domino's | Domino's's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/bef7d005-195c-45eb-935d-ac9ec462dd34 | 5000:3710:0:854 |
-| dpz-plain-wings.png | Domino's | Domino's's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/3f0c7768-c606-49b8-889a-190c20181536 | 5000:3772:0:820 |
+| dpz-5-cheese-mac.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/pasta | https://www.dominos.com/cms/assets/281d4d36-ca81-4789-b3c2-91a1deeaeb01 | 5000:4326:0:674 |
+| dpz-chicken-parm.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/sandwich | https://www.dominos.com/cms/assets/e36abdda-8939-4ace-a4c0-0143b7b31120 | 4360:2514:304:1420 |
+| dpz-chicken-bacon-ranch.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/sandwich | https://www.dominos.com/cms/assets/409e3875-7647-41b9-86b1-4ba3ef231f0a | 4576:2702:166:1212 |
+| dpz-hot-buffalo-wings.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/bef7d005-195c-45eb-935d-ac9ec462dd34 | 5000:3710:0:854 |
+| dpz-plain-wings.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/3f0c7768-c606-49b8-889a-190c20181536 | 5000:3772:0:820 |
