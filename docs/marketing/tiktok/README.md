@@ -3,6 +3,7 @@
 A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO workflow](../../seo/daily.md). Each day changes at most two upcoming posts, and every change cites a number from this folder.
 
 - [playbook.md](playbook.md): what we post and why, with the evidence behind each rule.
+- [formats.md](formats.md): the only formats we post, each copied from a 100K+ like post in our niche. No invented formats.
 - [hooks.md](hooks.md): hook bank. Slide 1 or frame 1 always comes from here.
 - [competitors.md](competitors.md): saved TikTok searches and the weekly snapshot.
 - [posts.csv](posts.csv): one row per post, with its format and its views at 24 and 72 hours.
@@ -16,6 +17,7 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
 2. From `tools/marketing`, run `bun run score -- build/evidence/<date>-tiktok/studio.tsv`. It fills `views_24h` and `views_72h` in posts.csv for posts that crossed 24 or 72 hours, and prints each format's median at 72 hours against the account median of the last 14 posts, with a decision per the rules below. Never edit numbers by hand.
 3. Apply the decisions to posts scheduled in the next 48 hours, at most two changes:
    - A post whose format is marked **retire** is replaced by the best **double** format.
+   - A post scheduled in the next 7 days that fits no ID in formats.md is remade into the closest ID (formats.md lists the target). This check looks 7 days ahead so the remake is ready in time; the two-change cap still applies.
    - A post with a hook not taken from hooks.md gets one from it (slide 1 or frame 1 only).
    - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
 4. Media changes go to an Opus 5.5 (medium) worker only (owner rule for marketing media). Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
@@ -23,8 +25,8 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
 
 ## Weekly run (Mondays, after the daily run)
 
-1. Run every search in competitors.md in TikTok search (Videos tab). Record the top 10 per search: views, format (video or photo), hook text, account type (creator, brand, app). Add any hook pattern with 50K+ views and likes at least 2% of views to hooks.md with its source.
-2. Plan the next 14 slots: about 70% proven formats (**double** or **keep**), 20% remakes of winners, 10% new tests from hooks.md. A test format keeps its slots until it has 10 posts.
+1. Run every search in competitors.md in TikTok search (Videos tab) in the T3 preview browser, plus the formats.md searches. Open the top post for each new structure and read its likes, saves, shares, length and shot order. Add a format to formats.md only per its rules (100K+ likes, non-celebrity, our niche, link). Record the top 10 per search: views, format (video or photo), hook text, account type (creator, brand, app). Add any hook pattern with 50K+ views and likes at least 2% of views to hooks.md with its source.
+2. Plan the next 14 slots: about 70% proven formats (**double** or **keep**), 20% remakes of winners, 10% new tests from hooks.md. Every slot, tests included, uses an ID from formats.md; a test means a new subject or hook, never a new format. A test format keeps its slots until it has 10 posts.
 3. Note any owner-only items (filming POV clips, replying to comments asking for the app) in log.md.
 
 ## Decision rules
