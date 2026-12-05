@@ -20,7 +20,9 @@ export const ensureImages = (files: readonly ImageFile[]) => {
     const raw = `${out}.download`;
     const { url, crop } = IMAGES[file];
     const filters = crop ? [`crop=${crop}`, SCALE_DOWN] : [SCALE_DOWN];
-    run(["curl", "-sSfL", "--max-time", "90", "-A", userAgent(url), "-o", raw, url]);
+
+    // Sites that refuse curl (Panera) are saved to `<file>.download` from a browser first; the crop and scale still apply.
+    if (!existsSync(raw)) run(["curl", "-sSfL", "--max-time", "90", "-A", userAgent(url), "-o", raw, url]);
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", raw, "-vf", filters.join(","), "-frames:v", "1",
       ...(file.endsWith(".png") ? [] : ["-q:v", "2"]), out]);
     rmSync(raw);

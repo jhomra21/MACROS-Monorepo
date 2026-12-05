@@ -503,7 +503,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     // The answer stays hidden until the app logs both: the phone holds the whole 7.6 s take, then the answer line.
     hook: { from: 0, to: 2.95, instant: true, text: "Holiday cookie or large hot chocolate. Which has more calories?", size: 94,
-      foods: pair({ food: "cookie", scale: 1.5, label: "Cookie" }, { food: "cocoa", scale: 1.3, label: "Hot chocolate" }) },
+      images: [{ image: "panera-mitten-cookie.jpg", label: "Cookie" }, { image: "panera-signature-hot-chocolate.jpg", label: "Hot chocolate" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/cookie-cocoa-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "The hot chocolate. 420 calories.", size: 108 },
     sources: [
@@ -511,7 +511,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Panera Signature Hot Chocolate, 20 fl oz", value: "420 cal", url: "https://www.panerabread.com/content/dam/panerabread/documents/c10-26-nutrition-guide.pdf" },
     ],
     notes: [
-      "Values are from Panera's US Nutrition Guide (effective 11/4/2026), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Mitten Shaped Shortbread cookie (410 kcal, Today 1310 to 1720) and then the 20 fl oz Signature Hot Chocolate (420 kcal, Today 1720 to 2140). The search results also list the 16 fl oz size (340 kcal). Typing and search waits are cut; nothing is sped up. The 3D foods are our own unbranded renders. The Dec 10 carousel covers packaged candy and eggnog, not these items.",
+      "Values are from Panera's US Nutrition Guide (effective 11/4/2026), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Mitten Shaped Shortbread cookie (410 kcal, Today 1310 to 1720) and then the 20 fl oz Signature Hot Chocolate (420 kcal, Today 1720 to 2140). The search results also list the 16 fl oz size (340 kcal). Typing and search waits are cut; nothing is sped up. The opening frames show Panera's own Mitten Shaped Shortbread cookie and Signature Hot Chocolate images from panerabread.com (listed under Images). The Dec 10 carousel covers packaged candy and eggnog, not these items.",
       "",
       "## Hook candidates (hooks.md)",
       "",

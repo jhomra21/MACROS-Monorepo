@@ -38,3 +38,4 @@ __pycache__/
 .mypy_cache/
 tools/media/trailer/public/screens/
 tools/media/trailer/public/food/
+tools/media/trailer/public/carousel/*.download

@@ -322,13 +322,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-10-1200",
     slides: [
       { kind: "hook", text: "What one serving of holiday snacks really looks like", size: 124 },
-      { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, foods: ["cookie", "eggnog", "cookie"] },
+      { kind: "hook", text: "Holiday snacks are everywhere. Nobody counts them.", size: 104, images: ["off-0034000122967.jpg", "wm-eggnog.jpg", "off-0034000473038.jpg"] },
       { kind: "app", text: "Count them out. Log them.", screenshot: "kisses-log.png", credit: OFF_CREDIT },
       { kind: "item", kicker: "One serving is 7 pieces", title: "Hershey's Kisses", photo: "off-0034000122967.jpg", stat: "160 calories", accent: "carbs", note: "Count them out once." },
       { kind: "item", kicker: "One serving is 3 balls", title: "Lindor Milk Chocolate Truffles", photo: "off-0037466015842.jpg", stat: "220 calories", accent: "carbs", note: "Rich, so three goes far." },
       { kind: "item", kicker: "One serving is 1 tree", title: "Reese's Peanut Butter Trees", photo: "off-0034000473038.jpg", stat: "170 calories", accent: "carbs", note: "Easy to have two. Log both." },
-      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", food: "eggnog", stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
-      { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, foods: ["cookie", "eggnog", "cookie"] },
+      { kind: "item", kicker: "One serving is 1 cup", title: "Eggnog", photo: "wm-eggnog.jpg", stat: "220 calories", accent: "fat", note: "A small mug, not the carton." },
+      { kind: "hook", text: "Enjoy them. Just know what one serving looks like.", size: 96, images: ["off-0034000122967.jpg", "off-0037466015842.jpg", "wm-eggnog.jpg"] },
     ],
     caption: [
       "holiday snacks serving size",
@@ -343,7 +343,7 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
       { item: "Eggnog, 1 cup (254 g), FDC 171258", value: "88 kcal per 100 g, so about 220 cal", url: `${FDC}/171258/nutrients` },
     ],
     notes: [
-      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The 3D foods are our own unbranded renders.",
+      "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Numbers were read off each product's Nutrition Facts label photo on Open Food Facts. Eggnog is unbranded, so it uses USDA FoodData Central SR Legacy with FDC's cup weight (254 g): 223.5 kcal, rounded to 220. The eggnog photo is from Wikimedia Commons; the problem and recap slides reuse the Kisses, Reese's Trees, Lindor and eggnog photos. Every image, owner and licence is under Images.",
       APP_STILL("Hershey kisses (7 pieces, 32 g, 160 kcal) logged from the food search: Today reads 1470 of 2200 kcal with the Kisses at the top of the list"),
       hookCandidates([
         "What one serving of holiday snacks really looks like (chosen: the viewer's question in their words, 9 words, payoff on every slide)",

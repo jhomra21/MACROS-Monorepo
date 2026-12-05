@@ -42,13 +42,14 @@ const brand = (owner: string, url: string, page: string, fit: ImageSource["fit"]
 });
 
 /** A Wikimedia Commons photo: `file` is the name after File:, `url` the original upload. */
-const commons = (file: string, url: string, owner: string, license: string, fit: ImageSource["fit"] = "contain"): ImageSource => ({
+const commons = (file: string, url: string, owner: string, license: string, fit: ImageSource["fit"] = "contain", crop?: string): ImageSource => ({
   url,
   page: `https://commons.wikimedia.org/wiki/File:${file.replaceAll(" ", "_")}`,
   owner,
   license,
   credit: license === "Public domain" ? `Photo: ${owner}, public domain, Wikimedia Commons` : `Photo: ${owner}, ${license}, Wikimedia Commons`,
   fit,
+  crop,
 });
 
 export const IMAGES = {
@@ -75,11 +76,11 @@ export const IMAGES = {
   "wm-chocolate-chip-cookie.jpg": commons("Choc-Chip-Cookie.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/16/Choc-Chip-Cookie.jpg", "Evan-Amos", "Public domain"),
   "wm-avocado.jpg": commons("Avocado Hass - single and halved.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/c9/Avocado_Hass_-_single_and_halved.jpg", "Ivar Leidus", "CC BY-SA 4.0", "cover"),
   "wm-peanut-butter.jpg": commons("Peanut butter glass 3.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b0/Peanut_butter_glass_3.jpg", "Shisma", "CC BY 4.0", "cover"),
-  "wm-panda-fried-rice.jpg": { ...commons("Panda Express - 9426393542.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/ea/Panda_Express_-_9426393542.jpg", "vagueonthehow", "CC BY 2.0", "cover"), crop: "3500:2100:1450:1400" },
+  "wm-panda-fried-rice.jpg": commons("Panda Express - 9426393542.jpg", "https://upload.wikimedia.org/wikipedia/commons/e/ea/Panda_Express_-_9426393542.jpg", "vagueonthehow", "CC BY 2.0", "cover", "3500:2100:1450:1400"),
   "wm-teriyaki-chicken.jpg": commons("Chicken teriyaki.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/c3/Chicken_teriyaki.jpg", "Blue Lotus (Flickr)", "CC BY 2.0", "cover"),
   "wm-fries.jpg": commons("BK-French-Fries.jpg", "https://upload.wikimedia.org/wikipedia/commons/5/56/BK-French-Fries.jpg", "Evan-Amos", "CC0", "cover"),
   "wm-cheese-pizza-slice.jpg": commons("Slice of cheese pizza.jpg", "https://upload.wikimedia.org/wikipedia/commons/9/95/Slice_of_cheese_pizza.jpg", "ShakataGaNai", "CC BY 3.0", "cover"),
-  "wm-eggnog.jpg": commons("Glass of eggnog with cinnamon 11.jpg", "https://upload.wikimedia.org/wikipedia/commons/1/10/Glass_of_eggnog_with_cinnamon_11.jpg", "Wheeler Cowperthwaite", "CC BY 2.0", "cover"),
+  "wm-eggnog.jpg": commons("Eggnog at Patrona - December 2023 - Sarah Stierch 01.jpg", "https://upload.wikimedia.org/wikipedia/commons/0/0d/Eggnog_at_Patrona_-_December_2023_-_Sarah_Stierch_01.jpg", "Sarah Stierch (Missvain)", "CC BY 4.0", "cover", "2600:2600:212:500"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
   // Taco Bell (tacobell.com product pages, og:image)
   "tb-cantina-chicken-rolled-quesadilla.jpg": brand("Taco Bell", "https://www.tacobell.com/images/29158_new_cantina_chicken_rolled_quesadilla_1400x800.jpg", "https://www.tacobell.com/food/deals-and-combos/cantina-chicken-rolled-quesadilla", "cover"),
@@ -99,6 +100,14 @@ export const IMAGES = {
   "sbux-egg-white-egg-bites.png": brand("Starbucks", "https://cloudassets.starbucks.com/is/image/sbuxcorp/EggWhiteRoastedRedPepperEggBites?wid=1500&fmt=png-alpha", "https://www.starbucks.com/menu/product/2122117/single", "cover", "760:760:394:378"),
   // McDonald's (mcdonalds.com product page)
   "mcd-egg-mcmuffin.png": brand("McDonald's", "https://s7d1.scene7.com/is/image/mcdonalds/DC_202602_0046_EggMcMuffin_Protein_1564x1564?wid=1564&hei=1564&fmt=png-alpha", "https://www.mcdonalds.com/us/en-us/product/egg-mcmuffin.html", "contain", "1300:1000:140:540"),
+  // Panera (panerabread.com product pages; the original of each page's hero image, saved through a browser)
+  "panera-mitten-cookie.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/mitten-cookie-bt.jpg", "https://www.panerabread.com/en-us/menu/products/mitten-cookie.html", "cover", "1400:1400:150:80"),
+  "panera-signature-hot-chocolate.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/signature-hot-chocolate-medium.jpg", "https://www.panerabread.com/en-us/menu/products/signature-hot-chocolate.html", "cover", "1500:1500:274:76"),
+  "panera-green-goddess-cobb.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/green-goddess-chicken-cobb-salad-sliced-chicken-whole.jpg", "https://www.panerabread.com/en-us/menu/products/green-goddess-chicken-cobb-salad.html", "cover", "1500:1500:274:38"),
+  "panera-chicken-roma-asiago-bagel-stack.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/chicken-roma-asiago-bagel-melt-whole.jpg", "https://www.panerabread.com/en-us/menu/products/chicken-roma-asiago-bagel-stack.html", "cover", "1500:1500:274:38"),
+  "panera-homestyle-chicken-noodle-soup.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/homestyle-chicken-noodle-soup-bowl.jpg", "https://www.panerabread.com/en-us/menu/products/homestyle-chicken-noodle-soup.html", "cover", "1500:1500:0:38"),
+  "panera-chipotle-chicken-avo-melt.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/chipotle-chicken-avo-melt-whole-bt.jpg", "https://www.panerabread.com/en-us/menu/products/chipotle-chicken-avo-melt.html", "cover", "1500:1500:274:38"),
+  "panera-steak-and-wake.jpg": brand("Panera Bread", "https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/ciabatta-steak-egg-and-cheese.jpg", "https://www.panerabread.com/content/panerabread_com/en-us/menu/products/steak-and-wake.html", "cover", "1500:1500:274:38"),
 } satisfies Record<string, ImageSource>;
 
 export type ImageFile = keyof typeof IMAGES;
