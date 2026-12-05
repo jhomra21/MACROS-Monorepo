@@ -6,14 +6,14 @@ What @macrosios posts, and the evidence for each rule. The [video checklist](../
 
 | Format | Posts | Views | Note |
 | --- | --- | --- | --- |
-| restaurant ranked list (carousel) | 5 | 587, 462, 315, 298, 170 | Starbucks, Chipotle, Chick-fil-A, 4 chains, Starbucks breakfast |
-| swaps (carousel) | 1 | 567 | 5 fast-food swaps |
-| label truth (carousel) | 2 | 532, 297 | chip bag servings, protein bar label |
-| same calories (carousel) | 1 | 333 | 200-calorie pairs |
-| store finds (carousel) | 4 | 310, 235, 182, 122 | snacks under 100, Target, Costco x2 |
-| app feature (video or slide) | 9 | 62 to 133, plus 121 and 124 in Dec | "coming soon" posts, Dec 1 and Dec 3 videos |
+| restaurant ranked list | 5 | 587, 462, 315, 298, 170 (video) | Starbucks, Chipotle, Chick-fil-A, 4 chains, Starbucks breakfast |
+| swaps | 1 | 567 | 5 fast-food swaps |
+| label truth | 2 | 532 (video), 297 (video) | chip bag servings, protein bar label |
+| same calories | 2 | 333, 125 (video) | 200-calorie pairs; the video was framed as an app outcome |
+| store finds | 4 | 310, 235, 182, 122 | snacks under 100, Target, Costco x2 |
+| app feature | 8 | 62 to 133 | "coming soon" photo posts, Dec 1 video |
 
-Account median so far: about 235. Carousels about food decisions run 2 to 5 times the app-feature posts. This matches the study's reason 1: posts that describe the app look like ads.
+Unmarked rows are photo carousels. Account median so far: about 210 to 235. Food-decision posts run 2 to 5 times the app-feature posts, whether photo or video: the chip-bag video did 532. The gap is the subject, not the medium. This matches the study's reason 1: posts that describe the app look like ads.
 
 ## Slideshow structure (carousels)
 
