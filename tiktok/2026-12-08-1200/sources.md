@@ -13,16 +13,11 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 
 ## Hook candidates (hooks.md)
 
-1. H15: You're eating more than you think if you eyeball these (chosen: names the viewer's fear, 10 words, no number to doubt)
-2. Foods that cost more calories than you think
-3. H6: I don't care how healthy it is, count the avocado
-4. H16: Avocado or croissant, which has more calories?
-5. H8: It's a side of rice. It's 610 calories
-6. H5: If you're stuck on a plateau, check these
-7. H2: So I eat healthy and still can't lose weight?
-8. H13: My trainer showed me how to read a serving
-9. H11: The lazy way to find hidden calories
-10. H15: You're eating 2 servings if you heap the spoon
+1. M1: Counting calories? 5 foods that cost more than they look (chosen in the 2026-12-06 hook pass: names the viewer, opens a look-versus-real gap, and slides 2 and 4 to 7 show exactly 5 foods; replaced "You're eating more than you think if you eyeball these", whose foods are mostly fixed portions)
+2. H15: You're eating more than you think with these 5 foods
+3. H6: I don't care how healthy it looks, count these
+4. H17: Nobody told me this about a side of fried rice
+5. H8: It's a side of rice. It's more than the entree
 
 ## Images
 
