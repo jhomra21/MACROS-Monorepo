@@ -31,3 +31,11 @@ Values are from Popeyes' US nutrition PDF (November 2026), fetched 2026-12-02. "
 | plk-tenders-3.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/de1f2fe4-5e1c-47b4-a296-cad722c16a60 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/47bde75d4494e8632f6218b876ff6759e26b3772-2000x1333.png | 1947:1154:53:39 |
 | plk-chicken-wrap.png | Popeyes | Popeyes's own product image from its site, credited on the card | https://www.popeyes.com/menu/section/c17aefeb-aabe-4c21-ae57-137eb724f565 | https://www.popeyes.com/images/czqk28jt/prod_plk_us/454338028ecf0cbd4c9eef1e4aa29e7c07d30f98-831x572.png | 794:556:14:14 |
 | wm-fried-chicken-leg.jpg | Evan-Amos | CC0 | https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg | https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg | 2215:1440:320:2120 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Popeyes | popeyes.svg | Wikimedia Commons (Popeyes wordmark) | https://commons.wikimedia.org/wiki/File:Logo_of_Popeyes_Louisiana_Kitchen.svg | https://upload.wikimedia.org/wikipedia/commons/2/24/Logo_of_Popeyes_Louisiana_Kitchen.svg |
