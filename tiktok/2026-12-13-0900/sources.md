@@ -33,3 +33,11 @@ Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecomm
 | off-0041498146566.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0041498146566 | https://images.openfoodfacts.org/images/products/004/149/814/6566/front_en.13.full.jpg | none |
 | off-4099100131871.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/4099100131871 | https://images.openfoodfacts.org/images/products/409/910/013/1871/front_en.64.full.jpg | none |
 | off-4099100133554.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/4099100133554 | https://images.openfoodfacts.org/images/products/409/910/013/3554/front_en.3.full.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Aldi | aldi.svg | Wikimedia Commons (ALDI logo used by ALDI Sud and ALDI US) | https://commons.wikimedia.org/wiki/File:ALDI_SUD.svg | https://upload.wikimedia.org/wikipedia/commons/e/e7/ALDI_SUD.svg |
