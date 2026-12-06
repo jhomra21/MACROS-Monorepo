@@ -32,3 +32,11 @@ Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026
 | dunkin-turkey-sausage-egg-cheese.png | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/sandwiches-wraps | https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/e40860c7-6d7f-4587-0d99-4ed964eeab00/f=png,w=1500 | 1362:946:100:78 |
 | dunkin-omelet-bites.png | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/savory-bites | https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/dc0ac3b8-e44c-4092-61cb-747dc0f49b00/f=png,w=1500 | 1463:798:37:167 |
 | dunkin-turkey-sausage-wake-up-wrap.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/sandwiches-wraps | https://imagedelivery.net/cyuZzWywsYlsu7DPQZIgOg/dunkin-menu/6b251d3e-a7d5-44cd-41a1-e173dd9f6300/f=png,w=1500 | 1364:614:70:22 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Dunkin' | dunkin.svg | Wikimedia Commons (Dunkin' 2022 wordmark) | https://commons.wikimedia.org/wiki/File:Dunkin%27_2022.svg | https://upload.wikimedia.org/wikipedia/commons/1/14/Dunkin%27_2022.svg |
