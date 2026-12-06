@@ -14,16 +14,11 @@ Plain, unbranded foods, so every value is USDA FoodData Central SR Legacy per 10
 
 ## Hook candidates (hooks.md)
 
-1. H16: Which holiday side costs you more calories? (chosen: guess format, holds the answer to each swipe, 7 words)
-2. H16: Stuffing or mashed potatoes, which has more calories?
-3. H6: I don't care how good it is, count the stuffing
-4. H5: If holiday dinner scares you, read this first
-5. H11: The lazy way to eat holiday dinner on a deficit
-6. H15: You're eating more than you think if you pile sides
-7. H4: Build my holiday plate on a deficit
-8. H2: So it's Christmas and I'm told to skip the sides?
-9. H13: My trainer showed me which side to skip
-10. H8: It's just a side. It's 390 calories
+1. M1: Which holiday favorite costs you more calories? (chosen in the 2026-12-06 hook pass: the same guess, but "favorite" also covers the hot cocoa pair; replaced "Which holiday side costs you more calories?")
+2. Holiday dinner: guess which one costs more calories
+3. H17: Nobody told me this about holiday stuffing
+4. H19: Don't make this mistake at holiday dinner
+5. H16: Stuffing or mashed potatoes, which has more calories?
 
 ## Images
 
