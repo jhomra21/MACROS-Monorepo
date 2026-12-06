@@ -28,6 +28,16 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 | File | Owner | Licence | Source page | Image URL | Crop |
 | --- | --- | --- | --- | --- | --- |
 | off-0034000122967.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0034000122967 | https://images.openfoodfacts.org/images/products/003/400/012/2967/front_en.26.full.jpg | none |
-| wm-eggnog.jpg | Sarah Stierch (Missvain) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Eggnog_at_Patrona_-_December_2023_-_Sarah_Stierch_01.jpg | https://upload.wikimedia.org/wikipedia/commons/0/0d/Eggnog_at_Patrona_-_December_2023_-_Sarah_Stierch_01.jpg | 2600:2600:212:500 |
+| wm-eggnog.jpg | Sarah Stierch | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Eggnog_at_Patrona_-_December_2023_-_Sarah_Stierch_01.jpg | https://upload.wikimedia.org/wikipedia/commons/0/0d/Eggnog_at_Patrona_-_December_2023_-_Sarah_Stierch_01.jpg | 2600:2600:212:500 |
 | off-0034000473038.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0034000473038 | https://images.openfoodfacts.org/images/products/003/400/047/3038/front_en.21.full.jpg | none |
 | off-0037466015842.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0037466015842 | https://images.openfoodfacts.org/images/products/003/746/601/5842/front_en.5.full.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Hershey's Kisses | hersheys-kisses.png | Wikimedia Commons (Hershey's Kisses logo) | https://commons.wikimedia.org/wiki/File:Hershey_kisses_logo.png | https://upload.wikimedia.org/wikipedia/commons/5/5d/Hershey_kisses_logo.png |
+| Lindt | lindt.png | Lindt USA website (header logo) | https://www.lindtusa.com/ | https://www.lindtusa.com/static/version1795439880/frontend/Lsna/lindtus/en_US/images/logo-lindt-small.png |
+| Reese's | reeses.svg | Wikimedia Commons (Reese's logo) | https://commons.wikimedia.org/wiki/File:Reese%27s_logo.svg | https://upload.wikimedia.org/wikipedia/commons/5/53/Reese%27s_logo.svg |
