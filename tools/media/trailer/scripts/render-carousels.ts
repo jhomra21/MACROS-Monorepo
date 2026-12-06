@@ -20,6 +20,8 @@ const slideImages = (slide: CarouselSlideData): readonly ImageFile[] => {
       return slide.photo ? faceImages(slide.photo) : [];
     case "pair":
       return [slide.left, slide.right].flatMap((side) => "image" in side ? [side.image] : []);
+    case "meal":
+      return slide.meal.ingredients.flatMap(({ food }) => food.photo ? [food.photo] : []);
     case "app":
       return [];
   }
@@ -34,6 +36,7 @@ const slideBrands = (slide: CarouselSlideData): readonly Brand[] => {
       return [...(slide.brand ? [slide.brand.brand] : []), ...(slide.photo ? faceBrands(slide.photo) : [])];
     case "pair":
       return [slide.left, slide.right].flatMap((side) => side.brand ? [side.brand] : []);
+    case "meal":
     case "app":
       return [];
   }

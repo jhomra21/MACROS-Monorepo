@@ -1,6 +1,7 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
+import { F8_CAROUSELS, type Meal } from "./carousel-data-f8";
 import type { Brand, BrandMark } from "./brand-logos";
 import type { CardFace, ImageFile } from "./product-images";
 import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
@@ -16,7 +17,9 @@ export type CarouselSlideData =
   /** Both sides are product photos, or both 3D foods (older posts). */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
   /** A real app screenshot in the bezel, with an optional question for the comments under it. */
-  | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string };
+  | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string }
+  /** One F8 recipe card on white: name, macros, the dish and a row of its ingredients with grams (formats.md F8). */
+  | { kind: "meal"; meal: Meal };
 
 /** A 3D side's `scale` is in model units, so the two foods keep their true size relation; a photo side's `scale` (default 1) sizes its card. `brand` puts its logo after the label. */
 export type PairSide = ({ food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number }) & { brand?: Brand };
@@ -363,4 +366,4 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     ].join("\n"),
   },];
 
-export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS];
+export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS, ...F8_CAROUSELS];

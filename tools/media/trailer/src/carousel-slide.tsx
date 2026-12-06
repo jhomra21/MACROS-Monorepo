@@ -10,6 +10,7 @@ import { fontFamily } from "./font";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { FaceCard, type CardBox } from "./photo-card";
 import type { CardFace } from "./product-images";
+import { MEAL_BACKGROUND, MealSlide } from "./meal-slide";
 import { INK } from "./styles";
 import { CameraRig, Studio } from "./three-kit";
 import { AssetHold, AssetsReady } from "./three-marketing-video";
@@ -146,6 +147,8 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         {slide.question && <Text top={1290} height={130} size={66}>{slide.question}</Text>}
         {slide.credit && <Text top={1420} height={50} size={28} weight={500} color={muted}>{slide.credit}</Text>}
       </>;
+    case "meal":
+      return <MealSlide meal={slide.meal} />;
   }
 };
 
@@ -156,7 +159,7 @@ export const CarouselSlide: React.FC<CarouselSlideProps> = ({ post, index }) => 
 
   // Slides without the 3D studio (the app shot, product photos) get a soft glow in place of its light pool.
   const studio = (slide.kind === "hook" && slide.foods !== undefined) || (slide.kind === "pair" && "food" in slide.left) || (slide.kind === "item" && slide.food !== undefined);
-  const background = studio ? "#050609" : "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)";
+  const background = slide.kind === "meal" ? MEAL_BACKGROUND : studio ? "#050609" : "radial-gradient(circle at 50% 45%, #1B1F2B 0%, #050609 70%)";
 
   return <AbsoluteFill style={{ background, fontFamily }}><Slide slide={slide} /></AbsoluteFill>;
 };
