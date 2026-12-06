@@ -26,3 +26,11 @@ Values are from Panera's US Nutrition Guide (effective 11/4/2026), checked 2026-
 | --- | --- | --- | --- | --- | --- |
 | panera-mitten-cookie.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/mitten-cookie.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/mitten-cookie-bt.jpg | 1400:1400:150:80 |
 | panera-signature-hot-chocolate.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/signature-hot-chocolate.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/signature-hot-chocolate-medium.jpg | 1500:1500:274:76 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Panera | panera.svg | Wikimedia Commons (Panera Bread wordmark) | https://commons.wikimedia.org/wiki/File:Panera_Bread_wordmark.svg | https://upload.wikimedia.org/wikipedia/commons/4/49/Panera_Bread_wordmark.svg |
