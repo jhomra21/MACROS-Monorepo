@@ -32,3 +32,11 @@ Values are from the Nutrition & Allergens table on each Panera product page (US)
 | panera-steak-and-wake.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/content/panerabread_com/en-us/menu/products/steak-and-wake.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/ciabatta-steak-egg-and-cheese.jpg | 1500:1500:274:38 |
 | panera-chicken-roma-asiago-bagel-stack.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/chicken-roma-asiago-bagel-stack.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/chicken-roma-asiago-bagel-melt-whole.jpg | 1500:1500:274:38 |
 | panera-homestyle-chicken-noodle-soup.jpg | Panera Bread | Panera Bread's own product image from its site, credited on the card | https://www.panerabread.com/en-us/menu/products/homestyle-chicken-noodle-soup.html | https://www.panerabread.com/content/dam/panerabread/menu-omni/integrated-web/detail/homestyle-chicken-noodle-soup-bowl.jpg | 1500:1500:0:38 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Panera | panera.svg | Wikimedia Commons (Panera Bread wordmark) | https://commons.wikimedia.org/wiki/File:Panera_Bread_wordmark.svg | https://upload.wikimedia.org/wikipedia/commons/4/49/Panera_Bread_wordmark.svg |
