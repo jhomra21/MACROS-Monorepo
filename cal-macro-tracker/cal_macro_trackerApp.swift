@@ -48,12 +48,23 @@ struct cal_macro_trackerApp: App {
     #endif
 
     init() {
+        #if DEBUG
+        let fixture = UITestFixture.current
+        if fixture?.resetsWhatsNewVersion == true {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.whatsNewLastSeenVersion)
+        }
+        wasExistingUserAtLaunch =
+            fixture?.whatsNewMode == "existing"
+            || (fixture?.whatsNewMode != "fresh"
+                && UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup))
+        #else
         wasExistingUserAtLaunch = UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
+        #endif
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
         #if DEBUG
-        UITestFixture.current?.apply(to: entitlements)
+        fixture?.apply(to: entitlements)
         #endif
         _entitlements = State(initialValue: entitlements)
         _purchaseStore = State(initialValue: PurchaseStore(entitlements: entitlements))

@@ -10,6 +10,8 @@ import UIKit
 /// a scripted entitlement and a scripted sharing remote, so UI runs never touch real data, Convex or StoreKit.
 struct UITestFixture {
     let isPro: Bool
+    let whatsNewMode: String?
+    let resetsWhatsNewVersion: Bool
     let isSharingOn: Bool
     let isRemoteOffline: Bool
     let exportDirectory: URL?
@@ -39,6 +41,8 @@ struct UITestFixture {
         guard environment["MACROS_UI_FIXTURE"] == "1" else { return nil }
         return UITestFixture(
             isPro: environment["MACROS_FIXTURE_PRO"] == "1",
+            whatsNewMode: environment["MACROS_FIXTURE_WHATS_NEW"],
+            resetsWhatsNewVersion: environment["MACROS_FIXTURE_WHATS_NEW_RESET"] == "1",
             isSharingOn: environment["MACROS_FIXTURE_SHARING"] == "on",
             isRemoteOffline: environment["MACROS_FIXTURE_REMOTE"] == "offline",
             exportDirectory: environment["MACROS_EXPORT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) },

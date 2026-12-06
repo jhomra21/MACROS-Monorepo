@@ -51,6 +51,12 @@ struct WhatsNewSheet: View {
     @State private var ringProgress: CGFloat = 0
 
     let release: WhatsNewRelease
+    let onContinue: () -> Void
+
+    init(release: WhatsNewRelease, onContinue: @escaping () -> Void = {}) {
+        self.release = release
+        self.onContinue = onContinue
+    }
 
     private var ringAnimationDuration: Double {
         #if DEBUG
@@ -125,13 +131,19 @@ struct WhatsNewSheet: View {
             }
             .accessibilityIdentifier("whats-new-content")
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button("Continue") { dismiss() }
-                    .accessibilityIdentifier("whats-new-continue")
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-                    .padding(.bottom, 12)
-                    .background(.bar)
+                Button {
+                    onContinue()
+                } label: {
+                    Text("Continue")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("whats-new-continue")
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                .padding(.bottom, 12)
+                .background(.bar)
             }
         }
         .toolbar {

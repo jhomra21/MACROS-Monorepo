@@ -10,10 +10,8 @@ final class WhatsNewUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testWhatsNewCanBeDismissedAndIsNotShownAgain() {
-        let app = launch(forceShow: true, ringAnimationDuration: 4)
-        Thread.sleep(forTimeInterval: 1.5)
-        attachScreenshot(of: app, named: "ring-mid-animation")
+    func testExistingUserSeesWhatsNewOnceAfterContinue() {
+        let app = launch(whatsNewMode: "existing", resetWhatsNewVersion: true)
         XCTAssertTrue(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 15))
 
         for symbol in ["camera", "flame", "rosette"] {
@@ -25,18 +23,25 @@ final class WhatsNewUITests: XCTestCase {
         let continueButton = app.descendants(matching: .any)["whats-new-continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 3), app.debugDescription)
 
-        Thread.sleep(forTimeInterval: 1)
-        attachScreenshot(of: app, named: "light")
-
         continueButton.tap()
-        XCTAssertFalse(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 2))
+        XCTAssertTrue(waitUntilDismissed(app))
 
         app.terminate()
-        let relaunchedApp = launch(forceShow: false)
+        let relaunchedApp = launch(whatsNewMode: "existing")
         XCTAssertTrue(relaunchedApp.buttons["Share daily summary"].waitForExistence(timeout: 15))
         XCTAssertFalse(relaunchedApp.staticTexts["What's new in MACROS"].exists)
+        relaunchedApp.terminate()
+    }
 
-        // Explicit force-show is confined to this DEBUG UI-test launch hook.
+    func testWhatsNewScreenshotAppearances() {
+        // Explicit force-show is confined to these DEBUG screenshot captures.
+        let lightApp = launch(forceShow: true, ringAnimationDuration: 4)
+        XCTAssertTrue(lightApp.staticTexts["What's new in MACROS"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1.5)
+        attachScreenshot(of: lightApp, named: "ring-mid-animation")
+        attachScreenshot(of: lightApp, named: "light")
+        lightApp.terminate()
+
         let darkApp = launch(forceShow: true, appearance: "Dark")
         XCTAssertTrue(darkApp.staticTexts["What's new in MACROS"].waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 1.2)
@@ -60,11 +65,34 @@ final class WhatsNewUITests: XCTestCase {
         attachScreenshot(of: largeTextApp, named: "accessibility-largest")
     }
 
+    func testExistingUserDismissalIsNotShownAgain() {
+        let app = launch(whatsNewMode: "existing", resetWhatsNewVersion: true)
+        XCTAssertTrue(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 15))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        XCTAssertTrue(waitUntilDismissed(app))
+        app.terminate()
+
+        let relaunchedApp = launch(whatsNewMode: "existing")
+        XCTAssertTrue(relaunchedApp.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        XCTAssertFalse(relaunchedApp.staticTexts["What's new in MACROS"].exists)
+    }
+
+    func testFreshUserDoesNotSeeWhatsNew() {
+        let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true)
+        XCTAssertTrue(app.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(app.staticTexts["What's new in MACROS"].exists)
+    }
+
     private func launch(
-        forceShow: Bool,
+        forceShow: Bool = false,
         appearance: String? = nil,
         contentSize: String? = nil,
-        ringAnimationDuration: TimeInterval? = nil
+        ringAnimationDuration: TimeInterval? = nil,
+        whatsNewMode: String? = nil,
+        resetWhatsNewVersion: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         if forceShow { app.launchArguments.append("-ForceWhatsNew") }
@@ -75,6 +103,8 @@ final class WhatsNewUITests: XCTestCase {
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
+        if let whatsNewMode { app.launchEnvironment["MACROS_FIXTURE_WHATS_NEW"] = whatsNewMode }
+        if resetWhatsNewVersion { app.launchEnvironment["MACROS_FIXTURE_WHATS_NEW_RESET"] = "1" }
         app.launch()
         return app
     }
@@ -84,5 +114,12 @@ final class WhatsNewUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    private func waitUntilDismissed(_ app: XCUIApplication) -> Bool {
+        let title = app.staticTexts["What's new in MACROS"]
+        let dismissed = NSPredicate(format: "exists == false")
+        let expectation = XCTNSPredicateExpectation(predicate: dismissed, object: title)
+        return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
     }
 }

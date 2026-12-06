@@ -155,7 +155,10 @@ struct AppRootView: View {
         }
         .sheet(isPresented: $isWhatsNewPresented, onDismiss: markWhatsNewSeen) {
             NavigationStack {
-                WhatsNewSheet(release: .current)
+                WhatsNewSheet(release: .current) {
+                    markWhatsNewSeen()
+                    isWhatsNewPresented = false
+                }
             }
             .presentationDetents([.large])
         }
@@ -210,11 +213,12 @@ struct AppRootView: View {
     }
 
     private var shouldPresentWhatsNew: Bool {
-        let isUITestFixtureActive: Bool
+        let suppressesWhatsNewAsOtherPresentation: Bool
         #if DEBUG
-        isUITestFixtureActive = UITestFixture.current != nil
+        suppressesWhatsNewAsOtherPresentation =
+            UITestFixture.current != nil && UITestFixture.current?.whatsNewMode == nil
         #else
-        isUITestFixtureActive = false
+        suppressesWhatsNewAsOtherPresentation = false
         #endif
 
         let version = WhatsNewRelease.current.version
@@ -238,7 +242,7 @@ struct AppRootView: View {
             || isPaywallPresented
             || isReviewPromptActive
             || isWhatsNewPresented
-            || isUITestFixtureActive
+            || suppressesWhatsNewAsOtherPresentation
         return WhatsNewPresentation.shouldPresent(
             currentVersion: version,
             lastSeenVersion: whatsNewLastSeenVersion,
