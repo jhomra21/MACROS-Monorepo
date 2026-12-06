@@ -50,6 +50,8 @@ Owner rule (Dec 5 2026): use real product photos, not 3D renders.
 - Restaurant items: the brand's own official product image from its own site, credited "Image: <Brand>".
 - Generic foods: Wikimedia Commons with a free license, credited with author and license.
 - Never DoorDash, Uber Eats, Grubhub, Google Images or stock sites. 3D renders only when no photo exists.
+- Exception (owner, Dec 6 2026): home-recipe carousels (formats.md F8) may use an AI-generated photo of the finished dish, because no real photo exists until someone cooks it. Ingredients stay real photos (Open Food Facts or Commons cut-outs). Never generate a branded or restaurant product, and never generate ingredients.
+- Brand logos (owner, Dec 6 2026): when a slide or frame names a brand, show its logo next to the name. Source: the brand's own site or the Wikimedia Commons logo file, unmodified, credited in sources.md.
 - Record every image URL, owner and license in the post's sources.md.
 
 ## Owner-only items
