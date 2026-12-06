@@ -32,3 +32,11 @@ Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026
 | dunkin-pm-signature-latte.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/hot-drinks | https://thevault.inspirebrands.com/transform/2531d0b6-d022-4422-a25b-0a753ba05465/26_DKN_3196900_T1_OD_W9-App-Product-Imagery_Peppermint-Mocha-Signature-Latte_MBDP_4000x3000 | 1034:1932:982:144 |
 | dunkin-cookie-butter-hot-chocolate.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/holiday-lattes-more | https://thevault.inspirebrands.com/transform/f85156aa-ec16-4503-b2d0-c86aa6d34b4c/26_DKN_3117045_T1_OD_W8-App-Product-Imagery-MBDP_Cookie-Butter-Hot-Chocolate | 1122:2068:938:88 |
 | dunkin-twc-signature-latte.jpg | Dunkin' | Dunkin''s own product image from its site, credited on the card | https://www.dunkindonuts.com/menu/categories/hot-drinks | https://thevault.inspirebrands.com/transform/0c6e8b54-122d-4374-a63f-97bcd615b65f/26_DKN_3117045_T1_OD_W8-App-Product-Imagery-MBDP_Toasted-White-Chocolate-Signature-Latte | 1084:2016:938:50 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Dunkin' | dunkin.svg | Wikimedia Commons (Dunkin' 2022 wordmark) | https://commons.wikimedia.org/wiki/File:Dunkin%27_2022.svg | https://upload.wikimedia.org/wikipedia/commons/1/14/Dunkin%27_2022.svg |
