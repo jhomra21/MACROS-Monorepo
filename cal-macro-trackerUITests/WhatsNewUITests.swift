@@ -37,9 +37,19 @@ final class WhatsNewUITests: XCTestCase {
         // Explicit force-show is confined to these DEBUG screenshot captures.
         let lightApp = launch(forceShow: true, ringAnimationDuration: 4)
         XCTAssertTrue(lightApp.staticTexts["What's new in MACROS"].waitForExistence(timeout: 10))
-        Thread.sleep(forTimeInterval: 1.5)
-        attachScreenshot(of: lightApp, named: "ring-mid-animation")
-        attachScreenshot(of: lightApp, named: "light")
+        Thread.sleep(forTimeInterval: 0.3)
+        attachScreenshot(of: lightApp, named: "ring-0.3s")
+        Thread.sleep(forTimeInterval: 1.2)
+        let midAnimationScreenshot = attachScreenshot(of: lightApp, named: "ring-mid-animation")
+        Thread.sleep(forTimeInterval: 2)
+        attachScreenshot(of: lightApp, named: "ring-3.5s")
+        Thread.sleep(forTimeInterval: 1)
+        let finalScreenshot = attachScreenshot(of: lightApp, named: "light")
+        XCTAssertNotEqual(
+            midAnimationScreenshot,
+            finalScreenshot,
+            "The ring should still be animating at 1.5 seconds"
+        )
         lightApp.terminate()
 
         let darkApp = launch(forceShow: true, appearance: "Dark")
@@ -109,11 +119,14 @@ final class WhatsNewUITests: XCTestCase {
         return app
     }
 
-    private func attachScreenshot(of app: XCUIApplication, named name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+    @discardableResult
+    private func attachScreenshot(of app: XCUIApplication, named name: String) -> Data {
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+        return screenshot.pngRepresentation
     }
 
     private func waitUntilDismissed(_ app: XCUIApplication) -> Bool {

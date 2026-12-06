@@ -109,11 +109,16 @@ struct WhatsNewSheet: View {
                     )
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
-                    .onAppear {
+                    .task {
                         guard !reduceMotion else {
                             ringProgress = 1
                             return
                         }
+
+                        // Let the sheet finish presenting before starting its entrance animation.
+                        try? await Task.sleep(for: .milliseconds(500))
+                        guard !Task.isCancelled else { return }
+
                         withAnimation(.easeOut(duration: ringAnimationDuration)) {
                             ringProgress = 1
                         }
