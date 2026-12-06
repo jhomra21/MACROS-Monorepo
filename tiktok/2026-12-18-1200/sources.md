@@ -32,3 +32,11 @@ Five Guys' US Nutrition & Allergen Guide (September 2026) lists burgers and hot 
 | fg-little-hamburger.jpg | Five Guys | Five Guys's own product image from its site, credited on the card | https://www.fiveguys.com/menu/burgers/ | https://www.fiveguys.com/wp-content/uploads/2025/02/Little-Burger.jpg | none |
 | fg-hot-dog.jpg | Five Guys | Five Guys's own product image from its site, credited on the card | https://www.fiveguys.com/menu/dogs/ | https://www.fiveguys.com/wp-content/uploads/2025/06/Hot-Dog.jpg | none |
 | fg-lettuce.jpg | Five Guys | Five Guys's own product image from its site, credited on the card | https://www.fiveguys.com/menu/toppings/ | https://www.fiveguys.com/wp-content/uploads/2025/02/Lettuce.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Five Guys | five-guys.svg | Five Guys website (header logo) | https://www.fiveguys.com/ | https://www.fiveguys.com/wp-content/themes/five-guys/assets/svg/static/branding/logo-five-guys.svg |
