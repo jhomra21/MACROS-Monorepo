@@ -25,3 +25,11 @@ Values are from Taco Bell's official nutrition table at tacobell.com/nutrition/i
 | File | Owner | Licence | Source page | Image URL | Crop |
 | --- | --- | --- | --- | --- | --- |
 | tb-chalupa-supreme.jpg | Taco Bell | Taco Bell's own product image from its site, credited on the card | https://www.tacobell.com/food/specialties/chalupa-supreme | https://www.tacobell.com/images/22850_chalupa_supreme_1400x800.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Taco Bell | taco-bell.svg | Taco Bell website (header icon sprite, symbol logo-tacobell, saved as its own SVG) | https://www.tacobell.com/ | https://www.tacobell.com/_static/web/icons/icons.svg#logo-tacobell |
