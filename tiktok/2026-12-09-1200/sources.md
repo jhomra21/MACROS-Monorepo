@@ -35,3 +35,14 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 | wm-teriyaki-chicken.jpg | Blue Lotus (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chicken_teriyaki.jpg | https://upload.wikimedia.org/wikipedia/commons/c/c3/Chicken_teriyaki.jpg | none |
 | mcd-egg-mcmuffin.png | McDonald's | McDonald's own product image from its site, credited on the card | https://www.mcdonalds.com/us/en-us/product/egg-mcmuffin.html | https://s7d1.scene7.com/is/image/mcdonalds/DC_202602_0046_EggMcMuffin_Protein_1564x1564?wid=1564&hei=1564&fmt=png-alpha | 1300:1000:140:540 |
 | sbux-egg-white-egg-bites.png | Starbucks | Starbucks's own product image from its site, credited on the card | https://www.starbucks.com/menu/product/2122117/single | https://cloudassets.starbucks.com/is/image/sbuxcorp/EggWhiteRoastedRedPepperEggBites?wid=1500&fmt=png-alpha | 760:760:394:378 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Chick-fil-A | chick-fil-a.svg | Chick-fil-A website (header logo) | https://www.chick-fil-a.com/ | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/04/Chick-fil-A-header-logo.svg |
+| Panda Express | panda-express.svg | Panda Express website (header logo) | https://www.pandaexpress.com/ | https://www.pandaexpress.com/themes/custom/panda/images/logo.svg |
+| McDonald's | mcdonalds.svg | Wikimedia Commons (McDonald's Golden Arches) | https://commons.wikimedia.org/wiki/File:McDonald%27s_Golden_Arches.svg | https://upload.wikimedia.org/wikipedia/commons/3/36/McDonald%27s_Golden_Arches.svg |
+| Starbucks | starbucks.svg | Starbucks website (header Siren logo) | https://www.starbucks.com/ | https://www.starbucks.com/assets/icons/siren.svg |
