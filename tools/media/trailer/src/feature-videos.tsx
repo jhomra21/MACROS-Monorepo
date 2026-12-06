@@ -149,7 +149,8 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
 
       return <React.Fragment key={i}>
         <FaceCard face={face} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
-        {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: 64,
+        {/* A label with a logo runs smaller so the name and logo stay inside the card's width. */}
+        {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: brand ? 50 : 64,
           fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{withLogo(label, brand && { brand })}</div>}
       </React.Fragment>;
     })}
