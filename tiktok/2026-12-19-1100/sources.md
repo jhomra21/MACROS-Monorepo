@@ -33,3 +33,11 @@ Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its re
 | cmg-steak.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-6602-steak/web-desktop/order.png | 400:434:46:44 |
 | cmg-black-beans.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/menu-items/cmg-5051--black-beans/web-desktop/order.png | 462:452:29:33 |
 | cmg-burrito-bowl.png | Chipotle | Chipotle's own product image from its site, credited on the card | https://www.chipotle.com/order/build/burrito-bowl | https://www.chipotle.com/content/dam/chipotle/menu/meal-types/burrito-bowl/web-desktop/order.png | 644:476:103:71 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Chipotle | chipotle.svg | Chipotle website (header medallion logo) | https://www.chipotle.com/ | https://www.chipotle.com/content/dam/chipotle/global-ui/header/cmg-medallion-logo.svg |
