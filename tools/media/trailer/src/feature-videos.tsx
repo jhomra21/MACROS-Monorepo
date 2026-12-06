@@ -2,6 +2,8 @@ import React, { Suspense } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Composition, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { BezelFrame } from "./bezel-clip";
+import { BrandLogo, withLogo } from "./brand-logo";
+import { logoWords } from "./brand-logos";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
@@ -54,6 +56,13 @@ const TextBeat: React.FC<{ beat: Beat; t: number; atTop?: boolean }> = ({ beat, 
   const exit = progress(t, beat.to - TEXT_EXIT, beat.to, exitEase);
   const top = atTop || beat.photo !== undefined;
   const enter = beat.instant ? 1 : progress(t, beat.from, beat.from + 0.4, enterEase);
+  const logo = beat.brand && { ...logoWords(beat.text, beat.brand), brand: beat.brand.brand };
+
+  const words = beat.text.split(" ").map((word, index) => {
+    const p = beat.instant ? 1 : Math.min(1, pop(t, beat.from + index * 0.06, { damping: 16, stiffness: 190 }));
+
+    return <span key={index} style={{ display: "inline-block", marginRight: "0.24em", opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>{word}{index === logo?.last && <BrandLogo brand={logo.brand} />}</span>;
+  });
 
   return (<>
     {beat.photo && <AbsoluteFill style={{ opacity: (1 - exit) * enter, transform: `translateY(${(1 - enter) * 60 - exit * 40}px)` }}>
@@ -62,11 +71,9 @@ const TextBeat: React.FC<{ beat: Beat; t: number; atTop?: boolean }> = ({ beat, 
     <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top + (top ? 30 : 0), width: SAFE.width, height: top ? undefined : SAFE.bottom - SAFE.top,
       display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - exit, transform: `translateY(${-exit * 40}px)` }}>
       <div style={{ textAlign: "center", textWrap: "balance", color: "#fff", fontFamily, fontSize: beat.size, lineHeight: 1.02, letterSpacing: "-0.045em", fontWeight: 700 }}>
-        {beat.text.split(" ").map((word, index) => {
-          const p = beat.instant ? 1 : Math.min(1, pop(t, beat.from + index * 0.06, { damping: 16, stiffness: 190 }));
-
-          return <span key={index} style={{ display: "inline-block", marginRight: "0.24em", opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>{word}</span>;
-        })}
+        {logo
+          ? [...words.slice(0, logo.first), <span key="logo" style={{ whiteSpace: "nowrap" }}>{words.slice(logo.first, logo.last + 1)}</span>, ...words.slice(logo.last + 1)]
+          : words}
       </div>
     </div>
   </>);
@@ -133,7 +140,7 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
   const answered = reveal ? progress(t, reveal.at, reveal.at + 0.45, enterEase) : 0;
 
   return <AbsoluteFill style={{ opacity: 1 - exit }}>
-    {images.map(({ label, ...face }, i) => {
+    {images.map(({ label, brand, ...face }, i) => {
       const enter = progress(t, i * 0.08, 0.5 + i * 0.08, enterEase);
       const won = reveal?.winner === i;
       const lost = reveal !== undefined && !won;
@@ -143,7 +150,7 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
       return <React.Fragment key={i}>
         <FaceCard face={face} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
         {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: 64,
-          fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{label}</div>}
+          fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{withLogo(label, brand && { brand })}</div>}
       </React.Fragment>;
     })}
   </AbsoluteFill>;

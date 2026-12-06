@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { faceImages, imagesSection } from "../src/product-images.ts";
+import { logosSection } from "../src/brand-logos.ts";
+import { faceBrands, faceImages, imagesSection } from "../src/product-images.ts";
 import { TIKTOK_VIDEOS } from "../src/tiktok-video-data.ts";
 import { ensureImages } from "./images.ts";
 import { fromRoot, run } from "./paths.ts";
@@ -22,6 +23,12 @@ for (const video of TIKTOK_VIDEOS) {
   }
 
   const images = (video.hook.images ?? []).flatMap(faceImages);
+
+  const brands = [
+    ...[video.hook, video.setup, video.reveal, video.answer].flatMap((beat) => beat?.brand ? [beat.brand.brand] : []),
+    ...(video.hook.images ?? []).flatMap((image) => [...(image.brand ? [image.brand] : []), ...faceBrands(image)]),
+  ];
+
   ensureImages(images);
   const dir = `${OUT_DIR}/${video.dir}`;
   mkdirSync(dir, { recursive: true });
@@ -34,6 +41,6 @@ for (const video of TIKTOK_VIDEOS) {
 
   writeFileSync(`${dir}/caption.txt`, `${video.caption}\n`);
   const lines = (video.sources ?? []).map(({ item, value, url }) => `| ${item} | ${value} | ${url} |`);
-  writeFileSync(`${dir}/sources.md`, ["# Sources", "", ...(lines.length ? ["| Item | Number | Official source |", "| --- | --- | --- |", ...lines, ""] : []), ...(video.notes ? [video.notes, ""] : []), ...imagesSection(images)].join("\n"));
+  writeFileSync(`${dir}/sources.md`, ["# Sources", "", ...(lines.length ? ["| Item | Number | Official source |", "| --- | --- | --- |", ...lines, ""] : []), ...(video.notes ? [video.notes, ""] : []), ...imagesSection(images), ...logosSection(brands)].join("\n"));
   console.log(`${video.dir}: ${video.id} rendered`);
 }

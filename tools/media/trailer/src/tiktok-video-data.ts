@@ -390,9 +390,9 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "What's your Taco Bell swap?",
     ),
     // The swap stays hidden until the app logs it: the phone holds the whole 7.6 s take, then the answer line.
-    hook: { from: 0, to: 2.95, instant: true, text: "Chalupa Supreme redo: same place, fewer calories", size: 104, images: [{ image: "tb-chalupa-supreme.jpg" }] },
+    hook: { from: 0, to: 2.95, instant: true, text: "Chalupa Supreme redo: same place, fewer calories", size: 96, brand: { brand: "tacoBell", after: "Supreme" }, images: [{ image: "tb-chalupa-supreme.jpg" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/taco-swap-log.mp4" },
-    answer: { from: 10.9, to: 12.8, text: "Crunchy Taco Supreme. 190 calories.", size: 108 },
+    answer: { from: 10.9, to: 12.8, text: "Crunchy Taco Supreme. 190 calories.", size: 108, brand: { brand: "tacoBell", after: "Supreme" } },
     sources: [
       { item: "Taco Bell Chalupa Supreme, Beef", value: "350 cal (shown in the app frames)", url: "https://www.tacobell.com/nutrition/info" },
       { item: "Taco Bell Crunchy Taco Supreme", value: "190 cal", url: "https://www.tacobell.com/nutrition/info" },

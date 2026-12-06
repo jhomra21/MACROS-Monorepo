@@ -1,15 +1,19 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Source } from "./carousel-data";
+import type { Brand, BrandMark } from "./brand-logos";
 import type { CardFace } from "./product-images";
 
-/** `instant` beats are fully drawn on their first frame instead of revealing word by word. `photo` (under public/) is a product or label photo shown under the text. */
-export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean; photo?: string };
+/**
+ * `instant` beats are fully drawn on their first frame instead of revealing word by word. `photo` (under public/) is a product or label photo shown under the text.
+ * `brand` puts the logo of a brand or branded item the text names in the line.
+ */
+export type Beat = { from: number; to: number; text: string; size: number; instant?: boolean; photo?: string; brand?: BrandMark };
 
 /** A 3D food on the studio table under the opening text, only when it is the food the video is about. `scale` is in model units; `at` is a screen point on the table; `label` names it under the food. */
 export type HookFood = { food: CarouselFood; scale: number; at?: readonly [number, number]; label?: string };
 
-/** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. */
-export type HookImage = CardFace & { label?: string };
+/** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card, with `brand`'s logo after it. */
+export type HookImage = CardFace & { label?: string; brand?: Brand };
 
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */

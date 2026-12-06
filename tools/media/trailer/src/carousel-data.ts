@@ -1,6 +1,7 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
+import type { Brand, BrandMark } from "./brand-logos";
 import type { CardFace, ImageFile } from "./product-images";
 import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carousel-notes";
 
@@ -8,17 +9,17 @@ import { APP_STILL, OFF_CREDIT, OFF_LABEL_CREDIT, hookCandidates } from "./carou
 export type AppFrame = { clip: string; at: number };
 
 export type CarouselSlideData =
-  /** Without `foods` (3D) or `images` (product photos) the hook is text alone, centred in the safe area. */
-  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[]; images?: readonly CardFace[] }
-  /** One pick or fact: a title, a product photo (or a 3D food on older posts), and at most one number in `stat`. */
-  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: CardFace; stat: string; statSize?: number; accent: Accent; note?: string }
+  /** Without `foods` (3D) or `images` (product photos) the hook is text alone, centred in the safe area. `brand` puts the logo of a brand the text names in the line. */
+  | { kind: "hook"; text: string; size?: number; sub?: string; foods?: readonly CarouselFood[]; images?: readonly CardFace[]; brand?: BrandMark }
+  /** One pick or fact: a title, a product photo (or a 3D food on older posts), and at most one number in `stat`. `brand` puts the item's brand logo by the title. */
+  | { kind: "item"; kicker?: string; title: string; titleSize?: number; food?: CarouselFood; photo?: CardFace; stat: string; statSize?: number; accent: Accent; note?: string; brand?: BrandMark }
   /** Both sides are product photos, or both 3D foods (older posts). */
   | { kind: "pair"; title: string; titleSize?: number; left: PairSide; right: PairSide; stat: string; statSize?: number; accent: Accent; note?: string }
   /** A real app screenshot in the bezel, with an optional question for the comments under it. */
   | { kind: "app"; text: string; screenshot: string; question?: string; credit?: string };
 
-/** A 3D side's `scale` is in model units, so the two foods keep their true size relation; a photo side's `scale` (default 1) sizes its card. */
-export type PairSide = { food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number };
+/** A 3D side's `scale` is in model units, so the two foods keep their true size relation; a photo side's `scale` (default 1) sizes its card. `brand` puts its logo after the label. */
+export type PairSide = ({ food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number }) & { brand?: Brand };
 
 /** One source line per number shown or written: what it is and the official page or label it came from. */
 export type Source = { item: string; value: string; url: string };
@@ -44,6 +45,8 @@ const MCD = "https://www.mcdonalds.com/us/en-us/product";
 const TB = "https://www.tacobell.com/nutrition/info";
 
 const OFF = "https://world.openfoodfacts.org/product";
+
+const TACO_BELL = { brand: "tacoBell" } as const;
 
 const DEC3_CAROUSELS: readonly Carousel[] = [
   {
@@ -193,13 +196,13 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     id: "taco-bell-protein",
     dir: "2026-12-07-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Taco Bell for 33g of protein", size: 128 },
-      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, images: [{ image: "tb-nachos-bellgrande.jpg" }, { image: "tb-crunchwrap-supreme.jpg" }, { image: "tb-chalupa-supreme.jpg" }] },
+      { kind: "hook", text: "Order with me at Taco Bell for 33g of protein", size: 128, brand: TACO_BELL },
+      { kind: "hook", text: "Taco Bell on a deficit feels impossible.", size: 108, brand: TACO_BELL, images: [{ image: "tb-nachos-bellgrande.jpg" }, { image: "tb-crunchwrap-supreme.jpg" }, { image: "tb-chalupa-supreme.jpg" }] },
       { kind: "app", text: "Look it up before you order", screenshot: "tacobell-search.png" },
-      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", photo: { image: "tb-cantina-chicken-rolled-quesadilla.jpg" }, stat: "33 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Chicken Quesadilla", photo: { image: "tb-chicken-quesadilla.jpg" }, stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
-      { kind: "item", title: "Cantina Chicken Bowl", photo: { image: "tb-cantina-chicken-bowl.jpg" }, stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
-      { kind: "item", title: "Chicken Soft Taco", photo: { image: "tb-cantina-chicken-soft-taco.jpg" }, stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
+      { kind: "item", title: "Cantina Chicken Rolled Quesadilla", brand: TACO_BELL, photo: { image: "tb-cantina-chicken-rolled-quesadilla.jpg" }, stat: "33 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Quesadilla", brand: TACO_BELL, photo: { image: "tb-chicken-quesadilla.jpg" }, stat: "26 g protein", accent: "protein", note: "An old favorite that holds up." },
+      { kind: "item", title: "Cantina Chicken Bowl", brand: TACO_BELL, photo: { image: "tb-cantina-chicken-bowl.jpg" }, stat: "26 g protein", accent: "protein", note: "Rice, beans and chicken." },
+      { kind: "item", title: "Chicken Soft Taco", brand: TACO_BELL, photo: { image: "tb-cantina-chicken-soft-taco.jpg" }, stat: "160 calories", accent: "carbs", note: "Fewest calories. Get two." },
       { kind: "hook", text: "Rolled quesadilla for protein. Soft tacos for fewer calories.", size: 96, images: [{ image: "tb-cantina-chicken-rolled-quesadilla.jpg" }, { image: "tb-cantina-chicken-soft-taco.jpg" }, { image: "tb-cantina-chicken-bowl.jpg" }] },
     ],
     caption: [

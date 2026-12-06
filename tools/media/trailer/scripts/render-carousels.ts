@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { logosSection, type Brand } from "../src/brand-logos.ts";
 import { CAROUSELS, type CarouselSlideData } from "../src/carousel-data.ts";
-import { faceImages, imagesSection, type ImageFile } from "../src/product-images.ts";
+import { faceBrands, faceImages, imagesSection, type ImageFile } from "../src/product-images.ts";
 import { ensureImages } from "./images.ts";
 import { fromRoot, run } from "./paths.ts";
 
@@ -19,6 +20,20 @@ const slideImages = (slide: CarouselSlideData): readonly ImageFile[] => {
       return slide.photo ? faceImages(slide.photo) : [];
     case "pair":
       return [slide.left, slide.right].flatMap((side) => "image" in side ? [side.image] : []);
+    case "app":
+      return [];
+  }
+};
+
+/** Every brand logo a slide shows. */
+const slideBrands = (slide: CarouselSlideData): readonly Brand[] => {
+  switch (slide.kind) {
+    case "hook":
+      return [...(slide.brand ? [slide.brand.brand] : []), ...(slide.images ?? []).flatMap(faceBrands)];
+    case "item":
+      return [...(slide.brand ? [slide.brand.brand] : []), ...(slide.photo ? faceBrands(slide.photo) : [])];
+    case "pair":
+      return [slide.left, slide.right].flatMap((side) => side.brand ? [side.brand] : []);
     case "app":
       return [];
   }
@@ -50,7 +65,7 @@ for (const post of CAROUSELS) {
 
   writeFileSync(`${dir}/caption.txt`, `${post.caption}\n`);
   const lines = post.sources.map(({ item, value, url }) => `| ${item} | ${value} | ${url} |`);
-  writeFileSync(`${dir}/sources.md`, ["# Sources", "", "| Item | Number | Official source |", "| --- | --- | --- |", ...lines, "", ...(post.notes ? [post.notes, ""] : []), ...imagesSection(images)].join("\n"));
+  writeFileSync(`${dir}/sources.md`, ["# Sources", "", "| Item | Number | Official source |", "| --- | --- | --- |", ...lines, "", ...(post.notes ? [post.notes, ""] : []), ...imagesSection(images), ...logosSection(post.slides.flatMap(slideBrands))].join("\n"));
 
   const inputs = post.slides.flatMap((_, i) => ["-i", `${dir}/${i + 1}.png`]);
   run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", ...inputs, "-filter_complex",

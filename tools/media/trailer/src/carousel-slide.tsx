@@ -2,6 +2,8 @@ import React, { Suspense } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { BezelFrame } from "./bezel-clip";
+import { withLogo } from "./brand-logo";
+import type { BrandMark } from "./brand-logos";
 import { CAROUSEL_FOODS, type CarouselFood } from "./carousel-foods";
 import { CAROUSELS, type CarouselSlideData, type PairSide } from "./carousel-data";
 import { fontFamily } from "./font";
@@ -39,11 +41,11 @@ export type Accent = keyof typeof ACCENT;
 /** Hyphenated names such as Chick-fil-A never break across lines. */
 const keepHyphenated = (text: string) => text.replace(/(\w)-(\w)/g, "$1\u2011$2");
 
-const Text: React.FC<{ top: number; height: number; size: number; weight?: 500 | 700; color?: string; children: string; align?: "center" | "flex-start" | "flex-end"; nowrap?: boolean }> =
-  ({ top, height, size, weight = 700, color = INK.text, children, align = "center", nowrap = false }) =>
+const Text: React.FC<{ top: number; height: number; size: number; weight?: 500 | 700; color?: string; children: string; align?: "center" | "flex-start" | "flex-end"; nowrap?: boolean; logo?: BrandMark }> =
+  ({ top, height, size, weight = 700, color = INK.text, children, align = "center", nowrap = false, logo }) =>
     <div style={{ position: "absolute", left: SAFE.left, top, width: SAFE.width, height, display: "flex", alignItems: align, justifyContent: "center",
       textAlign: "center", textWrap: "balance", whiteSpace: nowrap ? "nowrap" : undefined, color, fontSize: size, fontWeight: weight, lineHeight: 1.04, letterSpacing: size > 70 ? "-0.035em" : "-0.01em" }}>
-      <div>{keepHyphenated(children)}</div>
+      <div>{withLogo(children, logo, keepHyphenated)}</div>
     </div>;
 
 /** The dark studio with up to three unbranded foods on the table, turned slightly so they read as 3D. */
@@ -108,7 +110,7 @@ const PAIR_SIZE = 1.05;
 const HookSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "hook" }> }> = ({ slide }) => <>
   {slide.foods && <FoodStage foods={slide.foods} size={1.3} />}
   {slide.images && <FaceCards faces={slide.images} boxes={hookCards(slide.images.length)} />}
-  <Text top={SAFE.top + 20} height={slide.images ? 470 : slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124}>{slide.text}</Text>
+  <Text top={SAFE.top + 20} height={slide.images ? 470 : slide.foods ? 520 : SAFE.bottom - SAFE.top - 40} size={slide.size ?? 124} logo={slide.brand}>{slide.text}</Text>
   {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
 </>;
 
@@ -121,7 +123,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         {slide.food && <FoodStage foods={[slide.food]} size={2} />}
         {slide.photo && <FaceCard face={slide.photo} box={ITEM_CARD} />}
         {slide.kicker && <Text top={SAFE.top + 10} height={70} size={46} weight={500} color={muted}>{slide.kicker}</Text>}
-        <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start">{slide.title}</Text>
+        <Text top={290} height={220} size={slide.titleSize ?? (slide.title.length > 22 ? 76 : 96)} align="flex-start" logo={slide.brand}>{slide.title}</Text>
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1290} height={180} size={52} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;
@@ -131,7 +133,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         <Text top={SAFE.top + 10} height={300} size={slide.titleSize ?? 96}>{slide.title}</Text>
         {[slide.left, slide.right].map((side, i) =>
           <div key={side.label} style={{ position: "absolute", left: i === 0 ? SAFE.left : 540 + 10, top: 1040, width: SAFE.width / 2 - 10, height: 140, display: "flex", alignItems: "flex-start", justifyContent: "center",
-            textAlign: "center", textWrap: "balance", color: INK.text, fontSize: 54, fontWeight: 700, lineHeight: 1.04, letterSpacing: "-0.02em" }}>{side.label}</div>)}
+            textAlign: "center", textWrap: "balance", color: INK.text, fontSize: 54, fontWeight: 700, lineHeight: 1.04, letterSpacing: "-0.02em" }}>{withLogo(side.label, side.brand && { brand: side.brand })}</div>)}
         <Text top={1200} height={130} size={slide.statSize ?? 92} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1330} height={140} size={50} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;

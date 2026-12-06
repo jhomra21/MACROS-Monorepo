@@ -1,3 +1,5 @@
+import type { Brand } from "./brand-logos";
+
 /**
  * Real product photos for carousel slides and video hooks, keyed by file name under public/carousel/ (tracked).
  * `scripts/images.ts` downloads a missing file from `url`, scaled down to 1600 px on its long edge, never up.
@@ -179,9 +181,11 @@ export type ImageFile = keyof typeof IMAGES;
  * What a card shows: a photo; a photo with a short line under it saying how it differs from the item named (a whole sandwich for a half);
  * or, where no accurate photo exists, the item's name alone, so a card never shows the wrong food.
  */
-export type CardFace = { image: ImageFile; caption?: string } | { name: string };
+export type CardFace = { image: ImageFile; caption?: string } | { name: string; brand?: Brand };
 
 export const faceImages = (face: CardFace): readonly ImageFile[] => "image" in face ? [face.image] : [];
+
+export const faceBrands = (face: CardFace): readonly Brand[] => "name" in face && face.brand ? [face.brand] : [];
 
 /** The "## Images" section of sources.md: every image a post shows, with its owner, licence and source. */
 export const imagesSection = (files: readonly ImageFile[]) => {
