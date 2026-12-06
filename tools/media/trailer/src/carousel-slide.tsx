@@ -134,7 +134,7 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         <Text top={SAFE.top + 10} height={300} size={slide.titleSize ?? 96}>{slide.title}</Text>
         {[slide.left, slide.right].map((side, i) =>
           <div key={side.label} style={{ position: "absolute", left: i === 0 ? SAFE.left : 540 + 10, top: 1040, width: SAFE.width / 2 - 10, height: 140, display: "flex", alignItems: "flex-start", justifyContent: "center",
-            textAlign: "center", textWrap: "balance", color: INK.text, fontSize: 54, fontWeight: 700, lineHeight: 1.04, letterSpacing: "-0.02em" }}>{withLogo(side.label, side.brand && { brand: side.brand })}</div>)}
+            textAlign: "center", textWrap: "balance", color: INK.text, fontSize: side.brand ? 46 : 54, fontWeight: 700, lineHeight: 1.04, letterSpacing: "-0.02em" }}><span>{withLogo(side.label, side.brand && { brand: side.brand })}</span></div>)}
         <Text top={1200} height={130} size={slide.statSize ?? 92} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1330} height={140} size={50} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;

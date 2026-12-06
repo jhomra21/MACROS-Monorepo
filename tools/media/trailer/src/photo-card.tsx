@@ -1,6 +1,6 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
-import { withLogo } from "./brand-logo";
+import { BrandLogo } from "./brand-logo";
 import { fontFamily } from "./font";
 import { IMAGES, type CardFace, type ImageFile } from "./product-images";
 
@@ -29,10 +29,10 @@ const PhotoCard: React.FC<CardProps & { file: ImageFile; caption?: string }> = (
   </div>;
 };
 
-/** The same card with the item's name in large type and no photo, for items no source shows. */
+/** The same card with the item's name in large type and no photo, for items no source shows; a brand's logo sits on its own line under the name. */
 const NameCard: React.FC<CardProps & Extract<CardFace, { name: string }>> = ({ name, brand, box, style }) =>
   <div style={{ ...cardStyle(box, style), padding: 32, alignItems: "center", justifyContent: "center", textAlign: "center", textWrap: "balance",
-    color: "#111", fontFamily, fontSize: Math.round(box.width * 0.15), fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.03em" }}>{withLogo(name, brand && { brand })}</div>;
+    color: "#111", fontFamily, fontSize: Math.round(box.width * 0.15), fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.03em" }}><div>{name}</div>{brand && <BrandLogo brand={brand} style={{ marginLeft: 0, marginTop: "0.2em" }} />}</div>;
 
 export const FaceCard: React.FC<CardProps & { face: CardFace }> = ({ face, ...card }) =>
   "image" in face ? <PhotoCard file={face.image} caption={face.caption} {...card} /> : <NameCard {...face} {...card} />;

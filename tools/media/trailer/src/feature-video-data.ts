@@ -12,7 +12,7 @@ export type Beat = { from: number; to: number; text: string; size: number; insta
 /** A 3D food on the studio table under the opening text, only when it is the food the video is about. `scale` is in model units; `at` is a screen point on the table; `label` names it under the food. */
 export type HookFood = { food: CarouselFood; scale: number; at?: readonly [number, number]; label?: string };
 
-/** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card, with `brand`'s logo after it. */
+/** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. `brand`'s logo follows the label, or the name on a name card. */
 export type HookImage = CardFace & { label?: string; brand?: Brand };
 
 export type FeatureVideo = {

@@ -21,6 +21,20 @@ const DOMINOS = "https://www.dominos.com/cms/assets/7d2e19df-e360-41eb-a367-5ab7
 
 const OFF = "https://world.openfoodfacts.org/product";
 
+const PANERA_LOGO = { brand: "panera" } as const;
+
+const DUNKIN_LOGO = { brand: "dunkin" } as const;
+
+const POPEYES_LOGO = { brand: "popeyes" } as const;
+
+const FIVE_GUYS_LOGO = { brand: "fiveGuys" } as const;
+
+const CHIPOTLE_LOGO = { brand: "chipotle" } as const;
+
+const DOMINOS_LOGO = { brand: "dominos" } as const;
+
+const KIRKLAND_LOGO = { brand: "kirklandSignature" } as const;
+
 const OFF_NOTE = "Product photos: Open Food Facts contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each number was read off the product's Nutrition Facts label photo on its Open Food Facts page, not the database fields.";
 
 /** Captions: the search phrase first, one plain line, 3 to 5 hashtags, then a question for the comments. */
@@ -31,13 +45,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "panera-protein",
     dir: "2026-12-11-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Panera for 40g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Chipotle Chicken Avo Melt", photo: { image: "panera-chipotle-chicken-avo-melt.jpg" }, stat: "1,000 calories", statSize: 124, accent: "carbs", note: "One sandwich." },
+      { kind: "hook", text: "Order with me at Panera for 40g of protein", size: 128, brand: PANERA_LOGO },
+      { kind: "item", kicker: "The problem", title: "Chipotle Chicken Avo Melt", brand: PANERA_LOGO, photo: { image: "panera-chipotle-chicken-avo-melt.jpg" }, stat: "1,000 calories", statSize: 124, accent: "carbs", note: "One sandwich." },
       { kind: "app", text: "Look it up before you order", screenshot: "panera-search.png" },
-      { kind: "item", title: "Green Goddess Chicken Cobb Salad", photo: { image: "panera-green-goddess-cobb.jpg" }, stat: "40 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Steak & Wake", photo: { image: "panera-steak-and-wake.jpg" }, stat: "32 g protein", accent: "protein", note: "Steak and egg on ciabatta." },
-      { kind: "item", title: "Chicken Roma Asiago Bagel Stack", photo: { image: "panera-chicken-roma-asiago-bagel-stack.jpg" }, stat: "31 g protein", accent: "protein", note: "A bagel that pulls its weight." },
-      { kind: "item", title: "Homestyle Chicken Noodle Soup", photo: { image: "panera-homestyle-chicken-noodle-soup.jpg" }, stat: "180 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "item", title: "Green Goddess Chicken Cobb Salad", brand: PANERA_LOGO, photo: { image: "panera-green-goddess-cobb.jpg" }, stat: "40 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Steak & Wake", brand: PANERA_LOGO, photo: { image: "panera-steak-and-wake.jpg" }, stat: "32 g protein", accent: "protein", note: "Steak and egg on ciabatta." },
+      { kind: "item", title: "Chicken Roma Asiago Bagel Stack", brand: PANERA_LOGO, photo: { image: "panera-chicken-roma-asiago-bagel-stack.jpg" }, stat: "31 g protein", accent: "protein", note: "A bagel that pulls its weight." },
+      { kind: "item", title: "Homestyle Chicken Noodle Soup", brand: PANERA_LOGO, photo: { image: "panera-homestyle-chicken-noodle-soup.jpg" }, stat: "180 calories", accent: "carbs", note: "Fewest calories." },
       { kind: "hook", text: "Cobb salad for protein. Chicken noodle soup for fewer calories.", size: 96, images: [{ image: "panera-green-goddess-cobb.jpg" }, { image: "panera-homestyle-chicken-noodle-soup.jpg" }, { image: "panera-chicken-roma-asiago-bagel-stack.jpg" }] },
     ],
     caption: caption(
@@ -120,7 +134,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "aldi-protein",
     dir: "2026-12-13-0900",
     slides: [
-      { kind: "hook", text: "The lazy way to hit your protein at Aldi", size: 132 },
+      { kind: "hook", text: "The lazy way to hit your protein at Aldi", size: 132, brand: { brand: "aldi" } },
       { kind: "hook", text: "The snack aisle is mostly chips and candy.", size: 104, images: [{ image: "wm-potato-chips.jpg" }, { image: "wm-chocolate-chip-cookie.jpg" }, { image: "wm-vanilla-ice-cream.jpg" }] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "yogurt-scan.png", credit: OFF_LABEL_CREDIT },
       { kind: "item", title: "Elevation High Protein Bar", photo: { image: "off-4099100116366.jpg" }, stat: "20 g protein", accent: "protein", note: "Most protein here." },
@@ -162,13 +176,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "dunkin-breakfast",
     dir: "2026-12-14-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Dunkin' for 30g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Peppermint Mocha Coffee Chiller", photo: { image: "dunkin-pm-coffee-chiller.jpg" }, stat: "790 calories", statSize: 124, accent: "carbs", note: "One medium drink." },
+      { kind: "hook", text: "Order with me at Dunkin' for 30g of protein", size: 112, brand: DUNKIN_LOGO },
+      { kind: "item", kicker: "The problem", title: "Peppermint Mocha Coffee Chiller", brand: DUNKIN_LOGO, photo: { image: "dunkin-pm-coffee-chiller.jpg" }, stat: "790 calories", statSize: 124, accent: "carbs", note: "One medium drink." },
       { kind: "app", text: "Look it up before you order", screenshot: "dunkin-search.png" },
-      { kind: "item", title: "Sourdough Breakfast Sandwich", photo: { image: "dunkin-sourdough-breakfast-sandwich.png" }, stat: "30 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Turkey Sausage Sandwich on English Muffin", titleSize: 72, photo: { image: "dunkin-turkey-sausage-egg-cheese.png" }, stat: "22 g protein", accent: "protein", note: "Lighter than the sourdough." },
-      { kind: "item", title: "Bacon & Cheddar Omelet Bites", photo: { image: "dunkin-omelet-bites.png" }, stat: "17 g protein", accent: "protein", note: "Easy to eat in the car." },
-      { kind: "item", title: "Turkey Sausage Wake-Up Wrap", photo: { image: "dunkin-turkey-sausage-wake-up-wrap.jpg" }, stat: "230 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "item", title: "Sourdough Breakfast Sandwich", brand: DUNKIN_LOGO, photo: { image: "dunkin-sourdough-breakfast-sandwich.png" }, stat: "30 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Turkey Sausage Sandwich on English Muffin", titleSize: 72, brand: DUNKIN_LOGO, photo: { image: "dunkin-turkey-sausage-egg-cheese.png" }, stat: "22 g protein", accent: "protein", note: "Lighter than the sourdough." },
+      { kind: "item", title: "Bacon & Cheddar Omelet Bites", brand: DUNKIN_LOGO, photo: { image: "dunkin-omelet-bites.png" }, stat: "17 g protein", accent: "protein", note: "Easy to eat in the car." },
+      { kind: "item", title: "Turkey Sausage Wake-Up Wrap", brand: DUNKIN_LOGO, photo: { image: "dunkin-turkey-sausage-wake-up-wrap.jpg" }, stat: "230 calories", accent: "carbs", note: "Fewest calories." },
       { kind: "hook", text: "Sourdough for protein. Wake-Up Wrap for fewer calories.", size: 96, images: [{ image: "dunkin-sourdough-breakfast-sandwich.png" }, { image: "dunkin-omelet-bites.png" }, { image: "dunkin-turkey-sausage-wake-up-wrap.jpg" }] },
     ],
     caption: caption(
@@ -250,13 +264,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "popeyes-protein",
     dir: "2026-12-16-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Popeyes for 47g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Large Cajun Fries", photo: { image: "plk-cajun-fries.png" }, stat: "740 calories", statSize: 124, accent: "carbs", note: "One large side." },
+      { kind: "hook", text: "Order with me at Popeyes for 47g of protein", size: 112, brand: POPEYES_LOGO },
+      { kind: "item", kicker: "The problem", title: "Large Cajun Fries", brand: POPEYES_LOGO, photo: { image: "plk-cajun-fries.png" }, stat: "740 calories", statSize: 124, accent: "carbs", note: "One large side." },
       { kind: "app", text: "Look it up before you order", screenshot: "popeyes-search.png" },
-      { kind: "item", title: "Blackened Tenders, 5 pieces", photo: { name: "Blackened Tenders" }, stat: "47 g protein", accent: "protein", note: "Not breaded. Most protein." },
-      { kind: "item", title: "Classic Tenders, 3 pieces", photo: { image: "plk-tenders-3.png" }, stat: "35 g protein", accent: "protein", note: "Crispy, kept to three." },
-      { kind: "item", title: "Classic Tender Blackened Ranch Wrap", titleSize: 76, photo: { image: "plk-chicken-wrap.png", caption: "Popeyes chicken wrap shown" }, stat: "19 g protein", accent: "protein", note: "A wrap that feels like a meal." },
-      { kind: "item", title: "Chicken leg", photo: { image: "wm-fried-chicken-leg.jpg" }, stat: "200 calories", accent: "carbs", note: "Fewest calories." },
+      { kind: "item", title: "Blackened Tenders, 5 pieces", brand: POPEYES_LOGO, photo: { name: "Blackened Tenders" }, stat: "47 g protein", accent: "protein", note: "Not breaded. Most protein." },
+      { kind: "item", title: "Classic Tenders, 3 pieces", brand: POPEYES_LOGO, photo: { image: "plk-tenders-3.png" }, stat: "35 g protein", accent: "protein", note: "Crispy, kept to three." },
+      { kind: "item", title: "Classic Tender Blackened Ranch Wrap", titleSize: 76, brand: POPEYES_LOGO, photo: { image: "plk-chicken-wrap.png", caption: "Popeyes chicken wrap shown" }, stat: "19 g protein", accent: "protein", note: "A wrap that feels like a meal." },
+      { kind: "item", title: "Chicken leg", brand: POPEYES_LOGO, photo: { image: "wm-fried-chicken-leg.jpg" }, stat: "200 calories", accent: "carbs", note: "Fewest calories." },
       { kind: "hook", text: "Blackened tenders for protein. Keep the fries regular.", size: 96, images: [{ name: "Blackened Tenders" }, { image: "wm-fried-chicken-leg.jpg" }, { image: "plk-cajun-fries.png" }] },
     ],
     caption: caption(
@@ -293,13 +307,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "costco-protein",
     dir: "2026-12-17-1200",
     slides: [
-      { kind: "hook", text: "The lazy way to hit your protein at Costco", size: 132 },
+      { kind: "hook", text: "The lazy way to hit your protein at Costco", size: 132, brand: { brand: "costco" } },
       { kind: "hook", text: "Bulk snacks make it easy to overdo it.", size: 104, images: [{ image: "wm-potato-chips.jpg" }, { image: "wm-blueberry-muffin.jpg" }, { image: "wm-chocolate-chip-cookie.jpg" }] },
       { kind: "app", text: "Scan the label. Log it.", screenshot: "kirkland-scan.png", credit: OFF_LABEL_CREDIT },
-      { kind: "item", title: "Kirkland Signature Albacore Tuna", photo: { image: "off-0096619335237.jpg" }, stat: "42 g protein", accent: "protein", note: "Per can, drained. Most protein." },
-      { kind: "item", title: "Kirkland Signature Protein Bar", photo: { image: "off-0096619356270.jpg" }, stat: "21 g protein", accent: "protein", note: "Easy to keep in your bag." },
-      { kind: "item", title: "Kirkland Signature Greek Yogurt", photo: { image: "off-0000019667553.jpg" }, stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
-      { kind: "item", title: "Kirkland Signature Organic Egg Whites", photo: { image: "off-0096619637058.jpg" }, stat: "25 calories", accent: "carbs", note: "Fewest calories here." },
+      { kind: "item", title: "Kirkland Signature Albacore Tuna", brand: { ...KIRKLAND_LOGO, after: "Tuna" }, photo: { image: "off-0096619335237.jpg" }, stat: "42 g protein", accent: "protein", note: "Per can, drained. Most protein." },
+      { kind: "item", title: "Kirkland Signature Protein Bar", brand: { ...KIRKLAND_LOGO, after: "Bar" }, photo: { image: "off-0096619356270.jpg" }, stat: "21 g protein", accent: "protein", note: "Easy to keep in your bag." },
+      { kind: "item", title: "Kirkland Signature Greek Yogurt", brand: { ...KIRKLAND_LOGO, after: "Yogurt" }, photo: { image: "off-0000019667553.jpg" }, stat: "18 g protein", accent: "protein", note: "Plain, so it goes with anything." },
+      { kind: "item", title: "Kirkland Signature Organic Egg Whites", brand: { ...KIRKLAND_LOGO, after: "Whites" }, photo: { image: "off-0096619637058.jpg" }, stat: "25 calories", accent: "carbs", note: "Fewest calories here." },
       { kind: "hook", text: "Tuna for protein. Egg whites for the fewest calories.", size: 96, images: [{ image: "off-0096619335237.jpg" }, { image: "off-0096619637058.jpg" }, { image: "off-0000019667553.jpg" }] },
     ],
     caption: caption(
@@ -335,13 +349,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "five-guys-protein",
     dir: "2026-12-18-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Five Guys for 39g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Regular fries", photo: { image: "fg-fries.jpg" }, stat: "953 calories", statSize: 124, accent: "carbs", note: "That's the regular size." },
+      { kind: "hook", text: "Order with me at Five Guys for 39g of protein", size: 128, brand: FIVE_GUYS_LOGO },
+      { kind: "item", kicker: "The problem", title: "Regular fries", brand: FIVE_GUYS_LOGO, photo: { image: "fg-fries.jpg" }, stat: "953 calories", statSize: 124, accent: "carbs", note: "That's the regular size." },
       { kind: "app", text: "Look it up before you order", screenshot: "fiveguys-search.png" },
-      { kind: "item", title: "Hamburger", photo: { image: "fg-hamburger.jpg" }, stat: "39 g protein", accent: "protein", note: "Two patties. Most protein." },
-      { kind: "item", title: "Little Hamburger", photo: { image: "fg-little-hamburger.jpg" }, stat: "23 g protein", accent: "protein", note: "One patty. Still a real burger." },
-      { kind: "item", title: "Hot Dog", photo: { image: "fg-hot-dog.jpg" }, stat: "17 g protein", accent: "protein", note: "A beef hot dog on a bun." },
-      { kind: "item", title: "Little Hamburger, lettuce wrap", titleSize: 80, photo: { image: "fg-lettuce.jpg" }, stat: "16 g protein", accent: "protein", note: "Skip the bun. Fewest calories." },
+      { kind: "item", title: "Hamburger", brand: FIVE_GUYS_LOGO, photo: { image: "fg-hamburger.jpg" }, stat: "39 g protein", accent: "protein", note: "Two patties. Most protein." },
+      { kind: "item", title: "Little Hamburger", brand: FIVE_GUYS_LOGO, photo: { image: "fg-little-hamburger.jpg" }, stat: "23 g protein", accent: "protein", note: "One patty. Still a real burger." },
+      { kind: "item", title: "Hot Dog", brand: FIVE_GUYS_LOGO, photo: { image: "fg-hot-dog.jpg" }, stat: "17 g protein", accent: "protein", note: "A beef hot dog on a bun." },
+      { kind: "item", title: "Little Hamburger, lettuce wrap", titleSize: 80, brand: FIVE_GUYS_LOGO, photo: { image: "fg-lettuce.jpg" }, stat: "16 g protein", accent: "protein", note: "Skip the bun. Fewest calories." },
       { kind: "hook", text: "Get the burger you want. Share the fries.", size: 100, images: [{ image: "fg-hamburger.jpg" }, { image: "fg-hot-dog.jpg" }, { image: "fg-fries.jpg" }] },
     ],
     caption: caption(
@@ -378,13 +392,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "chipotle-protein",
     dir: "2026-12-19-1100",
     slides: [
-      { kind: "hook", text: "How do you build a high-protein Chipotle bowl?", size: 128 },
-      { kind: "item", kicker: "The problem", title: "Chips", photo: { image: "cmg-chips.png" }, stat: "540 calories", statSize: 124, accent: "carbs", note: "One regular bag." },
+      { kind: "hook", text: "How do you build a high-protein Chipotle bowl?", size: 128, brand: CHIPOTLE_LOGO },
+      { kind: "item", kicker: "The problem", title: "Chips", brand: CHIPOTLE_LOGO, photo: { image: "cmg-chips.png" }, stat: "540 calories", statSize: 124, accent: "carbs", note: "One regular bag." },
       { kind: "app", text: "Log your bowl one scoop at a time", screenshot: "chipotle-sheet.png" },
-      { kind: "item", title: "Chicken", photo: { image: "cmg-chicken.png" }, stat: "32 g protein", accent: "protein", note: "One scoop. Most protein of any meat." },
-      { kind: "item", title: "Barbacoa", photo: { image: "cmg-barbacoa.png" }, stat: "24 g protein", accent: "protein", note: "Shredded beef. One scoop." },
-      { kind: "item", title: "Steak", photo: { image: "cmg-steak.png" }, stat: "150 calories", accent: "carbs", note: "Fewest calories of these three." },
-      { kind: "item", title: "Black beans", photo: { image: "cmg-black-beans.png" }, stat: "8 g protein", accent: "protein", note: "Extra protein in one scoop." },
+      { kind: "item", title: "Chicken", brand: CHIPOTLE_LOGO, photo: { image: "cmg-chicken.png" }, stat: "32 g protein", accent: "protein", note: "One scoop. Most protein of any meat." },
+      { kind: "item", title: "Barbacoa", brand: CHIPOTLE_LOGO, photo: { image: "cmg-barbacoa.png" }, stat: "24 g protein", accent: "protein", note: "Shredded beef. One scoop." },
+      { kind: "item", title: "Steak", brand: CHIPOTLE_LOGO, photo: { image: "cmg-steak.png" }, stat: "150 calories", accent: "carbs", note: "Fewest calories of these three." },
+      { kind: "item", title: "Black beans", brand: CHIPOTLE_LOGO, photo: { image: "cmg-black-beans.png" }, stat: "8 g protein", accent: "protein", note: "Extra protein in one scoop." },
       { kind: "hook", text: "Chicken first. Add beans. Share the chips.", size: 104, images: [{ image: "cmg-burrito-bowl.png" }, { image: "cmg-chicken.png" }, { image: "cmg-black-beans.png" }] },
     ],
     caption: caption(
@@ -466,10 +480,10 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
       { kind: "hook", text: "Which holiday drink costs you more calories?", size: 132 },
       { kind: "hook", text: "Holiday drinks add up before lunch.", size: 104, images: [{ image: "dunkin-hot-chocolate.png" }, { image: "dunkin-pm-signature-latte.jpg" }] },
       { kind: "app", text: "Look up your drink first", screenshot: "dunkin-cocoa-search.png" },
-      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-pm-signature-latte.jpg", label: "Peppermint mocha latte" }, right: { image: "dunkin-hot-chocolate.png", label: "Hot chocolate" }, stat: "410 calories", accent: "carbs", note: "That's the latte, medium. The hot chocolate has less." },
-      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-cookie-butter-hot-chocolate.jpg", label: "Cookie butter hot chocolate" }, right: { image: "dunkin-twc-signature-latte.jpg", label: "White chocolate latte" }, stat: "520 calories", accent: "carbs", note: "That's the cookie butter hot chocolate, medium." },
-      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-hot-chocolate.png", label: "Small hot chocolate", scale: 0.62 }, right: { image: "dunkin-hot-chocolate.png", label: "Large hot chocolate" }, stat: "460 calories", accent: "carbs", note: "That's the large. Same drink, just more of it." },
-      { kind: "item", title: "Order the small", statSize: 124, photo: { image: "dunkin-hot-chocolate.png" }, stat: "220 calories", accent: "protein", note: "A small Original Hot Chocolate." },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-pm-signature-latte.jpg", label: "Peppermint mocha latte", brand: "dunkin" }, right: { image: "dunkin-hot-chocolate.png", label: "Hot chocolate", brand: "dunkin" }, stat: "410 calories", accent: "carbs", note: "That's the latte, medium. The hot chocolate has less." },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-cookie-butter-hot-chocolate.jpg", label: "Cookie butter hot chocolate", brand: "dunkin" }, right: { image: "dunkin-twc-signature-latte.jpg", label: "White chocolate latte", brand: "dunkin" }, stat: "520 calories", accent: "carbs", note: "That's the cookie butter hot chocolate, medium." },
+      { kind: "pair", title: "Which costs more?", left: { image: "dunkin-hot-chocolate.png", label: "Small hot chocolate", scale: 0.62, brand: "dunkin" }, right: { image: "dunkin-hot-chocolate.png", label: "Large hot chocolate", brand: "dunkin" }, stat: "460 calories", accent: "carbs", note: "That's the large. Same drink, just more of it." },
+      { kind: "item", title: "Order the small", statSize: 124, brand: DUNKIN_LOGO, photo: { image: "dunkin-hot-chocolate.png" }, stat: "220 calories", accent: "protein", note: "A small Original Hot Chocolate." },
       { kind: "hook", text: "Love the drink. Just order the small.", size: 104, images: [{ image: "dunkin-hot-chocolate.png" }, { image: "dunkin-pm-signature-latte.jpg" }] },
     ],
     caption: caption(
@@ -553,13 +567,13 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "dominos-protein",
     dir: "2026-12-23-1200",
     slides: [
-      { kind: "hook", text: "Order with me at Domino's for 24g of protein", size: 128 },
-      { kind: "item", kicker: "The problem", title: "5-Cheese Mac & Cheese", photo: { image: "dpz-5-cheese-mac.png" }, stat: "830 calories", statSize: 124, accent: "carbs", note: "One dish." },
+      { kind: "hook", text: "Order with me at Domino's for 24g of protein", size: 104, brand: DOMINOS_LOGO },
+      { kind: "item", kicker: "The problem", title: "5-Cheese Mac & Cheese", brand: DOMINOS_LOGO, photo: { image: "dpz-5-cheese-mac.png" }, stat: "830 calories", statSize: 124, accent: "carbs", note: "One dish." },
       { kind: "app", text: "Look it up before you order", screenshot: "dominos-search.png" },
-      { kind: "item", title: "Chicken Parm Sandwich, half", photo: { image: "dpz-chicken-parm.png", caption: "Whole sandwich shown" }, stat: "24 g protein", accent: "protein", note: "Most protein." },
-      { kind: "item", title: "Chicken Bacon Ranch Sandwich, half", titleSize: 76, photo: { image: "dpz-chicken-bacon-ranch.png", caption: "Whole sandwich shown" }, stat: "23 g protein", accent: "protein", note: "Share the other half." },
-      { kind: "item", title: "Hot Buffalo Wings, 4 pieces", photo: { image: "dpz-hot-buffalo-wings.png", caption: "Full order shown" }, stat: "15 g protein", accent: "protein", note: "Bone-in, sauce on." },
-      { kind: "item", title: "Plain Wings, 4 pieces", photo: { image: "dpz-plain-wings.png", caption: "Full order shown" }, stat: "250 calories", accent: "carbs", note: "No sauce. Fewest calories." },
+      { kind: "item", title: "Chicken Parm Sandwich, half", brand: DOMINOS_LOGO, photo: { image: "dpz-chicken-parm.png", caption: "Whole sandwich shown" }, stat: "24 g protein", accent: "protein", note: "Most protein." },
+      { kind: "item", title: "Chicken Bacon Ranch Sandwich, half", titleSize: 76, brand: DOMINOS_LOGO, photo: { image: "dpz-chicken-bacon-ranch.png", caption: "Whole sandwich shown" }, stat: "23 g protein", accent: "protein", note: "Share the other half." },
+      { kind: "item", title: "Hot Buffalo Wings, 4 pieces", brand: DOMINOS_LOGO, photo: { image: "dpz-hot-buffalo-wings.png", caption: "Full order shown" }, stat: "15 g protein", accent: "protein", note: "Bone-in, sauce on." },
+      { kind: "item", title: "Plain Wings, 4 pieces", brand: DOMINOS_LOGO, photo: { image: "dpz-plain-wings.png", caption: "Full order shown" }, stat: "250 calories", accent: "carbs", note: "No sauce. Fewest calories." },
       { kind: "hook", text: "Half a sandwich or wings. Plan for the mac.", size: 100, images: [{ image: "dpz-chicken-parm.png", caption: "Whole sandwich shown" }, { image: "dpz-plain-wings.png", caption: "Full order shown" }, { image: "dpz-5-cheese-mac.png" }] },
     ],
     caption: caption(

@@ -144,7 +144,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#HighProtein #FastFood #Popeyes #WeightLoss #MACROSapp",
       "What's your go-to protein order?",
     ),
-    hook: { from: 0, to: 2.95, instant: true, text: "Want fast food and still hit your protein?", size: 100, images: [{ name: "Popeyes Blackened Tenders" }] },
+    hook: { from: 0, to: 2.95, instant: true, text: "Want fast food and still hit your protein?", size: 100, images: [{ name: "Popeyes Blackened Tenders", brand: "popeyes" }] },
     app: { from: 3.1, to: 9.1, clip: "screens/tiktok-dec/popeyes-log.mp4" },
     answer: { from: 9.3, to: 12.8, text: "Look it up before you order.", size: 120 },
     sources: [
@@ -256,7 +256,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Chipotle #HighProtein #GuessTheProtein #WeightLoss #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Want more protein? Which one has more?", size: 100, images: [{ image: "cmg-chicken.png", label: "Chicken" }, { image: "cmg-steak.png", label: "Steak" }] },
+    hook: { ...GUESS_HOOK, text: "Want more protein? Which one has more?", size: 100, images: [{ image: "cmg-chicken.png", label: "Chicken", brand: "chipotle" }, { image: "cmg-steak.png", label: "Steak", brand: "chipotle" }] },
     setup: GUESS_SETUP,
     reveal: { ...GUESS_REVEAL, text: "The chicken. 32 g protein.", size: 108, winner: 0 },
     app: { ...GUESS_APP, clip: "screens/tiktok-dec/chipotle-log.mp4" },
