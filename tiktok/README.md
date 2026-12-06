@@ -17,7 +17,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Wed Dec 16, 12:00 PM | `2026-12-16-1200` | P2 chain carousel | Order with me at Popeyes for 47g of protein (slideshow, Popeyes search, 8 slides) |
 | Wed Dec 16, 6:30 PM | `2026-12-16-1830` | APP outcome video | Want fast food and still hit your protein? (14.9 s) |
 | Thu Dec 17, 12:00 PM | `2026-12-17-1200` | Store finds | The lazy way to hit your protein at Costco (slideshow, Kirkland yogurt label scan, 8 slides) |
-| Thu Dec 17, 6:30 PM | `2026-12-17-1830` | APP outcome video | Want more protein without trying hard? (14.9 s) |
+| Thu Dec 17, 6:30 PM | `2026-12-17-1830` | F8 meals for the week | High protein meals for the whole week (slideshow, 7 recipe cards, Chicken rice bowl log, 9 slides) |
 | Fri Dec 18, 12:00 PM | `2026-12-18-1200` | P2 chain carousel | Order with me at Five Guys for 39g of protein (slideshow, Five Guys search, 8 slides) |
 | Fri Dec 18, 6:30 PM | `2026-12-18-1830` | T1 guess video | Which has more calories? Almonds or a boiled egg (14.9 s) |
 | Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | How do you build a high-protein Chipotle bowl? (slideshow, Chipotle chicken entry, 8 slides) |
