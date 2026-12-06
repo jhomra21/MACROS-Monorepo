@@ -35,21 +35,16 @@
 | Peppers, sweet, red, raw (FDC 170108), per 100 g | 26 kcal, P 0.99 g, C 6.03 g, F 0.3 g | https://fdc.nal.usda.gov/food-details/170108/nutrients |
 
 Every meal's numbers are computed in tools/media/trailer/src/carousel-data-f8.ts: USDA FoodData Central SR Legacy per 100 g x grams / 100, summed, then rounded to whole numbers. Grams are cooked weights for the FDC entries described as cooked or baked (chicken, turkey, beef, salmon, rice, pasta, beans, potato, frozen vegetables), and as bought for the rest; each slide names its cooked ingredients.
-Dish photos (slides 2 to 8, f8-dish-*.jpg): AI-generated with Google Gemini, 2026-12-06 (Google SynthID watermark), owner-approved F8 exception in playbook.md. Each carries an "AI image" note on the slide. Ingredient photos are real Wikimedia Commons photos (owner and licence under Images); egg whites had no usable free photo, so that chip shows its name and grams only.
-Slide 9 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, 482 kcal, P 47, C 48, F 10) and logged; Today shows it at the top of the list.
+Dish photos (slides 2 and 4 to 9, f8-dish-*.jpg): AI-generated with Google Gemini, 2026-12-06 (Google SynthID watermark), owner-approved F8 exception in playbook.md. Each carries an "AI image" note on the slide. Ingredient photos are real Wikimedia Commons photos (owner and licence under Images); egg whites had no usable free photo, so that chip shows its name and grams only.
+Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, 482 kcal, P 47, C 48, F 10) and logged; Today shows it at the top of the list.
 
 ## Hook candidates (hooks.md)
 
-1. High protein meals for the whole week (chosen: F8's proven hook, the viewer's search phrase, 7 words)
-2. H4: Build my high-protein week from one grocery run
+1. M1: 7 high protein meals from a single grocery run (chosen in the 2026-12-06 hook pass: a specific count and a gap, how one run covers a week; replaced "High protein meals for the whole week", a topic with no tension)
+2. H20: If you meal prep on Sunday, save this
 3. H11: The lazy way to eat high protein all week
-4. H1: Shop with me for a week of 40g protein meals
-5. H5: If you meal prep on Sunday, save this
-6. H6: I don't care how busy your week is, make these
-7. H15: You're skipping protein if dinner is just pasta
-8. H16: Which of these 7 meals has the most protein?
-9. H3: Grocery run redo: same budget, more protein
-10. H2: So I want high protein and have no time to cook?
+4. H6: I don't care how busy your week is, make these
+5. H4: Build my high-protein week from one grocery run
 
 ## Images
 
