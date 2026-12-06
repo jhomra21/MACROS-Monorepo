@@ -33,3 +33,13 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 | wm-peanut-butter.jpg | Shisma | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Peanut_butter_glass_3.jpg | https://upload.wikimedia.org/wikipedia/commons/b/b0/Peanut_butter_glass_3.jpg | none |
 | cfa-sauce.png | Chick-fil-A | Chick-fil-A's own product image from its site, credited on the card | https://www.chick-fil-a.com/menu/sauces/chick-fil-a-sauce | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/Sauce_CFA-Sauce_Desk.png | 400:480:206:145 |
 | sbux-butter-croissant.png | Starbucks | Starbucks's own product image from its site, credited on the card | https://www.starbucks.com/menu/product/1033/single | https://cloudassets.starbucks.com/is/image/sbuxcorp/SBX20210915_Croissant-onGreen?wid=1500&fmt=png-alpha | 760:760:386:387 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Panda Express | panda-express.svg | Panda Express website (header logo) | https://www.pandaexpress.com/ | https://www.pandaexpress.com/themes/custom/panda/images/logo.svg |
+| Chick-fil-A | chick-fil-a.svg | Chick-fil-A website (header logo) | https://www.chick-fil-a.com/ | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/04/Chick-fil-A-header-logo.svg |
+| Starbucks | starbucks.svg | Starbucks website (header Siren logo) | https://www.starbucks.com/ | https://www.starbucks.com/assets/icons/siren.svg |
