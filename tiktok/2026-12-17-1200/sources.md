@@ -34,3 +34,12 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 | off-0096619356270.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0096619356270 | https://images.openfoodfacts.org/images/products/009/661/935/6270/front_en.3.full.jpg | none |
 | off-0000019667553.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0000019667553 | https://images.openfoodfacts.org/images/products/000/001/966/7553/front_en.3.full.jpg | none |
 | off-0096619637058.jpg | Open Food Facts contributors | CC BY-SA 4.0 | https://world.openfoodfacts.org/product/0096619637058 | https://images.openfoodfacts.org/images/products/009/661/963/7058/front_en.3.full.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Costco | costco.svg | Wikimedia Commons (Costco Wholesale logo) | https://commons.wikimedia.org/wiki/File:Costco_Wholesale_logo_2010-10-26.svg | https://upload.wikimedia.org/wikipedia/commons/5/59/Costco_Wholesale_logo_2010-10-26.svg |
+| Kirkland Signature | kirkland-signature.svg | Wikimedia Commons (Kirkland Signature logo) | https://commons.wikimedia.org/wiki/File:Kirkland_Signature_logo.svg | https://upload.wikimedia.org/wikipedia/commons/9/9f/Kirkland_Signature_logo.svg |
