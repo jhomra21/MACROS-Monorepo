@@ -99,16 +99,20 @@ const foodSources = (): readonly Source[] => [...new Set(MEALS.flatMap(({ ingred
   url: `${FDC}/${fdc}/nutrients`,
 }));
 
-const firstMeal = mealTotals(MEALS[0]);
+const [firstMealCard, ...otherMeals] = MEALS;
+
+const firstMeal = mealTotals(firstMealCard);
 
 export const F8_CAROUSELS: readonly Carousel[] = [
   {
     id: "meals-for-the-week",
     dir: "2026-12-17-1830",
     slides: [
-      { kind: "hook", text: "High protein meals for the whole week", size: 116, images: [{ image: "wm-raw-chicken-slices.jpg" }, { image: "wm-bowl-of-rice.jpg" }, { image: "wm-broccoli-florets.jpg" }] },
-      ...MEALS.map((item) => ({ kind: "meal" as const, meal: item })),
+      { kind: "hook", text: "7 high protein meals from a single grocery run", size: 116, images: [{ image: "wm-raw-chicken-slices.jpg" }, { image: "wm-bowl-of-rice.jpg" }, { image: "wm-broccoli-florets.jpg" }] },
+      { kind: "meal", meal: firstMealCard },
+      // The app is slide 3 (playbook slideshow structure): it shows the first meal logged.
       { kind: "app", text: "Log it once. Done.", screenshot: "f8-chicken-rice-bowl-log.png", credit: "Real MACROS screen" },
+      ...otherMeals.map((item) => ({ kind: "meal" as const, meal: item })),
     ],
     caption: [
       "high protein meals for the week",
@@ -120,19 +124,14 @@ export const F8_CAROUSELS: readonly Carousel[] = [
     sources: [...MEALS.map(mealSource), ...foodSources()],
     notes: [
       "Every meal's numbers are computed in tools/media/trailer/src/carousel-data-f8.ts: USDA FoodData Central SR Legacy per 100 g x grams / 100, summed, then rounded to whole numbers. Grams are cooked weights for the FDC entries described as cooked or baked (chicken, turkey, beef, salmon, rice, pasta, beans, potato, frozen vegetables), and as bought for the rest; each slide names its cooked ingredients.",
-      "Dish photos (slides 2 to 8, f8-dish-*.jpg): AI-generated with Google Gemini, 2026-12-06 (Google SynthID watermark), owner-approved F8 exception in playbook.md. Each carries an \"AI image\" note on the slide. Ingredient photos are real Wikimedia Commons photos (owner and licence under Images); egg whites had no usable free photo, so that chip shows its name and grams only.",
-      `Slide 9 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, ${firstMeal.kcal} kcal, P ${firstMeal.protein}, C ${firstMeal.carbs}, F ${firstMeal.fat}) and logged; Today shows it at the top of the list.`,
+      "Dish photos (slides 2 and 4 to 9, f8-dish-*.jpg): AI-generated with Google Gemini, 2026-12-06 (Google SynthID watermark), owner-approved F8 exception in playbook.md. Each carries an \"AI image\" note on the slide. Ingredient photos are real Wikimedia Commons photos (owner and licence under Images); egg whites had no usable free photo, so that chip shows its name and grams only.",
+      `Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, ${firstMeal.kcal} kcal, P ${firstMeal.protein}, C ${firstMeal.carbs}, F ${firstMeal.fat}) and logged; Today shows it at the top of the list.`,
       hookCandidates([
-        "High protein meals for the whole week (chosen: F8's proven hook, the viewer's search phrase, 7 words)",
-        "H4: Build my high-protein week from one grocery run",
+        "M1: 7 high protein meals from a single grocery run (chosen in the 2026-12-06 hook pass: a specific count and a gap, how one run covers a week; replaced \"High protein meals for the whole week\", a topic with no tension)",
+        "H20: If you meal prep on Sunday, save this",
         "H11: The lazy way to eat high protein all week",
-        "H1: Shop with me for a week of 40g protein meals",
-        "H5: If you meal prep on Sunday, save this",
         "H6: I don't care how busy your week is, make these",
-        "H15: You're skipping protein if dinner is just pasta",
-        "H16: Which of these 7 meals has the most protein?",
-        "H3: Grocery run redo: same budget, more protein",
-        "H2: So I want high protein and have no time to cook?",
+        "H4: Build my high-protein week from one grocery run",
       ]),
     ].join("\n"),
   },
