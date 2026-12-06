@@ -2,6 +2,8 @@
 
 Mac, on `main` after all Phase 1 and Phase 2 branches are merged and an interim review has passed.
 
+The in-app What's New sheet is shown once per app version to users whose goal setup was already complete at launch; it is not shown during onboarding or UI-fixture runs. Dismissing by Continue or swipe-down records the version.
+
 ## Required before every App Review submission
 
 Added 2026-11-11 after the 1.0 (23) rejection for unavailable purchases. A submission may not go out until this line is filled in for the exact build being submitted, and `make submission-check BUILD=<n> COMMIT=<sha>` passes. That check (`tools/release/submission_check.py`) fails unless `docs/app-store/submission-checks.json` has an entry for that build and commit, dated within 14 days, from a sandbox or TestFlight account, with a real price for every plan, an enabled purchase button and the screenshot's SHA-256, or an `ownerConfirmed` note when the owner ran the check personally and chose not to keep a screenshot. Pass `SCREENSHOT=<path>` to verify the screenshot file too.

@@ -27,6 +27,7 @@ struct cal_macro_trackerApp: App {
     }
 
     private let goalSetupDisplayMode: GoalSetupDisplayMode = .normal
+    private let wasExistingUserAtLaunch: Bool
 
     @AppStorage(AppStorageKeys.hasCompletedGoalSetup) private var hasCompletedGoalSetup = false
     @AppStorage(AppStorageKeys.isSharingDeviceEnabled) private var isSharingDeviceEnabled = false
@@ -47,6 +48,7 @@ struct cal_macro_trackerApp: App {
     #endif
 
     init() {
+        wasExistingUserAtLaunch = UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
@@ -84,10 +86,13 @@ struct cal_macro_trackerApp: App {
                 case let .ready(modelContainer):
                     ZStack {
                         if shouldShowAppRoot {
-                            AppRootView(pendingOpenRequest: $pendingOpenRequest)
-                                .modelContainer(modelContainer)
-                                .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.12)))
-                                .zIndex(0)
+                            AppRootView(
+                                pendingOpenRequest: $pendingOpenRequest,
+                                wasExistingUserAtLaunch: wasExistingUserAtLaunch
+                            )
+                            .modelContainer(modelContainer)
+                            .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.12)))
+                            .zIndex(0)
                         } else {
                             OnboardingFlow {
                                 completeGoalSetup()
@@ -199,6 +204,7 @@ struct cal_macro_trackerApp: App {
                 consumePendingQuickActionIfNeeded()
             }
             #endif
+            .preferredColorScheme(fixtureColorScheme)
         }
     }
 
@@ -209,6 +215,14 @@ struct cal_macro_trackerApp: App {
         case .forceOnLaunch:
             hasCompletedGoalSetup && didCompleteForcedGoalSetup
         }
+    }
+
+    private var fixtureColorScheme: ColorScheme? {
+        #if DEBUG
+        UITestFixture.current?.colorScheme == "dark" ? .dark : nil
+        #else
+        nil
+        #endif
     }
 
     private var proServiceEntitlements: ProServiceEntitlements {

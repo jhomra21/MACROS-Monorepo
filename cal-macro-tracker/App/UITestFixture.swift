@@ -23,6 +23,8 @@ struct UITestFixture {
     let mealPhotoTrialScansUsed: Int
     /// Optional camera-panel appearance override for screenshot coverage.
     let cameraColorScheme: String?
+    /// Optional app appearance override for UI screenshot coverage.
+    let colorScheme: String?
     /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
     let highestBadgeDays: Int
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
@@ -45,6 +47,7 @@ struct UITestFixture {
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
             cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
+            colorScheme: environment["MACROS_FIXTURE_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
             seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",

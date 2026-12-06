@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-06 Version 1.3, What's New
+
+Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring animation and release highlights. It stays out of onboarding and other presentations.
+
 ## 2026-12-03 Version 1.3, build 53
 
 Read-only daily and aggregate totals now use whole-number display in Sharing, the share-screen accessibility label, and selected Insights chart values; stored values and calculations are unchanged. Build 53 also includes the reviewed camera state-machine and whole-number food-row fixes. Validation: format check and quality build passed; unit suite 418/418 and the six requested UI suites 50/50 passed.

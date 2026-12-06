@@ -46,16 +46,26 @@ struct AppRootView: View {
     @Binding private var pendingOpenRequest: AppOpenRequest?
 
     @AppStorage(AppStorageKeys.hasCompletedDashboardTutorial) private var hasCompletedDashboardTutorial = false
+    @AppStorage(AppStorageKeys.whatsNewLastSeenVersion) private var whatsNewLastSeenVersion = ""
+    @AppStorage(AppStorageKeys.reviewLastRequestedAt) private var reviewLastRequestedAt = 0.0
+    @AppStorage(AppStorageKeys.isProPaywallPresented) private var isPaywallPresented = false
     @Namespace private var dashboardTransition
     @State private var tutorial = DashboardTutorial()
     @State private var path: [Route] = []
     @State private var sheetDestination: AppRootSheetDestination?
     @State private var isDashboardShareUIUp = false
+    @State private var isWhatsNewPresented = false
     @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
+    @State private var launchTimestamp = Date.now.timeIntervalSince1970
+    private let wasExistingUserAtLaunch: Bool
 
-    init(pendingOpenRequest: Binding<AppOpenRequest?> = .constant(nil)) {
+    init(
+        pendingOpenRequest: Binding<AppOpenRequest?> = .constant(nil),
+        wasExistingUserAtLaunch: Bool = false
+    ) {
         _pendingOpenRequest = pendingOpenRequest
+        self.wasExistingUserAtLaunch = wasExistingUserAtLaunch
     }
 
     var body: some View {
@@ -133,11 +143,21 @@ struct AppRootView: View {
         .onChange(of: hasCompletedDashboardTutorial) { _, hasCompleted in
             if !hasCompleted { path.removeAll() }
         }
+        .onChange(of: shouldPresentWhatsNew, initial: true) { _, shouldPresent in
+            guard shouldPresent else { return }
+            isWhatsNewPresented = true
+        }
         .sheet(item: nonCameraSheetDestination) { destination in
             sheetPresentation(for: destination)
         }
         .fullScreenCover(item: cameraSheetDestination) { destination in
             sheetPresentation(for: destination)
+        }
+        .sheet(isPresented: $isWhatsNewPresented, onDismiss: markWhatsNewSeen) {
+            NavigationStack {
+                WhatsNewSheet(release: .current)
+            }
+            .presentationDetents([.large])
         }
         .onChange(of: pendingOpenRequest) { _, newValue in
             applyPendingOpenRequest(newValue)
@@ -148,7 +168,11 @@ struct AppRootView: View {
         }
         .modifier(StreakCelebrationModifier(isTodayIdle: isTodayIdle, celebration: $streakCelebration))
         // The review prompt waits while the milestone sheet is up, so the two never stack.
-        .modifier(ReviewPromptModifier(isTodayIdle: isTodayIdle && streakCelebration == nil))
+        .modifier(
+            ReviewPromptModifier(
+                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented
+            )
+        )
     }
 
     @ViewBuilder
@@ -183,6 +207,48 @@ struct AppRootView: View {
 
     private var canStartTutorial: Bool {
         !hasCompletedDashboardTutorial && path.isEmpty && sheetDestination == nil && tutorial.isDashboardReady
+    }
+
+    private var shouldPresentWhatsNew: Bool {
+        let isUITestFixtureActive: Bool
+        #if DEBUG
+        isUITestFixtureActive = UITestFixture.current != nil
+        #else
+        isUITestFixtureActive = false
+        #endif
+
+        let version = WhatsNewRelease.current.version
+        #if DEBUG
+        let forceFromUITest =
+            UITestFixture.current != nil
+            && ProcessInfo.processInfo.arguments.contains("-ForceWhatsNew")
+        if forceFromUITest {
+            return true
+        }
+        #endif
+
+        let isReviewPromptActive = reviewLastRequestedAt >= launchTimestamp
+        let hasOtherPresentation =
+            path.isEmpty == false
+            || pendingOpenRequest != nil
+            || sheetDestination != nil
+            || tutorial.step != nil
+            || isDashboardShareUIUp
+            || streakCelebration != nil
+            || isPaywallPresented
+            || isReviewPromptActive
+            || isWhatsNewPresented
+            || isUITestFixtureActive
+        return WhatsNewPresentation.shouldPresent(
+            currentVersion: version,
+            lastSeenVersion: whatsNewLastSeenVersion,
+            isExistingUser: wasExistingUserAtLaunch,
+            isOtherPresentationActive: hasOtherPresentation
+        )
+    }
+
+    private func markWhatsNewSeen() {
+        whatsNewLastSeenVersion = WhatsNewRelease.current.version
     }
 
     private func open(_ route: Route) {

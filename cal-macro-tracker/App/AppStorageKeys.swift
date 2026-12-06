@@ -20,6 +20,7 @@ enum AppStorageKeys {
     static let sharingHidesStreak = "sharingHidesStreak"
     static let reviewPromptedAppVersion = "reviewPromptedAppVersion"
     static let reviewLastRequestedAt = "reviewLastRequestedAt"
+    static let whatsNewLastSeenVersion = "whatsNewLastSeenVersion"
     static let mealPhotoTrialScansUsed = "mealPhotoTrialScansUsed"
     static let mealPhotoInstallID = "mealPhotoInstallID"
     static let isProPaywallPresented = "isProPaywallPresented"
