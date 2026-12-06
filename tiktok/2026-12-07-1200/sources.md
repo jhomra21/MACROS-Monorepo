@@ -34,3 +34,11 @@ Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1,
 | tb-chicken-quesadilla.jpg | Taco Bell | Taco Bell's own product image from its site, credited on the card | https://www.tacobell.com/food/quesadillas/chicken-quesadilla | https://www.tacobell.com/images/22321_quesadilla_1400x800.jpg | 640:560:375:130 |
 | tb-cantina-chicken-bowl.jpg | Taco Bell | Taco Bell's own product image from its site, credited on the card | https://www.tacobell.com/food/deals-and-combos/cantina-chicken-bowl | https://www.tacobell.com/images/23473_new_cantina_chicken_bowl_1400x800.jpg | none |
 | tb-cantina-chicken-soft-taco.jpg | Taco Bell | Taco Bell's own product image from its site, credited on the card | https://www.tacobell.com/food/deals-and-combos/cantina-chicken-soft-taco | https://www.tacobell.com/images/23470_new_cantina_chicken_soft_taco_1400x800.jpg | none |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Taco Bell | taco-bell.svg | Taco Bell website (header icon sprite, symbol logo-tacobell, saved as its own SVG) | https://www.tacobell.com/ | https://www.tacobell.com/_static/web/icons/icons.svg#logo-tacobell |
