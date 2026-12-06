@@ -32,3 +32,11 @@ Values are from Domino's US Nutrition Guide (January 2026 table, "Sandwiches, Pa
 | dpz-chicken-bacon-ranch.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/sandwich | https://www.dominos.com/cms/assets/409e3875-7647-41b9-86b1-4ba3ef231f0a | 4576:2702:166:1212 |
 | dpz-hot-buffalo-wings.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/bef7d005-195c-45eb-935d-ac9ec462dd34 | 5000:3710:0:854 |
 | dpz-plain-wings.png | Domino's | Domino's own product image from its site, credited on the card | https://www.dominos.com/menu/wings | https://www.dominos.com/cms/assets/3f0c7768-c606-49b8-889a-190c20181536 | 5000:3772:0:820 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Domino's | dominos.svg | Wikimedia Commons (Domino's 2025 logo) | https://commons.wikimedia.org/wiki/File:Domino%27s_2025.svg | https://upload.wikimedia.org/wikipedia/commons/6/64/Domino%27s_2025.svg |
