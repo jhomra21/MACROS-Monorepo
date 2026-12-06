@@ -18,6 +18,7 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
 3. Apply the decisions to posts scheduled in the next 48 hours, at most two changes:
    - A post whose format is marked **retire** is replaced by the best **double** format.
    - A post scheduled in the next 7 days that fits no ID in formats.md is remade into the closest ID (formats.md lists the target). This check looks 7 days ahead so the remake is ready in time; the two-change cap still applies.
+   - A post in the next 7 days whose slide 1 or frame 1 fails the 2-second test in hooks.md (audience + tension + promise, one mechanism M1-M5, payoff delivered) gets a rewritten hook from hooks.md. Record the test result per post in log.md.
    - A post with a hook not taken from hooks.md gets one from it (slide 1 or frame 1 only).
    - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
 4. Media changes go to an Opus 5.5 (medium) worker only (owner rule for marketing media). Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.

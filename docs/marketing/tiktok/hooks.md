@@ -29,3 +29,41 @@ From the 1,633-video study and competitor searches:
 | H16 | Which has more [calories / protein]? | Bagel or donut, which has more calories? (Hold the answer to the end.) |
 
 Rules from @usevolume: open mid-action, first 3 words decide, lead with the result, one idea per hook, specific beats vague, write 10 and post the best one, steal formats never words.
+
+## The 2-second test (from @julscales, "The Psychology Behind Addictive Hooks", Dec 2026)
+
+Every slide 1 and frame 1 must pass before it ships. Read only the first slide or the first 2 seconds:
+
+1. Would I stop if I didn't know the account?
+2. Is it clear who this is for (audience)?
+3. Is there tension (a gap, a risk, a surprise, an open loop), or just a topic?
+4. Is the promise specific?
+5. Does the post actually deliver that exact promise by the end (payoff)?
+
+Formula: **audience + tension + promise = hook**. If one is missing, rewrite. If the hook needs explaining, it fails.
+
+Each hook uses one of five stop mechanisms. Record it in the review notes as M1 to M5:
+
+| # | Mechanism | Rule | MACROS example |
+| --- | --- | --- | --- |
+| M1 | Curiosity gap | Name the topic, hide the answer | Nobody told me this about a serving of Nutella |
+| M2 | Pattern interrupt | One unexpected line or frame | The salad has more calories than the sandwich. |
+| M3 | Loss aversion | Say what they lose by getting it wrong | Don't order the large fries if you're on a deficit |
+| M4 | Identification | Name the person in line 1 | If you're on a deficit and stuck at the airport, eat this |
+| M5 | Open loop | Open one specific loop, close it later | There's one Chipotle add-on that wrecks your bowl |
+
+New patterns (structure only, never word for word):
+
+| # | Pattern | MACROS versions |
+| --- | --- | --- |
+| H17 | Nobody told me this about [X] | Nobody told me this about a Chick-fil-A salad. |
+| H18 | I did the opposite of [common advice] | I stopped skipping dessert and still lost weight. (Only if a real, consented person said it; else brand voice.) |
+| H19 | Don't make this mistake when you [X] | Don't make this mistake when you order at Starbucks. |
+| H20 | If you're a [specific person], read this | If you're on a deficit and eat out, read this. |
+| H21 | There's one reason [X] fails | There's one reason your Chipotle bowl isn't high protein. |
+
+Rules from the same article:
+- Hook, hold, payoff. The hook buys the stop; slide 2 must start delivering at once; the end must give the exact thing promised, not a related tip.
+- Curiosity, never clickbait. If the hook has to lie or oversell to work, fix the post, not the hook.
+- In carousels the app (our call to action) is slide 3, not the last slide; many people never reach the end.
+- Do not add more text to slide 1 to make it stronger. One line, one reason to stay.
