@@ -239,12 +239,12 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     dir: "2026-12-08-1200",
     slides: [
       { kind: "hook", text: "You're eating more than you think if you eyeball these", size: 112 },
-      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", photo: { image: "wm-panda-fried-rice.jpg" }, stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
+      { kind: "item", kicker: "The problem", title: "Panda Express Fried Rice", brand: { brand: "pandaExpress" }, photo: { image: "wm-panda-fried-rice.jpg" }, stat: "610 calories", statSize: 124, accent: "carbs", note: "One side. More than any Panda entree." },
       { kind: "app", text: "Log the real amount", screenshot: "panda-rice-sheet.png" },
       { kind: "item", kicker: "One whole avocado", title: "Avocado", photo: { image: "wm-avocado.jpg" }, stat: "320 calories", accent: "fat", note: "Still a great food." },
       { kind: "item", kicker: "Two tablespoons", title: "Peanut butter", photo: { image: "wm-peanut-butter.jpg" }, stat: "190 calories", accent: "fat", note: "Level, not heaping." },
-      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", photo: { image: "cfa-sauce.png" }, stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
-      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", photo: { image: "sbux-butter-croissant.png" }, stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
+      { kind: "item", kicker: "One cup of the dip", title: "Chick-fil-A Sauce", brand: { brand: "chickFilA" }, photo: { image: "cfa-sauce.png" }, stat: "140 calories", accent: "carbs", note: "Two cups add up fast." },
+      { kind: "item", kicker: "Starbucks", title: "Butter Croissant", brand: { brand: "starbucks" }, photo: { image: "sbux-butter-croissant.png" }, stat: "250 calories", accent: "carbs", note: "Small, and not so light." },
       { kind: "hook", text: "None of them are bad. Just count the real amount.", size: 96, images: [{ image: "wm-avocado.jpg" }, { image: "wm-peanut-butter.jpg" }, { image: "sbux-butter-croissant.png" }] },
     ],
     caption: [
