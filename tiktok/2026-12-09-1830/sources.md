@@ -26,3 +26,11 @@ Values are from each item's page on chick-fil-a.com, checked 2026-12-04; the Cob
 | --- | --- | --- | --- | --- | --- |
 | cfa-cobb-salad.png | Chick-fil-A | Chick-fil-A's own product image from its site, credited on the card | https://www.chick-fil-a.com/menu/salads/cobb-salad | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/cobb_friedNug_nodressing_deskv2.png | 700:480:62:228 |
 | cfa-chicken-sandwich.png | Chick-fil-A | Chick-fil-A's own product image from its site, credited on the card | https://www.chick-fil-a.com/menu/entrees/chick-fil-a-chicken-sandwich | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/06/Jul19_CFASandwich_desktop800.png | 760:460:40:210 |
+
+## Logos
+
+Logos identify the brand only; no endorsement or partnership is implied. Each is the current logo, unmodified, on a white chip.
+
+| Brand | File | Source | Source page | Logo URL |
+| --- | --- | --- | --- | --- |
+| Chick-fil-A | chick-fil-a.svg | Chick-fil-A website (header logo) | https://www.chick-fil-a.com/ | https://www.chick-fil-a.com/wp-content/uploads/sites/2/2025/04/Chick-fil-A-header-logo.svg |
