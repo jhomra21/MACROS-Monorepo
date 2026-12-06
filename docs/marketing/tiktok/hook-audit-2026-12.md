@@ -1,9 +1,10 @@
 # TikTok hook audit, Dec 7-24 2026
 
-Hook pass for every scheduled @macrosios post from Dec 7 to Dec 24, run on 2026-12-06. Each slot's slide 1 (carousel) or frame 1 (video) was scored with the 2-second test in [hooks.md](hooks.md), following @julscales, "The Psychology Behind Addictive Hooks" (https://x.com/julscales/status/2129250906252120196). Columns: A = audience, T = tension, P = specific promise, Pay = the post delivers that exact promise. Mechanisms are M1 to M5 from hooks.md. A hook is rewritten only if it fails a test.
+Hook pass for every scheduled @macrosios post from Dec 7 to Dec 24, plus the Dec 6 18:30 video, run on 2026-12-06. Each slot's slide 1 (carousel) or frame 1 (video) was scored with the 2-second test in [hooks.md](hooks.md), following @julscales, "The Psychology Behind Addictive Hooks" (https://x.com/julscales/status/2129250906252120196). Columns: A = audience, T = tension, P = specific promise, Pay = the post delivers that exact promise. Mechanisms are M1 to M5 from hooks.md. A hook is rewritten only if it fails a test.
 
 | Slot | Current hook | A | T | P | Pay | Mechanism | Verdict | New hook |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dec 6 18:30 video (added 2026-12-06 at the owner's request) | Big bowl of popcorn or 15 chips. Which has more calories? | pass | pass (the big bowl looks like more) | pass | pass (the chips, 160; the app logs both first) | M2 | keep | |
 | Dec 7 12:00 carousel | Order with me at Taco Bell for 33g of protein | pass | pass | pass | pass (slide 4, 33 g) | M1 | keep | |
 | Dec 7 18:30 video | Chalupa Supreme redo: same place, fewer calories | pass | pass | pass | pass (Crunchy Taco Supreme, 190) | M1 | keep | |
 | Dec 8 12:00 carousel | You're eating more than you think if you eyeball these | pass | pass | fail ("these" is vague) | fail (fried rice, sauce cup and croissant are fixed portions, not eyeballed) | M3 | rewrite | Counting calories? 5 foods that cost more than they look |
