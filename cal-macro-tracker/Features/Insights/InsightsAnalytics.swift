@@ -224,7 +224,6 @@ struct InsightsNutrientSummary: Hashable {
 struct InsightsGoalAdherence: Hashable {
     let successfulDays: Int
     let loggedDayCount: Int
-
 }
 
 enum InsightsAnalytics {

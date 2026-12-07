@@ -57,7 +57,6 @@ struct MealSearchQuery: Hashable {
         self.normalizedText = normalizedText
         tokens = Set(normalizedText.split(whereSeparator: { $0.isWhitespace }).map(String.init))
     }
-
 }
 
 enum MealLocalSearch {

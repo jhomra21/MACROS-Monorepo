@@ -1,5 +1,4 @@
 import ConvexMobile
-import CryptoKit
 import Foundation
 import SwiftData
 
@@ -71,5 +70,4 @@ struct SharingRecognitionPayload: Equatable {
         if let streakDays { arguments["streakDays"] = Double(streakDays) }
         return arguments
     }
-
 }

@@ -208,7 +208,6 @@ extension Optional where Wrapped == Double {
         let sign = self > 0 ? "+" : ""
         return "\(sign)\(self.roundedForDisplay)% vs previous"
     }
-
 }
 
 extension Double {
