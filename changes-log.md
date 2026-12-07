@@ -8,6 +8,10 @@ See the [app archive index](docs/history/app/README.md) for every archived headi
 
 Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring animation and release highlights. It stays out of onboarding and other presentations.
 
+## 2026-12-06 Version 1.3, build 55
+
+Build 55 adds the native Liquid Glass Continue button on the What's New sheet to build 54. Validation: format check and quality build passed; unit suite 418/418 passed on an independent full run after one StoreKit intro-eligibility assertion failed on the first run and passed in isolation. Uploaded to TestFlight; App Store Connect reports the package processing.
+
 ## 2026-12-06 Version 1.3, build 54
 
 Build 54 adds the one-time What's New sheet for existing users to build 53, highlighting meal photos, streaks, and friend badges. Validation: format check and quality build passed; unit suite 418/418 passed. Uploaded to TestFlight; App Store Connect reports the package processing.
