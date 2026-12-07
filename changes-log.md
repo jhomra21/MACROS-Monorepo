@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-07 Repository cleanup
+
+Removed confirmed unused Swift declarations and the unreferenced trailer script, and stabilized/merged the audited UI tests without changing app behavior. The [cleanup audit](docs/plans/active/cleanup-audit-2026-12.md) records scope and validation.
+
 ## 2026-11-30 Version 1.2 released
 
 Build 47 is live on the App Store in all 175 storefronts (manual release, no phased rollout). It adds meal photo scanning, streak badges with a weekly flex day, in-app support requests, and the redesigned tutorial and Pro screens. The meal photo and support endpoints answered live before release.

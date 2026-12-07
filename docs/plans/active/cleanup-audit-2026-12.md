@@ -2,6 +2,12 @@
 
 **Scope:** Read-only cleanup audit on `origin/main` at `8c77689a`; this commit changes only this report. No production code, tests, manifests, generated Convex instruction blocks, assets, release branches, archive, App Store Connect, or TestFlight state was changed. Audit branch: `chore/cleanup-audit`.
 
+## Applied
+
+On `chore/cleanup-batches`, Batch A removed all listed unused declarations and its three test helpers; Periphery confirmed the preview ignore was superfluous. Batch C merged the Post/Square preview checks. The camera UI test now performs one focus/type/scroll path in expanded details, and the food-image test waits for the logged brand row; both retained their behavior checks. Batch E removed `slides-to-reel.ts`. Batch F updated the plan summary to the current source version/build. No requested deletion was skipped. Codable/wire fields, App Intents metadata, SwiftUI state, and the remote-client sharing protocol method remain intact.
+
+Validation to date: Batch A and the post-rewrite full unit runs each passed 391/391; ShareScreenUITests passed 16/16; the rewritten camera test passed three consecutive times (39.2s, 36.7s, 33.9s), and the food-image test passed three times (35.6s, 33.9s, 32.4s). Both rewritten UI classes passed 7/7 together. `make lint-js` reported `Found 0 warnings and 0 errors`. Periphery findings fell from 73 to 52, with `unused` from 29 to 8; 43 `assignOnlyProperty` reports remain. Final full-suite results are recorded in the completion summary.
+
 ## Summary
 
 - Native Swift: 256 app Swift files, 36,447 LOC. XCTest: 41 files, 8,827 LOC. Discovered 391 unit-test methods and 37 UI-test methods.
@@ -151,7 +157,7 @@ No asset catalog entry or font is proposed for deletion. No duplicate asset byte
 
 ## Proposed independent cleanup batches
 
-These are proposals only; no cleanup batch was executed. For each code batch, keep the diff isolated and run the stated checks. High-risk items are excluded.
+These were proposals at audit time; subsequent application is recorded above. For each code batch, keep the diff isolated and run the stated checks. High-risk items are excluded.
 
 | Batch | Scope | Estimated reduction | Verification |
 |---|---|---:|---|
