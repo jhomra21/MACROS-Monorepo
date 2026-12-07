@@ -5,7 +5,6 @@ import XCTest
 final class LogEntryQueryTests: XCTestCase {
     func testCapturedHistoryWeekQueryUsesDSTAwareFinalDayBoundary() throws {
         try assertHistoryWeekQuery(
-            endingOn: (month: 11, day: 1),
             weekStart: (month: 10, day: 26),
             expectedHours: 25,
             lateEntry: (hour: 23, minute: 30)
@@ -14,7 +13,6 @@ final class LogEntryQueryTests: XCTestCase {
 
     func testCapturedHistoryWeekQueryExcludesNextMidnightAfterSpringForward() throws {
         try assertHistoryWeekQuery(
-            endingOn: (month: 3, day: 8),
             weekStart: (month: 3, day: 2),
             expectedHours: 23,
             lateEntry: (hour: 23, minute: 30)
@@ -23,7 +21,6 @@ final class LogEntryQueryTests: XCTestCase {
 
     func testCapturedHistoryWeekQueryUsesNormalTwentyFourHourBoundary() throws {
         try assertHistoryWeekQuery(
-            endingOn: (month: 10, day: 25),
             weekStart: (month: 10, day: 19),
             expectedHours: 24,
             lateEntry: (hour: 23, minute: 30)
@@ -31,7 +28,6 @@ final class LogEntryQueryTests: XCTestCase {
     }
 
     private func assertHistoryWeekQuery(
-        endingOn finalDayComponents: (month: Int, day: Int),
         weekStart startComponents: (month: Int, day: Int),
         expectedHours: Int,
         lateEntry: (hour: Int, minute: Int),

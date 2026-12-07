@@ -502,10 +502,6 @@ final class SharingSyncService {
         }
     }
 
-    func setOutgoingSharing(to profileId: String, enabled: Bool, ownerDay: CalendarDay) async throws {
-        try await setOutgoingScope(to: profileId, scope: enabled ? .macros : .off, ownerDay: ownerDay)
-    }
-
     func submitPurchase(
         signedTransaction: String,
         signedRenewalInfo: String?,

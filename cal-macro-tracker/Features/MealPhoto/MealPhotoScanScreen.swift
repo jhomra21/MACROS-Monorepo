@@ -16,7 +16,6 @@ struct MealPhotoScanScreen: View {
         }
     }
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var modelContext
     @Environment(AppEntitlements.self) private var entitlements
     @Environment(SharingSyncService.self) private var sharingSyncService

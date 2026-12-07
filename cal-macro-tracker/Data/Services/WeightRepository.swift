@@ -5,17 +5,6 @@ import SwiftData
 struct WeightRepository {
     let modelContext: ModelContext
 
-    func entries(in range: Range<Date>? = nil) throws -> [WeightEntry] {
-        let all = try modelContext.fetch(FetchDescriptor<WeightEntry>())
-        return all.filter { entry in
-            guard let range else { return true }
-            return range.contains(entry.recordedAt)
-        }.sorted {
-            if $0.recordedAt != $1.recordedAt { return $0.recordedAt > $1.recordedAt }
-            return $0.id.uuidString < $1.id.uuidString
-        }
-    }
-
     func upsertManual(weightKg: Double, day: Date, calendar: Calendar = .current) throws {
         guard weightKg.isFinite, weightKg > 0 else { return }
         let dayKey = CalendarDay(date: day, calendar: calendar).sharingDayKey
@@ -44,10 +33,6 @@ struct WeightRepository {
                 modelContext.delete(stored)
             }
         }
-    }
-
-    func latest() throws -> WeightEntry? {
-        try entries().first
     }
 
     func applyHealthChanges(_ samples: [HealthWeightSample], deletedUUIDs: [String]) throws {

@@ -225,10 +225,6 @@ struct InsightsGoalAdherence: Hashable {
     let successfulDays: Int
     let loggedDayCount: Int
 
-    var rate: Double? {
-        guard loggedDayCount > 0 else { return nil }
-        return Double(successfulDays) / Double(loggedDayCount)
-    }
 }
 
 enum InsightsAnalytics {
@@ -291,11 +287,6 @@ enum InsightsAnalytics {
         )
     }
 
-    static func loggingConsistency(in points: [InsightsDayPoint]) -> Double? {
-        guard !points.isEmpty else { return nil }
-        return Double(loggedDayCount(in: points)) / Double(points.count)
-    }
-
     static func calorieAdherence(in points: [InsightsDayPoint], calorieGoal: Double) -> InsightsGoalAdherence {
         guard calorieGoal > 0 else {
             return InsightsGoalAdherence(successfulDays: 0, loggedDayCount: loggedDayCount(in: points))
@@ -324,11 +315,6 @@ enum InsightsAnalytics {
 
     private static func loggedDayCount(in points: [InsightsDayPoint]) -> Int {
         points.filter(\.isLogged).count
-    }
-
-    static func average(_ values: [Double]) -> Double? {
-        guard !values.isEmpty else { return nil }
-        return values.reduce(0, +) / Double(values.count)
     }
 
     private static func averageLoggedValue(
