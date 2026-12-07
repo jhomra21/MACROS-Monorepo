@@ -64,6 +64,7 @@ struct FoodCameraResultPanel: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .footnote) private var servingFootnoteHeight: CGFloat = 18
 
     let content: Content
     let goals: MacroGoalsSnapshot
@@ -83,6 +84,8 @@ struct FoodCameraResultPanel: View {
     var showsActions = true
     var showsServings = true
     var showsActionButtons = true
+    /// The compact footer sits right below this content, so its servings row leaves out the gap that buttons inside the panel would need.
+    var footerFollows = false
     var gramsAmount: Double? = nil
     var headerTrailingInset: CGFloat = 0
     var packagedExit: PackagedMorph.Exit? = nil
@@ -204,7 +207,7 @@ struct FoodCameraResultPanel: View {
                             servingsRow(draft, servings: servings)
                         }
                     }
-                    .padding(.bottom, 16)
+                    .padding(.bottom, footerFollows && missingNutrients.isEmpty ? 0 : 16)
                 }
                 if showsActions, missingNutrients.isEmpty == false {
                     Label(
@@ -261,37 +264,72 @@ struct FoodCameraResultPanel: View {
         isLabel: Bool,
         totals: NutritionSnapshot
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                if dynamicTypeSize.isAccessibilitySize == false {
-                    macroRing(totals)
+        nutritionHeader(draft, isLabel: isLabel, totals: totals)
+    }
+
+    @ViewBuilder
+    private func nutritionHeader(
+        _ draft: FoodDraft,
+        isLabel: Bool,
+        totals: NutritionSnapshot,
+        showsNutrition: Bool = true
+    ) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                foodTitle(draft, isLabel: isLabel)
+                if let brand = FoodBrandDisplay.format(draft.brand) {
+                    Text(brand)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    foodTitle(draft, isLabel: isLabel)
-                    if isLabel == false, let brand = FoodBrandDisplay.format(draft.brand) {
-                        Text(brand).font(.subheadline).foregroundStyle(.secondary)
+                if showsNutrition {
+                    Text("\(totals.calories.roundedForDisplay) kcal")
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("P \(totals.protein.roundedForDisplay)")
+                        Text("C \(totals.carbs.roundedForDisplay)")
+                        Text("F \(totals.fat.roundedForDisplay)")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                }
+            }
+        } else {
+            HStack(spacing: 12) {
+                macroRing(totals)
+                VStack(alignment: .leading, spacing: 4) {
+                    // A multi-line TextField reports its last line's baseline, so editable names align on the top edge.
+                    HStack(alignment: isLabel && showsActions ? .top : .firstTextBaseline, spacing: 8) {
+                        foodTitle(draft, isLabel: isLabel)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if showsNutrition {
+                            Text("\(totals.calories.roundedForDisplay) kcal")
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                                .fixedSize()
+                                .padding(.top, isLabel && showsActions ? 2 : 0)
+                        }
+                    }
+                    if let brand = FoodBrandDisplay.format(draft.brand) {
+                        Text(brand)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    if showsNutrition {
+                        HStack(spacing: 12) {
+                            Text("P \(totals.protein.roundedForDisplay)")
+                            Text("C \(totals.carbs.roundedForDisplay)")
+                            Text("F \(totals.fat.roundedForDisplay)")
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.trailing, headerTrailingInset)
-            let layout =
-                dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                : AnyLayout(HStackLayout(spacing: 12))
-            layout {
-                Text("\(totals.calories.roundedForDisplay) kcal")
-                    .font(.headline.weight(.semibold))
-                Group {
-                    Text("P \(totals.protein.roundedForDisplay)")
-                    Text("C \(totals.carbs.roundedForDisplay)")
-                    Text("F \(totals.fat.roundedForDisplay)")
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
-            .monospacedDigit()
-            .fixedSize(horizontal: true, vertical: true)
         }
     }
 
@@ -343,32 +381,47 @@ struct FoodCameraResultPanel: View {
 
     private func servingsRow(_ draft: FoodDraft, servings: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            let layout =
-                dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout())
-            layout {
-                HStack {
-                    Text("Servings")
-                    Spacer()
-                    Text(servings.formatted(.number.precision(.fractionLength(0...2))))
-                        .monospacedDigit()
-                        .fixedSize()
+            let count = servings.formatted(.number.precision(.fractionLength(0...2)))
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text("Servings")
+                        Text(count).monospacedDigit()
+                    }
+                    Stepper("Servings", value: Binding(get: { servings }, set: onChangeServings), in: 0.25...20, step: 0.25)
+                        .labelsHidden()
                 }
-                Stepper("Servings", value: Binding(get: { servings }, set: onChangeServings), in: 0.25...20, step: 0.25)
-                    .labelsHidden()
+            } else {
+                HStack(spacing: 12) {
+                    HStack(spacing: 8) {
+                        Text("Servings")
+                        Text(count).monospacedDigit()
+                    }
+                    Spacer(minLength: 8)
+                    Stepper("Servings", value: Binding(get: { servings }, set: onChangeServings), in: 0.25...20, step: 0.25)
+                        .labelsHidden()
+                }
             }
-            if let subtitle = servingDescription(draft, servings: 1) {
-                Text("\(subtitle) each")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                if let grams = draft.gramsPerServing {
-                    Text("\((grams * servings).roundedForDisplay) g total")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .fixedSize()
+            let serving = servingDescription(draft, servings: 1).map { "\($0) each" }
+            let total = draft.gramsPerServing.map { "\(($0 * servings).roundedForDisplay) g total" }
+            if serving != nil || total != nil {
+                HStack(spacing: 0) {
+                    if let serving {
+                        Text(serving)
+                    }
+                    if serving != nil && total != nil {
+                        Text(" · ")
+                    }
+                    if let total {
+                        Text(total)
+                    }
                 }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(height: servingFootnoteHeight, alignment: .leading)
             }
         }
     }
@@ -486,8 +539,6 @@ struct FoodCameraResultPanel: View {
                 .transition(PackagedMorph.enter)
             }
         }
-        // Room for the Details and Log footer the camera overlays under the selected cell.
-        .padding(.bottom, isSelected ? 4 : 0)
     }
 
     @ViewBuilder
@@ -501,66 +552,71 @@ struct FoodCameraResultPanel: View {
                     packagedDetail(selected)
                 }
             }
-            .padding(12)
+            .padding(selected == nil ? 12 : 0)
             .modifier(PackagedRowSurface(isTappable: selected == nil))
-            .contentShape(.rect(cornerRadius: 16))
+            .contentShape(.rect(cornerRadius: selected == nil ? 16 : 0))
             .onTapGesture { if selected == nil { onSelectRemote(result) } }
         }
     }
 
+    @ViewBuilder
     private func packagedHeader(_ result: RemoteSearchResult, selected: SelectedRemote?) -> some View {
-        let isAccessibility = dynamicTypeSize.isAccessibilitySize
-        let name = selected?.draft.name ?? result.name
-        // Rows that share a truncated name must still differ, so the list adds the serving to the brand.
-        let secondary = [
-            FoodBrandDisplay.format(selected?.draft.brand ?? result.brand),
-            selected == nil ? Self.rowServing(result.servingDescription) : nil
-        ]
-        .compactMap { $0 }.joined(separator: " · ")
-        let calories = selected.map { Self.totals($0.draft, servings: $0.servings).calories } ?? result.nutritionPreview?.calories
-        let hasNutrition = result.nutritionPreview != nil
-        let layout =
-            isAccessibility
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            HStack(spacing: 12) {
-                if !isAccessibility {
-                    if let selected {
-                        macroRing(Self.totals(selected.draft, servings: selected.servings))
-                            .transition(PackagedMorph.enter)
-                    } else {
+        if let selected {
+            nutritionHeader(
+                selected.draft,
+                isLabel: false,
+                totals: Self.totals(selected.draft, servings: selected.servings),
+                showsNutrition: selected.result.nutritionPreview != nil
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("packaged-search-selected")
+        } else {
+            let isAccessibility = dynamicTypeSize.isAccessibilitySize
+            let name = result.name
+            // Rows that share a truncated name must still differ, so the list adds the serving to the brand.
+            let secondary = [
+                FoodBrandDisplay.format(result.brand),
+                Self.rowServing(result.servingDescription)
+            ]
+            .compactMap { $0 }.joined(separator: " · ")
+            let calories = result.nutritionPreview?.calories
+            let hasNutrition = result.nutritionPreview != nil
+            let layout =
+                isAccessibility
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                HStack(spacing: 12) {
+                    if !isAccessibility {
                         FoodThumbnailView(imageKey: result.imageKey, name: result.name)
                             .transition(PackagedMorph.enter)
                     }
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(.headline)
-                        .lineLimit(isAccessibility ? nil : 2)
-                        .multilineTextAlignment(.leading)
-                        // Cross-fading a re-wrapped name draws its old and new lines over each other.
-                        .contentTransition(.identity)
-                    if !secondary.isEmpty {
-                        Text(secondary)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name)
+                            .font(.headline)
                             .lineLimit(isAccessibility ? nil : 2)
+                            .multilineTextAlignment(.leading)
+                            // Cross-fading a re-wrapped name draws its old and new lines over each other.
+                            .contentTransition(.identity)
+                        if !secondary.isEmpty {
+                            Text(secondary)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(isAccessibility ? nil : 2)
+                        }
                     }
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 8) {
-                if let calories, hasNutrition {
-                    Text("\(calories.roundedForDisplay) kcal")
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .fixedSize()
-                } else if selected == nil {
-                    Text("Add nutrition")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                if selected == nil {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 8) {
+                    if let calories, hasNutrition {
+                        Text("\(calories.roundedForDisplay) kcal")
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                            .fixedSize()
+                    } else {
+                        Text("Add nutrition")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
@@ -568,11 +624,10 @@ struct FoodCameraResultPanel: View {
                         .transition(.opacity)
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("packaged-search-result-\(result.id)")
         }
-        .padding(.trailing, selected == nil ? 0 : headerTrailingInset)
-        .accessibilityElement(children: selected == nil ? .combine : .contain)
-        .accessibilityAddTraits(selected == nil ? .isButton : [])
-        .accessibilityIdentifier(selected == nil ? "packaged-search-result-\(result.id)" : "packaged-search-selected")
     }
 
     private static func rowServing(_ description: String) -> String? {
@@ -581,15 +636,7 @@ struct FoodCameraResultPanel: View {
     }
 
     private func packagedDetail(_ selected: SelectedRemote) -> some View {
-        let totals = Self.totals(selected.draft, servings: selected.servings)
         return VStack(alignment: .leading, spacing: 0) {
-            if selected.result.nutritionPreview != nil {
-                Text(MacroSummaryText.line(protein: totals.protein, carbs: totals.carbs, fat: totals.fat, separator: " • ", unit: ""))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .padding(.top, 8)
-            }
             ForEach(Array(selected.result.reviewNotes.enumerated()), id: \.offset) { _, note in
                 Text(note)
                     .font(.footnote)
@@ -631,10 +678,14 @@ private struct PackagedRowSurface: ViewModifier {
     @State private var isPressed = false
 
     func body(content: Content) -> some View {
-        content
-            .background(isPressed ? AnyShapeStyle(.fill.secondary) : AnyShapeStyle(.fill.tertiary), in: .rect(cornerRadius: 16))
-            .clipShape(.rect(cornerRadius: 16))
-            // Never completes, so it only reports the press; the tap gesture still selects the row.
-            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 24, pressing: { isPressed = isTappable && $0 }, perform: {})
+        if isTappable {
+            content
+                .background(isPressed ? AnyShapeStyle(.fill.secondary) : AnyShapeStyle(.fill.tertiary), in: .rect(cornerRadius: 16))
+                .clipShape(.rect(cornerRadius: 16))
+                // Never completes, so it only reports the press; the tap gesture still selects the row.
+                .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 24, pressing: { isPressed = $0 }, perform: {})
+        } else {
+            content
+        }
     }
 }

@@ -71,10 +71,11 @@ struct FoodCameraSheet: View {
     var result: FoodCameraResultPanel.Content { flow.content }
 
     /// Packaged results and their selected detail keep their whole content in view, so they get more of the screen than a barcode or label card.
-    private static func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
+    private func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
         switch kind {
         case .packagedSearch, .remoteFood: 0.7
-        default: 0.45
+        // Stacked footer buttons take most of a 0.45 card at accessibility sizes and cut the header's own lines.
+        default: dynamicTypeSize.isAccessibilitySize ? 0.6 : 0.45
         }
     }
 
@@ -92,7 +93,7 @@ struct FoodCameraSheet: View {
                     ? geometry.size.height : min(geometry.size.height * 0.75, max(0, geometry.size.height - 170))
                 layout {
                     stagedResultPanel(
-                        maxHeight: geometry.size.height * Self.compactHeightFraction(for: result.kind),
+                        maxHeight: geometry.size.height * compactHeightFraction(for: result.kind),
                         expandedHeight: expandedHeight
                     )
                     .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
@@ -299,6 +300,7 @@ struct FoodCameraSheet: View {
             showsMealPhotoPaywallOffer: flow.offersMealPhotoPaywall,
             onMealPhotoPaywall: { isMealPhotoPaywallPresented = true },
             showsActionButtons: !hasDetailsActions,
+            footerFollows: hasDetailsActions && !detailsExpanded,
             gramsAmount: detailsEditor?.quantityMode == .grams ? detailsEditor?.gramsAmount : nil,
             headerTrailingInset: detailsExpanded && !separateDetailsHeader ? detailsButtonSize.width + 12 : 0,
             packagedExit: packagedExit
@@ -306,7 +308,6 @@ struct FoodCameraSheet: View {
         VStack(spacing: 0) {
             ScrollView {
                 panel
-                    .padding(.bottom, hasDetailsActions ? -16 : 0)
                     .onGeometryChange(for: CGFloat.self) {
                         $0.size.height
                     } action: {
@@ -359,17 +360,13 @@ struct FoodCameraSheet: View {
         .frame(
             height: detailsExpanded ? expandedHeight : min(resultContentHeight + (hasDetailsActions ? resultActionHeight : 0), maxHeight)
         )
-        .overlay(alignment: detailsExpanded ? .topTrailing : .bottomLeading) {
-            if hasDetailsActions {
+        .overlay(alignment: .topTrailing) {
+            if hasDetailsActions && detailsExpanded {
                 detailsToggle
                     .opacity(packagedExit == nil ? 1 : 0)
                     .transition(.opacity)
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                    .padding(
-                        .bottom,
-                        !detailsExpanded && dynamicTypeSize.isAccessibilitySize && showsCompactLog
-                            ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
         .cameraResultCard()
@@ -377,25 +374,31 @@ struct FoodCameraSheet: View {
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
 
+    @ViewBuilder
     private var logFooter: some View {
-        let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            if !detailsExpanded {
-                // Reserve the compact control's space, not a second rendered button.
-                Color.clear
-                    .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : detailsButtonSize.width, height: detailsButtonSize.height)
-                    .accessibilityHidden(true)
-            }
-            if showsCompactLog || detailsExpanded {
-                Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity).foregroundStyle(.white) }
-                    .buttonStyle(.glassProminent)
-                    .disabled(!canLogResult)
-                    .accessibilityIdentifier("camera-log")
+        if detailsExpanded {
+            logButton
+        } else if !showsCompactLog {
+            detailsToggle
+        } else {
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                detailsToggle
+                    .frame(maxWidth: .infinity)
+                logButton
+                    .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    private var logButton: some View {
+        Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity).foregroundStyle(.white) }
+            .buttonStyle(.glassProminent)
+            .disabled(!canLogResult)
+            .accessibilityIdentifier("camera-log")
     }
 
     private var detailsToggle: some View {
@@ -409,7 +412,7 @@ struct FoodCameraSheet: View {
         } label: {
             Text(detailsExpanded ? "Less" : compactDetailsTitle)
                 .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: showsCompactLog || detailsExpanded ? nil : .infinity)
+                .frame(maxWidth: detailsExpanded ? nil : .infinity)
         }
         .buttonStyle(.glass)
         .accessibilityLabel(detailsExpanded ? "Show less" : compactDetailsTitle)
