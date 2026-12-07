@@ -71,10 +71,11 @@ struct FoodCameraSheet: View {
     var result: FoodCameraResultPanel.Content { flow.content }
 
     /// Packaged results and their selected detail keep their whole content in view, so they get more of the screen than a barcode or label card.
-    private static func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
+    private func compactHeightFraction(for kind: FoodCameraResultPanel.Content.Kind) -> CGFloat {
         switch kind {
         case .packagedSearch, .remoteFood: 0.7
-        default: 0.45
+        // Stacked footer buttons take most of a 0.45 card at accessibility sizes and cut the header's own lines.
+        default: dynamicTypeSize.isAccessibilitySize ? 0.6 : 0.45
         }
     }
 
@@ -92,7 +93,7 @@ struct FoodCameraSheet: View {
                     ? geometry.size.height : min(geometry.size.height * 0.75, max(0, geometry.size.height - 170))
                 layout {
                     stagedResultPanel(
-                        maxHeight: geometry.size.height * Self.compactHeightFraction(for: result.kind),
+                        maxHeight: geometry.size.height * compactHeightFraction(for: result.kind),
                         expandedHeight: expandedHeight
                     )
                     .frame(width: sideBySide ? geometry.size.width * 0.65 : nil)
@@ -299,6 +300,7 @@ struct FoodCameraSheet: View {
             showsMealPhotoPaywallOffer: flow.offersMealPhotoPaywall,
             onMealPhotoPaywall: { isMealPhotoPaywallPresented = true },
             showsActionButtons: !hasDetailsActions,
+            footerFollows: hasDetailsActions && !detailsExpanded,
             gramsAmount: detailsEditor?.quantityMode == .grams ? detailsEditor?.gramsAmount : nil,
             headerTrailingInset: detailsExpanded && !separateDetailsHeader ? detailsButtonSize.width + 12 : 0,
             packagedExit: packagedExit
@@ -376,6 +378,8 @@ struct FoodCameraSheet: View {
     private var logFooter: some View {
         if detailsExpanded {
             logButton
+        } else if !showsCompactLog {
+            detailsToggle
         } else {
             let layout =
                 dynamicTypeSize.isAccessibilitySize
@@ -446,6 +450,20 @@ struct FoodCameraSheet: View {
         return result.kind == .label ? "Edit details" : "Details"
     }
 
+    private var showsCompactLog: Bool {
+        if detailsEditor != nil { return true }
+        if case let .label(_, _, missing, _, _) = result { return missing.isEmpty }
+        if case let .remoteFood(_, _, selected, draft, servings, _) = result {
+            return selected.requiredReviewNutrients.isEmpty
+                && draft.loggingAction(
+                    initialDraft: draft,
+                    quantityMode: .servings,
+                    quantityAmount: servings
+                ).canLog
+        }
+        return true
+    }
+
     private var canLogResult: Bool {
         if let editor = detailsEditor { return editor.canSave }
         if case let .label(draft, _, _, amount, _) = result {
@@ -472,11 +490,7 @@ struct FoodCameraSheet: View {
             panelColorScheme = systemColorScheme
             #endif
         default:
-            #if DEBUG
-            panelColorScheme = UITestFixture.current?.cameraColorScheme == "light" ? .light : .dark
-            #else
             panelColorScheme = .dark
-            #endif
         }
         return resultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
             .environment(\.colorScheme, panelColorScheme)

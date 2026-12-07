@@ -84,6 +84,8 @@ struct FoodCameraResultPanel: View {
     var showsActions = true
     var showsServings = true
     var showsActionButtons = true
+    /// The compact footer sits right below this content, so its servings row leaves out the gap that buttons inside the panel would need.
+    var footerFollows = false
     var gramsAmount: Double? = nil
     var headerTrailingInset: CGFloat = 0
     var packagedExit: PackagedMorph.Exit? = nil
@@ -205,7 +207,7 @@ struct FoodCameraResultPanel: View {
                             servingsRow(draft, servings: servings)
                         }
                     }
-                    .padding(.bottom, 16)
+                    .padding(.bottom, footerFollows && missingNutrients.isEmpty ? 0 : 16)
                 }
                 if showsActions, missingNutrients.isEmpty == false {
                     Label(
