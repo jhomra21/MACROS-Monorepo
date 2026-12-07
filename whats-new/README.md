@@ -4,9 +4,7 @@ Captured from the iPhone 17 simulator (iOS 27.0) with the DEBUG UI-test fixture.
 
 - `light.png`: light appearance
 - `dark.png`: dark appearance
-- `ring-0.3s.png`: rings shortly after the sheet appears
+- `glass-largest.png`: largest accessibility text size, scrolled to the bottom with the Continue button pinned over the content
 - `ring-mid-animation.png`: rings 1.5 seconds into their entrance animation
-- `ring-3.5s.png`: rings 3.5 seconds into their entrance animation
 
-The light capture shows the completed animation. Ring artwork has no center number.
-The five PNGs total approximately 1.8 MiB.
+The light and dark captures show the completed animation. Ring artwork has no center number.
