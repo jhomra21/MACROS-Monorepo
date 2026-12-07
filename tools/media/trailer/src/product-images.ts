@@ -110,6 +110,9 @@ export const IMAGES = {
   "wm-almonds.jpg": commons("Almonds 1.jpg", "https://upload.wikimedia.org/wikipedia/commons/0/06/Almonds_1.jpg", "David R. Tribble", "CC BY-SA 3.0", "cover"),
   "wm-fried-chicken-leg.jpg": commons("Fried-Chicken-Set.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "contain", "2215:1440:320:2120"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
+  "wm-pecan-pie-slice.jpg": commons("Pecan pie slice (cropped).jpg", "https://upload.wikimedia.org/wikipedia/commons/4/48/Pecan_pie_slice_%28cropped%29.jpg", "Stu Spivack", "CC BY-SA 2.0"),
+  "wm-banana.jpg": commons("Banana-Single.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg", "Evan-Amos", "CC BY-SA 3.0"),
+  "wm-apple.jpg": commons("Apple (1).jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b1/Apple_%281%29.jpg", "Renee Comet", "Public domain"),
   // F8 meal ingredients (Wikimedia Commons)
   "wm-raw-chicken-slices.jpg": commons("Raw chicken slices.jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b8/Raw_chicken_slices.jpg", "kakyusei", "CC0", "cover"),
   "wm-bowl-of-rice.jpg": commons("A bowl of rice.jpg", "https://upload.wikimedia.org/wikipedia/commons/d/d6/A_bowl_of_rice.jpg", "Douglas Perkins", "CC0", "cover"),

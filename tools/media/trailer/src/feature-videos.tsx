@@ -122,10 +122,11 @@ const HookFoodCanvas: React.FC<{ foods: readonly HookFood[]; t: number; exitAt: 
   );
 };
 
-/** Where hook photo cards sit: one large card, or two side by side, under the hook text and inside the safe area. */
+/** Where hook photo cards sit under the hook text, inside the safe area: one large card, two side by side, or one treat over a row of four foods. */
 const HOOK_CARD_BOXES = new Map<number, readonly CardBox[]>([
   [1, [{ left: 260, top: 740, width: 560, height: 640 }]],
   [2, [{ left: 140, top: 790, width: 390, height: 490 }, { left: 550, top: 790, width: 390, height: 490 }]],
+  [5, [{ left: 240, top: 620, width: 600, height: 440 }, ...[120, 330, 540, 750].map((left) => ({ left, top: 1110, width: 190, height: 260 }))]],
 ]);
 
 /**
@@ -149,8 +150,8 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
 
       return <React.Fragment key={i}>
         <FaceCard face={face} box={box} style={{ opacity: lost ? 1 - answered * 0.5 : 1, transform: `translateY(${won ? -answered * 30 : 0}px) scale(${scale})` }} />
-        {/* A label with a logo runs smaller so the name and logo stay inside the card's width. */}
-        {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: face.brand ? 50 : 64,
+        {/* A label with a logo, or under a small card, runs smaller so it stays inside the card's width. */}
+        {label && <div style={{ position: "absolute", left: box.left, top: box.top + box.height + 24, width: box.width, textAlign: "center", color: "#fff", fontFamily, fontSize: box.width < 220 ? 34 : face.brand ? 50 : 64,
           fontWeight: 700, letterSpacing: "-0.02em", opacity: lost ? 1 - answered * 0.6 : 1 }}>{withLogo(label, face.brand && { brand: face.brand })}</div>}
       </React.Fragment>;
     })}

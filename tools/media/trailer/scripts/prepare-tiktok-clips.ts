@@ -21,8 +21,9 @@ const CUTS = {
   "icecream-scan": { seconds: 6, segments: [[23.0, 24.4], [27.7, 28.3], [29.5, 30.1], [31.4, 32.0], [33.3, 33.9], [35.2, 35.8], [37.0, 37.8], [52.2, 53.0]] },
   // Today at 1310, the Bagel result, Log Food by grams at 105 g (one medium bagel), Log Food; Today at 1587. Ends before the streak badge.
   "bagel-log": { seconds: 5.1, segments: [[15.0, 16.2], [23.2, 24.8], [37.0, 38.2], [38.4, 38.9]] },
-  // Today at 1310 of 2200, the "cookie" results, the Cookie entry, Log Food; Today at 1546, still under the goal.
-  "cookie-log": { seconds: 6, segments: [[13.0, 14.4], [23.4, 24.6], [27.0, 28.6], [30.2, 31.8]] },
+  // Recorded on the iPhone 17 (1206 x 2622; the 17e was claimed by another task). Today cleared to 0, then each food's Log Food tap
+  // into Today: Banana 105, Apple 200, Greek Yogurt 300, White Rice 505, then Pie, Pecan at 150 g, Today 1179. Searching is cut.
+  "pie-run-log": { seconds: 7.6, segments: [[43.7, 44.2], [58.1, 59.5], [76.7, 78.0], [95.2, 96.5], [114.0, 115.3], [149.7, 151.5]] },
   // A photo of the Barilla Thin Spaghetti label: 200 kcal a serving, each tap of the servings stepper up to 2, then Logged (typing cut).
   "pasta-scan": { seconds: 6, segments: [[24.6, 25.4], [25.8, 27.0], [28.4, 29.1], [30.2, 30.9], [32.1, 32.8], [34.0, 34.9], [48.0, 49.0]] },
   // Today at 1310, the "muffin" results, Muffin, Fruit (1 medium), Log Food; Today at 1797.5.
