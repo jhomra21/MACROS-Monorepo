@@ -4,23 +4,6 @@ import SwiftData
 extension LogEntryRepository {
     func saveEdits(
         entry: LogEntry,
-        draft: FoodDraft,
-        quantityMode: QuantityMode,
-        quantityAmount: Double,
-        operation: String
-    ) throws {
-        try saveEdits(
-            entry: entry,
-            action: draft.loggingAction(
-                quantityMode: quantityMode,
-                quantityAmount: quantityAmount
-            ),
-            operation: operation
-        )
-    }
-
-    func saveEdits(
-        entry: LogEntry,
         action: FoodDraftLoggingAction,
         operation: String
     ) throws {

@@ -1,5 +1,4 @@
 import ConvexMobile
-import CryptoKit
 import Foundation
 import SwiftData
 
@@ -70,10 +69,5 @@ struct SharingRecognitionPayload: Equatable {
         if let badgeDays { arguments["badgeDays"] = Double(badgeDays) }
         if let streakDays { arguments["streakDays"] = Double(streakDays) }
         return arguments
-    }
-
-    var stableHash: String {
-        let input = [day, badgeDays.map(String.init) ?? "-", streakDays.map(String.init) ?? "-"].joined(separator: "|")
-        return SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }

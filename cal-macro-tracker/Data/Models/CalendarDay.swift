@@ -166,10 +166,6 @@ struct CalendarDay: Hashable, Sendable {
 }
 
 extension Date {
-    var calendarDay: CalendarDay {
-        CalendarDay(date: self)
-    }
-
     var timeTitle: String {
         formatted(date: .omitted, time: .shortened)
     }

@@ -208,11 +208,6 @@ extension Optional where Wrapped == Double {
         let sign = self > 0 ? "+" : ""
         return "\(sign)\(self.roundedForDisplay)% vs previous"
     }
-
-    var insightsPercentText: String {
-        guard let self else { return "No data" }
-        return "\(Int((self * 100).rounded()))%"
-    }
 }
 
 extension Double {

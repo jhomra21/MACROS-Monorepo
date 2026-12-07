@@ -115,7 +115,7 @@ final class SharingRecognitionTests: XCTestCase {
 
     // MARK: Choosing what to send
 
-    private func summary(streak: Int, best: Int? = nil) -> LoggingStreakSummary {
+    private func summary(streak: Int) -> LoggingStreakSummary {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let end = CalendarDay(date: Date(timeIntervalSince1970: 1_795_900_000), calendar: calendar)

@@ -53,7 +53,7 @@ final class FoodImagesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20), "Did not return to Today")
         let loggedBrand = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Chick-fil-A")).firstMatch
-        XCTAssertTrue(loggedBrand.exists, "Logged food should display its formatted brand")
+        XCTAssertTrue(loggedBrand.waitForExistence(timeout: 10), "Logged food should display its formatted brand")
         XCTAssertTrue(
             waitForFiles("pinned", named: "thumb.jpg", count: pinnedBefore + 1), "Logging should keep the photo on the device")
 

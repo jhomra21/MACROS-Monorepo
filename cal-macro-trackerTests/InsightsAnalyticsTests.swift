@@ -385,12 +385,6 @@ final class InsightsAnalyticsTests: XCTestCase {
         point(day: day(dayOffset), calories: calories, protein: protein, fat: fat, carbs: carbs, fiber: fiber)
     }
 
-    private func point(date: Date, calories: Double) -> InsightsDayPoint {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        return point(day: CalendarDay(date: date, calendar: calendar), calories: calories)
-    }
-
     private func point(
         day: CalendarDay,
         calories: Double = 0,

@@ -6,7 +6,6 @@ enum AppModelContainerFactory {
         try SharedModelContainerFactory.makePersistentContainer()
     }
 
-    // periphery:ignore - preview-only container used by SwiftUI previews
     static func makePreviewContainer() throws -> ModelContainer {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(

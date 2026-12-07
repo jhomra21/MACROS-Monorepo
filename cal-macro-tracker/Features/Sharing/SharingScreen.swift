@@ -342,17 +342,6 @@ struct SharingScreen: View {
         }
     }
 
-    private func revokeInvite(_ invite: SharingInvite) {
-        Task {
-            do {
-                try await revokeInviteAndClear(invite)
-                errorMessage = nil
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
     private func confirmInviteAcceptance(_ input: String) {
         inviteConfirmationInput = input.trimmingCharacters(in: .whitespacesAndNewlines)
     }
