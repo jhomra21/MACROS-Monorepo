@@ -142,13 +142,12 @@ struct WhatsNewSheet: View {
                     Text("Continue")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .controlSize(.large)
                 .accessibilityIdentifier("whats-new-continue")
                 .padding(.horizontal, 24)
                 .padding(.top, 12)
-                .padding(.bottom, 12)
-                .background(.bar)
+                .padding(.bottom, 24)
             }
         }
         .toolbar {
