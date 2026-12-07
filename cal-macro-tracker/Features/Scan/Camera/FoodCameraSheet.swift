@@ -306,7 +306,6 @@ struct FoodCameraSheet: View {
         VStack(spacing: 0) {
             ScrollView {
                 panel
-                    .padding(.bottom, hasDetailsActions ? -16 : 0)
                     .onGeometryChange(for: CGFloat.self) {
                         $0.size.height
                     } action: {
@@ -359,17 +358,13 @@ struct FoodCameraSheet: View {
         .frame(
             height: detailsExpanded ? expandedHeight : min(resultContentHeight + (hasDetailsActions ? resultActionHeight : 0), maxHeight)
         )
-        .overlay(alignment: detailsExpanded ? .topTrailing : .bottomLeading) {
-            if hasDetailsActions {
+        .overlay(alignment: .topTrailing) {
+            if hasDetailsActions && detailsExpanded {
                 detailsToggle
                     .opacity(packagedExit == nil ? 1 : 0)
                     .transition(.opacity)
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                    .padding(
-                        .bottom,
-                        !detailsExpanded && dynamicTypeSize.isAccessibilitySize && showsCompactLog
-                            ? max(16, resultActionHeight - detailsButtonSize.height - 16) : 16)
             }
         }
         .cameraResultCard()
@@ -377,25 +372,29 @@ struct FoodCameraSheet: View {
 
     private var separateDetailsHeader: Bool { dynamicTypeSize.isAccessibilitySize || isKeyboardVisible }
 
+    @ViewBuilder
     private var logFooter: some View {
-        let layout =
-            dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            if !detailsExpanded {
-                // Reserve the compact control's space, not a second rendered button.
-                Color.clear
-                    .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : detailsButtonSize.width, height: detailsButtonSize.height)
-                    .accessibilityHidden(true)
-            }
-            if showsCompactLog || detailsExpanded {
-                Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity).foregroundStyle(.white) }
-                    .buttonStyle(.glassProminent)
-                    .disabled(!canLogResult)
-                    .accessibilityIdentifier("camera-log")
+        if detailsExpanded {
+            logButton
+        } else {
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                detailsToggle
+                    .frame(maxWidth: .infinity)
+                logButton
+                    .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    private var logButton: some View {
+        Button(action: logBarcode) { Text("Log").frame(maxWidth: .infinity).foregroundStyle(.white) }
+            .buttonStyle(.glassProminent)
+            .disabled(!canLogResult)
+            .accessibilityIdentifier("camera-log")
     }
 
     private var detailsToggle: some View {
@@ -409,7 +408,7 @@ struct FoodCameraSheet: View {
         } label: {
             Text(detailsExpanded ? "Less" : compactDetailsTitle)
                 .fixedSize(horizontal: true, vertical: false)
-                .frame(maxWidth: showsCompactLog || detailsExpanded ? nil : .infinity)
+                .frame(maxWidth: detailsExpanded ? nil : .infinity)
         }
         .buttonStyle(.glass)
         .accessibilityLabel(detailsExpanded ? "Show less" : compactDetailsTitle)
@@ -447,20 +446,6 @@ struct FoodCameraSheet: View {
         return result.kind == .label ? "Edit details" : "Details"
     }
 
-    private var showsCompactLog: Bool {
-        if detailsEditor != nil { return true }
-        if case let .label(_, _, missing, _, _) = result { return missing.isEmpty }
-        if case let .remoteFood(_, _, selected, draft, servings, _) = result {
-            return selected.requiredReviewNutrients.isEmpty
-                && draft.loggingAction(
-                    initialDraft: draft,
-                    quantityMode: .servings,
-                    quantityAmount: servings
-                ).canLog
-        }
-        return true
-    }
-
     private var canLogResult: Bool {
         if let editor = detailsEditor { return editor.canSave }
         if case let .label(draft, _, _, amount, _) = result {
@@ -487,7 +472,11 @@ struct FoodCameraSheet: View {
             panelColorScheme = systemColorScheme
             #endif
         default:
+            #if DEBUG
+            panelColorScheme = UITestFixture.current?.cameraColorScheme == "light" ? .light : .dark
+            #else
             panelColorScheme = .dark
+            #endif
         }
         return resultPanel(maxHeight: maxHeight, expandedHeight: expandedHeight)
             .environment(\.colorScheme, panelColorScheme)
