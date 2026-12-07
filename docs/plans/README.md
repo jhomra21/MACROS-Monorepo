@@ -1,6 +1,6 @@
 # Plans
 
-Status as of 2026-11-05. Moving a tracker does not close a check. Dated build numbers, machine assignments, failures, and results remain historical; source currently configures version 1.0/build 33, not proof of release approval.
+Status as of 2026-12-07. Moving a tracker does not close a check. Dated build numbers, machine assignments, failures, and results remain historical; source currently configures version 1.3/build 50, not proof of release approval.
 
 ## Active and blocked
 
