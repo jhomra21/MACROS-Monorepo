@@ -33,8 +33,11 @@ final class ShareScreenUITests: XCTestCase {
     // MARK: Share sheet
 
     func testSheetOpensWithDefaultsAndPreviewTracksStory() { assertPreviewTracks(size: "Story", showsDefaults: true) }
-    func testPreviewTracksPost() { assertPreviewTracks(size: "Post") }
-    func testPreviewTracksSquare() { assertPreviewTracks(size: "Square") }
+    func testPreviewTracksPostAndSquare() {
+        for size in ["Post", "Square"] {
+            assertPreviewTracks(size: size)
+        }
+    }
 
     func testShareCopiesEditedCaptionAndPresentsShareSheet() throws {
         try? FileManager.default.removeItem(at: exportDirectory.appending(path: "pasteboard.txt"))
