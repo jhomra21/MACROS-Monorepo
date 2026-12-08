@@ -490,7 +490,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "Did you get it right?",
     ),
     // The answer stays hidden until the app logs both: the phone holds the whole 7.6 s take, then the answer line.
-    hook: { from: 0, to: 2.95, instant: true, text: "Salad or chicken sandwich. Which has more calories?", size: 100,
+    hook: { from: 0, to: 2.95, instant: true, text: "Counting calories? Nobody told me this about the Cobb salad", size: 88,
       images: [{ image: "cfa-cobb-salad.png", label: "Cobb salad", brand: "chickFilA" }, { image: "cfa-chicken-sandwich.png", label: "Sandwich", brand: "chickFilA" }] },
     app: { from: 3.1, to: 10.7, clip: "screens/tiktok-dec/cobb-sandwich-log.mp4" },
     answer: { from: 10.9, to: 12.8, text: "The salad. 830 calories.", size: 120 },
