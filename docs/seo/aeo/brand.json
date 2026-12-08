@@ -1,0 +1,101 @@
+{
+  "brand": "MACROS",
+  "aliases": [
+    "MACROS app",
+    "MACROS for iPhone",
+    "macrosios"
+  ],
+  "domain": "macrosios.com",
+  "sells": "iPhone calorie and macro tracker; food log stays on the device, works with no account, barcode and nutrition-label scanning, widgets, friend sharing, optional Pro",
+  "description": "MACROS is an iPhone calorie and macro tracker. Your food log lives on the device and you need no account to track. It scans barcodes and nutrition labels, has Home Screen and Lock Screen widgets and optional friend sharing, and is about 14 MB. Free tier covers logging, search, scans, history and personal widgets; MACROS Pro is $2.99/month, $19.99/year (7-day trial) or $49.99 lifetime.",
+  "buyers": "iPhone users who want a fast, private calorie and macro tracker without an account or subscription pressure",
+  "market": "US",
+  "devtool": false,
+  "docs": "https://macrosios.com/what-is-macros/",
+  "audiences": [
+    {
+      "title": "Privacy-minded trackers",
+      "blurb": "people who want food logs kept on their phone and no sign-up"
+    },
+    {
+      "title": "Lifters and macro counters",
+      "blurb": "people hitting protein, carb and fat targets who scan barcodes and labels"
+    }
+  ],
+  "not_confused_with": [
+    {
+      "name": "Generic word macros / macronutrients",
+      "domain": "",
+      "terms": [
+        "macronutrient",
+        "macros diet",
+        "IIFYM"
+      ]
+    },
+    {
+      "name": "Excel and Office macros",
+      "domain": "",
+      "terms": [
+        "Excel macro",
+        "VBA",
+        "keyboard macro",
+        "macro recorder"
+      ]
+    },
+    {
+      "name": "Macros - Macro Tracker by JosmanTek (macros.app)",
+      "domain": "macros.app",
+      "terms": [
+        "JosmanTek",
+        "macros.app",
+        "Macros Plus",
+        "Macros Inc",
+        "Eat. Log. Weigh in"
+      ]
+    }
+  ],
+  "competitors": {
+    "MyFitnessPal": {
+      "domain": "myfitnesspal.com",
+      "aliases": [
+        "My Fitness Pal",
+        "MFP"
+      ]
+    },
+    "Cronometer": "cronometer.com",
+    "MacroFactor": {
+      "domain": "macrofactorapp.com",
+      "aliases": [
+        "Macro Factor"
+      ]
+    },
+    "Lose It!": {
+      "domain": "loseit.com",
+      "aliases": [
+        "Lose It",
+        "LoseIt"
+      ]
+    },
+    "Cal AI": {
+      "domain": "calai.app",
+      "aliases": [
+        "CalAI"
+      ]
+    },
+    "Yazio": "yazio.com",
+    "Lifesum": "lifesum.com",
+    "FatSecret": "fatsecret.com",
+    "MyNetDiary": "mynetdiary.com",
+    "OpenNutriTracker": "opennutritracker.com",
+    "SnapCalorie": "snapcalorie.com",
+    "MacrosFirst": "macrosfirst.com",
+    "Foodnoms": {
+      "domain": "foodnoms.com",
+      "aliases": [
+        "FoodNoms"
+      ]
+    },
+    "Calometric": "calometric.app",
+    "Caltopia": "caltopia.org"
+  }
+}
