@@ -7,6 +7,8 @@
 
 Values are from each item's page on chick-fil-a.com, checked 2026-12-04; the Cobb Salad page says its values are per salad and include toppings and dressing. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Chick-fil-A Chicken Sandwich (420 kcal, Today 1310 to 1730) and then the Chick-fil-A Cobb Salad (830 kcal, Today 1730 to 2560). Typing and search waits are cut; nothing is sped up. The opening frames show Chick-fil-A's own Cobb Salad and Chicken Sandwich images from chick-fil-a.com (listed under Images). The Dec 9 carousel uses Chick-fil-A's Grilled Nuggets, not these items.
 
+On 2026-12-08 the frame 1 hook text changed to "Counting calories? Nobody told me this about the Cobb salad" (hooks.md H17 with the audience named); the numbers are unchanged.
+
 ## Hook candidates (hooks.md)
 
 1. H16: Salad or chicken sandwich. Which has more calories? (chosen: the salad looks like the safe pick, the guess holds until the app logs both)
