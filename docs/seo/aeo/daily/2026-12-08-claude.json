@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-08",
+  "engine": "claude",
+  "mode": "incognito",
+  "answers": {
+    "p01": {
+      "question": "best macro tracker app for iPhone",
+      "answer": "Searched the web\n\n\nFor most people who take macro tracking seriously, MacroFactor is the one to get. The main alternatives are Cronometer if you want a solid free option, or MyFitnessPal if you eat out a lot.\n\nMacroFactor is the strongest pick because it adjusts your targets instead of just logging what you ate. It uses an algorithm that adapts to changes in your metabolism and updates your macro plan as you go. In practice it estimates your actual energy expenditure from your logged food and weigh-ins, which matters more than a perfect food database. Logging is also fast, and it doesn’t show warnings, red numbers, or guilt messages when you go over a target. The downside is cost. It’s $11.99/month, $47.99 for six months, or $71.99/year, and there’s a free trial but no free tier. \napps.apple.com\n\napps.apple.com\n\n\nCronometer has the most accurate data and the best free version. Its database is curated rather than mostly user-submitted, and it tracks micronutrients in depth. It’s a good fit if you weigh your food and want numbers you can trust without paying.\n\nMyFitnessPal has the largest food database, which helps when you log restaurant and chain food. Many of its entries are user-submitted, so expect some inaccurate ones, and the free version has become more limited over time.\n\nLose It! is the simplest of the four and works well as a daily calorie budget. Custom macro goals require Premium.\n\nA note on sources: a lot of the “best macro tracker 2026” rankings online are written by app makers ranking their own app first. That includes recent ones naming PlateLens or Nutrola as #1, so take those lists with some skepticism.\n\nIf you say whether you’re cutting, bulking, or just learning your intake, and whether you’d pay for an app, I can narrow it to one.\n\n\n\n\n8 minutes ago",
+      "links": [
+        "https://apps.apple.com/us/app/-/id1553503471",
+        "https://apps.apple.com/app/id1553503471"
+      ]
+    },
+    "p02": {
+      "question": "best calorie counter app for iPhone",
+      "answer": "Searched the web\n\nSearched the web\n\nThere isn’t one winner. It depends on whether you want the biggest food database, the most accurate nutrition data, or the fastest logging. Here’s how I’d pick:\n\nCronometer: best free option and best for accuracy. Fortune names it the best free calorie counter, and it’s the best fit when you care about more than calories, protein, carbs, and fat, since it tracks vitamins and minerals too. Its database uses verified entries rather than user submissions, so the numbers are more reliable. \nFortune\n\npositioniseverything\n\n\nMyFitnessPal: biggest database. App Store Tracker ranks it first for iPhone because of the largest food database (2.3M+ U.S. ratings, 4.71 average), a barcode scanner, and the most established sync ecosystem on iOS. The catch is that barcode scanning is locked behind a paywall, and the free version has ads. Because users submit the entries, some are wrong. \nappstoretracker\n\nbgr\n\n\nMyNetDiary: fast, ad-free logging. In the company’s own test, logging the same 127 foods took 31% fewer taps than the most popular calorie tracker. That’s a vendor claim, but one independent guide also calls it the best practical default. \napps.apple.com\n\numatechnology\n\n\nCal AI: photo logging. It’s aimed at people who hate searching a database. You take a photo of your meal and it estimates the calories. It’s fast, but photo estimates of mixed dishes and portion sizes can be well off. \nappstoretracker\n\n\nNoom: if you want coaching more than a tracker. Fortune ranks it best overall for its simple approach to calorie counting and its extensive educational programs. It’s the most expensive of these. \nFortune\n\n\nIf you want one pick with no further thought, start with Cronometer’s free version. If its food search keeps missing things you eat, switch to MyFitnessPal.\n\nSources:\n\nFortune: Best Calorie Counter Apps of 2026\nApp Store Tracker: Best Calorie Counter Apps for iPhone\nBGR: 7 Best Food Counter Apps\nMyNetDiary on the App Store\nBest Calorie Counter Apps for iPhone (2026 U.S. Guide)\n\n\n\njust now",
+      "links": [
+        "https://fortune.com/article/best-calorie-counter-apps/",
+        "https://www.positioniseverything.net/best-calorie-counter-apps-for-iphone-the-right-pick-for-every-tracking-style/",
+        "https://www.appstoretracker.com/best/calorie-counter-apps",
+        "https://www.bgr.com/2246095/best-food-apps-to-track-your-calories/",
+        "https://apps.apple.com/app/id287529757",
+        "https://umatechnology.org/?p=3097390",
+        "https://aicourses.fortune.com/article/best-calorie-counter-apps/"
+      ]
+    },
+    "p03": {
+      "question": "best barcode scanner calorie app",
+      "answer": "Searched the web\n\nSearched the web\n\nFor most people, Cronometer is the one to start with. Its free version includes a barcode scanner, a food diary, and data on 108 nutrients, with no ads. Its database is also more carefully checked than most. That matters because many apps lean on entries submitted by users, which brings in errors. A scanner is only as good as the database behind it. \nbgr\n\n\nOther good options:\n\nMyNetDiary: a free barcode scanner plus photo-based meal logging, no ads, and no account required. In my view it’s the fastest for quick logging. \napps.apple.com\n\nFatSecret: offers a free food diary, a large verified database, monthly summaries, and a barcode scanner. It’s a good no-cost choice if Cronometer’s nutrient detail feels like too much. \nbgr\n\nMacroFactor: subscription only, focused on macro tracking. It’s worth paying for if you want the app to adjust your targets based on your actual weight trend. \nyazio\n\n\nThe one to skip if you want a free scanner is MyFitnessPal, where the barcode scanner is no longer part of the free version. \nFortune\n\n\nA caution about searching for these yourself: many of the “best app” lists ranking high in 2026 were written by app makers promoting their own product, so look at who published a list before trusting it.\n\nSources:\n\nFortune: Best Calorie Counter Apps\nBGR: The 7 Best Food Counter Apps\nMyNetDiary on the App Store\nYazio: Calorie counter app comparison\n\n\n\njust now",
+      "links": [
+        "https://www.bgr.com/2246095/best-food-apps-to-track-your-calories/?zsource=aol",
+        "https://apps.apple.com/us/app/-/id287529757",
+        "https://www.yazio.com/da/best-calorie-counter-app",
+        "https://dc.fortune.com/article/best-calorie-counter-apps",
+        "https://fortune.com/article/best-calorie-counter-apps/",
+        "https://www.bgr.com/2246095/best-food-apps-to-track-your-calories/"
+      ]
+    },
+    "p04": {
+      "question": "i want to track my protein and calories on my phone without making an account, what should i use",
+      "answer": "Searched the web\n\nSearched the web\n\nThe safest pick is MyNetDiary, because it’s an established app with a large food database. It has a free barcode scanner, no ads, and no account required, and the free version includes full macro tracking. The paid tier adds extras like photo logging, but you don’t need it to track protein and calories. \napps.apple.com\n\napps.apple.com\n\n\nIf you want something smaller where your data never leaves your phone (iPhone):\n\nMacroCalorie is free with no account, no tracking, no ads, and no analytics, and it syncs across your devices through your own iCloud, so you won’t lose your log if you switch phones. \napps.apple.com\n\nTruCal costs $1.99 once. Everything is stored locally, and you handle backups yourself. It also shows 7-day calorie and protein trends. \napps.apple.com\n\n\nOn Android, look at OpenNutriTracker or Waistline. Both are open-source, work without an account, and pull food data from Open Food Facts. I didn’t recheck them today, so confirm in the Play Store listing.\n\nBe aware that apps that store data only on your phone lose your history if you delete the app or lose the phone, unless they back up to iCloud or let you export.\n\n\n\n\njust now",
+      "links": [
+        "https://apps.apple.com/us/app/-/id287529757",
+        "https://apps.apple.com/app/287529757",
+        "https://apps.apple.com/app/id6785032608",
+        "https://apps.apple.com/us/app/id6758171656"
+      ]
+    }
+  }
+}

@@ -12,5 +12,6 @@ Prioritized from the Search Console baseline recorded in [log.md](log.md). Reche
 | 6 | /what-is-macros/ snippet | 2026-12-05: 7 impressions at position 9.4, 0 clicks | Recheck daily; when it reaches 20 or more impressions in 28 days with 0 clicks at position 10 or better, review its title and description against the queries it shows for |
 | 7 | /tools/serving-size-calculator/ snippet | 2026-12-07: 29 impressions at position 9.4, 0 clicks, all from December 4–5; every query anonymized | Recheck daily; once it has 7 or more days of data and still 0 clicks at position 10 or better, review its title and description against the whole-package queries |
 | 8 | Bing indexing (owner decision) | 2026-12-07: Bing URL Inspection shows 13 of 18 sitemap pages "Discovered but not crawled"; sitemap last crawled December 5 | Owner decides whether to use Bing "Request indexing" for those pages; the daily workflow only allows resubmitting the sitemap in Bing |
+| 9 | AI first pick not in brand.json: Caloriator | 2026-12-08: ChatGPT's first pick for p04 (no-account protein and calorie tracking) was Caloriator (caloriator.com) | Add it to brand.json competitors at the next full audit (2027-01-05) |
 
 Do not ship a backlog item until current Search Console data supports it and the daily selection order allows it.
