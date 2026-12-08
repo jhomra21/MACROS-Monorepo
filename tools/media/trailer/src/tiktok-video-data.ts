@@ -131,7 +131,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#NutritionLabel #ServingSize #Pasta #CalorieCounting #MACROSapp",
       "How many servings is your usual plate?",
     ),
-    hook: { ...LABEL_HOOK, text: "Guess how much pasta is a serving", size: 108, photo: "carousel/off-0076808008890.jpg" },
+    hook: { ...LABEL_HOOK, text: "Counting calories? Don't make this mistake with pasta", size: 86, photo: "carousel/off-0076808008890.jpg" },
     setup: { ...LABEL_SETUP, text: "One serving is 2 oz of dry pasta.", size: 100, photo: "carousel/label-0076808008890.jpg" },
     app: { from: LABEL_APP_FROM, to: LABEL_APP_FROM + 6, clip: "screens/tiktok-dec/pasta-scan.mp4" },
     answer: { from: LABEL_APP_FROM + 6.2, to: 12.8, text: "Weigh it dry. Log what you eat.", size: 112 },
