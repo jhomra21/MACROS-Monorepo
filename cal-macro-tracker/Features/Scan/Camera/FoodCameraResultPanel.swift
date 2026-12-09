@@ -297,8 +297,10 @@ struct FoodCameraResultPanel: View {
                 }
             }
         } else {
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 macroRing(totals)
+                    // The first line's cap height starts below the top of its line box.
+                    .padding(.top, 4)
                 VStack(alignment: .leading, spacing: 4) {
                     // A multi-line TextField reports its last line's baseline, so editable names align on the top edge.
                     HStack(alignment: isLabel && showsActions ? .top : .firstTextBaseline, spacing: 8) {
@@ -499,12 +501,13 @@ struct FoodCameraResultPanel: View {
         let keptID: String? = if case let .keeping(id) = packagedExit { id } else { nil }
         let showsBack = isSelected && packagedExit != .detail
         return VStack(alignment: .leading, spacing: 12) {
-            // Both lines stay in place and swap by opacity, so the header never changes height.
+            // Both lines swap by opacity; the hidden title gives up its height once a result is selected, so only the back button is left.
             ZStack(alignment: .topLeading) {
                 Text(dynamicTypeSize.isAccessibilitySize ? "Looks like \(results.first?.brand ?? "a packaged product")" : title)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
+                    .frame(maxHeight: isSelected ? 0 : nil, alignment: .top)
                     .opacity(isSelected || keptID != nil ? 0 : 1)
                     .accessibilityHidden(isSelected)
                 Button(action: onResults) {
