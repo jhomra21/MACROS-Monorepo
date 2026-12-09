@@ -4,6 +4,9 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-08 Version 1.3 released
+
+Apple approved 1.3 (build 56) and it went live automatically on the App Store at 19:33 CST (2026-12-09 01:33 UTC), confirmed by the public App Store lookup.
 ## 2026-12-07 Repository cleanup
 
 Removed confirmed unused Swift declarations and the unreferenced trailer script, and stabilized/merged the audited UI tests without changing app behavior. The [cleanup audit](docs/plans/active/cleanup-audit-2026-12.md) records scope and validation.
