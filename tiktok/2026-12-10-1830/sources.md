@@ -7,6 +7,8 @@
 
 Values are from Panera's US Nutrition Guide (effective 11/4/2026), checked 2026-12-04. The app frames show MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, production food search read-only) logging the Mitten Shaped Shortbread cookie (410 kcal, Today 1310 to 1720) and then the 20 fl oz Signature Hot Chocolate (420 kcal, Today 1720 to 2140). The search results also list the 16 fl oz size (340 kcal). Typing and search waits are cut; nothing is sped up. The opening frames show Panera's own Mitten Shaped Shortbread cookie and Signature Hot Chocolate images from panerabread.com (listed under Images). The Dec 10 carousel covers packaged candy and eggnog, not these items.
 
+On 2026-12-09 the frame 1 hook text changed to "Counting calories? Nobody told me this about holiday hot chocolate" (hooks.md H17 with the audience named); the numbers are unchanged.
+
 ## Hook candidates (hooks.md)
 
 1. H16: Holiday cookie or large hot chocolate. Which has more calories? (chosen: both are December treats, and the close answer holds until the app logs both)
