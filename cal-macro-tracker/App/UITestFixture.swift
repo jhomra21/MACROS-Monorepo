@@ -1,6 +1,7 @@
 #if DEBUG
 import Combine
 import Foundation
+import TipKit
 
 #if os(iOS)
 import UIKit
@@ -33,6 +34,9 @@ struct UITestFixture {
     let seedsSharedWidget: Bool
     /// Logs one Today food with fractional nutrients, so row rounding can be checked on the real list.
     let seedsFractionalFood: Bool
+    /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
+    let showsTips: Bool
+    let keepsTipState: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
 
@@ -55,6 +59,8 @@ struct UITestFixture {
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
             seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",
+            showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
+            keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             foodImages: FoodImageFixture(environment: environment)
         )
     }()
@@ -71,6 +77,16 @@ struct UITestFixture {
         if seedsSharedWidget {
             seedSharedWidget()
         }
+    }
+
+    /// Call before `Tips.configure()`. A tip popover would cover controls in unrelated UI tests, so tips stay hidden unless
+    /// a test opts in, and opted-in tests start from a clean tip store and no flex day.
+    func prepareTips() {
+        if !keepsTipState {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.streakFlexDays)
+            try? Tips.resetDatastore()
+        }
+        if !showsTips { Tips.hideAllTipsForTesting() }
     }
 
     private func seedSharedWidget() {

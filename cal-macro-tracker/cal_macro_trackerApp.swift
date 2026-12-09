@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import TipKit
 import UserNotifications
 #if os(iOS)
 import Combine
@@ -60,6 +61,10 @@ struct cal_macro_trackerApp: App {
         #else
         wasExistingUserAtLaunch = UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
         #endif
+        #if DEBUG
+        fixture?.prepareTips()
+        #endif
+        try? Tips.configure()
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
