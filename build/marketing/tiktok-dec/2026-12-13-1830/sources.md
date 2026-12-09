@@ -14,6 +14,8 @@ All values are USDA FoodData Central, checked 2026-12-07, with FDC's own portion
 
 The app frames show MACROS (release/1.3 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, demo day with Today's four demo entries swiped away first, status bar 9:41, production food search read-only) logging Banana (1 medium), Apple (1 medium), Greek Yogurt (3/4 cup, 170 g), White Rice (1 cup cooked, 158 g) and then Pie, Pecan at 150 g (one regular slice); Today goes 0, 105, 200, 300, 505, 1179. Recorded on the iPhone 17 simulator because the iPhone 17e was claimed by another task. Searching, typing and the gram stepper taps are cut; nothing is sped up. The opening frames show Wikimedia Commons photos of a pecan pie slice, a banana, an apple, plain yogurt and a bowl of rice (owner and licence under Images). No brand is named, so no logo is shown.
 
+On 2026-12-09 the frame 1 hook text changed to "Counting calories? Is this pie slice more than all four?" (the audience named, M1); the numbers are unchanged.
+
 ## Hook candidates (hooks.md)
 
 1. H16: Does one slice of pecan pie have more calories than these? (chosen: M1 curiosity gap. 2-second test: audience, people eating holiday dessert while watching calories, named by the pie; tension, a guess against four foods on screen; specific promise, one slice against these four; payoff, Today shows the four at 505, then the slice alone adds 674, and the answer line says it)
