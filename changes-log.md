@@ -23,6 +23,10 @@ Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring
 
 Build 56 adds the balanced camera result card (card footer spacing and compact log rules, from `feature/camera-card-layout`) to build 55. Validation: format check and quality build passed; unit suite 418/418, `CameraResultCardScreenshotUITests` 2/2 and `CameraStateMachineUITests` 6/6 passed with no reruns. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; no App Review submission, tester changes, or App Store metadata changes.
 
+## 2026-12-09 Version 1.3.1, build 58
+
+Build 58 adds the balanced selected packaged row: the selected row sits right below the back button, and its progress ring lines up with the first line of a long product name. Adds it to build 57. The UI test checks that layout (gap and ring offset) at default and accessibility text sizes. Validation: format check, quality build, unit suite 418/418, and the camera result card, camera state machine and streak card UI tests (12/12) passed. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; build 56 stays in App Review; no App Review submission, tester changes, or App Store metadata changes.
+
 ## 2026-12-09 Version 1.3.1, build 57
 
 Build 57 adds the 1.3 build 56 contents to main with a redesigned Insights streak card: a Current / Best / Days logged stats row (stacked at accessibility sizes), the permanent flex day footnote removed, and a one-time TipKit "Flex day" tip that ends when dismissed or a flex day is chosen. UI test fixtures hide tips unless `MACROS_FIXTURE_SHOW_TIPS=1`. Streak math is unchanged. Validation: format check, quality build, unit suite 418/418 and the Insights/streak UI tests passed. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; build 56 stays in App Review; no App Review submission, tester changes, or App Store metadata changes.
