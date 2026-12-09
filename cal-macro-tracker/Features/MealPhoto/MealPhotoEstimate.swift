@@ -13,6 +13,18 @@ nonisolated struct MealPhotoEstimate: Equatable, Sendable {
     let model: String
     let status: Status
     let foods: [MealPhotoSuggestedFood]
+    let product: PackagedMealPhotoProduct?
+}
+
+nonisolated struct PackagedMealPhotoProduct: Decodable, Equatable, Sendable {
+    let brand: String?
+    let name: String?
+    let variant: String?
+    let size: String?
+
+    var searchQuery: String? {
+        PackagedPhotoSearchQuery.fromProduct(self)
+    }
 }
 
 nonisolated struct MealPhotoFoodMatch: Decodable, Equatable, Sendable {
@@ -70,6 +82,7 @@ nonisolated enum MealPhotoResponseParser {
         let model: String?
         let status: String?
         let foods: [RawFood]?
+        let product: PackagedMealPhotoProduct?
     }
 
     private struct RawFood: Decodable {
@@ -100,7 +113,13 @@ nonisolated enum MealPhotoResponseParser {
             let status = raw.status.flatMap(MealPhotoEstimate.Status.init(rawValue:))
         else { throw ParseError.invalidResponse }
         let foods = status == .ok ? (raw.foods ?? []).compactMap(sanitized).prefix(maximumFoods) : []
-        return MealPhotoEstimate(requestID: requestID, model: model, status: status, foods: Array(foods))
+        return MealPhotoEstimate(
+            requestID: requestID,
+            model: model,
+            status: status,
+            foods: Array(foods),
+            product: status == .packaged ? raw.product : nil
+        )
     }
 
     private static func sanitized(_ raw: RawFood) -> MealPhotoSuggestedFood? {

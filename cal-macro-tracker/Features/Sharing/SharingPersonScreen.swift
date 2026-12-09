@@ -99,11 +99,11 @@ struct SharingPersonScreen: View {
                             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
                         } else {
                             HStack(spacing: 16) {
-                                Text("P \(totals.protein.roundedForDisplay) g")
+                                Text("P \(totals.protein.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
-                                Text("C \(totals.carbs.roundedForDisplay) g")
+                                Text("C \(totals.carbs.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
-                                Text("F \(totals.fat.roundedForDisplay) g")
+                                Text("F \(totals.fat.wholeNumberForDisplay) g")
                                     .contentTransition(.numericText())
                             }
                             .font(.subheadline)
@@ -141,13 +141,13 @@ struct SharingPersonScreen: View {
                             HStack {
                                 Text(food.name).font(.headline)
                                 Spacer()
-                                Text("\(food.calories.roundedForDisplay) kcal")
+                                Text("\(food.calories.wholeNumberForDisplay) kcal")
                                     .foregroundStyle(.secondary)
                                     .contentTransition(.numericText())
                             }
                             Text(
                                 "\(food.quantityText) · "
-                                    + MacroSummaryText.line(protein: food.protein, carbs: food.carbs, fat: food.fat)
+                                    + MacroSummaryText.line(protein: food.protein, carbs: food.carbs, fat: food.fat, wholeNumbers: true)
                             )
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

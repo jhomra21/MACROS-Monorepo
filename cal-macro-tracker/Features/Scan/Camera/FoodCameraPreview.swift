@@ -14,8 +14,9 @@ final class FoodCameraScannerController {
     }
 
     func startScanning() throws {
-        guard scanner.isScanning == false else { return }
+        // Re-arm even when already running: a barcode reported and dropped during a capture must be reportable again.
         reset()
+        guard scanner.isScanning == false else { return }
         try scanner.startScanning()
     }
 

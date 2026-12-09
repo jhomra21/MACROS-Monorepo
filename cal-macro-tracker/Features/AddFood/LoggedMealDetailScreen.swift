@@ -21,6 +21,7 @@ struct LoggedMealDetailScreen: View {
                     carbs: entry.carbsConsumed,
                     fat: entry.fatConsumed
                 )
+                .wholeNumbers()
                 .leading { FoodThumbnailView(imageKey: nil, name: entry.foodName, isMeal: true) }
             }
 
@@ -38,6 +39,7 @@ struct LoggedMealDetailScreen: View {
                             carbs: snapshot.carbsConsumed,
                             fat: snapshot.fatConsumed
                         )
+                        .wholeNumbers()
                         .leading { FoodThumbnailView(imageKey: nil, name: snapshot.foodName) }
                     }
                 }

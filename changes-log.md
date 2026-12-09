@@ -12,9 +12,55 @@ Removed confirmed unused Swift declarations and the unreferenced trailer script,
 
 Build 47 is live on the App Store in all 175 storefronts (manual release, no phased rollout). It adds meal photo scanning, streak badges with a weekly flex day, in-app support requests, and the redesigned tutorial and Pro screens. The meal photo and support endpoints answered live before release.
 
-## 2026-11-29 Version 1.3, build 50
+## 2026-12-08 Version 1.3 submitted for review
 
-Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.
+Build 56 (`522cc359`) submitted to App Review at 12:51 CST with automatic release after approval. Before submitting: the owner's non-Pro sandbox price check on build 56 was recorded and `make submission-check BUILD=56` passed; all 7 screenshots were recaptured from release/1.3 for both 6.9-inch (1260×2736) and 6.1-inch (1179×2556) sets (`transfer/appstore-screenshots-1.3`, `b8b31f19`), replacing a 6-shot 6.9-inch set and a shot 1 that showed the old camera card; the 1.1 preview video was removed; the description now covers meal photo scanning, streaks, friend badges, the current sharing choices (it previously said individual foods are not shared), and "over 10x smaller than other popular calorie trackers" (14.1 MB vs Cronometer 158 MB on 2026-12-08); What's New and review notes were rewritten for 1.3.
+## 2026-12-06 Version 1.3, What's New
+
+Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring animation and release highlights. It stays out of onboarding and other presentations.
+
+## 2026-12-07 Version 1.3, build 56
+
+Build 56 adds the balanced camera result card (card footer spacing and compact log rules, from `feature/camera-card-layout`) to build 55. Validation: format check and quality build passed; unit suite 418/418, `CameraResultCardScreenshotUITests` 2/2 and `CameraStateMachineUITests` 6/6 passed with no reruns. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; no App Review submission, tester changes, or App Store metadata changes.
+
+## 2026-12-06 Version 1.3, build 55
+
+Build 55 adds the native Liquid Glass Continue button on the What's New sheet to build 54. Validation: format check and quality build passed; unit suite 418/418 passed on an independent full run after one StoreKit intro-eligibility assertion failed on the first run and passed in isolation. Uploaded to TestFlight; App Store Connect reports the package processing.
+
+## 2026-12-06 Version 1.3, build 54
+
+Build 54 adds the one-time What's New sheet for existing users to build 53, highlighting meal photos, streaks, and friend badges. Validation: format check and quality build passed; unit suite 418/418 passed. Uploaded to TestFlight; App Store Connect reports the package processing.
+
+## 2026-12-03 Version 1.3, build 53
+
+Read-only daily and aggregate totals now use whole-number display in Sharing, the share-screen accessibility label, and selected Insights chart values; stored values and calculations are unchanged. Build 53 also includes the reviewed camera state-machine and whole-number food-row fixes. Validation: format check and quality build passed; unit suite 418/418 and the six requested UI suites 50/50 passed.
+
+## 2026-12-03 Whole-number food rows
+
+Read-only food rows that show logged totals (Today and history rows, logged meal details, and a shared person's food list) now show calories and protein, carbs, and fat grams as whole numbers. Editors, search results, pre-save previews, and summary totals keep their values. Stored data and nutrition math are unchanged. Validation: format, build, Oxlint, and unit 393/393 passed; UI suite passed except the known `CameraDetailsPerformanceUITests` failure, which also fails on base.
+
+## 2026-12-02 Today ring whole-number display
+
+Today’s ring calories and macro grams now display as whole numbers after logging, while logged food values and nutrition math retain their fractions. The accessibility summaries announce the same whole-number values. The shared ring/summary components also cover their widget callers. Validation: format and quality build passed; unit suite 393/393, full MealPhoto UI class 19/19, and fractional-food Today UI scenario 1/1 passed.
+
+## 2026-12-02 Camera card fixes (build 51 reports)
+
+The packaged result card is always the dark camera glass (same as barcode and label), sized up to 70% of the screen so a selected result shows its whole Servings section above the Details and Log footer. Rows now have a thumbnail or placeholder, a name up to two lines, brand and serving beneath it, calories and a chevron, and a pressed state. Results are deduplicated, rows with no nutrition rank last and read "Add nutrition", never "0 kcal". Root causes: after a failed photo the live scanner is stopped, so the shutter found no scanning scanner and opened the system camera; the shutter now restarts our scanner first, and the system camera only remains as the fallback for devices without live scanning. A packaged photo searched only one query, and the Worker needs every word to match, so a store brand such as "Central Market" returned nothing; the search now drops words in steps, then falls back to Vision text. Validation: format, build, 393 unit and 46 of 47 UI tests pass; the one UI failure (`CameraDetailsPerformanceUITests`) passes alone on this branch and on release/1.3.
+## 2026-12-01 Camera result polish
+
+UI tests now use real JPEG stills (a plated meal and a seltzer can, `cal-macro-trackerUITests/Fixtures`) through `MACROS_FIXTURE_CAMERA_IMAGE`. Estimating shows only the photo overlay (the top card stays hidden, the dim is lighter). Meal and packaged results sit on the grouped background instead of glass, with grouped section fills in the editor, the standard secondary macro line, and white Log labels. Packaged rows are single-line name, brand and trailing kcal; the tapped row is the one view that grows into the detail while the others fade out, then one spring grows it (and shrinks it back from Results). Dark mode lifts the card one level (secondary grouped, rows tertiary). Reading a photo shows only the photo overlay for meal and packaged alike. Validation: see the final report on the branch.
+
+## 2026-12-01 Meal photo stays in the camera
+
+A meal photo no longer pushes a full-screen "Scan a Meal" page. The captured photo stays frozen in the camera strip under a dim, glass label ("Finding foods in your photo…") and a scan shimmer (static with Reduce Motion), with Cancel available. The result appears in the top card as a compact summary (food names, kcal with P/C/F in the ring palette, Edit foods, Log Meal) that expands in place into the per-food editor, with Done in the card header while typing. Not-food, unclear and failed scans use the card's message with Retake and Enter manually; packaged photos still open the three packaged rows. `MealPhotoScanScreen` and `MealPhotoCapture` were removed (the card fits at every text size, so no fallback page is kept). `MealPhotoSession`, trial counting and logging are unchanged. Restored a coarse panel `.id` so result kinds blur-replace again while packaged rows and a selected match still morph. Validation: unit 393/393; UI 40/41 on iPhone 17, with `CameraDetailsPerformanceUITests.testFocusTypeAndScrollInExpandedDetails` ("Inline editor missing") also failing on the untouched base db800d9.
+
+## 2026-12-01 Packaged product photo search
+
+Packaged meal photos return visible product text without nutrition data. The camera uses it to search packaged foods, with on-device Vision text recognition when product text is missing, and shows up to three matches in the camera card. Selecting a match expands it in place with Results, Log, and Details actions; barcode and nutrition-label scans retain their existing single-result behavior. The Worker was not deployed. Validation before the in-card redesign: worker 123/123, runtime QA 137 requests/64 assertion groups, Convex integration 82/82, app unit 393/393, full UI suite 37/38 (`FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline` failed its logged-brand assertion). After redesign: focused packaged UI 1/1, full UI 38/38, formatting and Oxlint passed.
+
+## 2026-12-01 Meal photo review as a native list
+
+The "Scan a Meal" review is now an inset grouped list: a card per food with a Food row that opens the picker, a right-aligned Amount field, and calories with protein/carbs/fat in the macro ring colors, plus a Total card and the standard pinned Log Meal bar, which hides while an amount field is focused. Session and logging behavior is unchanged. `MealPhotoItemRow` became `MealPhotoItemSection`; the UI tests gained a keyboard capture and a dark-mode capture. Evidence: [meal-review-native](docs/evidence/meal-review-native/README.md). Validation: format/build pass, unit 391/391, UI 37/38 on iPhone 17; the one failure, FoodImagesUITests.testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline, fails the same way on the untouched base.
 
 ## 2026-11-29 Brand display
 
@@ -75,6 +121,18 @@ Includes the dashboard tutorial redesign, contextual Pro cards and optional onbo
 The Insights streak card keeps its seven weekday markers within the available card width at accessibility text sizes. Nutrition-label OCR now rejects values that overflow `Double`, and display rounding checks the rounded value before converting to `Int`; malformed OCR values could otherwise propagate infinity into the camera preview and a large finite value could still trap during integer conversion.
 
 The image-sharing sheet reserves two more points beside its preview so the Copy caption control clears the pinned Share button. Validation: UI suite 18/18 on iPhone 17e after restoring its content size to Medium.
+
+## 2026-11-29 Version 1.3, build 50
+
+Includes the food brand name cleanup; the Worker brand cleanup is live as version `6e412479`. TestFlight only.
+
+## 2026-12-01 Version 1.3, build 51
+
+Adds camera meal capture, packaged-food photo search, and native meal review. Merge `41c15ed2`, release commit `923694e3`. Validation: Oxlint clean, Worker check and 123 tests passed, formatting and Release build passed, unit suite 393/393 and `MealPhotoUITests` 15/15 passed. Internal TestFlight upload succeeded; no App Review submission or App Store metadata changes.
+
+## 2026-12-02 Version 1.3, build 52
+
+Includes the Today ring whole-number display fix and build 51 camera-card fixes. Validation: formatting and quality build passed; unit suite 393/393 and `MealPhotoUITests` 19/19 passed, with the fractional-food Today scenario 1/1. TestFlight upload succeeded at 22:35 CST, build upload ID `1e591bfb-cec2-46b8-9547-73288fd7ba5b`; no App Review submission or TestFlight group changes.
 
 ## 2026-11-25 Streak milestones, phase 1 (on device)
 

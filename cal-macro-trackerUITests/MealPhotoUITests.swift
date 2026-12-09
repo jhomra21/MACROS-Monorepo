@@ -1,10 +1,18 @@
 import XCTest
 import UIKit
 
-/// Meal photo scanning against the DEBUG mock (no network): scan, review, edit, oil prompt, log.
+/// Meal photo scanning against the DEBUG mock (no network): loading overlay, result card, in-card editing, oil prompt, log.
 final class MealPhotoUITests: XCTestCase {
     private var evidenceDirectory: URL? {
-        ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        if let path = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"]
+            ?? ProcessInfo.processInfo.environment["TEST_RUNNER_MACROS_EVIDENCE_DIR"]
+        {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "build/evidence/2026-12-01-camera-meal-inline", directoryHint: .isDirectory)
     }
 
     override func setUp() {
@@ -16,29 +24,87 @@ final class MealPhotoUITests: XCTestCase {
         set { super.executionTimeAllowance = newValue }
     }
 
-    func testScanEditOilPromptLogsToToday() throws {
-        let app = launch(mock: "typical-plate", pro: true)
+    func testLoadingOverlayCoversFrozenPhotoThenResultCardAppears() {
+        let app = launch(mock: "typical-plate", pro: true, delayMilliseconds: 6000)
         chooseLibraryPhoto(app)
 
-        XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 20), "Review screen missing")
+        XCTAssertTrue(loadingOverlay(app).waitForExistence(timeout: 10), "Loading overlay missing")
+        XCTAssertTrue(viewportButton(app, "Cancel").exists, "Cancel must stay available while estimating")
+        XCTAssertFalse(app.staticTexts["Scan a Meal"].exists, "The camera stays in front; no full-screen page replaces it")
+        XCTAssertFalse(app.staticTexts["Estimating your meal…"].exists, "The overlay is the only loading message")
+        save(app, "meal-loading")
+
+        let summary = app.buttons["meal-photo-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 20), "Meal result card missing")
+        XCTAssertFalse(loadingOverlay(app).exists, "Overlay must leave with the result")
+        XCTAssertTrue(viewportButton(app, "Retake").exists)
+        save(app, "meal-card")
+    }
+
+    func testCancelWhileEstimatingReturnsToCamera() {
+        let app = launch(mock: "typical-plate", pro: true, delayMilliseconds: 6000)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(viewportButton(app, "Cancel").waitForExistence(timeout: 10))
+        viewportButton(app, "Cancel").tap()
+        XCTAssertTrue(app.buttons["More camera options"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["meal-photo-summary"].waitForExistence(timeout: 3), "A cancelled scan must not show a result")
+    }
+
+    func testMealExpandsInCardEditsAmountCollapsesAndLogs() throws {
+        let app = launch(mock: "typical-plate", pro: true, delayMilliseconds: 2500)
+        save(app, "today-before-log")
+        chooseLibraryPhoto(app)
+
+        let summary = app.buttons["meal-photo-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 20), "Result card missing")
+        XCTAssertTrue(summary.label.contains("Grilled salmon"), summary.label)
+        XCTAssertTrue(summary.label.contains("Brown rice"), summary.label)
+        let before = summary.label
+
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Card did not expand")
+        XCTAssertTrue(app.staticTexts["Grilled salmon"].exists)
         XCTAssertTrue(app.staticTexts["Brown rice"].exists)
-        save(app, "review")
+        save(app, "meal-expanded")
 
         let grams = app.textFields["Brown rice grams"]
-        grams.tap()
-        grams.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "150")
+        XCTAssertTrue(scrollInCard(to: grams, in: app), "Brown rice amount missing")
+        // The amount is right-aligned, so tap its trailing edge to put the cursor after the digits.
+        grams.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        save(app, "meal-tapped-amount")
+        // Once focused, the field is reported as "Grams", so type into the focused element.
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "150")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), "Done belongs in the card header while typing")
+        save(app, "meal-keyboard")
         app.buttons["Done"].tap()
+
+        let collapse = app.buttons["Show less"]
+        XCTAssertTrue(collapse.waitForExistence(timeout: 5))
+        collapse.tap()
+        XCTAssertTrue(summary.waitForExistence(timeout: 10), "Card did not collapse")
+        XCTAssertNotEqual(summary.label, before, "The edited amount must change the summary total")
 
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.alerts["Did you add oil, butter or dressing?"].waitForExistence(timeout: 5), "Oil prompt missing")
-        save(app, "oil-prompt")
         app.alerts.buttons["Yes"].tap()
-        save(app, "oil-after-yes")
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Yes should open the editor")
         XCTAssertTrue(scrollTo(oilLabel(app), in: app), "Oil item missing")
-        save(app, "oil-item")
 
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
+        let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
+        XCTAssertTrue(ring.waitForExistence(timeout: 10), "Today ring accessibility summary missing")
+        XCTAssertNil(ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
+        for macro in ["Protein", "Carbs", "Fat"] {
+            let label = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "\(macro),")).firstMatch
+            XCTAssertTrue(label.waitForExistence(timeout: 10), "Today \(macro.lowercased()) accessibility summary missing")
+            XCTAssertNil(
+                label.label.range(of: #"\d+\.\d"#, options: .regularExpression),
+                "\(macro) should be announced as a whole number: \(label.label)"
+            )
+        }
+        save(app, "today-after-log")
         XCTAssertTrue(scrollTo(oilLabel(app), in: app), "Logged oil is missing from Today")
         XCTAssertTrue(
             scrollTo(app.staticTexts["Rice, brown, long-grain, cooked"], in: app),
@@ -46,39 +112,59 @@ final class MealPhotoUITests: XCTestCase {
         )
     }
 
-    func testReviewAtLargestAccessibilityTextSize() {
+    func testRetakeReturnsToCameraHint() {
+        let app = launch(mock: "typical-plate", pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        viewportButton(app, "Retake").tap()
+        XCTAssertTrue(app.buttons["More camera options"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["meal-photo-summary"].exists)
+    }
+
+    func testMealCardAtLargestAccessibilityTextSize() {
         let app = launch(
             mock: "typical-plate", pro: true,
-            extraArguments: [
-                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
-            ])
+            extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         chooseLibraryPhoto(app)
-        XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 20))
-        let logButton = app.buttons["Log Meal"]
-        XCTAssertTrue(logButton.exists)
-        XCTAssertTrue(app.textFields["Grilled salmon grams"].exists)
-        save(app, "review-ax5")
-        app.swipeUp()
-        save(app, "review-ax5-amount")
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        save(app, "meal-card-ax5")
+        XCTAssertTrue(app.buttons["Log Meal"].isHittable, "Log Meal must stay reachable in the compact card")
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 10))
+        save(app, "meal-expanded-ax5")
         XCTAssertTrue(app.buttons["Log Meal"].isHittable)
+    }
+
+    func testMealCardInDarkMode() {
+        let app = launch(mock: "typical-plate", pro: true, extraArguments: ["-uiUserInterfaceStyle", "dark"])
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        save(app, "meal-card-dark")
+        app.buttons["Edit foods"].tap()
+        sleep(1)
+        save(app, "meal-expanded-dark")
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10))
     }
 
     func testVolumeOnlyDrinkRequiresQuantity() {
         let app = launch(mock: "volume-only-drink", pro: true)
         chooseLibraryPhoto(app)
-        XCTAssertTrue(app.staticTexts["Orange juice"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["About 250 ml. Enter how much you had."].exists)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
         XCTAssertFalse(app.buttons["Log Meal"].isEnabled, "Log must wait for a confirmed quantity")
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.staticTexts["About 250 ml. Enter how much you had."].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Log Meal"].isEnabled)
     }
 
     func testNotFoodFallsBackToManualLogging() {
         let app = launch(mock: "not-food", pro: true)
         chooseLibraryPhoto(app)
         XCTAssertTrue(
-            app.staticTexts["No meal found. Enter food manually or try another photo."].waitForExistence(timeout: 5),
+            app.staticTexts["No meal found. Enter food manually or try another photo."].waitForExistence(timeout: 10),
             app.debugDescription
         )
-        save(app, "fallback")
+        save(app, "meal-message-not-food")
+        XCTAssertTrue(viewportButton(app, "Retake").exists, "Retake stays available")
         XCTAssertTrue(app.buttons["Enter manually"].exists, "Manual logging remains available")
         app.buttons["Enter manually"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10), "Manual entry remains available")
@@ -102,6 +188,204 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Enter manually"].exists)
     }
 
+    func testPackagedProductSearchExpandsInCameraAndLogs() {
+        let app = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: [],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
+        let secondResult = app.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Second result should be visible")
+        let rows = [
+            ("high-noon-peach", ["Vodka Seltzer Peach", "High Noon", "100 kcal"]),
+            ("nature-valley-granola-bar", ["Oats 'n Honey Crunchy Granola Bars", "Nature Valley", "190 kcal"]),
+            ("chobani-greek-yogurt", ["Greek Yogurt Strawberry", "Chobani", "140 kcal"])
+        ]
+        for (id, parts) in rows {
+            let row = app.buttons["packaged-search-result-\(id)"]
+            XCTAssertTrue(row.exists, id)
+            for part in parts { XCTAssertTrue(row.label.contains(part), "\(id): \(row.label)") }
+        }
+        let card = app.descendants(matching: .any)["camera-result-card"].firstMatch.frame
+        for element in [
+            app.buttons["Scan barcode or label"], app.buttons["Enter manually"],
+            app.buttons["packaged-search-result-chobani-greek-yogurt"]
+        ] {
+            XCTAssertTrue(card.contains(element.frame), "\(element.label) must show fully without scrolling: \(element.frame) in \(card)")
+        }
+        save(app, "packaged-search-light")
+
+        secondResult.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"].exists)
+        XCTAssertTrue(app.buttons["Details"].exists)
+        let detailCard = app.descendants(matching: .any)["camera-result-card"].firstMatch.frame
+        XCTAssertTrue(
+            detailCard.contains(app.staticTexts["Servings"].frame), "The Servings section must sit inside the card, not be clipped")
+        let cameraLog = app.buttons["Log"]
+        XCTAssertTrue(cameraLog.waitForExistence(timeout: 10), "Selected result should expose camera Log action")
+        XCTAssertTrue(cameraLog.isEnabled, "The selected result should be ready to log")
+        save(app, "packaged-search-expanded-light")
+        sleep(1)
+        app.buttons["packaged-search-back"].tap()
+        XCTAssertTrue(secondResult.waitForExistence(timeout: 10), "Results should return to the full list")
+        sleep(1)
+        secondResult.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        cameraLog.tap()
+        XCTAssertTrue(app.staticTexts["Logged"].waitForExistence(timeout: 10))
+        app.buttons["Close camera"].tap()
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20))
+        XCTAssertTrue(scrollTo(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"], in: app))
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(dark)
+        XCTAssertTrue(dark.buttons["packaged-search-result-nature-valley-granola-bar"].waitForExistence(timeout: 20))
+        save(dark, "packaged-search-dark")
+        dark.buttons["packaged-search-result-nature-valley-granola-bar"].tap()
+        XCTAssertTrue(dark.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        save(dark, "packaged-search-expanded-dark")
+
+        dark.terminate()
+        let ax5 = launch(
+            mock: "packaged-with-product",
+            pro: true,
+            extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"],
+            foodSearchFixture: true
+        )
+        chooseLibraryPhoto(ax5)
+        let ax5SecondResult = ax5.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(ax5SecondResult.waitForExistence(timeout: 20))
+        save(ax5, "packaged-search-ax5")
+        ax5SecondResult.tap()
+        XCTAssertTrue(ax5.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        save(ax5, "packaged-search-expanded-ax5")
+    }
+
+    func testPackagedRowsMorphToDetailAndBack() {
+        let app = launch(mock: "packaged-with-product", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        let rows = ["high-noon-peach", "nature-valley-granola-bar", "chobani-greek-yogurt"]
+        let second = app.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(second.waitForExistence(timeout: 20))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'")).count, rows.count)
+        sleep(1)
+        second.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        sleep(2)
+        app.buttons["packaged-search-back"].tap()
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "Results should return to the full list")
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'")).count, rows.count)
+        sleep(2)
+    }
+
+    func testPackagedStoreBrandFallsBackToGenericMatchesRankedWithNutritionFirst() {
+        let app = launch(
+            mock: "packaged-store-brand", pro: true, foodSearchFixture: true,
+            searchPage: "packaged-fallback-page.json", exactSearch: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(
+            app.staticTexts["Closest matches for Central Market Unsalted All-Natural Crunchy Peanut Butter"]
+                .waitForExistence(timeout: 20),
+            "A store brand with no branded match must still show the closest generic matches: \(app.debugDescription)")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'packaged-search-result-'"))
+        XCTAssertEqual(rows.count, 3, "The exact duplicate must collapse")
+        XCTAssertFalse(app.buttons["packaged-search-result-usda-crunchy-duplicate"].exists)
+        let withNutrition = app.buttons["packaged-search-result-usda-crunchy"]
+        let withoutNutrition = app.buttons["packaged-search-result-central-market-no-nutrition"]
+        XCTAssertTrue(withNutrition.label.contains("190 kcal"), withNutrition.label)
+        XCTAssertTrue(withNutrition.label.contains("Generic"), withNutrition.label)
+        XCTAssertTrue(withNutrition.label.contains("2 Tbsp (32 g)"), "Serving separates look-alike rows: \(withNutrition.label)")
+        XCTAssertTrue(withoutNutrition.label.contains("Add nutrition"), withoutNutrition.label)
+        XCTAssertFalse(withoutNutrition.label.contains("0 kcal"), withoutNutrition.label)
+        XCTAssertLessThan(withNutrition.frame.minY, withoutNutrition.frame.minY, "Rows without nutrition rank last")
+        save(app, "packaged-rows-light")
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-store-brand", pro: true, extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true, searchPage: "packaged-fallback-page.json", exactSearch: true)
+        chooseLibraryPhoto(dark)
+        XCTAssertTrue(dark.buttons["packaged-search-result-usda-crunchy"].waitForExistence(timeout: 20))
+        sleep(1)
+        save(dark, "packaged-rows-dark")
+    }
+
+    func testMissingNutritionDetailFitsInsideOneCard() {
+        let app = launch(
+            mock: "packaged-with-product", pro: true, foodSearchFixture: true,
+            searchPage: "packaged-no-nutrition-page.json")
+        chooseLibraryPhoto(app)
+        let row = app.buttons["packaged-search-result-del-monte-corn"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        XCTAssertTrue(row.label.contains("Add nutrition"), row.label)
+        XCTAssertFalse(row.label.contains("0 kcal"), "Missing nutrition must never read as 0 kcal: \(row.label)")
+        save(app, "packaged-missing-nutrition-list")
+
+        row.tap()
+        XCTAssertTrue(app.buttons["packaged-search-back"].waitForExistence(timeout: 10))
+        let card = app.descendants(matching: .any)["camera-result-card"].firstMatch
+        let servings = app.staticTexts["Servings"]
+        let total = app.staticTexts["105 g total"]
+        let footer = app.buttons["Add nutrition"]
+        _ = footer.waitForExistence(timeout: 10)
+        save(app, "packaged-detail-light")
+        for element in [servings, total, footer] {
+            XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) missing")
+            XCTAssertTrue(card.frame.contains(element.frame), "Detail must sit fully inside the card: \(element.frame) in \(card.frame)")
+        }
+        XCTAssertLessThanOrEqual(total.frame.maxY, footer.frame.minY, "The footer action must not cover the Servings content")
+        XCTAssertEqual(footer.label, "Add nutrition")
+        XCTAssertFalse(app.staticTexts["0 kcal"].exists)
+
+        app.terminate()
+        let dark = launch(
+            mock: "packaged-with-product", pro: true, extraArguments: ["-uiUserInterfaceStyle", "dark"],
+            foodSearchFixture: true, searchPage: "packaged-no-nutrition-page.json")
+        chooseLibraryPhoto(dark)
+        dark.buttons["packaged-search-result-del-monte-corn"].tap()
+        XCTAssertTrue(dark.staticTexts["105 g total"].waitForExistence(timeout: 10))
+        sleep(1)
+        save(dark, "packaged-detail-dark")
+    }
+
+    func testShutterAfterFailedMealPhotoCapturesWithOwnCamera() {
+        let app = launch(mock: "not-food", pro: true, delayMilliseconds: 3000, captureStill: true)
+        chooseLibraryPhoto(app)
+        let failure = app.staticTexts["No meal found. Enter food manually or try another photo."]
+        XCTAssertTrue(failure.waitForExistence(timeout: 15))
+        save(app, "failure-before-shutter")
+
+        app.buttons["Photograph nutrition label"].tap()
+        XCTAssertTrue(loadingOverlay(app).waitForExistence(timeout: 10), "The shutter must run our own capture and read the new photo")
+        XCTAssertFalse(app.staticTexts["Camera capture is unavailable. Choose a photo from your library."].exists)
+        XCTAssertFalse(app.staticTexts["Reading label…"].exists, "The card must not stay on a stale status")
+        XCTAssertTrue(failure.waitForExistence(timeout: 15), "The new photo fails the same way and returns to the failure card")
+        XCTAssertTrue(viewportButton(app, "Retake").exists)
+        save(app, "failure-after-shutter")
+    }
+
+    func testRetakeAfterFailedMealPhotoReturnsToLiveHint() {
+        let app = launch(mock: "not-food", pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts["No meal found. Enter food manually or try another photo."].waitForExistence(timeout: 15))
+        viewportButton(app, "Retake").tap()
+        let hint = app.staticTexts["Scan a barcode or label, or snap your meal."]
+        let simulatorHint = app.staticTexts["Camera unavailable. Choose a photo of a barcode or label, or a meal."]
+        XCTAssertTrue(hint.waitForExistence(timeout: 10) || simulatorHint.waitForExistence(timeout: 3), "Retake must restore the live hint")
+        XCTAssertFalse(app.staticTexts["No meal found. Enter food manually or try another photo."].exists)
+        XCTAssertFalse(app.staticTexts["Reading label…"].exists)
+        XCTAssertTrue(app.buttons["Photograph nutrition label"].isEnabled, "The shutter is ready for a new photo")
+    }
     func testUnclearMealFallsBackToManualEntry() {
         let app = launch(mock: "unclear", pro: true)
         chooseLibraryPhoto(app)
@@ -126,24 +410,45 @@ final class MealPhotoUITests: XCTestCase {
     func testAvailableTrialCanEstimateFromCameraPhoto() {
         let app = launch(mock: "typical-plate", pro: false, trialUsed: 2)
         chooseLibraryPhoto(app)
-        XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 30), "Free trial should permit an estimate")
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Free trial should permit an estimate")
     }
 
     // MARK: Helpers
 
     private func launch(
-        mock: String, pro: Bool, trialUsed: Int = 0, extraArguments: [String] = []
+        mock: String,
+        pro: Bool,
+        trialUsed: Int = 0,
+        delayMilliseconds: Int = 800,
+        extraArguments: [String] = [],
+        foodSearchFixture: Bool = false,
+        searchPage: String = "packaged-search-page.json",
+        exactSearch: Bool = false,
+        captureStill: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
             [
                 "-MealPhotoMockResponse", mock,
-                "-MealPhotoMockDelayMilliseconds", "800"
+                "-MealPhotoMockDelayMilliseconds", String(delayMilliseconds)
             ] + extraArguments
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = pro ? "1" : "0"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = String(trialUsed)
-        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = platePhotoPath()
+        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = photoPath(packaged: foodSearchFixture)
+        if extraArguments.contains("dark") {
+            app.launchEnvironment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"] = "dark"
+        }
+        if foodSearchFixture {
+            let fixtureDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtureDirectory.path
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] =
+                fixtureDirectory.appending(path: "Fixtures/\(searchPage)").path
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] = exactSearch ? "1" : "0"
+        }
+        if captureStill {
+            app.launchEnvironment["MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE"] = photoPath(packaged: false)
+        }
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
         return app
@@ -172,6 +477,15 @@ final class MealPhotoUITests: XCTestCase {
         }
     }
 
+    private func loadingOverlay(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Finding foods in your photo'")).firstMatch
+    }
+
+    /// Camera-strip buttons share the strip's identifier, so they are found by label there; "Cancel" alone also matches the page behind.
+    private func viewportButton(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier == 'camera-viewport' AND label == %@", label)).firstMatch
+    }
+
     /// A catalog match is titled "Olive Oil"; the built-in fallback is "Olive oil".
     private func oilLabel(_ app: XCUIApplication) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "olive oil")).firstMatch
@@ -182,14 +496,22 @@ final class MealPhotoUITests: XCTestCase {
         return element.exists
     }
 
-    /// A blank still ensures barcode scanning and OCR fail before the DEBUG estimate fixture runs.
-    private func platePhotoPath() -> String {
-        let destination = FileManager.default.temporaryDirectory.appending(path: "meal-photo-plate.png")
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+    /// The expanded card covers the top of the screen, so a plain screen swipe would start on the camera strip below it.
+    private func scrollInCard(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        for _ in 0..<6 where !(element.exists && element.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: top)
         }
-        try! image.pngData()!.write(to: destination)
+        return element.exists && element.isHittable
+    }
+
+    /// The simulator app reads the host filesystem, so a temp copy of the bundled still is enough. Barcode scanning and OCR find nothing in these photos, so the DEBUG estimate fixture runs.
+    private func photoPath(packaged: Bool) -> String {
+        let name = packaged ? "seltzer-can" : "meal-plate"
+        let source = Bundle(for: Self.self).url(forResource: name, withExtension: "jpg")!
+        let destination = FileManager.default.temporaryDirectory.appending(path: "meal-photo-\(name).jpg")
+        try? FileManager.default.removeItem(at: destination)
+        try! FileManager.default.copyItem(at: source, to: destination)
         return destination.path
     }
 

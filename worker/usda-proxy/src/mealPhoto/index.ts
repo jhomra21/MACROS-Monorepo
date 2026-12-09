@@ -11,9 +11,17 @@ const MAX_IMAGE_BYTES = 1_572_864
 
 const GEMINI_TIMEOUT_MS = 20_000
 
+const productBoundarySchema = z.object({
+  brand: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  variant: z.string().nullable().optional(),
+  size: z.string().nullable().optional(),
+}).nullable().optional()
+
 const estimateBoundarySchema = z.object({
   status: z.enum(['ok', 'not_food', 'unclear', 'packaged']),
   foods: z.array(z.unknown()),
+  product: productBoundarySchema,
 })
 
 const foodBoundarySchema = z.object({
@@ -92,7 +100,7 @@ export function registerMealPhotoRoutes(app: MealPhotoApp): void {
       console.info(JSON.stringify({ status: 200, durationMs: duration, model: MODEL }))
       const foods = result.foods.map(({ genericName, ...food }) => ({ ...food, match: matchGenericFood({ genericName, name: food.name, preparation: food.preparation }) }))
 
-      return Response.json({ requestId: crypto.randomUUID(), model: MODEL, status: result.status, foods }, { headers: noStore })
+      return Response.json({ requestId: crypto.randomUUID(), model: MODEL, status: result.status, foods, product: result.product }, { headers: noStore })
     } catch (error) {
       const duration = Date.now() - started
       const code = error instanceof GeminiTimeoutError ? 'upstream_timeout' : 'upstream_failed'
@@ -190,9 +198,13 @@ async function callGemini(env: Env, image: ArrayBuffer): Promise<Estimate> {
   throw new Error('Gemini failed')
 }
 
-type Estimate = { status: 'ok' | 'not_food' | 'unclear' | 'packaged'; foods: Food[] }
+type Estimate = { status: 'ok' | 'not_food' | 'unclear' | 'packaged'; foods: Food[]; product: Product | null }
 
 type Food = { name: string; genericName: string | null; grams: number | null; lowGrams: number | null; highGrams: number | null; preparation: string | null; hiddenFatLikely: boolean; volumeMl: number | null }
+
+type Product = { brand: string | null; name: string | null; variant: string | null; size: string | null }
+
+type ProductInput = NonNullable<z.infer<typeof productBoundarySchema>>
 
 function sanitize(value: z.infer<typeof estimateBoundarySchema>): Estimate {
   const foods = value.foods.slice(0, 15).flatMap((raw): Food[] => {
@@ -217,7 +229,26 @@ function sanitize(value: z.infer<typeof estimateBoundarySchema>): Estimate {
     }]
   })
 
-  return { status: value.status, foods: value.status === 'not_food' || value.status === 'unclear' ? [] : foods }
+  return {
+    status: value.status,
+    foods: value.status === 'not_food' || value.status === 'unclear' || value.status === 'packaged' ? [] : foods,
+    product: sanitizeProduct(value.status, value.product),
+  }
+}
+
+export function sanitizeProduct(status: Estimate['status'], value: ProductInput | null | undefined): Product | null {
+  if (status !== 'packaged' || value == null) return null
+
+  return {
+    brand: cleanProductText(value.brand),
+    name: cleanProductText(value.name),
+    variant: cleanProductText(value.variant),
+    size: cleanProductText(value.size),
+  }
+}
+
+function cleanProductText(value: string | null | undefined): string | null {
+  return value?.trim().slice(0, 120) || null
 }
 
 function clamp(value: number, min: number, max: number): number {
