@@ -1,0 +1,63 @@
+{
+  "query": "Central Market Crunchy Peanut Butter",
+  "results": [
+    {
+      "id": "heb-pb-pretzels",
+      "source": "openFoodFacts",
+      "externalProductID": "heb-pb-pretzels",
+      "sourceName": "Open Food Facts",
+      "sourceURL": null,
+      "name": "Peanut Butter Pretzels By HEB Central Market (Bulk)",
+      "brand": "HEB Central Market",
+      "barcode": null,
+      "servingDescription": "1 serving (30 g)",
+      "gramsPerServing": 30,
+      "nutrition": {
+        "calories": 150,
+        "protein": 3,
+        "fat": 7,
+        "carbs": 18
+      },
+      "requiredReviewNutrients": []
+    },
+    {
+      "id": "nature-valley-granola-bar",
+      "source": "openFoodFacts",
+      "externalProductID": "nature-valley-granola-bar",
+      "sourceName": "Open Food Facts",
+      "sourceURL": null,
+      "name": "Oats 'n Honey Crunchy Granola Bars",
+      "brand": "Nature Valley",
+      "barcode": null,
+      "servingDescription": "2 bars (42 g)",
+      "gramsPerServing": 42,
+      "nutrition": {
+        "calories": 190,
+        "protein": 4,
+        "fat": 7,
+        "carbs": 29
+      },
+      "requiredReviewNutrients": []
+    },
+    {
+      "id": "chobani-greek-yogurt",
+      "source": "openFoodFacts",
+      "externalProductID": "chobani-greek-yogurt",
+      "sourceName": "Open Food Facts",
+      "sourceURL": null,
+      "name": "Greek Yogurt Strawberry",
+      "brand": "Chobani",
+      "barcode": null,
+      "servingDescription": "1 cup (150 g)",
+      "gramsPerServing": 150,
+      "nutrition": {
+        "calories": 140,
+        "protein": 12,
+        "fat": 2,
+        "carbs": 18
+      },
+      "requiredReviewNutrients": []
+    }
+  ],
+  "nextCursor": null
+}

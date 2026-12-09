@@ -64,11 +64,79 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
         return app
     }
 
-    private func launchPackagedResult(appearance: String) -> XCUIApplication {
+    func testSelectedPackagedRowWithLongName() throws {
+        // Report every measurement of both sizes in one run.
+        continueAfterFailure = true
+        for accessibilitySize in [false, true] {
+            let suffix = accessibilitySize ? "accessibility" : "dark"
+            let app = launchPackagedResult(
+                appearance: "dark",
+                accessibilitySize: accessibilitySize,
+                mockResponse: "packaged-store-brand",
+                page: "packaged-long-name-page.json"
+            )
+            let rowID = "packaged-search-result-heb-pb-pretzels"
+            XCTAssertTrue(app.buttons[rowID].waitForExistence(timeout: 20))
+            app.buttons[rowID].tap()
+            let back = app.buttons["packaged-search-back"]
+            XCTAssertTrue(back.waitForExistence(timeout: 10))
+            let selected = app.descendants(matching: .any)["packaged-search-selected"]
+            XCTAssertTrue(selected.waitForExistence(timeout: 10))
+            // The morph and the card resize settle before anything is measured.
+            XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1.5)
+            attachScreenshot(app, named: "selected-long-name-\(suffix)")
+
+            let gap = selected.frame.minY - back.frame.maxY
+            let name = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Peanut Butter Pretzels'")).firstMatch
+            let ringOffset = accessibilitySize ? nil : ringTop(in: app, row: selected).map { $0 - name.frame.minY }
+            print("SELECTED_ROW_METRICS \(suffix) gap=\(gap) ringOffset=\(ringOffset.map { "\($0)" } ?? "n/a")")
+            XCTAssertLessThanOrEqual(gap, 14, "The selected row sits right below the back button (\(suffix))")
+            if let ringOffset {
+                XCTAssertEqual(ringOffset, 0, accuracy: 3, "The ring top lines up with the name's first line")
+            }
+
+            let controls = ["Scan again", "Retake"].map { app.buttons[$0] }.filter(\.exists)
+            XCTAssertEqual(controls.count, 1, "Only one of Scan again and Retake shows (\(suffix))")
+            XCTAssertTrue(controls.allSatisfy(\.isHittable))
+            XCTAssertFalse(
+                app.staticTexts["Or scan a barcode or nutrition label with the camera."].exists,
+                "No stale error panel sits behind the selected card (\(suffix))")
+            app.terminate()
+        }
+    }
+
+    /// The ring's arcs are the only saturated pixels left of the name, so the first such row is the ring's top edge.
+    private func ringTop(in app: XCUIApplication, row: XCUIElement) -> CGFloat? {
+        let screenshot = app.screenshot()
+        guard let image = screenshot.image.cgImage else { return nil }
+        let scale = CGFloat(image.width) / app.frame.width
+        let frame = row.frame
+        guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return nil }
+        let bytesPerPixel = image.bitsPerPixel / 8
+        let columns = Int(frame.minX * scale)..<Int((frame.minX + 44) * scale)
+        let rows = Int((frame.minY - 4) * scale)..<Int((frame.minY + 60) * scale)
+        for y in rows {
+            for x in columns {
+                let pixel = bytes + y * image.bytesPerRow + x * bytesPerPixel
+                let channels = [pixel[0], pixel[1], pixel[2]]
+                if Int(channels.max()!) - Int(channels.min()!) > 70 { return CGFloat(y) / scale }
+            }
+        }
+        return nil
+    }
+
+    private func launchPackagedResult(
+        appearance: String, accessibilitySize: Bool = false, mockResponse: String = "packaged-with-product",
+        page: String = "packaged-search-page.json"
+    ) -> XCUIApplication {
         let app = XCUIApplication()
+        if accessibilitySize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
         app.launchArguments += [
             "-uiUserInterfaceStyle", appearance,
-            "-MealPhotoMockResponse", "packaged-with-product",
+            "-MealPhotoMockResponse", mockResponse,
             "-MealPhotoMockDelayMilliseconds", "800"
         ]
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
@@ -77,7 +145,7 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
         app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = fixturePath("seltzer-can.jpg")
         let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
         app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtures.path
-        app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] = fixtures.appending(path: "packaged-search-page.json").path
+        app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] = fixtures.appending(path: page).path
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30))
         app.buttons["Add Food"].tap()
@@ -85,8 +153,10 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
         XCTAssertTrue(app.buttons["More camera options"].waitForExistence(timeout: 10))
         app.buttons["More camera options"].tap()
         app.buttons["Choose a Photo"].tap()
-        XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["packaged-search-result-nature-valley-granola-bar"].waitForExistence(timeout: 15))
+        if mockResponse == "packaged-with-product" {
+            XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
+            XCTAssertTrue(app.buttons["packaged-search-result-nature-valley-granola-bar"].waitForExistence(timeout: 15))
+        }
         return app
     }
 
