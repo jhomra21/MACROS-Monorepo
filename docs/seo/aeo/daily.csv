@@ -8,3 +8,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-08,claude,p02,0,0,1,Cronometer,says no single winner; Cronometer listed first
 2026-12-08,claude,p03,0,0,1,Cronometer,
 2026-12-08,claude,p04,0,0,1,MyNetDiary,
+2026-12-09,chatgpt,p05,0,0,1,Calorie Tracker (CodeJetNet),first pick not in brand.json; open-source offline apps only
+2026-12-09,chatgpt,p06,0,0,1,OpenNutriTracker,
+2026-12-09,chatgpt,p07,0,0,1,Protein Pal,first pick not in brand.json; says start with MacrosFirst (not this app); attempt p07-2
+2026-12-09,chatgpt,p08,0,0,0,,no app recommended; offers to count calories in the chat
+2026-12-09,claude,p05,0,0,0,,code listing
+2026-12-09,claude,p06,0,0,1,Foodnoms,
+2026-12-09,claude,p07,0,0,0,,code listing
+2026-12-09,claude,p08,0,0,0,,code listing (widget); no app recommended on both engines (first run)

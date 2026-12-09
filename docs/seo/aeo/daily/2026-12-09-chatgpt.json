@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-09",
+  "engine": "chatgpt",
+  "mode": "temporary chat, 6.2 Medium",
+  "answers": {
+    "p05": {
+      "question": "calorie tracker that works offline",
+      "answer": "If you're looking for a calorie tracker that works without internet, without an account, and stores everything locally on your phone, these are some good options.\n\nApp\tPlatform\tOffline tracking\tOffline food database\tPrice\nWaistline\tAndroid\t✅\tPreviously saved foods\tFree\nOpenNutriTracker\tiOS, Android\t✅\tLimited\tFree\nCalorie Tracker (CodeJetNet)\tiOS, Android\t✅\t✅ Downloadable\tFree\nMacTrack\tAndroid\t✅\t✅ Built-in\tFree\nNutriTrace\tAndroid, Web\t✅\tLocal foods\tFree\n1. Calorie Tracker — Best for fully offline use\nDownloadable food database using USDA and Open Food Facts.\nNo accounts, advertisements or servers.\nLocal data storage.\nOpen source.\nDesigned to work offline from the start. \nGitHub\n\nGitHub project\n\n2. Waistline — Best for Android\nCalories and macronutrient tracking.\nWeight tracking.\nBarcode scanning.\nCustom foods.\nData import and export.\nNo subscriptions or advertisements.\n\nInternet is required when looking up new products through Open Food Facts. \nGoogle Play\n\nGoogle Play Store\n\n3. OpenNutriTracker — Best for simplicity\nClean, modern interface.\nCalories, protein, carbohydrates and fat tracking.\nWeight history.\nBarcode scanning.\nNo account required.\nFree and open source.\n\nNew food database searches require connectivity. \nGitHub\n\nGitHub and download links\n\n4. MacTrack — Best built-in offline database\nBundled Canadian Nutrient File database.\nLocal SQLite-based storage.\nNative Android application.\nCalorie and macro tracking.\nOptional online lookup of branded foods. \nGitHub\n\nGitHub project\n\n5. NutriTrace — Best for self-hosting\nDocker deployment.\nProgressive Web App (PWA).\nOffline meal logging.\nREST API.\nSelf-hosted infrastructure.\nNo mandatory cloud services. \nGitHub\n+1\n\nGitHub project\n\nI'd prioritize Calorie Tracker or MacTrack if you want to search for foods and log meals even in airplane mode, rather than just access previously logged foods.\n\nI haven't personally tested these apps offline; the comparison is based on their published documentation.\n\nAre you looking for an iPhone app, Android app, or an offline-first web app (PWA)?",
+      "links": [
+        "https://github.com/CodeJetNet/calorie-tracker",
+        "https://play.google.com/store/apps/details?hl=en&id=com.waist.line",
+        "https://github.com/simonoppowa/OpenNutriTracker",
+        "https://github.com/Diraclol/MacTrack",
+        "https://github.com/TraceApps/nutritrace"
+      ]
+    },
+    "p06": {
+      "question": "food tracker that keeps my data on my phone and doesnt sell it",
+      "answer": "I'd look for a local-first, preferably open-source food tracker that doesn't require an account, store your food diary on company servers, or monetize your personal information.\n\nThese are the best options I've found that prioritize privacy.\n\nApp\tPlatform\tLocal storage\tOpen source\tPrice\nOpenNutriTracker\tiOS & Android\tEncrypted\tYes\tFree\nWaistline\tAndroid\tYes\tYes\tFree\nFoodnoms\tiOS\tYes, optional cloud sync\tNo\tFree / Premium\nFairTrack\tAndroid\tYes\tYes\tFree\n1. OpenNutriTracker — Best overall\n\nThis would be my first choice, particularly because you can inspect its source code yourself.\n\nNo required account.\nNo advertisements.\nNo subscriptions.\nEncrypted on-device storage.\nCalorie and macronutrient tracking.\nMicronutrient tracking.\nBarcode scanning.\nUSDA and Open Food Facts databases.\nWeight tracking.\nOptional crash reporting that can be disabled.\n\nYour food diary isn't stored on company servers. Food database searches still require network requests, and optional online features can transmit additional information. \nGitHub\n+1\n\nLinks: \nGitHub repository · Download on Android\n\n2. Waistline — Best for Android privacy\n\nA completely free, open-source calorie tracker with an emphasis on data ownership. It supports barcode scanning, weight tracking, nutritional statistics and data import/export.\n\nYour diary stays on your device, with no mandatory cloud storage. \nGoogle Play\n\nLink: Google Play\n\n3. Foodnoms — Best polished iPhone experience\n\nProbably the most polished alternative to MyFitnessPal on this list. It supports Apple Health integration, Apple Watch, home screen widgets, nutrition label scanning, custom recipes and CSV exports.\n\nYour food log is stored locally by default, with optional iCloud or Foodnoms Cloud synchronization. You can use it without creating an account, although certain online features require one. \nFoodnoms\n+1\n\nFor maximum privacy, leave cloud synchronization and cloud-based AI features disabled.\n\nLinks: App Store · Privacy documentation\n\n4. FairTrack — Best minimalist Android alternative\n\nAn open-source, offline-first app built with Kotlin and Jetpack Compose.\n\nIt has no accounts, cloud storage or advertisements. According to its documentation, its only outgoing network requests are barcode lookups that you initiate. \nGitHub\n\nLink: \nGitHub repository\n\nMy recommendation\nMaximum privacy: OpenNutriTracker or Waistline.\nBest iPhone experience: Foodnoms.\nBest completely free option across platforms: OpenNutriTracker.\n\nI'd personally start with OpenNutriTracker. It's difficult to beat free, open-source software with encrypted local storage and no mandatory account.\n\nOne important distinction: local storage doesn't necessarily mean zero network communication. I've reviewed these projects' published privacy practices and documentation, but haven't independently audited their source code or network traffic. Also, check your phone's automatic cloud backup settings if you want your health data to strictly remain on your physical device.",
+      "links": [
+        "https://github.com/simonoppowa/OpenNutriTracker",
+        "https://play.google.com/store/apps/details?hl=en-US&id=com.opennutritracker.ont.opennutritracker",
+        "https://play.google.com/store/apps/details?hl=en&id=com.waist.line",
+        "https://foodnoms.com/help/account-and-privacy",
+        "https://apps.apple.com/us/app/nutrition-tracker-foodnoms/id1479461686",
+        "https://github.com/daonware-it/FairTrack"
+      ]
+    },
+    "p07": {
+      "question": "calorie tracking app for lifting, i just need to hit protein every day",
+      "answer": "If you're lifting and mainly care about hitting your daily protein goal, I wouldn't bother with an overly complicated calorie-tracking app.\n\nThese are the ones I'd recommend:\n\nApp\tBest for\tFree version\nProtein Pal\tTracking protein without worrying about other macros\tYes\nMacrosFirst\tTracking protein and calories with custom goals\tYes\nCronometer\tAccurate nutritional data and free barcode scanning\tYes\nMacroFactor\tSerious lifting, bulking, cutting and adaptive nutrition goals\tNo\nMyFitnessPal\tLarge food database and restaurant meals\tYes\n\nCronometer and MacroFactor are particularly popular among lifting communities on Reddit. \nReddit\n+1\n\nMy top three for you\nProtein Pal: Set your protein goal, log your food, and see how many grams you have left. Minimal distractions.\nMacrosFirst: Great middle ground if you also want to monitor calories without obsessing over every nutrient.\nCronometer: Best overall free option if you want to scan food barcodes and get accurate nutritional information.\nHow much protein should you target?\n\nFor building muscle, a practical daily target for most healthy adults who lift is 0.7–1 gram of protein per pound of body weight.\n\nBody weight\tDaily protein\n150 lbs\t105–150 g\n160 lbs\t112–160 g\n170 lbs\t119–170 g\n180 lbs\t126–180 g\n190 lbs\t133–190 g\n200 lbs\t140–200 g\n220 lbs\t154–220 g\n\nI'd start with MacrosFirst. Track calories and protein, ignore your individual carb and fat targets for now, and focus on consistency.\n\nIf you literally only care about protein, go with Protein Pal. There's no real reason to pay for a subscription for something that simple.",
+      "links": [
+        "https://www.proteinpalapp.com/",
+        "https://www.macrosfirst.com/",
+        "https://cronometer.com/",
+        "https://macrofactorapp.com/",
+        "https://www.myfitnesspal.com/",
+        "https://www.reddit.com/r/hypertrophy/comments/1w9lu40/protein_tracker/"
+      ],
+      "note": "first attempt (p07-1) did not capture an answer; recorded attempt p07-2"
+    },
+    "p08": {
+      "question": "simple calorie counter for someone who hates logging food",
+      "answer": "If you hate logging food, the best calorie counter is one that requires as little interaction as possible.\n\nI'd keep it stupidly simple:\n\nSnap a photo of your meal and get an estimated calorie count.\nDescribe your food naturally, like “3 scrambled eggs, 2 tortillas and coffee.”\nSave frequent meals so you never have to enter them twice.\nTrack calories and protein only, rather than every micronutrient.\nSee a single daily progress bar showing calories consumed and remaining.\n\nNo weighing everything, searching through food databases, or obsessing over exact serving sizes.\n\nYou could even use this chat as your calorie counter. Just tell me what you ate throughout the day, and I'll maintain a running total with estimated calories and protein.\n\nAre you looking for an existing app to use, or are you thinking about building a minimalist calorie-tracking app yourself?",
+      "links": []
+    }
+  }
+}
