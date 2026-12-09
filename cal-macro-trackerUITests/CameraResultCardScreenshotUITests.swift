@@ -67,13 +67,20 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
     func testSelectedPackagedRowWithLongName() throws {
         // Report every measurement of both sizes in one run.
         continueAfterFailure = true
-        for accessibilitySize in [false, true] {
-            let suffix = accessibilitySize ? "accessibility" : "dark"
+        let scenarios = [
+            ("dark", false, false, "packaged-store-brand"),
+            ("accessibility", true, false, "packaged-store-brand"),
+            ("shutter", false, true, "packaged-store-brand"),
+            // The first scan fails and the photo is retaken; the failed scan's card must not outlive it.
+            ("retry", false, true, "error,packaged-store-brand")
+        ]
+        for (suffix, accessibilitySize, shutter, mockResponse) in scenarios {
             let app = launchPackagedResult(
                 appearance: "dark",
                 accessibilitySize: accessibilitySize,
-                mockResponse: "packaged-store-brand",
-                page: "packaged-long-name-page.json"
+                mockResponse: mockResponse,
+                page: "packaged-long-name-page.json",
+                shutter: shutter
             )
             let rowID = "packaged-search-result-heb-pb-pretzels"
             XCTAssertTrue(app.buttons[rowID].waitForExistence(timeout: 20))
@@ -128,7 +135,7 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
 
     private func launchPackagedResult(
         appearance: String, accessibilitySize: Bool = false, mockResponse: String = "packaged-with-product",
-        page: String = "packaged-search-page.json"
+        page: String = "packaged-search-page.json", shutter: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         if accessibilitySize {
@@ -142,7 +149,8 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = "0"
-        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = fixturePath("seltzer-can.jpg")
+        app.launchEnvironment[shutter ? "MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE" : "MACROS_FIXTURE_CAMERA_IMAGE"] = fixturePath(
+            "seltzer-can.jpg")
         let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
         app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtures.path
         app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] = fixtures.appending(path: page).path
@@ -151,8 +159,16 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
         app.buttons["Add Food"].tap()
         app.buttons["add-food-camera"].tap()
         XCTAssertTrue(app.buttons["More camera options"].waitForExistence(timeout: 10))
-        app.buttons["More camera options"].tap()
-        app.buttons["Choose a Photo"].tap()
+        if shutter {
+            app.buttons["Photograph nutrition label"].tap()
+        } else {
+            app.buttons["More camera options"].tap()
+            app.buttons["Choose a Photo"].tap()
+        }
+        if mockResponse.hasPrefix("error") {
+            XCTAssertTrue(app.staticTexts["Or scan a barcode or nutrition label with the camera."].waitForExistence(timeout: 20))
+            app.buttons["Photograph nutrition label"].tap()
+        }
         if mockResponse == "packaged-with-product" {
             XCTAssertTrue(app.staticTexts["Looks like High Noon Peach Vodka Seltzer"].waitForExistence(timeout: 20))
             XCTAssertTrue(app.buttons["packaged-search-result-nature-valley-granola-bar"].waitForExistence(timeout: 15))

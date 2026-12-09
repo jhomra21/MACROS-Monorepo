@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import os
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
 /// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|packaged-with-product|packaged-store-brand|volume-only-drink|error>`.
@@ -8,8 +9,16 @@ enum MealPhotoMockFixtures {
         UserDefaults.standard.string(forKey: "MealPhotoMockResponse")
     }
 
+    private static let requestCount = OSAllocatedUnfairLock(initialState: 0)
+
+    /// A comma-separated list answers one request each and repeats its last entry, so a test can fail a scan and then succeed.
     static func response(named name: String) throws -> MealPhotoEstimate {
-        guard let json = fixtures[name] else { throw MealPhotoError.unavailable }
+        let names = name.split(separator: ",").map(String.init)
+        let index = requestCount.withLock { count in
+            defer { count += 1 }
+            return min(count, names.count - 1)
+        }
+        guard let json = fixtures[names[index]] else { throw MealPhotoError.unavailable }
         return try MealPhotoResponseParser.parse(Data(json.utf8))
     }
 
