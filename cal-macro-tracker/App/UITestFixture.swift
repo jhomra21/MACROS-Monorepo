@@ -1,6 +1,7 @@
 #if DEBUG
 import Combine
 import Foundation
+import TipKit
 
 #if os(iOS)
 import UIKit
@@ -10,19 +11,32 @@ import UIKit
 /// a scripted entitlement and a scripted sharing remote, so UI runs never touch real data, Convex or StoreKit.
 struct UITestFixture {
     let isPro: Bool
+    let whatsNewMode: String?
+    let resetsWhatsNewVersion: Bool
     let isSharingOn: Bool
     let isRemoteOffline: Bool
     let exportDirectory: URL?
     /// A still the camera sheet imports on appear, standing in for the Photos picker, which the simulator cannot script.
     let cameraImagePath: String?
+    /// A still the shutter captures, standing in for the live scanner, which the simulator does not have.
+    let cameraCapturePath: String?
     /// Rendering a share image takes milliseconds, too fast for a test to see the busy state.
     let holdsShareRender: Bool
     /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
     let mealPhotoTrialScansUsed: Int
+    /// Optional camera-panel appearance override for screenshot coverage.
+    let cameraColorScheme: String?
+    /// Optional app appearance override for UI screenshot coverage.
+    let colorScheme: String?
     /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
     let highestBadgeDays: Int
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
     let seedsSharedWidget: Bool
+    /// Logs one Today food with fractional nutrients, so row rounding can be checked on the real list.
+    let seedsFractionalFood: Bool
+    /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
+    let showsTips: Bool
+    let keepsTipState: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
 
@@ -31,14 +45,22 @@ struct UITestFixture {
         guard environment["MACROS_UI_FIXTURE"] == "1" else { return nil }
         return UITestFixture(
             isPro: environment["MACROS_FIXTURE_PRO"] == "1",
+            whatsNewMode: environment["MACROS_FIXTURE_WHATS_NEW"],
+            resetsWhatsNewVersion: environment["MACROS_FIXTURE_WHATS_NEW_RESET"] == "1",
             isSharingOn: environment["MACROS_FIXTURE_SHARING"] == "on",
             isRemoteOffline: environment["MACROS_FIXTURE_REMOTE"] == "offline",
             exportDirectory: environment["MACROS_EXPORT_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) },
             cameraImagePath: environment["MACROS_FIXTURE_CAMERA_IMAGE"],
+            cameraCapturePath: environment["MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
+            cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
+            colorScheme: environment["MACROS_FIXTURE_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
+            seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",
+            showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
+            keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             foodImages: FoodImageFixture(environment: environment)
         )
     }()
@@ -55,6 +77,16 @@ struct UITestFixture {
         if seedsSharedWidget {
             seedSharedWidget()
         }
+    }
+
+    /// Call before `Tips.configure()`. A tip popover would cover controls in unrelated UI tests, so tips stay hidden unless
+    /// a test opts in, and opted-in tests start from a clean tip store and no flex day.
+    func prepareTips() {
+        if !keepsTipState {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.streakFlexDays)
+            try? Tips.resetDatastore()
+        }
+        if !showsTips { Tips.hideAllTipsForTesting() }
     }
 
     private func seedSharedWidget() {
@@ -127,21 +159,25 @@ struct UITestFixture {
 /// `MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG` exists.
 struct FoodImageFixture {
     let directory: URL
+    let searchPage: URL?
     let root: URL
     let offlineFlag: URL?
     let isOffline: Bool
+    let searchesExactQueryOnly: Bool
 
     init?(environment: [String: String]) {
         guard let directory = environment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] else { return nil }
         self.directory = URL(fileURLWithPath: directory, isDirectory: true)
+        searchPage = environment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"].map { URL(fileURLWithPath: $0) }
         root = URL(
             fileURLWithPath: environment["MACROS_FIXTURE_FOOD_IMAGE_ROOT"] ?? NSTemporaryDirectory() + "FoodImageFixture",
             isDirectory: true)
         offlineFlag = environment["MACROS_FIXTURE_FOOD_IMAGE_OFFLINE_FLAG"].map { URL(fileURLWithPath: $0) }
         isOffline = environment["MACROS_FIXTURE_FOOD_IMAGES"] == "offline"
+        searchesExactQueryOnly = environment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] == "1"
     }
 
-    var searchPageURL: URL { directory.appending(path: "search.json") }
+    var searchPageURL: URL { searchPage ?? directory.appending(path: "search.json") }
 
     var client: FoodImageClient {
         let directory = directory

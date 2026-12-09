@@ -28,6 +28,10 @@ Shared contains nutrition snapshots, app-group configuration, formatting, and wi
 
 [web](../../web/) uses Astro pages/components for public content and a separate Worker entry for support/waitlist APIs with D1 migrations and retention. Social images generate at build time using macOS Helvetica. Web publication and remote D1 migration are explicit operations, not checks.
 
+## Camera state
+
+[camera-state-machine](camera-state-machine.md) maps the camera and scan states, the failure list, and where each lives in `FoodCameraFlow`.
+
 ## Validation boundaries
 
 [cal-macro-trackerTests](../../cal-macro-trackerTests/) holds native fixtures and XCTest. [Runtime QA](../../tools/runtime-qa/README.md) runs original Worker entries under loopback Miniflare with mocked upstreams; convex-test provides registered in-memory backend integration coverage. Neither replaces device, account, or production release checks. See [validation](../development/validation.md) and [plans](../plans/README.md).

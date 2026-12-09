@@ -300,14 +300,20 @@ try {
   assert.equal(cachedAgain.headers.get("Cache-Control")?.startsWith("public"), true);
   pass("route limiter returns 429 while cache hits bypass the limiter");
 
+  type MealPhotoOutput = {
+    status: "ok" | "packaged";
+    foods: { name: string; grams: number; lowGrams: number; highGrams: number; preparation: null; hiddenFatLikely: false; volumeMl: null; foodKey: null }[];
+    product?: { brand: string; name: string; variant: string; size: string };
+  };
+
+  let mealPhotoOutput: MealPhotoOutput = {
+    status: "ok",
+    foods: [{ name: "QA rice", grams: 3201, lowGrams: 100, highGrams: 200, preparation: null, hiddenFatLikely: false, volumeMl: null, foodKey: null }],
+  };
+
   providers.get("https://gemini.qa.invalid").intercept({ path: /.*/, method: "POST" }).reply(() => ({
     statusCode: 200,
-    data: JSON.stringify({
-      candidates: [{ content: { parts: [{ text: JSON.stringify({
-        status: "ok",
-        foods: [{ name: "QA rice", grams: 3201, lowGrams: 100, highGrams: 200, preparation: null, hiddenFatLikely: false, volumeMl: null, foodKey: null }],
-      }) }] } }],
-    }),
+    data: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(mealPhotoOutput) }] } }] }),
     responseOptions: { headers: { "content-type": "application/json" } },
   })).persist();
 
@@ -358,7 +364,36 @@ try {
   assert(Array.isArray(mealPhotoFoods));
   assert.equal(mealPhotoFoods[0]?.grams, 3000);
   assert.equal("foodKey" in mealPhotoFoods[0]!, false);
+  assert.equal(responseBody(estimate).product, null, "product data is ignored for ordinary meal photos");
   pass("meal photo rejects missing/unsupported input and sanitizes a mocked Gemini estimate");
+
+  mealPhotoOutput = {
+    status: "packaged",
+    foods: [],
+    product: { brand: " High Noon ", name: "Vodka Seltzer", variant: "Peach", size: "12 fl oz" },
+  };
+
+  const packagedWithProduct = await request(mealPhoto.url, mealPhotoPath, {
+    method: "POST",
+    headers: { "content-type": "image/jpeg", "x-macros-install-id": "00000000-0000-4000-8000-000000000011" },
+    body: new Uint8Array([0xff, 0xd8, 0xff]),
+  });
+
+  assert.equal(packagedWithProduct.status, 200);
+  assert.deepEqual(responseBody(packagedWithProduct).product, { brand: "High Noon", name: "Vodka Seltzer", variant: "Peach", size: "12 fl oz" });
+  assert.equal(packagedWithProduct.headers.get("Cache-Control"), "no-store");
+
+  mealPhotoOutput = { status: "packaged", foods: [] };
+
+  const packagedWithoutProduct = await request(mealPhoto.url, mealPhotoPath, {
+    method: "POST",
+    headers: { "content-type": "image/jpeg", "x-macros-install-id": "00000000-0000-4000-8000-000000000012" },
+    body: new Uint8Array([0xff, 0xd8, 0xff]),
+  });
+
+  assert.equal(packagedWithoutProduct.status, 200);
+  assert.equal(responseBody(packagedWithoutProduct).product, null);
+  pass("packaged meal photo returns visible product text when available and null otherwise");
 
   // Ways generic matching can fail, written before the matcher: wrong food family (lemon -> lemon cookie),
   // sweet vs savory (cherry tomato -> cherry pie), plural/singular (tomatoes/tomato, fries/fry),

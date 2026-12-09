@@ -107,8 +107,10 @@ struct ShareScreen: View {
 
     private var previewLabel: String {
         let totals = snapshot.totals
-        return "Image preview, \(totals.calories.roundedForDisplay) calories, "
-            + MacroSummaryText.line(protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
+        return "Image preview, \(totals.calories.wholeNumberForDisplay) calories, "
+            + MacroSummaryText.line(
+                protein: totals.protein, carbs: totals.carbs, fat: totals.fat, wholeNumbers: true
+            )
     }
 
     private var optionsSection: some View {

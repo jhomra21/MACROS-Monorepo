@@ -66,6 +66,22 @@
       "purchaseCompleted": "Lifetime, sandbox, unlocked Pro (You're all set, Lifetime access)",
       "recordingSha256": "8f7fc53b87ad689036dd914ab001a0f97fa4eaba119107e3a43b6544d1d38bab",
       "ownerConfirmed": "Juan Martinez, 2026-11-27: screen recording of TestFlight 1.2 (44) showing all three prices and a completed Lifetime sandbox purchase; owner chose to submit build 44 with this check"
+    },
+    {
+      "build": 56,
+      "commit": "522cc359b237e0c9b44dc7aaf6099fd2ec4a885d",
+      "date": "2026-12-08",
+      "device": "Owner's physical iPhone",
+      "account": "sandbox",
+      "installedFrom": "Latest TestFlight build per owner on 2026-12-08 (1.3 (56), uploaded 2026-12-07, is the latest upload), Sandbox Apple Account without Pro",
+      "prices": {
+        "yearly": "$19.99/year (7 days free)",
+        "monthly": "$2.99/month",
+        "lifetime": "$49.99 once"
+      },
+      "purchaseButtonEnabled": true,
+      "purchaseCompleted": "Lifetime, sandbox, unlocked Pro",
+      "ownerConfirmed": "Juan Martinez, 2026-12-08: on the latest TestFlight build saw all three prices with the purchase button enabled and completed the Lifetime sandbox purchase; did not record it"
     }
   ]
 }

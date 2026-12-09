@@ -186,8 +186,10 @@ private struct SharingPersonRow: View {
     }
 
     private var totalsLine: String {
-        "\(totals.calories.roundedForDisplay) kcal · "
-            + MacroSummaryText.line(protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
+        "\(totals.calories.wholeNumberForDisplay) kcal · "
+            + MacroSummaryText.line(
+                protein: totals.protein, carbs: totals.carbs, fat: totals.fat, wholeNumbers: true
+            )
     }
 }
 

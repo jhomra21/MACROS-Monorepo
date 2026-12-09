@@ -50,7 +50,13 @@ enum DemoDataSeeder {
             logEntry(DemoFoods.greekYogurt, servings: 1, at: date(daysAgo: 0, hour: 10, minute: 0, now: now)),
             logEntry(DemoFoods.chickenBowl, servings: 1, at: date(daysAgo: 0, hour: 12, minute: 45, now: now)),
             logEntry(DemoFoods.proteinBar, servings: 1, at: date(daysAgo: 0, hour: 15, minute: 30, now: now))
-        ]
+        ] + fractionalFixtureEntries(now: now)
+    }
+
+    /// Only the UI-test fixture logs a food with fractional nutrients, so Today's row rounding can be checked.
+    private static func fractionalFixtureEntries(now: Date) -> [BackupLogEntry] {
+        guard UITestFixture.current?.seedsFractionalFood == true else { return [] }
+        return [logEntry(DemoFoods.fractionalBowl, servings: 1, at: date(daysAgo: 0, hour: 18, minute: 0, now: now))]
     }
 
     private static func pastEntries(now: Date) -> [BackupLogEntry] {
@@ -194,6 +200,10 @@ private enum DemoFoods {
         slot: 19, name: "Orange", serving: "1 medium", grams: 131, kcal: 62, protein: 1, carbs: 15, fat: 0)
     static let riceCakes = DemoFood(
         slot: 20, name: "Rice cakes", serving: "2 cakes", grams: 18, kcal: 70, protein: 1, carbs: 15, fat: 0.5)
+
+    /// Fractional nutrients for the UI-test fixture only. Left out of `all`, so the demo library never shows it.
+    static let fractionalBowl = DemoFood(
+        slot: 21, name: "Fractional test bowl", serving: "1 bowl", grams: 300, kcal: 247.2, protein: 26.5, carbs: 0, fat: 14.9)
 
     static let all: [DemoFood] = [
         oatmeal, greekYogurt, chickenBowl, proteinBar, scrambledEggs, wholeWheatToast, apple, almonds, salmon,

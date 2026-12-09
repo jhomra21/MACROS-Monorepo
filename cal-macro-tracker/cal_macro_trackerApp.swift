@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import TipKit
 import UserNotifications
 #if os(iOS)
 import Combine
@@ -27,6 +28,7 @@ struct cal_macro_trackerApp: App {
     }
 
     private let goalSetupDisplayMode: GoalSetupDisplayMode = .normal
+    private let wasExistingUserAtLaunch: Bool
 
     @AppStorage(AppStorageKeys.hasCompletedGoalSetup) private var hasCompletedGoalSetup = false
     @AppStorage(AppStorageKeys.isSharingDeviceEnabled) private var isSharingDeviceEnabled = false
@@ -47,11 +49,27 @@ struct cal_macro_trackerApp: App {
     #endif
 
     init() {
+        #if DEBUG
+        let fixture = UITestFixture.current
+        if fixture?.resetsWhatsNewVersion == true {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.whatsNewLastSeenVersion)
+        }
+        wasExistingUserAtLaunch =
+            fixture?.whatsNewMode == "existing"
+            || (fixture?.whatsNewMode != "fresh"
+                && UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup))
+        #else
+        wasExistingUserAtLaunch = UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
+        #endif
+        #if DEBUG
+        fixture?.prepareTips()
+        #endif
+        try? Tips.configure()
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
         #if DEBUG
-        UITestFixture.current?.apply(to: entitlements)
+        fixture?.apply(to: entitlements)
         #endif
         _entitlements = State(initialValue: entitlements)
         _purchaseStore = State(initialValue: PurchaseStore(entitlements: entitlements))
@@ -84,10 +102,13 @@ struct cal_macro_trackerApp: App {
                 case let .ready(modelContainer):
                     ZStack {
                         if shouldShowAppRoot {
-                            AppRootView(pendingOpenRequest: $pendingOpenRequest)
-                                .modelContainer(modelContainer)
-                                .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.12)))
-                                .zIndex(0)
+                            AppRootView(
+                                pendingOpenRequest: $pendingOpenRequest,
+                                wasExistingUserAtLaunch: wasExistingUserAtLaunch
+                            )
+                            .modelContainer(modelContainer)
+                            .transition(.opacity.animation(.easeOut(duration: 0.2).delay(0.12)))
+                            .zIndex(0)
                         } else {
                             OnboardingFlow {
                                 completeGoalSetup()
@@ -199,6 +220,7 @@ struct cal_macro_trackerApp: App {
                 consumePendingQuickActionIfNeeded()
             }
             #endif
+            .preferredColorScheme(fixtureColorScheme)
         }
     }
 
@@ -209,6 +231,14 @@ struct cal_macro_trackerApp: App {
         case .forceOnLaunch:
             hasCompletedGoalSetup && didCompleteForcedGoalSetup
         }
+    }
+
+    private var fixtureColorScheme: ColorScheme? {
+        #if DEBUG
+        UITestFixture.current?.colorScheme == "dark" ? .dark : nil
+        #else
+        nil
+        #endif
     }
 
     private var proServiceEntitlements: ProServiceEntitlements {

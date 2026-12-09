@@ -10,6 +10,7 @@ struct MacroRingSetView: View, Animatable {
     let totals: NutritionSnapshot
     let goals: MacroGoalsSnapshot
     var ringDiameter: CGFloat
+    var ringProgress: CGFloat
     let centerValueFontSize: CGFloat?
     let minimumLineWidth: CGFloat
     let showsGoalSubtitle: Bool
@@ -21,6 +22,7 @@ struct MacroRingSetView: View, Animatable {
         totals: NutritionSnapshot,
         goals: MacroGoalsSnapshot,
         ringDiameter: CGFloat,
+        ringProgress: CGFloat = 1,
         centerValueFontSize: CGFloat?,
         minimumLineWidth: CGFloat,
         showsGoalSubtitle: Bool,
@@ -31,6 +33,7 @@ struct MacroRingSetView: View, Animatable {
         self.totals = totals
         self.goals = goals
         self.ringDiameter = ringDiameter
+        self.ringProgress = ringProgress
         self.centerValueFontSize = centerValueFontSize
         self.minimumLineWidth = minimumLineWidth
         self.showsGoalSubtitle = showsGoalSubtitle
@@ -40,9 +43,12 @@ struct MacroRingSetView: View, Animatable {
     }
 
     /// Lets the dashboard resize the rings by animating the real diameter, so layout and glass stay in step.
-    var animatableData: CGFloat {
-        get { ringDiameter }
-        set { ringDiameter = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(ringDiameter, ringProgress) }
+        set {
+            ringDiameter = newValue.first
+            ringProgress = newValue.second
+        }
     }
 
     private struct RingMetric {
@@ -133,7 +139,8 @@ struct MacroRingSetView: View, Animatable {
         MacroMetric.allCases.map { metric in
             let colors = colors(for: metric)
             return RingMetric(
-                progress: progress(consumed: metric.value(from: totals), goal: metric.goal(from: goals)),
+                progress: progress(consumed: metric.value(from: totals), goal: metric.goal(from: goals))
+                    * Double(ringProgress),
                 trackColor: colors.track,
                 gradientStartColor: colors.start,
                 gradientEndColor: colors.end
@@ -157,7 +164,7 @@ struct MacroRingSetView: View, Animatable {
 
             if let centerValueFontSize {
                 VStack(spacing: showsGoalSubtitle ? 4 : 0) {
-                    Text(totals.calories.roundedForDisplay)
+                    Text(totals.calories.wholeNumberForDisplay)
                         .font(.system(size: centerValueFontSize, weight: .bold, design: .rounded))
                         .contentTransition(.numericText())
                         .minimumScaleFactor(0.7)

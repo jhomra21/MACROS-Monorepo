@@ -1,6 +1,7 @@
 import SwiftUI
+import TipKit
 
-/// Free Insights card: the five badges, streak numbers and this week's days, with the weekly flex day control.
+/// Free Insights card: streak stats, the five badges and this week's days, with the weekly flex day control.
 struct StreakMilestonesCard: View {
     let today: CalendarDay
 
@@ -18,11 +19,6 @@ struct StreakMilestonesCard: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header(summary: summary)
                     badgeRow(earned: earnedBadges, summary: summary, palette: palette)
-                    if let extras = extraStats(summary) {
-                        Text(extras)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
                     weekSection(summary: summary, palette: palette)
                 }
                 .padding(16)
@@ -34,30 +30,37 @@ struct StreakMilestonesCard: View {
     }
 
     private func header(summary: LoggingStreakSummary) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Logging streak")
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    currentStreak(summary.current)
+        let best = max(summary.best, summary.current)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Logging streak")
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            let stats = [
+                StreakStat(
+                    value: summary.current, caption: "Current", inlineCaption: "current",
+                    accessibilityLabel: "Current streak, \(Self.days(summary.current))"),
+                StreakStat(
+                    value: best, caption: "Best", inlineCaption: "best",
+                    accessibilityLabel: "Best streak, \(Self.days(best))"),
+                StreakStat(
+                    value: summary.totalLoggedDays, caption: "Days logged", inlineCaption: "logged",
+                    accessibilityLabel: "\(Self.days(summary.totalLoggedDays)) logged")
+            ]
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(stats, id: \.caption) { $0.inlineView }
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Logging streak")
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                    currentStreak(summary.current)
+            } else {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(stats, id: \.caption) { $0.columnView }
                 }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Logging streak, \(summary.current) \(summary.current == 1 ? "day" : "days")")
         }
     }
 
-    private func currentStreak(_ days: Int) -> some View {
-        Text("\(days) \(days == 1 ? "day" : "days")")
-            .font(.title3.bold().monospacedDigit())
+    private static func days(_ count: Int) -> String {
+        "\(count) \(count == 1 ? "day" : "days")"
     }
 
     private func badgeRow(
@@ -96,14 +99,6 @@ struct StreakMilestonesCard: View {
         }
     }
 
-    /// Best streak and total days only show when they add something to the current streak.
-    private func extraStats(_ summary: LoggingStreakSummary) -> String? {
-        var parts: [String] = []
-        if summary.best > summary.current { parts.append("Best streak \(summary.best)") }
-        if summary.totalLoggedDays > max(summary.best, summary.current) { parts.append("\(summary.totalLoggedDays) days logged") }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
     private func weekSection(summary: LoggingStreakSummary, palette: MacroRingPalette) -> some View {
         let week = summary.currentWeek
         let marks = FlexDayMarks.days(from: flexDays, calendar: today.resolvedCalendar)
@@ -127,9 +122,6 @@ struct StreakMilestonesCard: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            Text("One flex day a week keeps your streak going.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -178,6 +170,7 @@ struct StreakMilestonesCard: View {
             ForEach(week.filter { $0 >= today }, id: \.self) { day in
                 Button {
                     flexDays = FlexDayMarks.setting(day, inWeek: week, stored: flexDays)
+                    FlexDayTip().invalidate(reason: .actionPerformed)
                 } label: {
                     if day == markedDay {
                         Label(day.weekdayName, systemImage: "checkmark")
@@ -198,9 +191,44 @@ struct StreakMilestonesCard: View {
         }
         .buttonStyle(.glass)
         .controlSize(.small)
+        .popoverTip(FlexDayTip())
         .accessibilityIdentifier("flex-day-menu")
         .accessibilityHint("Choose a day this week that will not break your streak")
     }
+}
+
+private struct StreakStat {
+    let value: Int
+    let caption: String
+    let inlineCaption: String
+    let accessibilityLabel: String
+
+    var columnView: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(value)")
+                .font(.title3.bold().monospacedDigit())
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    var inlineView: some View {
+        (Text("\(value)").font(.title3.bold().monospacedDigit())
+            + Text(" \(value == 1 ? "day" : "days") \(inlineCaption)").foregroundStyle(.secondary))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// One-time hint for the flex day menu. It ends when dismissed or once a flex day is chosen.
+private struct FlexDayTip: Tip {
+    var title: Text { Text("Flex day") }
+    var message: Text? { Text("One day a week can be skipped without breaking your streak.") }
 }
 
 private extension LoggingStreakSummary.DayState {

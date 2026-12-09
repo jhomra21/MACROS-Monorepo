@@ -5,10 +5,11 @@ enum MacroSummaryText {
         carbs: Double,
         fat: Double,
         separator: String = " · ",
-        unit: String = "g"
+        unit: String = "g",
+        wholeNumbers: Bool = false
     ) -> String {
         [("P", protein), ("C", carbs), ("F", fat)]
-            .map { "\($0.0) \($0.1.roundedForDisplay)\(unit)" }
+            .map { "\($0.0) \(wholeNumbers ? $0.1.wholeNumberForDisplay : $0.1.roundedForDisplay)\(unit)" }
             .joined(separator: separator)
     }
 }

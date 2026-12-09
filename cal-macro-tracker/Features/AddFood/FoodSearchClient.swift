@@ -29,8 +29,13 @@ struct FoodSearchClient {
             throw FoodSearchClientError.unavailable
         }
         #if DEBUG
-        if let page = UITestFixture.current?.foodImages.flatMap({ try? Data(contentsOf: $0.searchPageURL) }) {
-            return try JSONDecoder().decode(FoodSearchPage.self, from: page)
+        if let fixture = UITestFixture.current?.foodImages, let data = try? Data(contentsOf: fixture.searchPageURL) {
+            let page = try JSONDecoder().decode(FoodSearchPage.self, from: data)
+            // The Worker returns nothing when a word matches no product name; `MACROS_FIXTURE_FOOD_SEARCH_EXACT` reproduces that.
+            guard fixture.searchesExactQueryOnly == false || page.query.caseInsensitiveCompare(normalizedQuery) == .orderedSame else {
+                return FoodSearchPage(query: normalizedQuery, results: [], nextCursor: nil)
+            }
+            return page
         }
         #endif
         let request = try jsonClient.makeProxyRequest(

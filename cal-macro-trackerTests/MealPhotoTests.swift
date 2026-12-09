@@ -68,6 +68,28 @@ final class MealPhotoTests: XCTestCase {
         }
     }
 
+    func testPackagedProductDecodingAndStatusIsolation() throws {
+        let packaged = try MealPhotoResponseParser.parse(
+            Data(#"{"requestId":"r1","model":"m","status":"packaged","foods":[],"product":{"brand":"High Noon","name":"Vodka Seltzer","variant":"Peach","size":"12 fl oz"}}"#.utf8))
+        XCTAssertEqual(packaged.product?.searchQuery, "High Noon Vodka Seltzer Peach")
+
+        let legacy = try MealPhotoResponseParser.parse(response(status: "packaged"))
+        XCTAssertNil(legacy.product)
+        let ordinary = try MealPhotoResponseParser.parse(
+            Data(#"{"requestId":"r1","model":"m","status":"ok","foods":[],"product":{"brand":"Ignored","name":"Ignored","variant":null,"size":null}}"#.utf8))
+        XCTAssertNil(ordinary.product)
+    }
+
+    func testPackagedPhotoSearchQueryCleansAndDeduplicatesOCRText() {
+        XCTAssertEqual(
+            PackagedPhotoSearchQuery.fromVisibleText([
+                "HIGH NOON", "High Noon", "Peach Vodka Seltzer", "Nutrition Facts", "Calories 100"
+            ]),
+            "HIGH NOON Peach Vodka Seltzer"
+        )
+        XCTAssertNil(PackagedPhotoSearchQuery.fromVisibleText(["Nutrition Facts", "Calories"]))
+    }
+
     func testRejectsMalformedResponses() {
         let bad = [
             "", "not json", "{}", #"{"requestId":"r","model":"m","status":"weird","foods":[]}"#,

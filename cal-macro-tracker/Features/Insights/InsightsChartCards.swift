@@ -55,7 +55,7 @@ struct InsightsCaloriesCard: View {
             selectedPoint.map { point in
                 InsightsSelectedValueLabel(
                     title: point.day.chartLabel,
-                    value: point.totals.calories.insightsFormattedValue(unit: "kcal")
+                    value: "\(point.totals.calories.wholeNumberForDisplay) kcal"
                 )
             }
 
@@ -177,7 +177,12 @@ struct InsightsMacrosCard: View {
                 InsightsSelectedValueLabel(
                     title: point.day.chartLabel,
                     value: MacroSummaryText.line(
-                        protein: point.totals.protein, carbs: point.totals.carbs, fat: point.totals.fat, separator: " • ")
+                        protein: point.totals.protein,
+                        carbs: point.totals.carbs,
+                        fat: point.totals.fat,
+                        separator: " • ",
+                        wholeNumbers: true
+                    )
                 )
             }
 
@@ -305,7 +310,7 @@ struct InsightsNutrientsCard: View {
                     selectedNutrient.value(from: point.secondaryTotals).map { value in
                         InsightsSelectedValueLabel(
                             title: point.day.chartLabel,
-                            value: value.insightsFormattedValue(unit: selectedNutrient.unit)
+                            value: "\(value.wholeNumberForDisplay) \(selectedNutrient.unit)"
                         )
                     }
                 }

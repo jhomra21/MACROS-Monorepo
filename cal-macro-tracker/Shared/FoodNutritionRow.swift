@@ -9,6 +9,8 @@ struct FoodNutritionRow<Title: View>: View {
     let fat: Double
     var verticalPadding: CGFloat = 16
     var isStacked: Bool = false
+    /// Read-only logged totals show whole numbers. Editors and search results keep their decimals.
+    var showsWholeNumbers = false
     private var leadingView: AnyView?
 
     init(
@@ -35,6 +37,13 @@ struct FoodNutritionRow<Title: View>: View {
     func leading<Leading: View>(@ViewBuilder _ content: () -> Leading) -> Self {
         var row = self
         row.leadingView = AnyView(content())
+        return row
+    }
+
+    /// Shows whole numbers for a logged total that is read-only.
+    func wholeNumbers() -> Self {
+        var row = self
+        row.showsWholeNumbers = true
         return row
     }
 
@@ -68,14 +77,16 @@ struct FoodNutritionRow<Title: View>: View {
 
     private func nutritionContent(alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 6) {
-            Text("\(calories.roundedForDisplay) kcal")
+            Text("\(showsWholeNumbers ? calories.wholeNumberForDisplay : calories.roundedForDisplay) kcal")
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .monospacedDigit()
-            Text(MacroSummaryText.line(protein: protein, carbs: carbs, fat: fat, separator: " • ", unit: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            Text(
+                MacroSummaryText.line(protein: protein, carbs: carbs, fat: fat, separator: " • ", unit: "", wholeNumbers: showsWholeNumbers)
+            )
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
         }
     }
 
