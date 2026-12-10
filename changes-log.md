@@ -26,6 +26,10 @@ Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring
 
 Build 56 adds the balanced camera result card (card footer spacing and compact log rules, from `feature/camera-card-layout`) to build 55. Validation: format check and quality build passed; unit suite 418/418, `CameraResultCardScreenshotUITests` 2/2 and `CameraStateMachineUITests` 6/6 passed with no reruns. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; no App Review submission, tester changes, or App Store metadata changes.
 
+## 2026-12-10 Version 1.3.1, build 59
+
+Build 59 adds build 58 plus native Liquid Glass macro rings: the track and progress arcs on Today are plain system glass (`glassEffect` with a lighter tint, track 0.25 and progress 0.6), with an end-tinted glass arc marking the new lap past 100%. The system adapts them to Reduce Transparency, Increase Contrast and the Clear/Tinted Liquid Glass setting. Widgets and the share image keep the solid rings. Validation: format check and quality build passed; unit suite 418/418; UI suite 63/64 (`ProPaywallUITests.testPaywallAtLargestAccessibilityTextSizeStillScrollsToLegalLinks` fails the same way on origin/main). Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; no App Review submission, tester changes, or App Store metadata changes.
+
 ## 2026-12-09 Version 1.3.1, build 58
 
 Build 58 adds the balanced selected packaged row: the selected row sits right below the back button, and its progress ring lines up with the first line of a long product name. Adds it to build 57. The UI test checks that layout (gap and ring offset) at default and accessibility text sizes. Validation: format check, quality build, unit suite 418/418, and the camera result card, camera state machine and streak card UI tests (12/12) passed. Uploaded to TestFlight; App Store Connect reports the package processing. TestFlight only; build 56 stays in App Review; no App Review submission, tester changes, or App Store metadata changes.
