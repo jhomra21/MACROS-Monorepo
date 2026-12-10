@@ -50,7 +50,12 @@ enum DemoDataSeeder {
             logEntry(DemoFoods.greekYogurt, servings: 1, at: date(daysAgo: 0, hour: 10, minute: 0, now: now)),
             logEntry(DemoFoods.chickenBowl, servings: 1, at: date(daysAgo: 0, hour: 12, minute: 45, now: now)),
             logEntry(DemoFoods.proteinBar, servings: 1, at: date(daysAgo: 0, hour: 15, minute: 30, now: now))
-        ] + fractionalFixtureEntries(now: now)
+        ] + fractionalFixtureEntries(now: now) + overGoalFixtureEntries(now: now)
+    }
+
+    private static func overGoalFixtureEntries(now: Date) -> [BackupLogEntry] {
+        guard UITestFixture.current?.seedsOverGoal == true else { return [] }
+        return [logEntry(DemoFoods.chickenBowl, servings: 2, at: date(daysAgo: 0, hour: 18, minute: 0, now: now))]
     }
 
     /// Only the UI-test fixture logs a food with fractional nutrients, so Today's row rounding can be checked.

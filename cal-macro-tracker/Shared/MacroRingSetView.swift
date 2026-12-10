@@ -204,6 +204,7 @@ struct MacroRingSetView: View, Animatable {
 
 private struct GoalProgressRing: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     let diameter: CGFloat
     let lineWidth: CGFloat
@@ -240,21 +241,23 @@ private struct GoalProgressRing: View {
         )
     }
 
+    private var style: RingProgressStyle {
+        reduceTransparency ? .current : RingProgressStyle.active
+    }
+
     var body: some View {
         if usesGlassEffect, #available(iOS 26.0, macOS 26.0, *) {
-            progressContent
-                .background {
-                    // Glass on a stroked-path shape draws an edge line down the track and at each
-                    // seam, so glass the filled disc and cut the band out with a mask instead.
-                    Color.clear
-                        .frame(width: diameter + lineWidth, height: diameter + lineWidth)
-                        .glassEffect(.regular.tint(resolvedTrackColor), in: Circle())
-                        .mask {
-                            Circle()
-                                .stroke(style: StrokeStyle(lineWidth: lineWidth))
-                                .frame(width: diameter, height: diameter)
-                        }
+            Group {
+                switch style {
+                case .current:
+                    progressContent
+                case .nativeGlass:
+                    nativeGlassProgress
+                case .glassy:
+                    glassyProgress
                 }
+            }
+            .background { trackGlass }
         } else {
             ZStack {
                 Circle()
@@ -263,6 +266,144 @@ private struct GoalProgressRing: View {
                 progressContent
             }
             .frame(width: diameter, height: diameter)
+        }
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    private var trackGlass: some View {
+        // Glass on a stroked-path shape draws an edge line down the track and at each
+        // seam, so glass the filled disc and cut the band out with a mask instead.
+        Color.clear
+            .frame(width: diameter + lineWidth, height: diameter + lineWidth)
+            .glassEffect(.regular.tint(resolvedTrackColor), in: Circle())
+            .mask {
+                Circle()
+                    .stroke(style: StrokeStyle(lineWidth: lineWidth))
+                    .frame(width: diameter, height: diameter)
+            }
+    }
+
+    private func arc(
+        from startFraction: Double, length: Double, width: CGFloat, inset: CGFloat = 0, cap: CGLineCap = .round
+    ) -> some View {
+        Circle()
+            .trim(from: 0, to: min(max(length, 0.0001), 1))
+            .stroke(style: StrokeStyle(lineWidth: width, lineCap: cap))
+            .rotationEffect(.degrees(-90 + startFraction * 360))
+            .frame(width: diameter - inset * 2, height: diameter - inset * 2)
+    }
+
+    /// The lit band of the progress, as arcs to glass or mask: one lap, or the whole ring plus its head.
+    private var progressArcs: [(start: Double, length: Double)] {
+        guard progress > 0 else { return [] }
+        guard usesOverlapRenderer else { return [(0, progress)] }
+        return [(0, 1), (overlapFraction - overlapTailLength, overlapTailLength)]
+    }
+
+    // MARK: Variant A: the arc itself is Liquid Glass
+
+    @available(iOS 26.0, macOS 26.0, *)
+    private var nativeGlassProgress: some View {
+        let tint = gradientStartColor.opacity(0.9)
+        return ZStack {
+            if progress > 0 {
+                if usesOverlapRenderer {
+                    glassArc(tint: tint, start: 0, length: 1)
+
+                    Circle()
+                        .fill(Color.black)
+                        .frame(width: lineWidth * 0.9, height: lineWidth * 0.9)
+                        .shadow(
+                            color: .black.opacity(colorScheme == .dark ? 0.8 : 0.45),
+                            radius: lineWidth * 0.25,
+                            x: -lineWidth * 0.15,
+                            y: 0
+                        )
+                        .offset(y: -diameter / 2)
+                        .rotationEffect(.degrees(overlapFraction * 360))
+
+                    glassArc(tint: gradientEndColor.opacity(0.9), start: overlapFraction - overlapTailLength, length: overlapTailLength)
+                        .mask {
+                            Circle()
+                                .trim(from: 0, to: overlapTailLength)
+                                .stroke(
+                                    AngularGradient(
+                                        gradient: Gradient(stops: [
+                                            .init(color: .white.opacity(0), location: 0),
+                                            .init(color: .white, location: 0.9),
+                                            .init(color: .white, location: 1)
+                                        ]),
+                                        center: .center,
+                                        startAngle: .degrees(0),
+                                        endAngle: .degrees(overlapTailLength * 360)
+                                    ),
+                                    style: StrokeStyle(lineWidth: lineWidth * 2, lineCap: .round)
+                                )
+                                .rotationEffect(.degrees(-90 + (overlapFraction - overlapTailLength) * 360))
+                                .frame(width: diameter, height: diameter)
+                        }
+                } else {
+                    glassArc(tint: tint, start: 0, length: progress)
+                }
+            }
+        }
+        .frame(width: diameter, height: diameter)
+    }
+
+    /// Glass on the arc's own outline, so the lensing and rim light follow the band and its round caps.
+    @available(iOS 26.0, macOS 26.0, *)
+    private func glassArc(tint: Color, start: Double, length: Double) -> some View {
+        let shape = ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length)
+        return Color.clear
+            .frame(width: diameter + lineWidth, height: diameter + lineWidth)
+            .glassEffect(.regular.tint(tint), in: shape)
+            .overlay {
+                arc(from: start, length: length, width: lineWidth)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.white.opacity(0.28), .clear, gradientEndColor.opacity(0.3)],
+                            startPoint: .top, endPoint: .bottom)
+                    )
+                    .allowsHitTesting(false)
+            }
+    }
+
+    // MARK: Variant B: colored stroke with glassy depth, no native glass
+
+    private var glassyProgress: some View {
+        let isDark = colorScheme == .dark
+        return ZStack {
+            progressContent
+                .opacity(usesOverlapRenderer ? 1 : 0.92)
+                .shadow(color: gradientEndColor.opacity(isDark ? 0.45 : 0.35), radius: lineWidth * 0.4)
+
+            if progress > 0 {
+                ForEach(Array(progressArcs.enumerated()), id: \.offset) { _, span in
+                    glassyDepth(start: span.start, length: span.length, isDark: isDark)
+                }
+            }
+        }
+        .frame(width: diameter, height: diameter)
+    }
+
+    /// Static strokes only: a lit outer rim, a darker inner rim and a vertical sheen, all clipped to the arc.
+    private func glassyDepth(start: Double, length: Double, isDark: Bool) -> some View {
+        let light = LinearGradient(
+            colors: [.white, .white.opacity(0.15)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        return ZStack {
+            arc(from: start, length: length, width: lineWidth * 0.2, inset: -lineWidth * 0.32)
+                .foregroundStyle(light)
+                .opacity(isDark ? 0.75 : 0.9)
+
+            arc(from: start, length: length, width: lineWidth * 0.12, inset: lineWidth * 0.44, cap: .butt)
+                .foregroundStyle(Color.black.opacity(isDark ? 0.22 : 0.12))
+
+            arc(from: start, length: length, width: lineWidth)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.white.opacity(0.3), .clear, .black.opacity(0.14)], startPoint: .top,
+                        endPoint: .bottom)
+                )
         }
     }
 
@@ -327,5 +468,44 @@ private struct GoalProgressRing: View {
             }
         }
         .frame(width: diameter, height: diameter)
+    }
+}
+
+/// How the progress arc is drawn. The prototype switch is DEBUG only: `MACROS_RING_STYLE=a|b`.
+enum RingProgressStyle {
+    case current
+    case nativeGlass
+    case glassy
+
+    static var active: RingProgressStyle {
+        #if DEBUG
+        switch ProcessInfo.processInfo.environment["MACROS_RING_STYLE"] {
+        case "a": return .nativeGlass
+        case "b": return .glassy
+        default: return .current
+        }
+        #else
+        return .current
+        #endif
+    }
+}
+
+/// A filled outline of a stroked arc with round caps, for glass that follows the band's own edges.
+private struct ArcBand: Shape {
+    let diameter: CGFloat
+    let lineWidth: CGFloat
+    let start: Double
+    let length: Double
+
+    func path(in rect: CGRect) -> Path {
+        let ring = CGRect(
+            x: rect.midX - diameter / 2, y: rect.midY - diameter / 2, width: diameter, height: diameter)
+        let turn = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .rotated(by: (-90 + start * 360) * .pi / 180)
+            .translatedBy(x: -rect.midX, y: -rect.midY)
+        return Path(ellipseIn: ring)
+            .trimmedPath(from: 0, to: min(max(length, 0.0001), 1))
+            .applying(turn)
+            .strokedPath(StrokeStyle(lineWidth: lineWidth, lineCap: .round))
     }
 }
