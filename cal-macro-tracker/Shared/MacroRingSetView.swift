@@ -276,14 +276,16 @@ private struct GoalProgressRing: View {
         }
     }
 
-    /// Plain system glass on the band's own outline, so the system draws its edge and round caps.
+    /// Glass on the filled disc, cut to the band by a mask. Glass on the band's own thin outline shades inward
+    /// from both edges, and the two shadings meet in a visible line down the middle of the band.
     @available(iOS 26.0, macOS 26.0, *)
     private func glassBand(tint: Color, start: Double, length: Double) -> some View {
         Color.clear
             .frame(width: diameter + lineWidth, height: diameter + lineWidth)
-            .glassEffect(
-                .regular.tint(tint),
-                in: ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length))
+            .glassEffect(.regular.tint(tint), in: Circle())
+            .mask {
+                ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length)
+            }
     }
 
     private var progressContent: some View {
@@ -350,7 +352,7 @@ private struct GoalProgressRing: View {
     }
 }
 
-/// A filled outline of a stroked arc with round caps, for glass that follows the band's own edges.
+/// A filled outline of a stroked arc with round caps, used to cut the band out of the glass disc.
 private struct ArcBand: Shape {
     let diameter: CGFloat
     let lineWidth: CGFloat
