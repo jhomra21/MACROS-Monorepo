@@ -16,3 +16,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-09,claude,p06,0,0,1,Foodnoms,
 2026-12-09,claude,p07,0,0,0,,code listing
 2026-12-09,claude,p08,0,0,0,,code listing (widget); no app recommended on both engines (first run)
+2026-12-10,chatgpt,p09,0,0,1,MyNetDiary,attempt p09-2; source links not captured
+2026-12-10,chatgpt,p10,0,0,1,SnapCalorie,source links not captured
+2026-12-10,chatgpt,p11,0,0,1,MyNetDiary,source links not captured
+2026-12-10,chatgpt,p12,0,0,1,OpenNutriTracker,source links not captured
+2026-12-10,claude,p09,0,0,1,MyNetDiary,
+2026-12-10,claude,p10,0,0,1,SnapCalorie,
+2026-12-10,claude,p11,0,0,1,Cronometer,
+2026-12-10,claude,p12,0,0,1,OpenNutriTracker,
