@@ -81,6 +81,17 @@ final class ProPaywallUITests: XCTestCase {
         photo.tap()
         let offer = app.buttons["Meal Photo with Pro"]
         XCTAssertTrue(offer.waitForExistence(timeout: 15), "Meal photo paywall offer missing")
+        // At accessibility text sizes the result card is capped at a share of the screen and scrolls. The offer
+        // exists and reports hittable while its centre is clipped away and covered by the camera strip, so a blind
+        // tap lands on "Scan again". Scroll with short drags (a swipe flings it past the card) until the whole
+        // button is inside the card.
+        let card = app.scrollViews["camera-result-card"]
+        for _ in 0..<6 where !card.frame.contains(offer.frame) {
+            let from = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: offer.frame.minY < card.frame.minY ? 0.3 : 0.7))
+            let to = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: offer.frame.minY < card.frame.minY ? 0.7 : 0.3))
+            from.press(forDuration: 0.1, thenDragTo: to)
+        }
+        XCTAssertTrue(card.frame.contains(offer.frame), "Meal photo paywall offer not reachable by scrolling the result card")
         offer.tap()
         XCTAssertTrue(app.staticTexts["MACROS Pro"].waitForExistence(timeout: 10), "Paywall missing")
         XCTAssertTrue(app.buttons["pro.plan.lifetime"].waitForExistence(timeout: 15), "Plans missing")
