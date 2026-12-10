@@ -1,4 +1,3 @@
-import UIKit
 import XCTest
 
 final class StreakCardUITests: XCTestCase {
@@ -40,51 +39,6 @@ final class StreakCardUITests: XCTestCase {
         XCTAssertFalse(relaunched.staticTexts[Self.tipTitle].waitForExistence(timeout: 3), "Tip came back after relaunch")
     }
 
-    /// An earned medallion is a menu that equips its ring skin on Today; the equipped one is marked and persists.
-    func testEarnedMedallionEquipsRingSkin() throws {
-        for scheme in ["light", "dark"] {
-            let app = launchInsights(colorScheme: scheme, badgeDays: 365)
-            let badge = badgeButton("Six Months", in: app)
-            XCTAssertTrue(badge.waitForExistence(timeout: 10), "Earned badge is not a control")
-            try save(app.screenshot().image, named: "card-equip-before-\(scheme).png")
-
-            badge.tap()
-            let equip = app.buttons["Use on Today rings"]
-            XCTAssertTrue(equip.waitForExistence(timeout: 5), "Equip action missing")
-            Thread.sleep(forTimeInterval: 2.5)  // let the menu finish morphing out of the medallion
-            try save(app.screenshot().image, named: "card-equip-menu-\(scheme).png")
-            equip.tap()
-
-            XCTAssertTrue(app.buttons["Six Months, 180 days, on Today rings"].waitForExistence(timeout: 5), "Equipped marker missing")
-            Thread.sleep(forTimeInterval: 1)
-            try save(app.screenshot().image, named: "card-equipped-\(scheme).png")
-            badge.tap()
-            XCTAssertTrue(app.buttons["Use default rings"].waitForExistence(timeout: 5), "Unequip action missing")
-            app.buttons["Use default rings"].tap()
-            XCTAssertTrue(app.buttons["Six Months, 180 days"].waitForExistence(timeout: 5), "Marker stayed after unequip")
-            app.terminate()
-        }
-    }
-
-    func testLockedMedallionCannotBeEquipped() {
-        let app = launchInsights(badgeDays: 30)
-        XCTAssertTrue(badgeButton("One Month", in: app).waitForExistence(timeout: 10))
-        XCTAssertTrue(badgeButton("Three Months", in: app).exists, "Fixture streak of 90 days earns Gold")
-        XCTAssertFalse(badgeButton("Six Months", in: app).exists, "Locked badge must not offer a skin")
-        XCTAssertFalse(badgeButton("One Year", in: app).exists, "Locked badge must not offer a skin")
-    }
-
-    private func badgeButton(_ title: String, in app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(title), ")).firstMatch
-    }
-
-    private func save(_ image: UIImage, named name: String) throws {
-        let root = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"] ?? NSTemporaryDirectory()
-        let directory = URL(fileURLWithPath: root, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try XCTUnwrap(image.pngData()).write(to: directory.appending(path: name))
-    }
-
     func testCaptureScreenshots() {
         var app = launchInsights()
         attach(app, name: "card-light")
@@ -117,8 +71,7 @@ final class StreakCardUITests: XCTestCase {
     }
 
     private func launchInsights(
-        colorScheme: String? = nil, contentSize: String? = nil, showTips: Bool = false, keepsState: Bool = false,
-        badgeDays: Int? = nil
+        colorScheme: String? = nil, contentSize: String? = nil, showTips: Bool = false, keepsState: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
@@ -126,7 +79,6 @@ final class StreakCardUITests: XCTestCase {
         app.launchEnvironment["MACROS_FIXTURE_SHARING"] = "off"
         app.launchEnvironment["MACROS_FIXTURE_REMOTE"] = "online"
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
-        if let badgeDays { app.launchEnvironment["MACROS_FIXTURE_BADGE_DAYS"] = String(badgeDays) }
         if showTips { app.launchEnvironment["MACROS_FIXTURE_SHOW_TIPS"] = "1" }
         if keepsState { app.launchEnvironment["MACROS_FIXTURE_KEEP_TIPS"] = "1" }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }

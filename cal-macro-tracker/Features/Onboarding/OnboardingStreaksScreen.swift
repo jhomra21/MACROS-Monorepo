@@ -17,7 +17,7 @@ struct OnboardingStreaksScreen: View {
                         StreakPaletteReader { palette in
                             HStack(spacing: -8) {
                                 ForEach([StreakBadge.oneWeek, .oneMonth, .threeMonths]) { badge in
-                                    StreakMedallionView(badge: badge, palette: palette, diameter: 64, animatesSkin: true)
+                                    StreakMedallionView(badge: badge, palette: palette, diameter: 64, animatesShine: true)
                                 }
                             }
                         }

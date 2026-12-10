@@ -131,7 +131,7 @@ struct cal_macro_trackerApp: App {
             }
             #if DEBUG
             .overlay {
-                if UITestFixture.current?.showsSkinGallery == true { SkinGalleryFixture() }
+                if let mode = UITestFixture.current?.badgeGallery { BadgeGalleryFixture(mode: mode) }
             }
             #endif
             .environment(dayContext)

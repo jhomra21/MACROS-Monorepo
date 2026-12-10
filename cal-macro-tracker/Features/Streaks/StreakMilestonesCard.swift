@@ -6,7 +6,6 @@ struct StreakMilestonesCard: View {
     let today: CalendarDay
 
     @AppStorage(AppStorageKeys.streakFlexDays) private var flexDays = ""
-    @AppStorage(AppStorageKeys.equippedRingSkinDays) private var equippedSkinDays = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 26
 
@@ -79,52 +78,25 @@ struct StreakMilestonesCard: View {
                 let accessibilityLabel = daysRemaining.map {
                     "\(badge.title) badge, \($0) \($0 == 1 ? "day" : "days") to go"
                 }
-                let isEarned = earned.contains(badge)
-                let isEquipped = isEarned && equippedSkinDays == badge.days
                 VStack(spacing: 2) {
-                    medallionControl(
-                        StreakMedallionView(
-                            badge: badge,
-                            palette: palette,
-                            isEarned: isEarned,
-                            lockedProgress: isNextBadge ? Double(summary.current) / Double(badge.days) : 0,
-                            accessibilityLabel: accessibilityLabel
-                                ?? (isEquipped ? "\(badge.title), \(badge.days) days, on Today rings" : nil),
-                            diameter: 52,
-                            animatesSkin: true
-                        )
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2),
-                        badge: badge, isEarned: isEarned, isEquipped: isEquipped
+                    StreakMedallionView(
+                        badge: badge,
+                        palette: palette,
+                        isEarned: earned.contains(badge),
+                        lockedProgress: isNextBadge ? Double(summary.current) / Double(badge.days) : 0,
+                        accessibilityLabel: accessibilityLabel,
+                        diameter: 52,
+                        animatesShine: true
                     )
-                    Text(isEquipped ? "On Today" : nextCaption)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    Text(nextCaption)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .opacity(isNextBadge || isEquipped ? 1 : 0)
+                        .opacity(isNextBadge ? 1 : 0)
                         .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity)
             }
-        }
-    }
-
-    /// An earned medallion is a menu that puts its ring skin on the Today rings; a locked one stays a plain image.
-    @ViewBuilder
-    private func medallionControl(
-        _ medallion: some View, badge: StreakBadge, isEarned: Bool, isEquipped: Bool
-    ) -> some View {
-        if isEarned {
-            Menu {
-                if isEquipped {
-                    Button("Use default rings", systemImage: "checkmark") { equippedSkinDays = 0 }
-                } else {
-                    Button("Use on Today rings") { equippedSkinDays = badge.days }
-                }
-            } label: {
-                medallion
-            }
-            .buttonStyle(.plain)
-        } else {
-            medallion
         }
     }
 
