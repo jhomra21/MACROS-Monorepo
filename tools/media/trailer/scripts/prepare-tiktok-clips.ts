@@ -28,8 +28,12 @@ const CUTS = {
   "pasta-scan": { seconds: 6, segments: [[24.6, 25.4], [25.8, 27.0], [28.4, 29.1], [30.2, 30.9], [32.1, 32.8], [34.0, 34.9], [48.0, 49.0]] },
   // Today at 1310, the "muffin" results, Muffin, Fruit (1 medium), Log Food; Today at 1797.5.
   "muffin-log": { seconds: 5.1, segments: [[12.8, 13.8], [22.0, 23.4], [25.4, 27.2], [29.0, 29.9]] },
-  // Today at 1310, the "blackened tenders" results, the Popeyes 5-piece entry at 47 g protein, Log Food; Today at 1590.
-  "popeyes-log": { seconds: 6, segments: [[13.0, 14.2], [27.0, 28.8], [31.6, 33.2], [35.6, 37.0]] },
+  // Recorded on the iPhone Air (1260 x 2736) from a cleared Today. The "popeyes classic tenders" results, the 5-piece Log Food
+  // tap, Today 650; the "popeyes cajun fries" results, the Large Log Food tap, Today 1390. Typing and searching are cut.
+  "popeyes-usual-log": { seconds: 3.2, segments: [[38.4, 39.0], [45.0, 45.9], [55.2, 55.8], [61.8, 62.8]] },
+  // Same device and start. The "blackened tenders" results, the 5-piece Log Food tap, Today 280; the "popeyes mashed potatoes"
+  // results, the Regular Log Food tap, Today 390. Typing and searching are cut.
+  "popeyes-redo-log": { seconds: 3, segments: [[34.0, 34.5], [40.4, 41.3], [51.6, 52.1], [57.2, 58.3]] },
   // Add Food search for "wake-up wrap", keyboard dismissed: Dunkin' wraps with calories and protein.
   "dunkin-search": { seconds: 4, segments: [[27.6, 31.6]] },
   // Add Food search for "popeyes tenders", keyboard dismissed.

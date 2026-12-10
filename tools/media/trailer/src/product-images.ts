@@ -180,6 +180,7 @@ export const IMAGES = {
   "plk-tenders-3.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/47bde75d4494e8632f6218b876ff6759e26b3772-2000x1333.png", "https://www.popeyes.com/menu/section/de1f2fe4-5e1c-47b4-a296-cad722c16a60", "contain", "1947:1154:53:39"),
   "plk-chicken-wrap.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/454338028ecf0cbd4c9eef1e4aa29e7c07d30f98-831x572.png", "https://www.popeyes.com/menu/section/c17aefeb-aabe-4c21-ae57-137eb724f565", "contain", "794:556:14:14"),
   "plk-signature-chicken-2pc.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/54d262c2df954b452eaaa38d7c97ac7fe24454e4-2000x1333.png", "https://www.popeyes.com/menu/section/b6d2ad62-af9c-4dfb-8d6d-5f8b642d8f0e", "contain", "1560:1333:287:0"),
+  "plk-mashed-potatoes.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/b983b449efae051e4e0ed9a7a3a2938d7a8f6487-2000x1333.png", "https://www.popeyes.com/menu/section/9ffe8588-17fe-471f-88f2-eceba2e6b5a7", "contain", "1300:1100:340:60"),
   // Five Guys (fiveguys.com menu pages)
   "fg-fries.jpg": brand("Five Guys", "https://www.fiveguys.com/wp-content/uploads/2025/06/FG-Web-Regular-Fry-Menu-Item.jpg", "https://www.fiveguys.com/menu/fries/", "cover"),
   "fg-hamburger.jpg": brand("Five Guys", "https://www.fiveguys.com/wp-content/uploads/2024/12/Hamburger.jpg", "https://www.fiveguys.com/menu/burgers/", "cover"),

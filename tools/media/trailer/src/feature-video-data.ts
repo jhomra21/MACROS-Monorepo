@@ -15,6 +15,12 @@ export type HookFood = { food: CarouselFood; scale: number; at?: readonly [numbe
 /** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. `brand`'s logo follows the label, or the name on a name card. */
 export type HookImage = CardFace & { label?: string; brand?: Brand };
 
+/** A beat over photo or name cards, laid out as the hook's. */
+export type CardBeat = Beat & { images?: readonly HookImage[] };
+
+/** `start` skips that many seconds at the head of the recording. */
+export type AppShot = { from: number; to: number; clip: string; start?: number };
+
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
   id: string;
@@ -26,13 +32,16 @@ export type FeatureVideo = {
   setup?: Beat;
   /** Guess videos: the answer over the same foods or photos; hook food or photo `winner` lifts while the others shrink back. */
   reveal?: Beat & { winner: number };
-  answer?: Beat;
+  /** F3 videos: a line between two app shots, over its own photo cards. */
+  interlude?: CardBeat;
+  answer?: CardBeat;
   /** TikTok posts: the folder under tiktok/ (`<date>-<slot>`), and every number on screen or in the caption with its official source. */
   dir?: string;
   sources?: readonly Source[];
   notes?: string;
-  /** `start` skips that many seconds at the head of the recording. */
-  app: { from: number; to: number; clip: string; start?: number };
+  app: AppShot;
+  /** A second app shot after the interlude. */
+  app2?: AppShot;
 };
 
 /** The hook question is whole on frame 1; it (and any food) leaves over the 0.4 s before `to` while the phone rises (2.6-3.1 s). */

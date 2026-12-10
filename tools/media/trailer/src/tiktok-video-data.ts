@@ -16,6 +16,11 @@ const caption = (search: string, line: string, hashtags: string, question: strin
 
 const LENGTH = 14.9;
 
+const PLK_NUTRITION = "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf";
+
+/** The F3 Popeyes usual order, on Popeyes' own images from popeyes.com. */
+const POPEYES_USUAL = [{ image: "plk-tenders-5.png", label: "Classic Tenders" }, { image: "plk-cajun-fries.png", label: "Cajun Fries" }] as const;
+
 /** Label videos: the hook over the product photo, a setup line over its label, then the scan from 5.35 s. */
 const LABEL_HOOK = { from: 0, to: 2.5, instant: true } as const;
 
@@ -162,25 +167,47 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     notes: "Both foods are unbranded, so both values are USDA FoodData Central. The muffin uses FNDDS (the dataset the app's generic Muffin, Fruit comes from) with its 1 medium portion of 130 g: 375 x 1.3 = 487.5. The pizza uses SR Legacy's pizza-chain cheese slice of 107 g: 266 x 1.07 = 284.6. The app frames show MACROS logging its generic Muffin, Fruit (1 medium, 487.5 kcal); Today goes from 1310 to 1797.5. The opening frames show Wikimedia Commons photos of a blueberry muffin and a cheese pizza slice (owner and licence under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.",
   },
   {
-    id: "popeyes-protein-log",
-    composition: "TikTokPopeyesProtein",
+    id: "popeyes-order-redo",
+    composition: "TikTokPopeyesOrderRedo",
     dir: "2026-12-16-1830",
     durationSeconds: LENGTH,
     caption: caption(
-      "high protein fast food",
-      "Look up the order before you get to the window. Blackened Tenders are one of the best protein picks at Popeyes.",
-      "#HighProtein #FastFood #Popeyes #WeightLoss #MACROSapp",
-      "What's your go-to protein order?",
+      "popeyes order redo",
+      "The usual: 5 Classic Tenders and large Cajun Fries, 1,390 calories. The redo: 5 Blackened Tenders and regular mashed potatoes with Cajun gravy, 390 calories. Numbers are from Popeyes' nutrition guide.",
+      "#Popeyes #HighProtein #FastFood #WeightLoss #MACROSapp",
+      "What's your usual Popeyes order?",
     ),
-    hook: { from: 0, to: 2.95, instant: true, text: "Want fast food and still hit your protein?", size: 100, images: [{ name: "Popeyes Blackened Tenders", brand: "popeyes" }] },
-    app: { from: 3.1, to: 9.1, clip: "screens/tiktok-dec/popeyes-log.mp4" },
-    answer: { from: 9.3, to: 12.8, text: "Look it up before you order.", size: 120 },
+    // F3: the usual order and its total, then the redo at the same chain; the redo's total holds until the last beat.
+    hook: { from: 0, to: 2.5, instant: true, text: "Counting calories? Popeyes order redo: same place, fewer calories", size: 84, brand: { brand: "popeyes" }, images: POPEYES_USUAL },
+    app: { from: 2.5, to: 5.7, clip: "screens/tiktok-dec/popeyes-usual-log.mp4" },
+    interlude: { from: 5.9, to: 7.5, text: "The usual. 1,390 calories.", size: 112, images: POPEYES_USUAL },
+    app2: { from: 7.7, to: 10.7, clip: "screens/tiktok-dec/popeyes-redo-log.mp4" },
+    answer: { from: 10.9, to: 12.8, text: "The redo. 390 calories.", size: 112,
+      images: [{ name: "Blackened Tenders", brand: "popeyes" }, { image: "plk-mashed-potatoes.png", label: "Mashed Potatoes" }] },
     sources: [
-      { item: "Popeyes Tenders, Blackened, 5 pieces (shown in the app frames)", value: "47 g protein (280 cal)", url: "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf" },
+      { item: "Popeyes Tenders, Classic or Spicy, 5 pieces", value: "650 cal (shown in the app frames)", url: PLK_NUTRITION },
+      { item: "Popeyes Cajun Fries, large", value: "740 cal (shown in the app frames)", url: PLK_NUTRITION },
+      { item: "The usual, total", value: "1,390 cal (650 + 740)", url: PLK_NUTRITION },
+      { item: "Popeyes Tenders, Blackened, 5 pieces", value: "280 cal (shown in the app frames)", url: PLK_NUTRITION },
+      { item: "Popeyes Mashed Potatoes with Cajun Gravy, regular", value: "110 cal (shown in the app frames)", url: PLK_NUTRITION },
+      { item: "The redo, total", value: "390 cal (280 + 110)", url: PLK_NUTRITION },
     ],
-    notes: "No nutrition number is written on screen or in the caption; the app frames show the Popeyes entry as the app lists it (280 kcal, 47 g protein), which matches Popeyes' November 2026 nutrition PDF. Today goes from 1310 to 1590. popeyes.com shows no Blackened Tenders image, so the opening frames show a card with the item's name and no photo. Recorded on release/1.3 with MACROS_FIXTURE_PRO=1 and the production food search (read-only).",
-  },
-  {
+    notes: [
+      "Remade into formats.md F3 (snack haul swap): the usual order and its total, then a lower-calorie order at the same chain and its total. Hook H3 (\"[Order] redo: same place, fewer calories\"), mechanism M1 (curiosity gap: the redo's total is hidden until the last beat).",
+      "",
+      "All four values are Popeyes' US nutrition PDF as MACROS's Popeyes menu carries it (worker/usda-proxy/src/foodSources/restaurantMenuData/popeyes.ts, retrieved 2026-11-27): Tenders - Classic Or Spicy (5 Pieces) 650, Cajun Fries (Large) 740, Tenders - Blackened (5 Pieces) 280, Mashed Potatoes With Cajun Gravy (Regular) 110. On 2026-12-10 the production food search (read-only) returned each of these exact Popeyes entries. On screen: \"1,390 calories\" (650 + 740) and \"390 calories\" (280 + 110), one number per beat; the app frames show Today going 650, 1390 for the usual and 280, 390 for the redo.",
+      "",
+      "The app frames show MACROS (release/1.3 build 55 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, MACROS_FIXTURE_BADGE_DAYS=90 so clearing the demo day does not bring back the streak badge sheet, status bar 9:41, production food search read-only) on the iPhone Air simulator, in two takes that each start from the demo day with its entries swiped away. Each clip keeps the search results, the item's Log Food screen and the Log Food tap into Today; typing and searching are cut and nothing is sped up. The Classic Tenders, Cajun Fries and mashed potatoes show Popeyes' own images from popeyes.com (owner and licence under Images); popeyes.com has no image of the 5-piece Blackened Tenders, so that item shows a name card with the Popeyes logo.",
+      "",
+      "## Hook candidates (hooks.md)",
+      "",
+      "1. H3: Counting calories? Popeyes order redo: same place, fewer calories (chosen: H3 with the audience up front, M1. 2-second test: audience, people counting calories; tension, their usual Popeyes order; specific promise, the same place for fewer calories; payoff, 1,390 against 390)",
+      "2. H3: Popeyes order redo: same place, a third of the calories",
+      "3. H8: It's 1,390 calories. This one is 390 at Popeyes",
+      "4. H1: Order with me at Popeyes on a deficit",
+      "5. H3: Your usual Popeyes order, redone for a deficit",
+    ].join("\n"),
+  },  {
     id: "greek-protein",
     composition: "TikTokGreekProtein",
     dir: "2026-12-17-1830",

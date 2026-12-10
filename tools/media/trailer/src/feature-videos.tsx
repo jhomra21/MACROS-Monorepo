@@ -7,7 +7,7 @@ import { logoWords } from "./brand-logos";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
-import { FEATURE_VIDEOS, type Beat, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
+import { FEATURE_VIDEOS, type AppShot, type Beat, type CardBeat, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
 import { FaceCard, type CardBox } from "./photo-card";
 import { TIKTOK_VIDEOS } from "./tiktok-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
@@ -158,6 +158,15 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
   </AbsoluteFill>;
 };
 
+/** A later beat's cards, laid out and animated as the hook's on the beat's own clock, fading in with its text. */
+const BeatCards: React.FC<{ beat: CardBeat; t: number }> = ({ beat, t }) => {
+  if (!beat.images || t < beat.from || t >= beat.to) return null;
+
+  return <AbsoluteFill style={{ opacity: progress(t, beat.from, beat.from + TEXT_EXIT, enterEase) }}>
+    <HookCards images={beat.images} t={t - beat.from} exitAt={beat.to - beat.from} />
+  </AbsoluteFill>;
+};
+
 /** Seconds the phone takes to rise into place before its recording plays, and to sink away after it. */
 const PHONE_IN = 0.5;
 
@@ -170,8 +179,8 @@ const PHONE_RISE = 480;
  * The phone rises from below with an ease-out and fades in, lands as the recording starts, and sinks and fades once it ends.
  * The recording is frozen on its first frame while the phone rises and on its last while it leaves, so all 6 s play on a still phone.
  */
-const FeatureAppShot: React.FC<{ video: FeatureVideo; t: number }> = ({ video, t }) => {
-  const { from, to, clip, start = 0 } = video.app;
+const FeatureAppShot: React.FC<{ app: AppShot; t: number }> = ({ app, t }) => {
+  const { from, to, clip, start = 0 } = app;
 
   if (t < from - PHONE_IN || t >= to + PHONE_OUT) return null;
   const rise = 1 - progress(t, from - PHONE_IN, from, enterEase);
@@ -211,8 +220,12 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
       <TextBeat beat={video.hook} t={t} atTop={foods !== undefined || images !== undefined} />
       {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined || images !== undefined} />}
       {video.reveal && <TextBeat beat={video.reveal} t={t} atTop />}
-      <FeatureAppShot video={video} t={t} />
-      {video.answer && <TextBeat beat={video.answer} t={t} />}
+      <FeatureAppShot app={video.app} t={t} />
+      {video.interlude && <BeatCards beat={video.interlude} t={t} />}
+      {video.interlude && <TextBeat beat={video.interlude} t={t} atTop={video.interlude.images !== undefined} />}
+      {video.app2 && <FeatureAppShot app={video.app2} t={t} />}
+      {video.answer && <BeatCards beat={video.answer} t={t} />}
+      {video.answer && <TextBeat beat={video.answer} t={t} atTop={video.answer.images !== undefined} />}
       <Sequence from={Math.round(endFrom * FPS_3D)} durationInFrames={Math.round((video.durationSeconds - endFrom) * FPS_3D)} layout="none">
         <AbsoluteFill style={{ background: "#FF9F0A", opacity: progress(t, endFrom, endFrom + TEXT_EXIT, exitEase) }}>
           <LessonEndCard cta={CTA} />

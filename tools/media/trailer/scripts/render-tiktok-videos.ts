@@ -18,16 +18,17 @@ for (const video of TIKTOK_VIDEOS) {
   if (!video.dir) throw new Error(`${video.id} has no dir`);
 
   // Photos (tracked under public/carousel/) and the app clip must exist before a render, or Remotion fails mid-way.
-  for (const file of [video.hook.photo, video.setup?.photo, video.app.clip]) {
+  for (const file of [video.hook.photo, video.setup?.photo, video.app.clip, video.app2?.clip]) {
     if (file && !existsSync(`${PUBLIC_DIR}/${file}`)) throw new Error(`${video.id}: missing ${file}`);
   }
 
-  const images = (video.hook.images ?? []).flatMap(faceImages);
+  const cards = [video.hook, video.interlude, video.answer].flatMap((beat) => beat?.images ?? []);
+  const images = [...new Set(cards.flatMap(faceImages))];
 
-  const brands = [
-    ...[video.hook, video.setup, video.reveal, video.answer].flatMap((beat) => beat?.brand ? [beat.brand.brand] : []),
-    ...(video.hook.images ?? []).flatMap((image) => [...(image.brand ? [image.brand] : []), ...faceBrands(image)]),
-  ];
+  const brands = [...new Set([
+    ...[video.hook, video.setup, video.reveal, video.interlude, video.answer].flatMap((beat) => beat?.brand ? [beat.brand.brand] : []),
+    ...cards.flatMap((image) => [...(image.brand ? [image.brand] : []), ...faceBrands(image)]),
+  ])];
 
   ensureImages(images);
   const dir = `${OUT_DIR}/${video.dir}`;
