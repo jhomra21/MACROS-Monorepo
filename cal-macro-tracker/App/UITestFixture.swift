@@ -36,6 +36,10 @@ struct UITestFixture {
     let seedsFractionalFood: Bool
     /// Logs two extra chicken bowls on Today, which pushes protein and carbs past 100% to show the ring overlap.
     let seedsOverGoal: Bool
+    /// Today's protein, carbs and fat as multiples of their goals (for example "1.25,2,3.4"), to check ring overlap at exact amounts.
+    let ringMultiples: [Double]?
+    /// Sweeps the Today rings from empty to their totals, so a recording can watch a ring cross 100%.
+    let sweepsRings: Bool
     /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
     let showsTips: Bool
     let keepsTipState: Bool
@@ -62,6 +66,10 @@ struct UITestFixture {
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
             seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",
             seedsOverGoal: environment["MACROS_FIXTURE_OVER_GOAL"] == "1",
+            ringMultiples: environment["MACROS_FIXTURE_RING_MULTIPLES"].map {
+                $0.split(separator: ",").compactMap { Double($0) }
+            },
+            sweepsRings: environment["MACROS_FIXTURE_RING_SWEEP"] == "1",
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             foodImages: FoodImageFixture(environment: environment)

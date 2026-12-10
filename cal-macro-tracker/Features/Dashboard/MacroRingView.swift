@@ -7,6 +7,9 @@ struct MacroRingView: View {
     let ringDiameter: CGFloat
     let colorStyle: MacroRingColorStyle
     @ScaledMetric(relativeTo: .largeTitle) private var centerValueFontSize: CGFloat = 42
+    #if DEBUG
+    @State private var sweepProgress: CGFloat = UITestFixture.current?.sweepsRings == true ? 0 : 1
+    #endif
 
     init(
         totals: NutritionSnapshot,
@@ -27,12 +30,28 @@ struct MacroRingView: View {
             totals: totals,
             goals: goals,
             ringDiameter: ringDiameter,
+            ringProgress: ringProgress,
             centerValueFontSize: centerValueFontSize,
             minimumLineWidth: 5,
             showsGoalSubtitle: true,
             colorStyle: colorStyle,
             selectedMetric: selectedMetric
         )
+        #if DEBUG
+        .task {
+            guard UITestFixture.current?.sweepsRings == true else { return }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.linear(duration: 6)) { sweepProgress = 1 }
+        }
+        #endif
+    }
+
+    private var ringProgress: CGFloat {
+        #if DEBUG
+        sweepProgress
+        #else
+        1
+        #endif
     }
 }
 

@@ -260,20 +260,63 @@ private struct GoalProgressRing: View {
         }
     }
 
-    /// Past 100% the full lap stays glass and a second, end-tinted glass arc marks where the new lap has reached.
+    /// Past 100% the full lap stays glass and the head of the new lap lies on top of it, like Activity rings.
     @available(iOS 26.0, macOS 26.0, *)
     @ViewBuilder
     private var glassProgress: some View {
         if progress > 0 {
             if usesOverlapRenderer {
                 glassBand(tint: gradientStartColor, start: 0, length: 1)
-                glassBand(
-                    tint: gradientEndColor,
-                    start: overlapFraction - overlapTailLength, length: overlapTailLength)
+                glassHead
             } else {
                 glassBand(tint: gradientStartColor, start: 0, length: progress)
             }
         }
+    }
+
+    /// The end-tinted head of the second lap. Its tail fades in through an angular mask, so no start cap or edge shows
+    /// and the only visible cap is the head at the current value. The head fades in over the first percent past
+    /// 100%, so crossing the goal does not pop the end tint onto a ring that was a single color.
+    @available(iOS 26.0, macOS 26.0, *)
+    private var glassHead: some View {
+        let tail = overlapFraction - overlapTailLength
+        let capOverhang = lineWidth / diameter / (2 * .pi)
+        let fadeSpan = overlapTailLength + 2 * capOverhang
+        let ease = [0.0, 0.1, 0.25, 0.45, 0.65, 0.85, 1.0]
+        let fade = Gradient(
+            stops: ease.map { step in
+                .init(
+                    color: .black.opacity(step * step * (3 - 2 * step)),
+                    location: fadeSpan * 0.85 * step)
+            } + [.init(color: .black, location: 1)])
+        return ZStack {
+            headShadow
+                .opacity(Self.headRamp(progress - 1, over: 0.005))
+            glassBand(tint: gradientEndColor, start: tail, length: overlapTailLength)
+                .mask {
+                    AngularGradient(
+                        gradient: fade, center: .center, angle: .degrees(-90 + (tail - capOverhang) * 360))
+                }
+                .opacity(Self.headRamp(progress - 1, over: 0.01))
+        }
+    }
+
+    private static func headRamp(_ lapsPastGoal: Double, over span: Double) -> Double {
+        min(1, max(0, lapsPastGoal / span))
+    }
+
+    /// The soft shadow the head casts onto the ring beneath it, ahead of the cap where no glass covers it. Apple's
+    /// Activity rings do the same; it is the only thing drawn besides glass.
+    private var headShadow: some View {
+        let shadowSize = lineWidth * 0.9
+        return Circle()
+            .fill(Color.black.opacity(colorScheme == .dark ? 0.55 : 0.3))
+            .frame(width: shadowSize, height: shadowSize)
+            .offset(x: lineWidth * 0.3, y: -diameter / 2)
+            .rotationEffect(.degrees(overlapFraction * 360))
+            .blur(radius: lineWidth * 0.2)
+            .frame(width: diameter + lineWidth, height: diameter + lineWidth)
+            .mask { ArcBand(diameter: diameter, lineWidth: lineWidth, start: 0, length: 1) }
     }
 
     /// Glass on the filled disc, cut to the band by a mask. Glass on the band's own thin outline shades inward
