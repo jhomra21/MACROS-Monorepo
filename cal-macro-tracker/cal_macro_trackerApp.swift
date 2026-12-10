@@ -129,6 +129,11 @@ struct cal_macro_trackerApp: App {
                     AppLaunchErrorView(message: message)
                 }
             }
+            #if DEBUG
+            .overlay {
+                if let mode = UITestFixture.current?.badgeGallery { BadgeGalleryFixture(mode: mode) }
+            }
+            #endif
             .environment(dayContext)
             .environment(entitlements)
             .environment(purchaseStore)

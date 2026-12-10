@@ -85,7 +85,8 @@ struct StreakMilestonesCard: View {
                         isEarned: earned.contains(badge),
                         lockedProgress: isNextBadge ? Double(summary.current) / Double(badge.days) : 0,
                         accessibilityLabel: accessibilityLabel,
-                        diameter: 52
+                        diameter: 52,
+                        animatesShine: true
                     )
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     Text(nextCaption)
