@@ -240,21 +240,16 @@ private struct GoalProgressRing: View {
         )
     }
 
+    private static let trackTintOpacity = 0.25
+    private static let progressTintOpacity = 0.6
+
     var body: some View {
         if usesGlassEffect, #available(iOS 26.0, macOS 26.0, *) {
-            progressContent
-                .background {
-                    // Glass on a stroked-path shape draws an edge line down the track and at each
-                    // seam, so glass the filled disc and cut the band out with a mask instead.
-                    Color.clear
-                        .frame(width: diameter + lineWidth, height: diameter + lineWidth)
-                        .glassEffect(.regular.tint(resolvedTrackColor), in: Circle())
-                        .mask {
-                            Circle()
-                                .stroke(style: StrokeStyle(lineWidth: lineWidth))
-                                .frame(width: diameter, height: diameter)
-                        }
-                }
+            ZStack {
+                glassBand(tint: trackColor, opacity: Self.trackTintOpacity, start: 0, length: 1)
+                glassProgress
+            }
+            .frame(width: diameter, height: diameter)
         } else {
             ZStack {
                 Circle()
@@ -264,6 +259,32 @@ private struct GoalProgressRing: View {
             }
             .frame(width: diameter, height: diameter)
         }
+    }
+
+    /// Past 100% the full lap stays glass and a second, end-tinted glass arc marks where the new lap has reached.
+    @available(iOS 26.0, macOS 26.0, *)
+    @ViewBuilder
+    private var glassProgress: some View {
+        if progress > 0 {
+            if usesOverlapRenderer {
+                glassBand(tint: gradientStartColor, opacity: Self.progressTintOpacity, start: 0, length: 1)
+                glassBand(
+                    tint: gradientEndColor, opacity: Self.progressTintOpacity,
+                    start: overlapFraction - overlapTailLength, length: overlapTailLength)
+            } else {
+                glassBand(tint: gradientStartColor, opacity: Self.progressTintOpacity, start: 0, length: progress)
+            }
+        }
+    }
+
+    /// Plain system glass on the band's own outline, so the system draws its edge and round caps.
+    @available(iOS 26.0, macOS 26.0, *)
+    private func glassBand(tint: Color, opacity: Double, start: Double, length: Double) -> some View {
+        Color.clear
+            .frame(width: diameter + lineWidth, height: diameter + lineWidth)
+            .glassEffect(
+                .regular.tint(tint.opacity(opacity)),
+                in: ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length))
     }
 
     private var progressContent: some View {
@@ -327,5 +348,25 @@ private struct GoalProgressRing: View {
             }
         }
         .frame(width: diameter, height: diameter)
+    }
+}
+
+/// A filled outline of a stroked arc with round caps, for glass that follows the band's own edges.
+private struct ArcBand: Shape {
+    let diameter: CGFloat
+    let lineWidth: CGFloat
+    let start: Double
+    let length: Double
+
+    func path(in rect: CGRect) -> Path {
+        let ring = CGRect(
+            x: rect.midX - diameter / 2, y: rect.midY - diameter / 2, width: diameter, height: diameter)
+        let turn = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .rotated(by: (-90 + start * 360) * .pi / 180)
+            .translatedBy(x: -rect.midX, y: -rect.midY)
+        return Path(ellipseIn: ring)
+            .trimmedPath(from: 0, to: min(max(length, 0.0001), 1))
+            .applying(turn)
+            .strokedPath(StrokeStyle(lineWidth: lineWidth, lineCap: .round))
     }
 }
