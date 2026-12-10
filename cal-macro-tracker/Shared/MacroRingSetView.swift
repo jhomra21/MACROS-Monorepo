@@ -241,12 +241,11 @@ private struct GoalProgressRing: View {
     }
 
     private static let trackTintOpacity = 0.25
-    private static let progressTintOpacity = 0.6
 
     var body: some View {
         if usesGlassEffect, #available(iOS 26.0, macOS 26.0, *) {
             ZStack {
-                glassBand(tint: trackColor, opacity: Self.trackTintOpacity, start: 0, length: 1)
+                glassBand(tint: trackColor.opacity(Self.trackTintOpacity), start: 0, length: 1)
                 glassProgress
             }
             .frame(width: diameter, height: diameter)
@@ -267,23 +266,23 @@ private struct GoalProgressRing: View {
     private var glassProgress: some View {
         if progress > 0 {
             if usesOverlapRenderer {
-                glassBand(tint: gradientStartColor, opacity: Self.progressTintOpacity, start: 0, length: 1)
+                glassBand(tint: gradientStartColor, start: 0, length: 1)
                 glassBand(
-                    tint: gradientEndColor, opacity: Self.progressTintOpacity,
+                    tint: gradientEndColor,
                     start: overlapFraction - overlapTailLength, length: overlapTailLength)
             } else {
-                glassBand(tint: gradientStartColor, opacity: Self.progressTintOpacity, start: 0, length: progress)
+                glassBand(tint: gradientStartColor, start: 0, length: progress)
             }
         }
     }
 
     /// Plain system glass on the band's own outline, so the system draws its edge and round caps.
     @available(iOS 26.0, macOS 26.0, *)
-    private func glassBand(tint: Color, opacity: Double, start: Double, length: Double) -> some View {
+    private func glassBand(tint: Color, start: Double, length: Double) -> some View {
         Color.clear
             .frame(width: diameter + lineWidth, height: diameter + lineWidth)
             .glassEffect(
-                .regular.tint(tint.opacity(opacity)),
+                .regular.tint(tint),
                 in: ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length))
     }
 
