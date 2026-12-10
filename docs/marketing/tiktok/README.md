@@ -48,4 +48,5 @@ Views decide reach; comments that ask for the app and installs decide value. Not
 
 - TikTok Studio has no export; the extractor reads the visible list, so it must scroll the whole list.
 - Owner posts the inbox drafts by hand, so the real post time can drift from the planned slot. posts.csv records the Studio time.
+- TikTok's API takes no text with a video sent to the inbox as a draft, so a video draft arrives without its caption (the "#PostJr" on it is TikTok adding the app's name). Photo carousels sent as drafts keep their title and description. After sending or changing a video draft, read `captionToPaste` from the publication (`get_publication`, `list_publications` or `get_post` in PostJr) and give it to the owner in the run's summary, next to the post's date and time, so he can paste it when he adds the sound. Prefer a photo carousel when the format allows it.
 - The loop never posts, comments, replies to DMs, or buys anything.
