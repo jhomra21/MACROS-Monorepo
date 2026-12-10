@@ -48,12 +48,12 @@ If none applies, make no change and record that result.
 
 Once a week, on Mondays:
 
-- Review Bing Webmaster Tools for `https://macrosios.com/`: Search Performance, AI Performance, Sitemaps (last crawl and URLs discovered), and URL Inspection for any sitemap page Bing has not indexed. If the sitemap's last crawl is more than 14 days old, resubmit it there.
+- Review Bing Webmaster Tools for `https://macrosios.com/`: Search Performance, AI Performance, Sitemaps (last crawl and URLs discovered), and URL Inspection for any sitemap page Bing has not indexed. If the sitemap's last crawl is more than 14 days old, resubmit it there. Submit every sitemap page Bing's URL Inspection shows as not indexed through Bing's URL Submission (owner-approved 2026-12-10; quota 100 URLs a day), and record the count in the log line.
 - Run signed-out searches on Google, Bing, and Brave (`search.brave.com`) for `macros ios`, `macros app`, and `site:macrosios.com`. Brave runs its own index and has no site-owner console, so these searches are the only Brave check. Record where macrosios.com ranks for each brand query and which pages each `site:` search lists.
 
 Put the weekly numbers in the day's log line.
 
-Draft ideas for outside sites in [backlog.md](backlog.md). This workflow never posts or submits to another site.
+Draft ideas for outside sites in [backlog.md](backlog.md). Apart from Bing URL Submission for this site's own pages, this workflow never posts or submits to another site.
 
 ## Ship and record
 
