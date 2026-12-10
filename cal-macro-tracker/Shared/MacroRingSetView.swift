@@ -282,20 +282,27 @@ private struct GoalProgressRing: View {
         let tail = overlapFraction - overlapTailLength
         let capOverhang = lineWidth / diameter / (2 * .pi)
         let fadeSpan = overlapTailLength + 2 * capOverhang
+        // The band's own round tail cap keeps a faint glass rim, so the band starts three cap widths before the
+        // visible fade and the mask is exactly 0 over that stretch. The mask must begin before the cap: an angular
+        // gradient wraps to its last (opaque) stop behind its start.
+        let bandLead = 3 * capOverhang
+        let maskLead = bandLead + capOverhang
         let ease = [0.0, 0.1, 0.25, 0.45, 0.65, 0.85, 1.0]
         let fade = Gradient(
-            stops: ease.map { step in
-                .init(
-                    color: .black.opacity(step * step * (3 - 2 * step)),
-                    location: fadeSpan * 0.85 * step)
-            } + [.init(color: .black, location: 1)])
+            stops: [.init(color: .black.opacity(0), location: 0)]
+                + ease.map { step in
+                    .init(
+                        color: .black.opacity(step * step * (3 - 2 * step)),
+                        location: maskLead + fadeSpan * 0.85 * step)
+                } + [.init(color: .black, location: 1)])
         return ZStack {
             headShadow
                 .opacity(Self.headRamp(progress - 1, over: 0.005))
-            glassBand(tint: gradientEndColor, start: tail, length: overlapTailLength)
+            glassBand(tint: gradientEndColor, start: tail - bandLead, length: overlapTailLength + bandLead)
                 .mask {
                     AngularGradient(
-                        gradient: fade, center: .center, angle: .degrees(-90 + (tail - capOverhang) * 360))
+                        gradient: fade, center: .center,
+                        angle: .degrees(-90 + (tail - capOverhang - maskLead) * 360))
                 }
                 .opacity(Self.headRamp(progress - 1, over: 0.01))
         }
