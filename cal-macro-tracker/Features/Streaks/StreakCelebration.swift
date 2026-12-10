@@ -78,7 +78,7 @@ struct StreakMilestoneSheet: View {
         StreakPaletteReader { palette in
             ScrollView {
                 VStack(spacing: 20) {
-                    StreakMedallionView(badge: badge, palette: palette, progress: progress, diameter: 160)
+                    StreakMedallionView(badge: badge, palette: palette, progress: progress, diameter: 160, animatesSkin: true)
                     VStack(spacing: 6) {
                         Text(badge.title)
                             .font(.title2.bold())
@@ -146,7 +146,7 @@ private struct StreakShareCard: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            StreakMedallionView(badge: badge, palette: palette, diameter: 220)
+            StreakMedallionView(badge: badge, palette: palette, diameter: 220, animatesSkin: true)
             VStack(spacing: 6) {
                 Text(badge.title).font(.largeTitle.bold())
                 Text(badge.celebrationLine).font(.title3).foregroundStyle(.secondary)

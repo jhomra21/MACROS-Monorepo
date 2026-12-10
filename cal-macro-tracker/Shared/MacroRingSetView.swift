@@ -17,6 +17,7 @@ struct MacroRingSetView: View, Animatable {
     let colorStyle: MacroRingColorStyle
     let selectedMetric: MacroMetric?
     let usesGlassEffect: Bool
+    let ringSkin: RingSkin?
 
     init(
         totals: NutritionSnapshot,
@@ -28,7 +29,8 @@ struct MacroRingSetView: View, Animatable {
         showsGoalSubtitle: Bool,
         colorStyle: MacroRingColorStyle = .standard,
         selectedMetric: MacroMetric? = nil,
-        usesGlassEffect: Bool = true
+        usesGlassEffect: Bool = true,
+        ringSkin: RingSkin? = nil
     ) {
         self.totals = totals
         self.goals = goals
@@ -40,6 +42,7 @@ struct MacroRingSetView: View, Animatable {
         self.colorStyle = colorStyle
         self.selectedMetric = selectedMetric
         self.usesGlassEffect = usesGlassEffect
+        self.ringSkin = ringSkin
     }
 
     /// Lets the dashboard resize the rings by animating the real diameter, so layout and glass stay in step.
@@ -158,7 +161,9 @@ struct MacroRingSetView: View, Animatable {
                     trackColor: metric.trackColor,
                     gradientStartColor: metric.gradientStartColor,
                     gradientEndColor: metric.gradientEndColor,
-                    usesGlassEffect: usesGlassEffect
+                    usesGlassEffect: usesGlassEffect,
+                    skin: ringSkin,
+                    skinSeed: index
                 )
             }
 
@@ -212,6 +217,8 @@ private struct GoalProgressRing: View {
     let gradientStartColor: Color
     let gradientEndColor: Color
     let usesGlassEffect: Bool
+    let skin: RingSkin?
+    let skinSeed: Int
 
     private var resolvedTrackColor: Color {
         colorScheme == .dark ? trackColor.opacity(0.4) : trackColor.opacity(0.45)
@@ -266,10 +273,10 @@ private struct GoalProgressRing: View {
     private var glassProgress: some View {
         if progress > 0 {
             if usesOverlapRenderer {
-                glassBand(tint: gradientStartColor, start: 0, length: 1)
+                progressBand(tint: gradientStartColor, start: 0, length: 1)
                 glassHead
             } else {
-                glassBand(tint: gradientStartColor, start: 0, length: progress)
+                progressBand(tint: gradientStartColor, start: 0, length: progress)
             }
         }
     }
@@ -298,7 +305,7 @@ private struct GoalProgressRing: View {
         return ZStack {
             headShadow
                 .opacity(Self.headRamp(progress - 1, over: 0.005))
-            glassBand(tint: gradientEndColor, start: tail - bandLead, length: overlapTailLength + bandLead)
+            progressBand(tint: gradientEndColor, start: tail - bandLead, length: overlapTailLength + bandLead)
                 .mask {
                     AngularGradient(
                         gradient: fade, center: .center,
@@ -324,6 +331,19 @@ private struct GoalProgressRing: View {
             .blur(radius: lineWidth * 0.2)
             .frame(width: diameter + lineWidth, height: diameter + lineWidth)
             .mask { ArcBand(diameter: diameter, lineWidth: lineWidth, start: 0, length: 1) }
+    }
+
+    /// The glass band, plus the equipped skin's finish cut to the same `ArcBand`. The finish is the ring's own fill, so it
+    /// adds no cap or edge of its own, and without a skin this is exactly the glass band.
+    @available(iOS 26.0, macOS 26.0, *)
+    private func progressBand(tint: Color, start: Double, length: Double) -> some View {
+        ZStack {
+            glassBand(tint: tint, start: start, length: length)
+            if let skin {
+                RingSkinFinish(skin: skin, diameter: diameter, lineWidth: lineWidth, seed: skinSeed, animates: true)
+                    .mask { ArcBand(diameter: diameter, lineWidth: lineWidth, start: start, length: length) }
+            }
+        }
     }
 
     /// Glass on the filled disc, cut to the band by a mask. Glass on the band's own thin outline shades inward

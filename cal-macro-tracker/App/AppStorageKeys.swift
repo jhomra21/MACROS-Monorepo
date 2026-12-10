@@ -27,6 +27,8 @@ enum AppStorageKeys {
     static let streakFlexDays = "streakFlexDays"
     static let streakHighestBadgeDays = "streakHighestBadgeDays"
     static let streakCelebratedBadgeDays = "streakCelebratedBadgeDays"
+    /// Threshold days of the ring skin equipped on Today, or 0 for the native glass rings.
+    static let equippedRingSkinDays = "equippedRingSkinDays"
     static let insightsSelectedRange = "insightsSelectedRange"
     static let insightsWeightNoticeDismissedAt = "insightsWeightNoticeDismissedAt"
     static let healthNutritionWriteEnabled = "healthNutritionWriteEnabled"

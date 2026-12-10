@@ -30,6 +30,10 @@ struct UITestFixture {
     let colorScheme: String?
     /// Highest earned streak badge, in days, so a test can show earned badges without logging a year of food.
     let highestBadgeDays: Int
+    /// Ring skin equipped on Today, as its threshold in days (7, 30, 90, 180 or 365).
+    let equippedRingSkinDays: Int
+    /// Replaces the app with a gallery of the earned medallions, for ring skin screenshots.
+    let showsSkinGallery: Bool
     /// Publishes isolated shared-widget state for SpringBoard widget UI tests.
     let seedsSharedWidget: Bool
     /// Logs one Today food with fractional nutrients, so row rounding can be checked on the real list.
@@ -63,6 +67,8 @@ struct UITestFixture {
             cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
             colorScheme: environment["MACROS_FIXTURE_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
+            equippedRingSkinDays: environment["MACROS_FIXTURE_EQUIP_SKIN"].flatMap(Int.init) ?? 0,
+            showsSkinGallery: environment["MACROS_FIXTURE_SKIN_GALLERY"] == "1",
             seedsSharedWidget: environment["MACROS_FIXTURE_WIDGET_DATA"] == "1",
             seedsFractionalFood: environment["MACROS_FIXTURE_FRACTIONAL_FOOD"] == "1",
             seedsOverGoal: environment["MACROS_FIXTURE_OVER_GOAL"] == "1",
@@ -80,6 +86,7 @@ struct UITestFixture {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
         UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
+        UserDefaults.standard.set(equippedRingSkinDays, forKey: AppStorageKeys.equippedRingSkinDays)
         entitlements.update(
             EntitlementResolution(
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false

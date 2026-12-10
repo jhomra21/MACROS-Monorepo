@@ -7,6 +7,8 @@ struct MacroRingView: View {
     let ringDiameter: CGFloat
     let colorStyle: MacroRingColorStyle
     @ScaledMetric(relativeTo: .largeTitle) private var centerValueFontSize: CGFloat = 42
+    @AppStorage(AppStorageKeys.equippedRingSkinDays) private var equippedSkinDays = 0
+    @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
     #if DEBUG
     @State private var sweepProgress: CGFloat = UITestFixture.current?.sweepsRings == true ? 0 : 1
     #endif
@@ -35,7 +37,8 @@ struct MacroRingView: View {
             minimumLineWidth: 5,
             showsGoalSubtitle: true,
             colorStyle: colorStyle,
-            selectedMetric: selectedMetric
+            selectedMetric: selectedMetric,
+            ringSkin: RingSkin.equipped(days: equippedSkinDays, highestEarnedDays: highestBadgeDays)
         )
         #if DEBUG
         .task {

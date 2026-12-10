@@ -129,6 +129,11 @@ struct cal_macro_trackerApp: App {
                     AppLaunchErrorView(message: message)
                 }
             }
+            #if DEBUG
+            .overlay {
+                if UITestFixture.current?.showsSkinGallery == true { SkinGalleryFixture() }
+            }
+            #endif
             .environment(dayContext)
             .environment(entitlements)
             .environment(purchaseStore)
