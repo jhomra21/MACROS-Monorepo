@@ -39,9 +39,9 @@ nonisolated enum BadgeMaterial: CaseIterable {
             ]
         case .diamond:
             table = [
-                (0.00, 0xB8E8F8), (0.10, 0x52B2DE), (0.17, 0xEAFAFF), (0.19, 0x5FBDE4), (0.30, 0xF4FDFF),
-                (0.375, 0xFFFFFF), (0.42, 0x8ED6F0), (0.55, 0x40A0D0), (0.60, 0xD9CCFF), (0.68, 0xA6E6F4),
-                (0.78, 0xF0FBFF), (0.86, 0xFFFFFF), (0.90, 0x86D4EF), (1.00, 0xB8E8F8)
+                (0.00, 0x9FDEF7), (0.10, 0x2F9FD8), (0.17, 0xD6F4FF), (0.19, 0x3FAEE0), (0.30, 0xE4F8FF),
+                (0.375, 0xF4FCFF), (0.42, 0x6CC8EE), (0.55, 0x2A8CC8), (0.60, 0xC8BCFF), (0.68, 0x8EDCF2),
+                (0.78, 0xDDF5FF), (0.86, 0xF4FCFF), (0.90, 0x6CCBEE), (1.00, 0x9FDEF7)
             ]
         case .supernova:
             table = [
@@ -54,17 +54,17 @@ nonisolated enum BadgeMaterial: CaseIterable {
     }
 
     /// Soft halo behind the ring: a faint contact shadow for metals, a colored glow for the top tier.
-    var halo: Color {
+    func halo(in scheme: ColorScheme) -> Color {
         switch self {
-        case .supernova: Color(rgb: 0xB04CFF).opacity(0.65)
-        case .diamond: Color(rgb: 0x40A0D0).opacity(0.35)
+        case .supernova: Color(rgb: 0xB04CFF).opacity(scheme == .dark ? 0.55 : 0.3)
+        case .diamond: Color(rgb: 0x2A96D0).opacity(0.45)
         default: .black.opacity(0.22)
         }
     }
 
-    var haloRadius: Double {
+    func haloRadius(in scheme: ColorScheme) -> Double {
         switch self {
-        case .supernova: 0.09
+        case .supernova: scheme == .dark ? 0.075 : 0.05
         case .diamond: 0.05
         default: 0.015
         }
@@ -73,7 +73,7 @@ nonisolated enum BadgeMaterial: CaseIterable {
     /// Edge shade that keeps pale materials from dissolving into a white page.
     var edgeShade: Color {
         switch self {
-        case .diamond: Color(rgb: 0x2E7FA8).opacity(0.55)
+        case .diamond: Color(rgb: 0x1B6FA0).opacity(0.65)
         case .supernova: Color(rgb: 0x120640).opacity(0.7)
         default: .black.opacity(0.55)
         }

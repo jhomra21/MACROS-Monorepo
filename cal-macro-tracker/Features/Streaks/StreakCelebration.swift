@@ -146,7 +146,7 @@ private struct StreakShareCard: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            StreakMedallionView(badge: badge, palette: palette, diameter: 220, animatesShine: true)
+            StreakMedallionView(badge: badge, palette: palette, diameter: 220)
             VStack(spacing: 6) {
                 Text(badge.title).font(.largeTitle.bold())
                 Text(badge.celebrationLine).font(.title3).foregroundStyle(.secondary)

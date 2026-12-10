@@ -73,6 +73,7 @@
 				CalMacroWidget/SharedPersonWidgetIntent.swift,
 				CalMacroWidget/SharedPersonWidgetProvider.swift,
 				Shared/AppOpenRequest.swift,
+				Shared/BadgeMaterial.swift,
 				Shared/DailyMacroSnapshotLoader.swift,
 				Shared/FoodNutritionRow.swift,
 				Shared/ImageJPEGEncoder.swift,

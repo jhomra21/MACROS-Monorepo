@@ -16,6 +16,7 @@ struct StreakMedallionView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @State private var isOnScreen = false
     @State private var shineAngle = 0.0
 
@@ -123,7 +124,10 @@ struct StreakMedallionView: View {
         }
         .frame(width: side, height: side)
         .mask(arc)
-        .shadow(color: material.halo, radius: diameter * material.haloRadius, y: material == .supernova ? 0 : diameter * 0.01)
+        .shadow(
+            color: material.halo(in: colorScheme), radius: diameter * material.haloRadius(in: colorScheme),
+            y: material == .supernova ? 0 : diameter * 0.01
+        )
         .overlay { if showsGlints && material == .supernova && diameter >= 48 { glints(radius: size / 2) } }
         .frame(width: size, height: size)
     }
