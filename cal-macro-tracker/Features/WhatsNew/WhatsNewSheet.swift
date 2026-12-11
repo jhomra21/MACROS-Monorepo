@@ -33,7 +33,7 @@ struct WhatsNewSheet: View {
             return duration
         }
         #endif
-        return 1.1
+        return 0.5
     }
 
     var body: some View {
