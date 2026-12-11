@@ -6,6 +6,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
     case dashboardAddFood(CalendarDay)
     case foodCamera(CalendarDay?)
     case editLogEntry(PersistentIdentifier)
+    case logFood(PrefilledFoodLog, CalendarDay)
 
     var isCameraPresentation: Bool {
         switch self {
@@ -13,7 +14,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             true
         case let .addFood(entryPoint, _):
             entryPoint == .scanBarcode || entryPoint == .scanLabel
-        case .dashboardAddFood, .editLogEntry:
+        case .dashboardAddFood, .editLogEntry, .logFood:
             false
         }
     }
@@ -28,6 +29,8 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             "food-camera:\(String(describing: loggingDay))"
         case let .editLogEntry(entryID):
             "edit-log-entry:\(String(describing: entryID))"
+        case let .logFood(food, loggingDay):
+            "log-food:\(food.id.uuidString):\(String(describing: loggingDay))"
         }
     }
 }
@@ -86,7 +89,10 @@ struct AppRootView: View {
                 onOpenSettings: { open(.settings) },
                 onOpenSharing: { open(.sharingDashboard) },
                 onOpenSharingSetup: { open(.sharing(inviteInput: nil, requestId: 0)) },
-                onShareUIStateChange: { isDashboardShareUIUp = $0 }
+                onShareUIStateChange: { isDashboardShareUIUp = $0 },
+                onOpenLogFood: { food, loggingDay in
+                    presentSheet(.logFood(food, loggingDay))
+                }
             )
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -127,6 +133,7 @@ struct AppRootView: View {
             }
         }
         .environment(tutorial)
+        .environment(\.canShowTodayMoments, canShowTodayMoments)
         .onChange(of: canStartTutorial, initial: true) { _, canStart in
             if canStart { tutorial.start() }
         }
@@ -199,6 +206,10 @@ struct AppRootView: View {
 
     private var isTodayIdle: Bool {
         path.isEmpty && sheetDestination == nil && tutorial.step == nil && !isDashboardShareUIUp
+    }
+
+    private var canShowTodayMoments: Bool {
+        isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
     }
 
     private var canStartTutorial: Bool {
@@ -343,6 +354,20 @@ private struct AppRootSheetContent: View {
             FoodCameraSheet(loggingDay: loggingDay, onFoodLogged: dismissSheet)
         case let .editLogEntry(entryID):
             EditLogEntrySheetContent(entryID: entryID)
+        case let .logFood(food, loggingDay):
+            LogFoodScreen(
+                initialDraft: food.draft,
+                loggingDay: loggingDay,
+                initialQuantityMode: food.quantityMode,
+                initialQuantityAmount: food.quantityAmount,
+                showsSourceAttribution: false,
+                onFoodLogged: dismissSheet
+            )
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismissSheet() }
+                }
+            }
         }
     }
 

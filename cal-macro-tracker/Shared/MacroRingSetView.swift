@@ -19,6 +19,7 @@ struct MacroRingSetView: View, Animatable {
     let colorStyle: MacroRingColorStyle
     let selectedMetric: MacroMetric?
     let usesGlassEffect: Bool
+    let showsRemaining: Bool
 
     init(
         totals: NutritionSnapshot,
@@ -32,7 +33,8 @@ struct MacroRingSetView: View, Animatable {
         showsGoalSubtitle: Bool,
         colorStyle: MacroRingColorStyle = .standard,
         selectedMetric: MacroMetric? = nil,
-        usesGlassEffect: Bool = true
+        usesGlassEffect: Bool = true,
+        showsRemaining: Bool = false
     ) {
         self.totals = totals
         self.goals = goals
@@ -46,6 +48,7 @@ struct MacroRingSetView: View, Animatable {
         self.colorStyle = colorStyle
         self.selectedMetric = selectedMetric
         self.usesGlassEffect = usesGlassEffect
+        self.showsRemaining = showsRemaining
     }
 
     /// Lets the dashboard resize the rings by animating the real diameter, so layout and glass stay in step.
@@ -185,14 +188,14 @@ struct MacroRingSetView: View, Animatable {
 
             if let centerValueFontSize {
                 VStack(spacing: showsGoalSubtitle ? 4 : 0) {
-                    Text(totals.calories.wholeNumberForDisplay)
+                    Text(showsRemaining ? remaining.valueText : totals.calories.wholeNumberForDisplay)
                         .font(.system(size: centerValueFontSize, weight: .bold, design: .rounded))
                         .contentTransition(.numericText())
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
 
                     if showsGoalSubtitle {
-                        Text("of \(goals.calorieGoal.roundedForDisplay) kcal")
+                        Text(showsRemaining ? remaining.captionText : "of \(goals.calorieGoal.roundedForDisplay) kcal")
                             .font(.subheadline)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -204,6 +207,10 @@ struct MacroRingSetView: View, Animatable {
             }
         }
         .frame(width: ringDiameter, height: ringDiameter)
+    }
+
+    private var remaining: CalorieRemaining {
+        CalorieRemaining(calories: totals.calories, goal: goals.calorieGoal)
     }
 
     private func ringDiameter(at index: Int) -> CGFloat {

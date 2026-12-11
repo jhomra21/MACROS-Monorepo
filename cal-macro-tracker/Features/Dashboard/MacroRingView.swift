@@ -7,6 +7,8 @@ struct MacroRingView: View {
     let selectedMetric: MacroMetric?
     let ringDiameter: CGFloat
     let colorStyle: MacroRingColorStyle
+    let showsRemaining: Bool
+    let proteinShineToken: Int
     @ScaledMetric(relativeTo: .largeTitle) private var centerValueFontSize: CGFloat = 42
     #if DEBUG
     @State private var sweepProgress: CGFloat = UITestFixture.current?.sweepsRings == true ? 0 : 1
@@ -17,13 +19,17 @@ struct MacroRingView: View {
         goals: MacroGoalsSnapshot,
         selectedMetric: MacroMetric? = nil,
         ringDiameter: CGFloat = 224,
-        colorStyle: MacroRingColorStyle = .standard
+        colorStyle: MacroRingColorStyle = .standard,
+        showsRemaining: Bool = false,
+        proteinShineToken: Int = 0
     ) {
         self.totals = totals
         self.goals = goals
         self.selectedMetric = selectedMetric
         self.ringDiameter = ringDiameter
         self.colorStyle = colorStyle
+        self.showsRemaining = showsRemaining
+        self.proteinShineToken = proteinShineToken
     }
 
     var body: some View {
@@ -36,8 +42,13 @@ struct MacroRingView: View {
             minimumLineWidth: 5,
             showsGoalSubtitle: true,
             colorStyle: colorStyle,
-            selectedMetric: selectedMetric
+            selectedMetric: selectedMetric,
+            showsRemaining: showsRemaining
         )
+        .overlay {
+            // The protein ring is the outer ring, so its band is the ring set's own diameter and line width.
+            RingShineSweep(diameter: ringDiameter, lineWidth: max(5, ringDiameter * 0.08), token: proteinShineToken)
+        }
         #if DEBUG
         .task {
             guard UITestFixture.current?.sweepsRings == true else { return }
@@ -106,23 +117,36 @@ struct MacroDashboardRingPanel: View {
     let selectedMacro: MacroMetric?
     let isExpanded: Bool
     let colorStyle: MacroRingColorStyle
+    var showsRemaining = false
+    var proteinShineToken = 0
     let onToggleExpansion: () -> Void
+    var onToggleRemaining: () -> Void = {}
     let onOpenSharing: () -> Void
     let onShowYesterday: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DashboardTutorial.self) private var tutorial
 
+    private var ringDiameter: CGFloat { isExpanded ? 321 : 269 }
+
     var body: some View {
+        ZStack {
+            ringButton
+            remainingToggle
+        }
+    }
+
+    private var ringButton: some View {
         Button(action: onToggleExpansion) {
-            let ringDiameter: CGFloat = isExpanded ? 321 : 269
             let outerStrokeWidth = max(5, ringDiameter * 0.08)
             MacroRingView(
                 totals: totals,
                 goals: goals,
                 selectedMetric: selectedMacro,
                 ringDiameter: ringDiameter,
-                colorStyle: colorStyle
+                colorStyle: colorStyle,
+                showsRemaining: showsRemaining,
+                proteinShineToken: proteinShineToken
             )
             .tutorialTarget(.ringPanel, in: tutorial)
             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
@@ -133,10 +157,60 @@ struct MacroDashboardRingPanel: View {
         .buttonStyle(UndimmedButtonStyle())
         .popoverTip(RingDetailsTip())
         .accessibilityLabel(
-            "\(isExpanded ? "Collapse" : "Expand") nutrition details, \(totals.calories.wholeNumberForDisplay) calories"
+            "\(isExpanded ? "Collapse" : "Expand") nutrition details, \(totals.calories.wholeNumberForDisplay) calories, \(CalorieRemaining(calories: totals.calories, goal: goals.calorieGoal).spokenText)"
         )
         .accessibilityAction(named: Text("Open Sharing"), onOpenSharing)
         .accessibilityAction(named: Text("Show yesterday"), onShowYesterday)
+    }
+
+    /// The ring's center switches between calories eaten and calories left. It sits above the expand button, so a
+    /// tap anywhere else on the ring still expands it.
+    private var remainingToggle: some View {
+        Button(action: onToggleRemaining) {
+            Color.clear
+                .frame(width: ringDiameter * 0.42, height: ringDiameter * 0.42)
+                .contentShape(Circle())
+        }
+        .buttonStyle(UndimmedButtonStyle())
+        .sensoryFeedback(.selection, trigger: showsRemaining)
+        .accessibilityLabel(showsRemaining ? "Show calories eaten" : "Show calories left")
+        .accessibilityIdentifier("ring-center-toggle")
+        .allowsHitTesting(!tutorial.isRunning)
+        .accessibilityHidden(tutorial.isRunning)
+    }
+}
+
+/// A short highlight that travels once around the protein ring when its goal is reached. It never loops, and with
+/// Reduce Motion on nothing is drawn: the filled ring and the note on Today already carry the state.
+private struct RingShineSweep: View {
+    let diameter: CGFloat
+    let lineWidth: CGFloat
+    let token: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase = 0.0
+
+    var body: some View {
+        Circle()
+            .stroke(
+                AngularGradient(
+                    stops: [
+                        .init(color: .clear, location: 0), .init(color: .clear, location: 0.82),
+                        .init(color: .white.opacity(0.9), location: 0.94), .init(color: .clear, location: 1)
+                    ], center: .center),
+                lineWidth: lineWidth
+            )
+            .frame(width: diameter, height: diameter)
+            .rotationEffect(.degrees(phase * 360 - 90))
+            .opacity(sin(phase * .pi))
+            .blendMode(.plusLighter)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: token) { _, _ in
+                guard !reduceMotion else { return }
+                phase = 0
+                withAnimation(.easeInOut(duration: 1.1)) { phase = 1 }
+            }
     }
 }
 
@@ -249,6 +323,7 @@ struct MacroLegendView: View {
     @Binding var selectedMacro: MacroMetric?
     let palette: MacroRingPalette?
     let canCustomizeColors: Bool
+    var showsRemaining = false
     let onChangeColor: (MacroMetric) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -268,6 +343,7 @@ struct MacroLegendView: View {
                     selectedMacro: $selectedMacro,
                     color: palette?.color(for: metric),
                     canCustomizeColors: canCustomizeColors,
+                    showsRemaining: showsRemaining,
                     verticalPadding: isStacked ? 8 : 12,
                     onChangeColor: onChangeColor
                 )
@@ -284,6 +360,7 @@ private struct MacroLegendColumn: View {
     @Binding var selectedMacro: MacroMetric?
     let color: Color?
     let canCustomizeColors: Bool
+    let showsRemaining: Bool
     let verticalPadding: CGFloat
     let onChangeColor: (MacroMetric) -> Void
 
@@ -295,7 +372,8 @@ private struct MacroLegendColumn: View {
             goals: goals,
             titleStyle: .full,
             style: .dashboardCard,
-            accentColor: color
+            accentColor: color,
+            showsRemaining: showsRemaining
         )
         .padding(.vertical, verticalPadding)
         .frame(maxWidth: .infinity)

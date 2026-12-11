@@ -26,7 +26,7 @@ enum FoodSuggestionEngine {
     ) -> [FoodSuggestion] {
         let today = CalendarDay(date: now, calendar: calendar)
         let distinctDays = Set(entries.map { CalendarDay(date: $0.dateLogged, calendar: calendar) })
-        guard distinctDays.count >= 2 else { return [] }
+        guard !distinctDays.isEmpty else { return [] }
 
         let todayIdentities = Set(
             entries.filter { CalendarDay(date: $0.dateLogged, calendar: calendar) == today }.map(FoodSuggestionIdentity.init))
