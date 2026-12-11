@@ -13,11 +13,11 @@ struct AddWidgetGuideSection: View {
                 Label("Add MACROS to your Home Screen", systemImage: "apps.iphone.badge.plus")
             }
             .accessibilityIdentifier("add-widget-guide-row")
+            .sheet(isPresented: $isGuidePresented) {
+                AddWidgetGuideSheet()
+            }
         } footer: {
             Text("See today's rings at a glance, and log again in one tap.")
-        }
-        .sheet(isPresented: $isGuidePresented) {
-            AddWidgetGuideSheet()
         }
     }
 }
