@@ -11,6 +11,8 @@ struct MacroRingSetView: View, Animatable {
     let goals: MacroGoalsSnapshot
     var ringDiameter: CGFloat
     var ringProgress: CGFloat
+    var middleRingProgress: CGFloat
+    var innerRingProgress: CGFloat
     let centerValueFontSize: CGFloat?
     let minimumLineWidth: CGFloat
     let showsGoalSubtitle: Bool
@@ -23,6 +25,8 @@ struct MacroRingSetView: View, Animatable {
         goals: MacroGoalsSnapshot,
         ringDiameter: CGFloat,
         ringProgress: CGFloat = 1,
+        middleRingProgress: CGFloat? = nil,
+        innerRingProgress: CGFloat? = nil,
         centerValueFontSize: CGFloat?,
         minimumLineWidth: CGFloat,
         showsGoalSubtitle: Bool,
@@ -34,6 +38,8 @@ struct MacroRingSetView: View, Animatable {
         self.goals = goals
         self.ringDiameter = ringDiameter
         self.ringProgress = ringProgress
+        self.middleRingProgress = middleRingProgress ?? ringProgress
+        self.innerRingProgress = innerRingProgress ?? ringProgress
         self.centerValueFontSize = centerValueFontSize
         self.minimumLineWidth = minimumLineWidth
         self.showsGoalSubtitle = showsGoalSubtitle
@@ -43,11 +49,26 @@ struct MacroRingSetView: View, Animatable {
     }
 
     /// Lets the dashboard resize the rings by animating the real diameter, so layout and glass stay in step.
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(ringDiameter, ringProgress) }
+    /// The middle and inner rings follow the outer ring's progress unless the caller staggers them.
+    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get {
+            AnimatablePair(
+                AnimatablePair(ringDiameter, ringProgress),
+                AnimatablePair(middleRingProgress, innerRingProgress))
+        }
         set {
-            ringDiameter = newValue.first
-            ringProgress = newValue.second
+            ringDiameter = newValue.first.first
+            ringProgress = newValue.first.second
+            middleRingProgress = newValue.second.first
+            innerRingProgress = newValue.second.second
+        }
+    }
+
+    private func fillProgress(at index: Int) -> CGFloat {
+        switch index {
+        case 0: ringProgress
+        case 1: middleRingProgress
+        default: innerRingProgress
         }
     }
 
@@ -136,11 +157,11 @@ struct MacroRingSetView: View, Animatable {
     }
 
     private var ringMetrics: [RingMetric] {
-        MacroMetric.allCases.map { metric in
+        MacroMetric.allCases.enumerated().map { index, metric in
             let colors = colors(for: metric)
             return RingMetric(
                 progress: progress(consumed: metric.value(from: totals), goal: metric.goal(from: goals))
-                    * Double(ringProgress),
+                    * Double(fillProgress(at: index)),
                 trackColor: colors.track,
                 gradientStartColor: colors.start,
                 gradientEndColor: colors.end

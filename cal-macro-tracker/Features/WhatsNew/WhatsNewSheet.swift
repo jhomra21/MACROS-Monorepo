@@ -4,6 +4,8 @@ struct WhatsNewSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var ringProgress: CGFloat = Self.fixtureRingProgress ?? 0
+    @State private var middleRingProgress: CGFloat = Self.fixtureRingProgress ?? 0
+    @State private var innerRingProgress: CGFloat = Self.fixtureRingProgress ?? 0
 
     let release: WhatsNewRelease
     let onContinue: () -> Void
@@ -33,8 +35,10 @@ struct WhatsNewSheet: View {
             return duration
         }
         #endif
-        return 0.5
+        return 0.75
     }
+
+    private static let ringStagger = 0.1
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,6 +69,8 @@ struct WhatsNewSheet: View {
                         ),
                         ringDiameter: 150,
                         ringProgress: ringProgress,
+                        middleRingProgress: middleRingProgress,
+                        innerRingProgress: innerRingProgress,
                         centerValueFontSize: nil,
                         minimumLineWidth: 8,
                         showsGoalSubtitle: false,
@@ -76,6 +82,8 @@ struct WhatsNewSheet: View {
                         guard Self.fixtureRingProgress == nil else { return }
                         guard !reduceMotion else {
                             ringProgress = 1
+                            middleRingProgress = 1
+                            innerRingProgress = 1
                             return
                         }
 
@@ -83,9 +91,10 @@ struct WhatsNewSheet: View {
                         try? await Task.sleep(for: .milliseconds(500))
                         guard !Task.isCancelled else { return }
 
-                        withAnimation(.easeOut(duration: ringAnimationDuration)) {
-                            ringProgress = 1
-                        }
+                        let fill = Animation.easeOut(duration: ringAnimationDuration)
+                        withAnimation(fill) { ringProgress = 1 }
+                        withAnimation(fill.delay(Self.ringStagger)) { middleRingProgress = 1 }
+                        withAnimation(fill.delay(2 * Self.ringStagger)) { innerRingProgress = 1 }
                     }
 
                     VStack(alignment: .leading, spacing: 20) {
