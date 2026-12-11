@@ -48,7 +48,7 @@ final class TodayMomentsUITests: XCTestCase {
         attach(app, "left-today-ax5-top")
         let ring = ringButton(app)
         XCTAssertTrue(app.windows.firstMatch.frame.contains(ring.frame.insetBy(dx: 1, dy: 1)) || ring.isHittable)
-        app.swipeUp()
+        scrollUp(app)
         attach(app, "left-today-ax5-legend")
     }
 
@@ -70,6 +70,7 @@ final class TodayMomentsUITests: XCTestCase {
         XCTAssertTrue(suggestions.waitForExistence(timeout: 5), "Suggestions missing")
         let pills = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log '"))
         XCTAssertTrue((2...3).contains(pills.count), "Expected 2 or 3 pills, got \(pills.count)")
+        XCTAssertTrue(pills.firstMatch.isHittable, "Pills are covered by the bottom bar")
         attach(app, "empty-today-light")
         let first = pills.firstMatch
         let name = String(first.label.dropFirst(4))
@@ -85,8 +86,12 @@ final class TodayMomentsUITests: XCTestCase {
         attach(app, "empty-fresh-dark")
         app.terminate()
         app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1"], contentSize: Self.accessibilityXXXL)
-        XCTAssertTrue(app.descendants(matching: .any)["today-empty-suggestions"].waitForExistence(timeout: 10))
-        app.swipeUp()
+        let suggestions = app.descendants(matching: .any)["today-empty-suggestions"]
+        for _ in 0..<3 where !suggestions.exists {
+            scrollUp(app)
+            _ = suggestions.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(suggestions.exists, "Suggestions not reachable at the largest text size")
         attach(app, "empty-fresh-ax5")
     }
 
@@ -122,7 +127,7 @@ final class TodayMomentsUITests: XCTestCase {
         app.terminate()
         app = launch(extra: ["MACROS_FIXTURE_STREAK_DAYS": "1"], contentSize: Self.accessibilityXXXL)
         XCTAssertTrue(app.staticTexts["Your first food is in."].waitForExistence(timeout: 10))
-        app.swipeUp()
+        scrollUp(app)
         attach(app, "first-food-ax5")
     }
 
@@ -164,7 +169,7 @@ final class TodayMomentsUITests: XCTestCase {
         app.terminate()
         app = launch(extra: ["MACROS_FIXTURE_MONDAY_RECAP": "1"], contentSize: Self.accessibilityXXXL)
         XCTAssertTrue(app.staticTexts["Last week"].waitForExistence(timeout: 10))
-        app.swipeUp()
+        scrollUp(app)
         attach(app, "weekly-recap-ax5")
     }
 
@@ -216,6 +221,12 @@ final class TodayMomentsUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         app.buttons["Log Food"].tap()
+    }
+
+    /// Drags from the right edge so the gesture never starts on a button inside a card.
+    private func scrollUp(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.7))
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.25)))
     }
 
     private func ringButton(_ app: XCUIApplication) -> XCUIElement {

@@ -16,7 +16,6 @@ struct TodayEmptySuggestions: View {
     let onOpen: (PrefilledFoodLog, CalendarDay) -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(AppStorageKeys.isFoodSuggestionsEnabled) private var isFoodSuggestionsEnabled = true
     @Query private var recentEntries: [LogEntry]
     @State private var staples: [PrefilledFoodLog] = []
@@ -48,22 +47,13 @@ struct TodayEmptySuggestions: View {
         let pills = recentSuggestions.isEmpty ? staples : recentSuggestions
         if isFoodSuggestionsEnabled, !pills.isEmpty {
             VStack(spacing: 8) {
-                Text("Or start with one of these")
+                Text("Start with one of these")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                let layout =
-                    dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-                layout {
-                    ForEach(pills) { pill in
-                        Button {
-                            onOpen(pill, day)
-                        } label: {
-                            SuggestionPillLabel(title: pill.draft.name)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Log \(pill.draft.name)")
-                    }
+                // Side by side when the names fit, stacked when they do not (long names, larger text).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { pillButtons(pills) }
+                    VStack(spacing: 8) { pillButtons(pills) }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -72,6 +62,18 @@ struct TodayEmptySuggestions: View {
         } else {
             Color.clear.frame(height: 0)
                 .task(id: isFoodSuggestionsEnabled) { loadStaples() }
+        }
+    }
+
+    private func pillButtons(_ pills: [PrefilledFoodLog]) -> some View {
+        ForEach(pills) { pill in
+            Button {
+                onOpen(pill, day)
+            } label: {
+                SuggestionPillLabel(title: pill.draft.name)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Log \(pill.draft.name)")
         }
     }
 

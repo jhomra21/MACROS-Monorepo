@@ -42,11 +42,14 @@ extension TodayMoment {
 
 extension WeeklyRecap {
     var recapLines: [String] {
-        [
+        var lines = [
             "You logged \(daysLogged) of 7 days.",
-            "Average \(averageCalories.wholeNumberForDisplay) kcal a day, goal \(calorieGoal.wholeNumberForDisplay).",
-            proteinGoalDays == 1 ? "Protein goal on 1 day." : "Protein goal on \(proteinGoalDays) days."
+            "Average \(averageCalories.wholeNumberForDisplay) kcal a day, goal \(calorieGoal.wholeNumberForDisplay)."
         ]
+        if proteinGoalDays > 0 {
+            lines.append(proteinGoalDays == 1 ? "Protein goal on 1 day." : "Protein goal on \(proteinGoalDays) days.")
+        }
+        return lines
     }
 
     var summaryLine: String { recapLines.joined(separator: " ") }

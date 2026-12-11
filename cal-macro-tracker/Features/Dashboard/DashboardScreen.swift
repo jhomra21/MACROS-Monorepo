@@ -209,6 +209,12 @@ struct DashboardScreen: View {
         macroRows(snapshot: snapshot, customRingPalette: customRingPalette)
 
         if !tutorial.isRunning {
+            // Above the empty message so the foods are not hidden behind the bottom buttons.
+            if snapshot.entries.isEmpty {
+                TodayEmptySuggestions(day: daySelection.selectedDay, onOpen: onOpenLogFood)
+                    .dashboardListRow(bottom: 8)
+            }
+
             LogEntryListSection(
                 title: "Food",
                 emptyTitle: "No food logged yet",
@@ -224,11 +230,6 @@ struct DashboardScreen: View {
                 onEditEntry: onEditEntry,
                 onLogAgain: logEntryAgain
             )
-
-            if snapshot.entries.isEmpty {
-                TodayEmptySuggestions(day: daySelection.selectedDay, onOpen: onOpenLogFood)
-                    .dashboardListRow(bottom: 12)
-            }
         }
     }
 
