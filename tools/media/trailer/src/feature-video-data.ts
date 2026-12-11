@@ -34,7 +34,8 @@ export type FeatureVideo = {
   reveal?: Beat & { winner: number };
   /** F3 videos: a line between two app shots, over its own photo cards. */
   interlude?: CardBeat;
-  answer?: CardBeat;
+  /** `winner` (guess videos that hold the answer to the end): over the hook's cards, that card lifts while the others shrink back and dim. */
+  answer?: CardBeat & { winner?: number };
   /** TikTok posts: the folder under tiktok/ (`<date>-<slot>`), and every number on screen or in the caption with its official source. */
   dir?: string;
   sources?: readonly Source[];

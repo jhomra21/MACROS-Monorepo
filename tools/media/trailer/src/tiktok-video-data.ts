@@ -21,6 +21,11 @@ const PLK_NUTRITION = "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutr
 /** The F3 Popeyes usual order, on Popeyes' own images from popeyes.com. */
 const POPEYES_USUAL = [{ image: "plk-tenders-5.png", label: "Classic Tenders" }, { image: "plk-cajun-fries.png", label: "Cajun Fries" }] as const;
 
+/** Guess cards, shown under the hook and again under the answer. */
+const BAGEL_DONUT = [{ image: "wm-plain-bagel.jpg", label: "Bagel" }, { image: "wm-glazed-donut.jpg", label: "Glazed donut" }] as const;
+
+const MUFFIN_PIZZA = [{ image: "wm-blueberry-muffin.jpg", label: "Muffin" }, { image: "wm-cheese-pizza-slice.jpg", label: "Pizza slice" }] as const;
+
 /** Label videos: the hook over the product photo, a setup line over its label, then the scan from 5.35 s. */
 const LABEL_HOOK = { from: 0, to: 2.5, instant: true } as const;
 
@@ -36,6 +41,14 @@ const GUESS_SETUP = { from: 2.2, to: 4.0, text: "Comment your guess.", size: 116
 const GUESS_REVEAL = { from: 4.0, to: 6.4 } as const;
 
 const GUESS_APP = { from: 6.9, to: 12.0 } as const; // 5.1 s, the length of each guess clip
+
+/**
+ * Guess videos that hold the answer to the end (hooks.md H16): the cards leave with "comment your guess" (3.6-4.0 s) while the phone
+ * rises (3.7-4.2 s), the clip plays 4.2-9.3 s, then the answer over the same cards until the end card starts at 12.4 s.
+ */
+const GUESS_LATE_APP = { from: 4.2, to: 9.3 } as const;
+
+const GUESS_LATE_ANSWER = { from: 9.5, to: 12.4 } as const;
 
 export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
   {
@@ -70,10 +83,10 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Calories #GuessTheCalories #CalorieCounting #Breakfast #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: [{ image: "wm-plain-bagel.jpg", label: "Bagel" }, { image: "wm-glazed-donut.jpg", label: "Glazed donut" }] },
+    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: BAGEL_DONUT },
     setup: GUESS_SETUP,
-    reveal: { ...GUESS_REVEAL, text: "The bagel. 277 calories.", size: 108, winner: 0 },
-    app: { ...GUESS_APP, clip: "screens/tiktok-dec/bagel-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/bagel-log.mp4" },
+    answer: { ...GUESS_LATE_ANSWER, text: "The bagel. 277 calories.", size: 108, images: BAGEL_DONUT, winner: 0 },
     sources: [
       { item: "Bagel, plain, enriched (FDC 174899), one medium bagel (105 g, FDC portion)", value: "264 kcal per 100 g, so 277 cal", url: `${FDC}/174899/nutrients` },
       { item: "Doughnut, yeast-leavened, glazed (FDC 175062), one medium doughnut (60 g, FDC portion)", value: "403 kcal per 100 g, so 242 cal (not shown on screen)", url: `${FDC}/175062/nutrients` },
@@ -156,10 +169,10 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Calories #GuessTheCalories #CalorieCounting #Breakfast #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: [{ image: "wm-blueberry-muffin.jpg", label: "Muffin" }, { image: "wm-cheese-pizza-slice.jpg", label: "Pizza slice" }] },
+    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: MUFFIN_PIZZA },
     setup: GUESS_SETUP,
-    reveal: { ...GUESS_REVEAL, text: "The muffin. About 490 calories.", size: 100, winner: 0 },
-    app: { ...GUESS_APP, clip: "screens/tiktok-dec/muffin-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/muffin-log.mp4" },
+    answer: { ...GUESS_LATE_ANSWER, text: "The muffin. About 490 calories.", size: 100, images: MUFFIN_PIZZA, winner: 0 },
     sources: [
       { item: "Muffin, fruit (FNDDS 52302010, FDC 2707830), 1 medium (130 g, FNDDS portion)", value: "375 kcal per 100 g, so 487.5 cal, shown as about 490", url: `${FDC}/2707830/nutrients` },
       { item: "Pizza chain 14\" pizza, cheese topping, regular crust (FDC 173292), 1 slice (107 g, FDC portion)", value: "266 kcal per 100 g, so 285 cal (not shown on screen)", url: `${FDC}/173292/nutrients` },

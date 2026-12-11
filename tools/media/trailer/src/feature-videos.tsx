@@ -158,12 +158,13 @@ const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: num
   </AbsoluteFill>;
 };
 
-/** A later beat's cards, laid out and animated as the hook's on the beat's own clock, fading in with its text. */
-const BeatCards: React.FC<{ beat: CardBeat; t: number }> = ({ beat, t }) => {
+/** A later beat's cards, laid out and animated as the hook's on the beat's own clock, fading in with its text; a `winner` is revealed as the beat starts. */
+const BeatCards: React.FC<{ beat: CardBeat & { winner?: number }; t: number }> = ({ beat, t }) => {
   if (!beat.images || t < beat.from || t >= beat.to) return null;
+  const reveal = beat.winner === undefined ? undefined : { at: 0, winner: beat.winner };
 
   return <AbsoluteFill style={{ opacity: progress(t, beat.from, beat.from + TEXT_EXIT, enterEase) }}>
-    <HookCards images={beat.images} t={t - beat.from} exitAt={beat.to - beat.from} />
+    <HookCards images={beat.images} t={t - beat.from} exitAt={beat.to - beat.from} reveal={reveal} />
   </AbsoluteFill>;
 };
 
