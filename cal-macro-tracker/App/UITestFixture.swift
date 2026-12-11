@@ -49,6 +49,10 @@ struct UITestFixture {
     /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
     let showsTips: Bool
     let keepsTipState: Bool
+    /// Starts like a first launch: no demo data, goal setup and tutorial not done, and first-run preferences cleared.
+    let isFreshInstall: Bool
+    /// Lets the Today ring and macro tips show; they would otherwise cover controls in unrelated tip tests.
+    let showsDashboardTips: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
 
@@ -81,9 +85,22 @@ struct UITestFixture {
             whatsNewRingProgress: environment["MACROS_FIXTURE_WHATS_NEW_RING_PROGRESS"].flatMap(Double.init),
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
+            isFreshInstall: environment["MACROS_FIXTURE_FRESH_INSTALL"] == "1",
+            showsDashboardTips: environment["MACROS_FIXTURE_DASHBOARD_TIPS"] == "1",
             foodImages: FoodImageFixture(environment: environment)
         )
     }()
+
+    /// Call first in app init, before anything reads `hasCompletedGoalSetup`.
+    func resetFirstRunStateIfNeeded() {
+        guard isFreshInstall else { return }
+        let keys = [
+            AppStorageKeys.hasCompletedGoalSetup, AppStorageKeys.hasCompletedDashboardTutorial,
+            AppStorageKeys.celebrationSoundsEnabled, AppStorageKeys.reminderEnabled, AppStorageKeys.reminderHour,
+            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion
+        ]
+        for key in keys { UserDefaults.standard.removeObject(forKey: key) }
+    }
 
     func apply(to entitlements: AppEntitlements) {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)

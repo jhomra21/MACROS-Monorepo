@@ -109,7 +109,7 @@ struct AppRootView: View {
         }
         .overlay {
             if let step = tutorial.step,
-                (path.isEmpty && step != .returnFromSharing || path.last == .sharingDashboard && step == .returnFromSharing),
+                path.isEmpty,
                 sheetDestination == nil
             {
                 GeometryReader { safeAreaProxy in
@@ -119,10 +119,7 @@ struct AppRootView: View {
                             origin: proxy.frame(in: .global).origin,
                             size: proxy.size,
                             safeAreaInsets: safeAreaProxy.safeAreaInsets,
-                            onSkipStep: {
-                                tutorial.skipStep()
-                                if path.last == .sharingDashboard { path.removeLast() }
-                            }
+                            onSkip: { tutorial.finish() }
                         )
                     }
                     .ignoresSafeArea()
@@ -130,10 +127,6 @@ struct AppRootView: View {
             }
         }
         .environment(tutorial)
-        .onChange(of: path) { _, newPath in
-            if newPath.last == .sharingDashboard { tutorial.didOpenSharing() }
-            if newPath.isEmpty { tutorial.didReturnToRoot() }
-        }
         .onChange(of: canStartTutorial, initial: true) { _, canStart in
             if canStart { tutorial.start() }
         }

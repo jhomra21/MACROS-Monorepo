@@ -3,15 +3,13 @@ import SwiftUI
 
 /// Screenshot-only gallery of the badges at the sizes the app and the widget use, then the locked states.
 /// Shown instead of the app when `MACROS_FIXTURE_BADGE_GALLERY` is set: `1` for the gallery, `sheet-<days>` for the
-/// milestone sheet of one badge, `onboarding` for the onboarding streaks screen.
+/// milestone sheet of one badge.
 struct BadgeGalleryFixture: View {
     let mode: String
     @State private var showsSheet = true
 
     var body: some View {
-        if mode == "onboarding" {
-            NavigationStack { OnboardingStreaksScreen {} }
-        } else if let days = mode.split(separator: "-").last.flatMap({ Int($0) }), let badge = StreakBadge(rawValue: days) {
+        if let days = mode.split(separator: "-").last.flatMap({ Int($0) }), let badge = StreakBadge(rawValue: days) {
             Color(.systemGroupedBackground)
                 .sheet(isPresented: $showsSheet) {
                     StreakMilestoneSheet(badge: badge).presentationDetents([.medium])

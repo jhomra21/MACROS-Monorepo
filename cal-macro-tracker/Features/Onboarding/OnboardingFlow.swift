@@ -4,7 +4,6 @@ import UserNotifications
 
 struct OnboardingFlow: View {
     let onComplete: () -> Void
-    @Environment(AppEntitlements.self) private var entitlements
     @State private var profile = BodyProfileDraft()
     @State private var path: [OnboardingStep] = []
 
@@ -23,12 +22,12 @@ struct OnboardingFlow: View {
                     }
                 case .targets:
                     TargetReviewScreen(profile: $profile, onComplete: completeGoalSetup)
-                case .streaks:
-                    OnboardingStreaksScreen {
-                        path.append(entitlements.hasPro ? .reminders : .pro)
+                case .preview:
+                    OnboardingGoalPreviewScreen {
+                        path.append(.sounds)
                     }
-                case .pro:
-                    OnboardingProScreen {
+                case .sounds:
+                    OnboardingSoundsScreen {
                         path.append(.reminders)
                     }
                 case .reminders:
@@ -39,7 +38,7 @@ struct OnboardingFlow: View {
     }
 
     private func completeGoalSetup() {
-        path.append(.streaks)
+        path.append(.preview)
     }
 }
 
@@ -47,28 +46,9 @@ enum OnboardingStep: Hashable {
     case choice
     case aboutYou
     case targets
-    case streaks
-    case pro
+    case preview
+    case sounds
     case reminders
-}
-
-private struct OnboardingProScreen: View {
-    let onContinue: () -> Void
-
-    var body: some View {
-        ProPaywallContent(context: .general, onContinue: onContinue, onSuccessDone: onContinue)
-            .background(PlatformColors.groupedBackground)
-            .navigationTitle("")
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Not now", action: onContinue)
-                }
-            }
-            .toolbarBackground(PlatformColors.groupedBackground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .scrollEdgeEffectStyle(.soft, for: .top)
-    }
 }
 
 private struct OnboardingWelcomeScreen: View {
@@ -280,6 +260,12 @@ private struct OnboardingRemindersScreen: View {
         .navigationTitle("")
         .inlineNavigationTitle()
         .navigationBarBackButtonHidden(isRequestingPermission)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Not now", action: skipReminders)
+                    .disabled(isRequestingPermission)
+            }
+        }
         .onDisappear {
             authorizationTask?.cancel()
         }
@@ -513,6 +499,13 @@ private struct OnboardingRemindersScreen: View {
         }
     }
 
+    private func skipReminders() {
+        guard !isRequestingPermission, !didFinish else { return }
+        UserDefaults.standard.set(false, forKey: AppStorageKeys.reminderEnabled)
+        NotificationCenter.default.post(name: .remindersDidChange, object: nil)
+        finishOnboarding()
+    }
+
     private func showPermissionMessage(_ message: String) {
         isRequestingPermission = false
         permissionMessage = message
@@ -545,7 +538,7 @@ private struct OnboardingReminderSettings {
         let defaults = UserDefaults.standard
         let hasExistingReminderChoice = defaults.object(forKey: AppStorageKeys.reminderEnabled) != nil
         dailyEnabled = defaults.object(forKey: AppStorageKeys.reminderEnabled) as? Bool ?? true
-        dailyHour = defaults.object(forKey: AppStorageKeys.reminderHour) as? Int ?? (hasExistingReminderChoice ? 20 : 9)
+        dailyHour = defaults.object(forKey: AppStorageKeys.reminderHour) as? Int ?? (hasExistingReminderChoice ? 20 : 19)
         dailyMinute = defaults.object(forKey: AppStorageKeys.reminderMinute) as? Int ?? 0
         breakfastEnabled = defaults.bool(forKey: AppStorageKeys.reminderBreakfastEnabled)
         breakfastHour = defaults.object(forKey: AppStorageKeys.reminderBreakfastHour) as? Int ?? 8

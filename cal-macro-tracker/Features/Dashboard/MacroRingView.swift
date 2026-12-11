@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct MacroRingView: View {
     let totals: NutritionSnapshot
@@ -130,10 +131,10 @@ struct MacroDashboardRingPanel: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(UndimmedButtonStyle())
+        .popoverTip(RingDetailsTip())
         .accessibilityLabel(
             "\(isExpanded ? "Collapse" : "Expand") nutrition details, \(totals.calories.wholeNumberForDisplay) calories"
         )
-        .accessibilityHidden(tutorial.isRunning && !tutorial.isAccessibilityTarget(.ringPanel))
         .accessibilityAction(named: Text("Open Sharing"), onOpenSharing)
         .accessibilityAction(named: Text("Show yesterday"), onShowYesterday)
     }
@@ -250,19 +251,16 @@ struct MacroLegendView: View {
     let canCustomizeColors: Bool
     let onChangeColor: (MacroMetric) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(DashboardTutorial.self) private var tutorial
 
     var body: some View {
-        let focusesNextMacro = dynamicTypeSize.isAccessibilitySize && tutorial.step == .macros
-        let visibleMetrics = focusesNextMacro ? tutorial.nextMacro.map { [$0] } ?? [] : Array(MacroMetric.allCases)
-        let isStacked = dynamicTypeSize.isAccessibilitySize && !focusesNextMacro
+        let isStacked = dynamicTypeSize.isAccessibilitySize
         let layout =
             isStacked
             ? AnyLayout(VStackLayout(spacing: 0))
             : AnyLayout(HStackLayout(spacing: 12))
 
         layout {
-            ForEach(visibleMetrics) { metric in
+            ForEach(MacroMetric.allCases) { metric in
                 MacroLegendColumn(
                     metric: metric,
                     totals: totals,
@@ -273,7 +271,6 @@ struct MacroLegendView: View {
                     verticalPadding: isStacked ? 8 : 12,
                     onChangeColor: onChangeColor
                 )
-                .tutorialTarget(.macro(metric), in: tutorial)
                 .id(metric)
             }
         }

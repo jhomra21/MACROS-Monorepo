@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct DashboardScreen: View {
     @Environment(AppDayContext.self) var dayContext
@@ -8,8 +9,8 @@ struct DashboardScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(DashboardTutorial.self) var tutorial
+    @AppStorage(AppStorageKeys.hasCompletedDashboardTutorial) private var hasCompletedDashboardTutorial = false
     @AppStorage(AppStorageKeys.customProteinRingColor, store: .macroRingColors) private var customProteinRingColor =
         MacroRingColorStorage.defaultProteinHex
     @AppStorage(AppStorageKeys.customCarbRingColor, store: .macroRingColors) private var customCarbRingColor =
@@ -86,17 +87,19 @@ struct DashboardScreen: View {
             .navigationTitle("")
             .inlineNavigationTitle()
             .tutorialTarget(.contentArea, in: tutorial)
-            .onChange(of: daySelection.selectedDay) { _, day in
-                tutorial.didChangeDay(isToday: day == dayContext.today)
+            .onChange(of: snapshot.entries.count) { oldCount, newCount in
+                if newCount > oldCount { tutorial.didLogFood() }
+            }
+            .onChange(of: isTipSettled(entryCount: snapshot.entries.count), initial: true) { _, isSettled in
+                RingDetailsTip.isDashboardSettled = isSettled
             }
             .onChange(of: isMacroRingExpanded) { _, isExpanded in
-                if isExpanded { tutorial.didExpandRing() }
+                guard isExpanded else { return }
+                RingDetailsTip().invalidate(reason: .actionPerformed)
+                MacroFocusTip.isRingExplored = true
             }
             .onChange(of: selectedMacro) { _, metric in
-                if let metric { tutorial.didSelectMacro(metric) }
-            }
-            .onChange(of: tutorial.step) { _, step in
-                normalizeState(for: step)
+                if metric != nil { MacroFocusTip().invalidate(reason: .actionPerformed) }
             }
             .animation(.easeOut(duration: 0.18), value: showsCompactSummary)
             .onAppear {
@@ -136,6 +139,14 @@ struct DashboardScreen: View {
         }
     }
 
+    /// Tips wait for a finished tutorial and a logged food, and stay away from the run that logged the first one.
+    private func isTipSettled(entryCount: Int) -> Bool {
+        #if DEBUG
+        if let fixture = UITestFixture.current, !fixture.showsDashboardTips { return false }
+        #endif
+        return hasCompletedDashboardTutorial && !tutorial.isRunning && !tutorial.didLogFirstFood && entryCount > 0
+    }
+
     private var logEntryRepository: LogEntryRepository {
         LogEntryRepository(modelContext: modelContext, onDailyTotalsChanged: sharingSyncService.syncAfterDailyTotalsChange)
     }
@@ -166,7 +177,6 @@ struct DashboardScreen: View {
             .buttonStyle(.plain)
             .appGlassRoundedRect(cornerRadius: 18)
             .accessibilityLabel("Return to today")
-            .tutorialTarget(.todayPill, in: tutorial)
 
             Spacer()
         }
@@ -175,20 +185,12 @@ struct DashboardScreen: View {
     }
 
     private func dashboardList(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
-        ScrollViewReader { proxy in
-            List {
-                dashboardContent(snapshot: snapshot, customRingPalette: customRingPalette)
-            }
-            .onChange(of: tutorial.step) { _, step in
-                if step == .openSharing {
-                    proxy.scrollTo(Self.ringRowID, anchor: .top)
-                }
-            }
+        List {
+            dashboardContent(snapshot: snapshot, customRingPalette: customRingPalette)
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .scrollDisabled(tutorial.isRunning && !dynamicTypeSize.isAccessibilitySize)
         .contentMargins(.top, 0, for: .scrollContent)
         .background(PlatformColors.groupedBackground)
         .onScrollGeometryChange(for: CGFloat.self) { scrollGeometry in
@@ -203,50 +205,38 @@ struct DashboardScreen: View {
     private func dashboardContent(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         macroRows(snapshot: snapshot, customRingPalette: customRingPalette)
 
-        if !tutorial.isRunning {
-            LogEntryListSection(
-                title: "Food",
-                emptyTitle: "No food logged yet",
-                emptySystemImage: "fork.knife.circle",
-                emptyDescription: emptyLogDescription,
-                entries: snapshot.entries,
-                emptyVerticalPadding: 12,
-                emptyStyle: .plain,
-                layout: .list,
-                onHeaderSwipeTranslation: handleDaySwipe,
-                onHeaderDayStep: handleHeaderDayStep,
-                onDeleteEntry: deleteEntry,
-                onEditEntry: onEditEntry,
-                onLogAgain: logEntryAgain
-            )
-        }
+        LogEntryListSection(
+            title: "Food",
+            emptyTitle: "No food logged yet",
+            emptySystemImage: "fork.knife.circle",
+            emptyDescription: emptyLogDescription,
+            entries: snapshot.entries,
+            emptyVerticalPadding: 12,
+            emptyStyle: .plain,
+            layout: .list,
+            onHeaderSwipeTranslation: handleDaySwipe,
+            onHeaderDayStep: handleHeaderDayStep,
+            onDeleteEntry: deleteEntry,
+            onEditEntry: onEditEntry,
+            onLogAgain: logEntryAgain
+        )
     }
 
     @ViewBuilder
     private func macroRows(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         VStack(spacing: 0) {
-            if tutorial.step == .macros, dynamicTypeSize.isAccessibilitySize {
-                macroLegend(snapshot: snapshot, customRingPalette: customRingPalette)
-                macroRingPanel(snapshot: snapshot, customRingPalette: customRingPalette)
-            } else {
-                macroRingPanel(snapshot: snapshot, customRingPalette: customRingPalette)
-                if tutorial.step != .done {
-                    macroLegend(snapshot: snapshot, customRingPalette: customRingPalette)
-                }
-            }
+            macroRingPanel(snapshot: snapshot, customRingPalette: customRingPalette)
+            macroLegend(snapshot: snapshot, customRingPalette: customRingPalette)
 
-            if tutorial.step != .macros && tutorial.step != .done {
-                LoggingStreakLine(today: dayContext.today, onOpenInsights: onOpenInsights)
-                    .disabled(tutorial.isRunning)
+            LoggingStreakLine(today: dayContext.today, onOpenInsights: onOpenInsights)
 
-                RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
-                    SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)
-                        .padding(.top, 12)
-                        .opacity(isMacroRingExpanded ? 1 : 0)
-                        .accessibilityHidden(!isMacroRingExpanded)
-                }
-                .clipped()
+            RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
+                SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)
+                    .padding(.top, 12)
+                    .opacity(isMacroRingExpanded ? 1 : 0)
+                    .accessibilityHidden(!isMacroRingExpanded)
             }
+            .clipped()
         }
         .id(Self.ringRowID)
         .padding(.top, 8)
@@ -279,7 +269,7 @@ struct DashboardScreen: View {
             canCustomizeColors: entitlements.canUse(.customMacroRingColors),
             onChangeColor: presentColorPicker
         )
-        .tutorialTarget(.legend, in: tutorial)
+        .popoverTip(MacroFocusTip())
     }
 
     private var pinnedCompactSummaryDayNavigationGesture: some Gesture {
@@ -326,20 +316,6 @@ struct DashboardScreen: View {
             return
         }
 
-        if tutorial.isRunning {
-            switch tutorial.step {
-            case .openSharing?:
-                guard translation.width < 0 else { return }
-                onOpenSharing()
-            case .previousDay?:
-                guard translation.width > 0 else { return }
-                showYesterdayFromRing()
-            default:
-                break
-            }
-            return
-        }
-
         if translation.width > 0 {
             moveSelection(by: -1)
         } else {
@@ -348,11 +324,7 @@ struct DashboardScreen: View {
     }
 
     private func handleHeaderDayStep(_ offset: Int) {
-        if tutorial.isRunning {
-            guard tutorial.step == .previousDay, offset < 0 else { return }
-        } else {
-            guard offset < 0 || daySelection.selectedDay.isToday == false else { return }
-        }
+        guard offset < 0 || daySelection.selectedDay.isToday == false else { return }
         moveSelection(by: offset)
     }
 
@@ -377,9 +349,6 @@ struct DashboardScreen: View {
             bottomOffset: 6
         )
         .frame(maxWidth: .infinity)
-        .opacity(tutorial.isRunning ? 0 : 1)
-        .disabled(tutorial.isRunning)
-        .accessibilityHidden(tutorial.isRunning)
     }
 
     private func pinnedCompactSummaryView(totals: NutritionSnapshot, customRingPalette: MacroRingPalette?) -> some View {
@@ -437,29 +406,6 @@ struct DashboardScreen: View {
         var transaction = Transaction(animation: reduceMotion ? nil : .smooth(duration: 0.35))
         transaction.disablesAnimations = reduceMotion
         return transaction
-    }
-
-    /// Brings private dashboard state to what the step expects, whatever the user did while it was not current.
-    private func normalizeState(for step: DashboardTutorial.Step?) {
-        if step != .backToToday {
-            daySelection.resetToToday(dayContext.today)
-        }
-
-        switch step {
-        case .openSharing?, .previousDay?, .expandRing?:
-            withTransaction(expansionTransaction) {
-                isMacroRingExpanded = false
-                selectedMacro = nil
-            }
-        case .macros?:
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { selectedMacro = nil }
-        case .returnFromSharing?, .backToToday?, .done?, nil:
-            break
-        }
-    }
-
-    private func showYesterdayFromRing() {
-        moveSelection(by: -1)
     }
 
     private func returnToToday() {
