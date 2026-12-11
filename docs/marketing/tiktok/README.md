@@ -27,12 +27,16 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
 ## Weekly run (Mondays, after the daily run)
 
 1. Run every search in competitors.md in TikTok search (Videos tab) in the T3 preview browser, plus the formats.md searches. Open the top post for each new structure and read its likes, saves, shares, length and shot order. Add a format to formats.md only per its rules (100K+ likes, non-celebrity, our niche, link). Record the top 10 per search: views, format (video or photo), hook text, account type (creator, brand, app). Add any hook pattern with 50K+ views and likes at least 2% of views to hooks.md with its source.
-2. Plan the next 14 slots: about 70% proven formats (**double** or **keep**), 20% remakes of winners, 10% new tests from hooks.md. Every slot, tests included, uses an ID from formats.md; a test means a new subject or hook, never a new format. A test format keeps its slots until it has 10 posts.
+2. Plan the next 21 slots (one week at 3 posts a day): about 70% proven formats (**double** or **keep**), 20% remakes of winners, 10% new tests from hooks.md. Every slot, tests included, uses an ID from formats.md; a test means a new subject or hook, never a new format. A test format keeps its slots until it has 10 posts.
 3. Note any owner-only items (filming POV clips, replying to comments asking for the app) in log.md.
+
+## Cadence
+
+Three posts a day since 2026-12-12: a morning slot (08:00 CT; 14:30 on days whose first slot is 09:00), a midday slot (about 12:00) and an evening slot (about 18:30). Keep at least 4 hours between slots and every day in the scheduled window at 3 posts; when a post is removed or retired, fill its slot.
 
 ## Decision rules
 
-Account median = median 72 h views of the last 14 posts.
+Account median = median 72 h views of the last 21 posts.
 
 | Status | Rule |
 | --- | --- |
