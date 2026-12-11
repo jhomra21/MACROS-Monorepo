@@ -24,3 +24,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-10,claude,p10,0,0,1,SnapCalorie,
 2026-12-10,claude,p11,0,0,1,Cronometer,
 2026-12-10,claude,p12,0,0,1,OpenNutriTracker,
+2026-12-11,chatgpt,p13,0,0,1,MyNetDiary,attempt p13-2 (p13-1 sent the address id with the question); source links not captured
+2026-12-11,chatgpt,p14,0,0,1,OpenNutriTracker,source links not captured
+2026-12-11,chatgpt,p15,0,0,1,Cronometer,source links not captured
+2026-12-11,chatgpt,p16,0,0,1,MacroFactor,source links not captured
+2026-12-11,claude,p13,0,0,1,MacroFactor,
+2026-12-11,claude,p14,0,0,1,OpenNutriTracker,attempt p14-2
+2026-12-11,claude,p15,0,0,1,Cronometer,
+2026-12-11,claude,p16,0,0,1,MacroFactor,
