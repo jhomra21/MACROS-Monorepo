@@ -384,17 +384,17 @@ private struct GoalProgressRing: View {
 
     /// The last stretch before 100%. The stroke's own head cap would be painted by the start of the gradient once
     /// it passes 12 o'clock, so the start cap and the head are drawn as discs instead: the head lies on top of the
-    /// start cap with its shadow, and the tail and shadow fade in so the overlap renderer takes over unseen.
+    /// start cap with its shadow, and the tail and shadow fade in so the overlap renderer takes over unseen. The cap
+    /// discs stay fully opaque and coincide with the stroke's own caps: a translucent disc would show the shadow disc
+    /// beneath it as a ghost circle.
     private var closingHead: some View {
         ZStack {
             capDisc(color: gradientStartColor, angle: 0)
-                .opacity(crossoverRamp(over: 2))
             headShadowDisc
-                .opacity(crossoverRamp(over: 3))
+                .opacity(crossoverRamp(over: 3) * crossoverRamp(over: 3))
             overlapTail
                 .opacity(crossoverRamp(over: 2))
             capDisc(color: gradientEndColor, angle: progress)
-                .opacity(crossoverRamp(over: 2))
         }
     }
 
