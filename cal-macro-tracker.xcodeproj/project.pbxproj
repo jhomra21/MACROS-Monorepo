@@ -96,6 +96,7 @@
 				Shared/StreakMedallionView.swift,
 				Shared/WeightUnit.swift,
 				Shared/WidgetAppearanceStorage.swift,
+				Shared/WidgetHabitStorage.swift,
 			);
 			target = 0D8B87CC2F7D86E700453C64 /* cal-macro-tracker */;
 		};

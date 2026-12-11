@@ -49,6 +49,8 @@ struct UITestFixture {
     /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
     let showsTips: Bool
     let keepsTipState: Bool
+    /// Lets the Home Screen widget tip show on Today. Other fixtures keep it hidden.
+    let showsWidgetTip: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
 
@@ -81,6 +83,7 @@ struct UITestFixture {
             whatsNewRingProgress: environment["MACROS_FIXTURE_WHATS_NEW_RING_PROGRESS"].flatMap(Double.init),
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
+            showsWidgetTip: environment["MACROS_FIXTURE_WIDGET_TIP"] == "1",
             foodImages: FoodImageFixture(environment: environment)
         )
     }()

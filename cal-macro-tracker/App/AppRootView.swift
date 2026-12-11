@@ -6,6 +6,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
     case dashboardAddFood(CalendarDay)
     case foodCamera(CalendarDay?)
     case editLogEntry(PersistentIdentifier)
+    case logAgain(PersistentIdentifier)
 
     var isCameraPresentation: Bool {
         switch self {
@@ -13,7 +14,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             true
         case let .addFood(entryPoint, _):
             entryPoint == .scanBarcode || entryPoint == .scanLabel
-        case .dashboardAddFood, .editLogEntry:
+        case .dashboardAddFood, .editLogEntry, .logAgain:
             false
         }
     }
@@ -28,12 +29,15 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             "food-camera:\(String(describing: loggingDay))"
         case let .editLogEntry(entryID):
             "edit-log-entry:\(String(describing: entryID))"
+        case let .logAgain(entryID):
+            "log-again:\(String(describing: entryID))"
         }
     }
 }
 
 struct AppRootView: View {
     @Environment(SharingSyncService.self) private var sharing
+    @Environment(\.modelContext) private var modelContext
     private enum Route: Hashable {
         case history
         case insights
@@ -307,6 +311,13 @@ struct AppRootView: View {
         switch request {
         case let .addFood(entryPoint):
             presentSheet(.addFood(entryPoint, nil))
+        case .today:
+            resetPresentedState()
+        case .logAgain:
+            // With nothing to repeat, a tap on the control still lands where logging starts.
+            presentSheet(
+                LastLoggedFood.entry(in: modelContext).map { .logAgain($0.persistentModelID) } ?? .addFood(.addFood, nil)
+            )
         case let .sharing(inviteInput):
             resetPresentedState()
             openRequestToken += 1
@@ -350,11 +361,34 @@ private struct AppRootSheetContent: View {
             FoodCameraSheet(loggingDay: loggingDay, onFoodLogged: dismissSheet)
         case let .editLogEntry(entryID):
             EditLogEntrySheetContent(entryID: entryID)
+        case let .logAgain(entryID):
+            LogAgainSheetContent(entryID: entryID, onFoodLogged: dismissSheet)
         }
     }
 
     private func dismissSheet() {
         dismiss()
+    }
+}
+
+/// Log Food prefilled from the last entry. The user confirms or edits the amount before anything is saved.
+private struct LogAgainSheetContent: View {
+    @Environment(\.modelContext) private var modelContext
+
+    let entryID: PersistentIdentifier
+    let onFoodLogged: () -> Void
+
+    var body: some View {
+        if let entry = modelContext.model(for: entryID) as? LogEntry, !entry.isMealLog {
+            LogFoodScreen(
+                initialDraft: FoodDraft(logEntry: entry, saveAsCustomFood: false),
+                initialQuantityMode: entry.quantityModeKind,
+                initialQuantityAmount: LastLoggedFood.confirmedAmount(of: entry),
+                onFoodLogged: onFoodLogged
+            )
+        } else {
+            AddFoodScreen()
+        }
     }
 }
 

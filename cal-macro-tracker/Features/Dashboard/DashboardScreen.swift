@@ -268,6 +268,7 @@ struct DashboardScreen: View {
             onOpenSharing: onOpenSharing,
             onShowYesterday: { moveSelection(by: -1) }
         )
+        .widgetDiscoveryTip(today: dayContext.today)
     }
 
     private func macroLegend(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {

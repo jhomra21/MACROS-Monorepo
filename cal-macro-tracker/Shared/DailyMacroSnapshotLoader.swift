@@ -4,6 +4,13 @@ import SwiftData
 struct DailyMacroSnapshot: Hashable {
     let totals: NutritionSnapshot
     let goals: MacroGoalsSnapshot
+    /// Entries logged today. A zero total can still have entries, so the widget link reads this, not the totals.
+    var entryCount = 0
+
+    /// Where a tap on the personal widgets lands: Add Food on an empty day, otherwise Today.
+    var openRequest: AppOpenRequest {
+        entryCount == 0 ? .addFood(.addFood) : .today
+    }
 
     static let empty = DailyMacroSnapshot(totals: .zero, goals: .default)
 }
@@ -21,7 +28,8 @@ enum DailyMacroSnapshotLoader {
 
         return DailyMacroSnapshot(
             totals: NutritionSnapshot.totals(for: entries),
-            goals: MacroGoalsSnapshot(goals: goals)
+            goals: MacroGoalsSnapshot(goals: goals),
+            entryCount: entries.count
         )
     }
 
