@@ -44,6 +44,8 @@ struct UITestFixture {
     let ringMultiples: [Double]?
     /// Sweeps the Today rings from empty to their totals, so a recording can watch a ring cross 100%.
     let sweepsRings: Bool
+    /// Holds the What's New ring at this fraction of its totals instead of animating, to inspect a frame near 100%.
+    let whatsNewRingProgress: Double?
     /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
     let showsTips: Bool
     let keepsTipState: Bool
@@ -76,6 +78,7 @@ struct UITestFixture {
                 $0.split(separator: ",").compactMap { Double($0) }
             },
             sweepsRings: environment["MACROS_FIXTURE_RING_SWEEP"] == "1",
+            whatsNewRingProgress: environment["MACROS_FIXTURE_WHATS_NEW_RING_PROGRESS"].flatMap(Double.init),
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             foodImages: FoodImageFixture(environment: environment)

@@ -3,7 +3,7 @@ import SwiftUI
 struct WhatsNewSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
-    @State private var ringProgress: CGFloat = 0
+    @State private var ringProgress: CGFloat = Self.fixtureRingProgress ?? 0
 
     let release: WhatsNewRelease
     let onContinue: () -> Void
@@ -11,6 +11,14 @@ struct WhatsNewSheet: View {
     init(release: WhatsNewRelease, onContinue: @escaping () -> Void = {}) {
         self.release = release
         self.onContinue = onContinue
+    }
+
+    private static var fixtureRingProgress: CGFloat? {
+        #if DEBUG
+        UITestFixture.current?.whatsNewRingProgress.map { CGFloat($0) }
+        #else
+        nil
+        #endif
     }
 
     private var ringAnimationDuration: Double {
@@ -65,6 +73,7 @@ struct WhatsNewSheet: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                     .task {
+                        guard Self.fixtureRingProgress == nil else { return }
                         guard !reduceMotion else {
                             ringProgress = 1
                             return

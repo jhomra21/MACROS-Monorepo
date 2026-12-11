@@ -230,6 +230,18 @@ private struct GoalProgressRing: View {
         0.15
     }
 
+    /// Half a line width as a fraction of a lap: how far a round cap reaches along the ring.
+    private var capLaps: Double {
+        lineWidth / (2 * .pi * diameter)
+    }
+
+    /// 0 until the head is four cap widths short of 100%, 1 once `capWidths` cap widths further on. Everything that
+    /// changes when the head meets the start cap follows this, so no frame jumps as the lap closes.
+    private func crossoverRamp(over capWidths: Double) -> Double {
+        let onset = 1 - 4 * capLaps
+        return Self.headRamp(progress - onset, over: capWidths * capLaps)
+    }
+
     private func dynamicSingleLapGradient(fraction: Double) -> AngularGradient {
         let span = max(fraction, 0.001) * 360.0
         return AngularGradient(
@@ -265,18 +277,17 @@ private struct GoalProgressRing: View {
     @ViewBuilder
     private var glassProgress: some View {
         if progress > 0 {
-            if usesOverlapRenderer {
-                glassBand(tint: gradientStartColor, start: 0, length: 1)
+            glassBand(tint: gradientStartColor, start: 0, length: min(progress, 1))
+            if crossoverRamp(over: 4) > 0 {
                 glassHead
-            } else {
-                glassBand(tint: gradientStartColor, start: 0, length: progress)
             }
         }
     }
 
     /// The end-tinted head of the second lap. Its tail fades in through an angular mask, so no start cap or edge shows
-    /// and the only visible cap is the head at the current value. The head fades in over the first percent past
-    /// 100%, so crossing the goal does not pop the end tint onto a ring that was a single color.
+    /// and the only visible cap is the head at the current value. The head fades in over the last four cap widths
+    /// before 100%, so the end tint and shadow are already complete when the head lies over the start cap and
+    /// crossing the goal does not pop anything onto a ring that was a single color.
     @available(iOS 26.0, macOS 26.0, *)
     private var glassHead: some View {
         let tail = overlapFraction - overlapTailLength
@@ -297,14 +308,14 @@ private struct GoalProgressRing: View {
                 } + [.init(color: .black, location: 1)])
         return ZStack {
             headShadow
-                .opacity(Self.headRamp(progress - 1, over: 0.005))
+                .opacity(crossoverRamp(over: 3))
             glassBand(tint: gradientEndColor, start: tail - bandLead, length: overlapTailLength + bandLead)
                 .mask {
                     AngularGradient(
                         gradient: fade, center: .center,
                         angle: .degrees(-90 + (tail - capOverhang - maskLead) * 360))
                 }
-                .opacity(Self.headRamp(progress - 1, over: 0.01))
+                .opacity(crossoverRamp(over: 2))
         }
     }
 
@@ -343,7 +354,7 @@ private struct GoalProgressRing: View {
             if progress > 0 {
                 if usesOverlapRenderer {
                     // Exact-goal and exact-multiple states intentionally use the overlap renderer.
-                    // A full lap still reads as one continuous ouroboros ring with the seam hidden.
+                    // The gradient is anchored at the head, so its seam always lies under the head cap.
                     Circle()
                         .stroke(
                             dynamicSingleLapGradient(fraction: 1.0),
@@ -351,42 +362,8 @@ private struct GoalProgressRing: View {
                         )
                         .rotationEffect(.degrees(-90 + (overlapFraction * 360)))
 
-                    Circle()
-                        .fill(Color.black)
-                        .frame(width: lineWidth * 0.9, height: lineWidth * 0.9)
-                        .shadow(
-                            color: .black.opacity(colorScheme == .dark ? 0.8 : 0.45),
-                            radius: lineWidth * 0.25,
-                            x: -lineWidth * 0.15,
-                            y: 0
-                        )
-                        .offset(y: -diameter / 2)
-                        .rotationEffect(.degrees(overlapFraction * 360))
-
-                    let tailSpan = overlapTailLength * 360.0
-
-                    Circle()
-                        .trim(from: 0.0, to: overlapTailLength)
-                        .stroke(
-                            AngularGradient(
-                                gradient: Gradient(stops: [
-                                    .init(color: gradientEndColor.opacity(0), location: 0.0),
-                                    .init(color: gradientEndColor, location: 0.90),
-                                    .init(color: gradientEndColor, location: 1.0)
-                                ]),
-                                center: .center,
-                                startAngle: .degrees(0),
-                                endAngle: .degrees(tailSpan)
-                            ),
-                            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(-90 + ((overlapFraction - overlapTailLength) * 360)))
-                        .mask {
-                            Circle()
-                                .trim(from: 0.0, to: overlapTailLength + 0.1)
-                                .stroke(style: StrokeStyle(lineWidth: lineWidth * 2, lineCap: .butt))
-                                .rotationEffect(.degrees(-90 + ((overlapFraction - overlapTailLength) * 360)))
-                        }
+                    headShadowDisc
+                    overlapTail
                 } else {
                     Circle()
                         .trim(from: 0.0, to: progress)
@@ -395,10 +372,79 @@ private struct GoalProgressRing: View {
                             style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
+
+                    if crossoverRamp(over: 4) > 0 {
+                        closingHead
+                    }
                 }
             }
         }
         .frame(width: diameter, height: diameter)
+    }
+
+    /// The last stretch before 100%. The stroke's own head cap would be painted by the start of the gradient once
+    /// it passes 12 o'clock, so the start cap and the head are drawn as discs instead: the head lies on top of the
+    /// start cap with its shadow, and the tail and shadow fade in so the overlap renderer takes over unseen.
+    private var closingHead: some View {
+        ZStack {
+            capDisc(color: gradientStartColor, angle: 0)
+                .opacity(crossoverRamp(over: 2))
+            headShadowDisc
+                .opacity(crossoverRamp(over: 3))
+            overlapTail
+                .opacity(crossoverRamp(over: 2))
+            capDisc(color: gradientEndColor, angle: progress)
+                .opacity(crossoverRamp(over: 2))
+        }
+    }
+
+    private func capDisc(color: Color, angle: Double) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: lineWidth, height: lineWidth)
+            .offset(y: -diameter / 2)
+            .rotationEffect(.degrees(angle * 360))
+    }
+
+    /// The cap's shadow, cast onto what lies beneath the head. The head or its tail cap covers the disc itself.
+    private var headShadowDisc: some View {
+        Circle()
+            .fill(Color.black)
+            .frame(width: lineWidth * 0.9, height: lineWidth * 0.9)
+            .shadow(
+                color: .black.opacity(colorScheme == .dark ? 0.8 : 0.45),
+                radius: lineWidth * 0.25,
+                x: -lineWidth * 0.15,
+                y: 0
+            )
+            .offset(y: -diameter / 2)
+            .rotationEffect(.degrees(overlapFraction * 360))
+    }
+
+    private var overlapTail: some View {
+        let tailSpan = overlapTailLength * 360.0
+        return Circle()
+            .trim(from: 0.0, to: overlapTailLength)
+            .stroke(
+                AngularGradient(
+                    gradient: Gradient(stops: [
+                        .init(color: gradientEndColor.opacity(0), location: 0.0),
+                        .init(color: gradientEndColor, location: 0.90),
+                        .init(color: gradientEndColor, location: 1.0)
+                    ]),
+                    center: .center,
+                    startAngle: .degrees(0),
+                    endAngle: .degrees(tailSpan)
+                ),
+                style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+            )
+            .rotationEffect(.degrees(-90 + ((overlapFraction - overlapTailLength) * 360)))
+            .mask {
+                Circle()
+                    .trim(from: 0.0, to: overlapTailLength + 0.1)
+                    .stroke(style: StrokeStyle(lineWidth: lineWidth * 2, lineCap: .butt))
+                    .rotationEffect(.degrees(-90 + ((overlapFraction - overlapTailLength) * 360)))
+            }
     }
 }
 
