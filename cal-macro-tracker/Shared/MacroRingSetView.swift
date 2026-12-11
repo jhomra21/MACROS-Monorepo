@@ -406,7 +406,9 @@ private struct GoalProgressRing: View {
             .rotationEffect(.degrees(angle * 360))
     }
 
-    /// The cap's shadow, cast onto what lies beneath the head. The head or its tail cap covers the disc itself.
+    /// The cap's shadow, cast onto what lies ahead of the head. The head or its tail cap covers the disc itself. Only
+    /// the half ahead of the cap's center is kept, and only within the band: the half behind would draw its round soft
+    /// edge on the filled stroke behind the head as a faint circle.
     private var headShadowDisc: some View {
         Circle()
             .fill(Color.black)
@@ -414,11 +416,18 @@ private struct GoalProgressRing: View {
             .shadow(
                 color: .black.opacity(colorScheme == .dark ? 0.8 : 0.45),
                 radius: lineWidth * 0.25,
-                x: -lineWidth * 0.15,
+                x: lineWidth * 0.15,
                 y: 0
             )
+            .frame(width: lineWidth * 3, height: lineWidth * 3)
+            .mask(alignment: .trailing) {
+                Rectangle().frame(width: lineWidth * 1.5, height: lineWidth * 3)
+            }
             .offset(y: -diameter / 2)
             .rotationEffect(.degrees(overlapFraction * 360))
+            .frame(width: diameter + lineWidth, height: diameter + lineWidth)
+            .mask { ArcBand(diameter: diameter, lineWidth: lineWidth, start: 0, length: 1) }
+            .frame(width: diameter, height: diameter)
     }
 
     private var overlapTail: some View {
