@@ -14,6 +14,10 @@ final class RetentionUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Insights is a Pro feature"].exists, "Charts are still behind the Pro gate")
         XCTAssertFalse(app.buttons["Unlock Insights"].exists)
         attach(app, "insights-free-7d")
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Calories"].exists)
+        attach(app, "insights-free-7d-charts")
 
         app.buttons["Insights range"].tap()
         let thirty = app.buttons["30 days"]
@@ -28,6 +32,9 @@ final class RetentionUITests: XCTestCase {
         openInsights(app)
         XCTAssertTrue(app.staticTexts["Calories"].waitForExistence(timeout: 10))
         attach(app, "insights-free-dark")
+        app.swipeUp()
+        app.swipeUp()
+        attach(app, "insights-free-dark-charts")
         app.terminate()
 
         app = launch(pro: false, arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
@@ -55,17 +62,21 @@ final class RetentionUITests: XCTestCase {
 
     func testBadgeSheetCallsSoundOnlyWhenEnabled() {
         var app = launch(pro: true, badgeSheet: 7, arguments: ["-celebrationSoundsEnabled", "YES"])
-        XCTAssertTrue(app.otherElements["streak-milestone-sheet"].waitForExistence(timeout: 15), "Badge sheet missing")
+        XCTAssertTrue(sheet(app).waitForExistence(timeout: 15), "Badge sheet missing")
         XCTAssertEqual(soundLog(app).value as? String, "celebration-sound-played: badge")
         XCTAssertTrue(app.staticTexts["A full week of logging. That is a real habit starting."].exists)
         attach(app, "badge-sheet-sounds-on")
         app.terminate()
 
         app = launch(pro: true, badgeSheet: 30, arguments: ["-celebrationSoundsEnabled", "NO"])
-        XCTAssertTrue(app.otherElements["streak-milestone-sheet"].waitForExistence(timeout: 15), "Badge sheet missing")
+        XCTAssertTrue(sheet(app).waitForExistence(timeout: 15), "Badge sheet missing")
         XCTAssertEqual(soundLog(app).value as? String, "none")
         XCTAssertTrue(app.staticTexts["A month of showing up. Your routine is taking shape."].exists)
         attach(app, "badge-sheet-sounds-off")
+    }
+
+    private func sheet(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "streak-milestone-sheet").firstMatch
     }
 
     private func soundLog(_ app: XCUIApplication) -> XCUIElement {

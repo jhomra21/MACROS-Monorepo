@@ -41,6 +41,18 @@ final class ReminderConfigurationTests: XCTestCase {
         XCTAssertEqual(reminders, [reminder("Evening", hour: 20, minute: 0)])
     }
 
+    func testProEveningCheckInReplacesTheDailyReminderSoNoEveningGetsTwoNudges() {
+        let daily = ReminderDefinition(title: "Daily", hour: 19, minute: 0, onlyIfNothingLogged: true)
+        let evening = ReminderDefinition(title: "Evening check-in", hour: 20, minute: 0, onlyIfNothingLogged: true)
+
+        XCTAssertEqual(ReminderScheduler.resolveReminders(free: daily, pro: [evening], hasPro: true), [evening])
+        XCTAssertEqual(ReminderScheduler.resolveReminders(free: daily, pro: [], hasPro: true), [daily])
+        XCTAssertEqual(ReminderScheduler.resolveReminders(free: daily, pro: [evening], hasPro: false), [daily])
+
+        let lunch = reminder("Lunch", hour: 12, minute: 0)
+        XCTAssertEqual(ReminderScheduler.resolveReminders(free: daily, pro: [lunch], hasPro: true), [lunch, daily])
+    }
+
     func testLoggedDayUsesCalendarLocalDayNearMidnight() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles"))

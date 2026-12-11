@@ -30,7 +30,9 @@ enum ReminderScheduler {
         hasPro: Bool
     ) -> [ReminderDefinition] {
         var scheduledTimes: Set<Int> = []
-        let candidates = hasPro ? pro + [free].compactMap { $0 } : [free].compactMap { $0 }
+        // The evening check-in is also an "only if nothing is logged" nudge, so keeping the daily one too would ping twice in one evening.
+        let proHasNothingLoggedReminder = pro.contains { $0.onlyIfNothingLogged }
+        let candidates = hasPro ? pro + (proHasNothingLoggedReminder ? [] : [free].compactMap { $0 }) : [free].compactMap { $0 }
         return candidates.filter { reminder in
             let minuteOfDay = reminder.hour * 60 + reminder.minute
             return scheduledTimes.insert(minuteOfDay).inserted
