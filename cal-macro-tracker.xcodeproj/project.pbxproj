@@ -74,6 +74,7 @@
 				CalMacroWidget/SharedPersonWidgetProvider.swift,
 				Shared/AppOpenRequest.swift,
 				Shared/BadgeMaterial.swift,
+				Shared/CelebrationSound.swift,
 				Shared/DailyMacroSnapshotLoader.swift,
 				Shared/FoodNutritionRow.swift,
 				Shared/ImageJPEGEncoder.swift,
@@ -113,6 +114,13 @@
 			);
 			target = 3D0000000000000000000004 /* cal-macro-trackerTests */;
 		};
+		4E0000000000000000000003 /* App-only sound player */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CelebrationSound.swift,
+			);
+			target = 1A111111111111111111111B /* CalMacroWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -126,6 +134,9 @@
 		};
 		1A1111111111111111111115 /* cal-macro-tracker/Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4E0000000000000000000003 /* App-only sound player */,
+			);
 			path = "cal-macro-tracker/Shared";
 			sourceTree = "<group>";
 		};

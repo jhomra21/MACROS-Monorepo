@@ -9,6 +9,7 @@ struct SettingsScreen: View {
     @Query private var goals: [DailyGoals]
     @AppStorage(AppStorageKeys.isFoodSuggestionsEnabled) private var isFoodSuggestionsEnabled = true
     @AppStorage(AppStorageKeys.hasCompletedDashboardTutorial) private var hasCompletedDashboardTutorial = false
+    @AppStorage(AppStorageKeys.celebrationSoundsEnabled) private var celebrationSoundsEnabled = false
     @AppStorage(AppStorageKeys.customProteinRingColor, store: .macroRingColors) private var customProteinRingColor =
         MacroRingColorStorage.defaultProteinHex
     @AppStorage(AppStorageKeys.customCarbRingColor, store: .macroRingColors) private var customCarbRingColor =
@@ -44,6 +45,12 @@ struct SettingsScreen: View {
             #endif
 
             ReminderSettingsSection()
+
+            Section {
+                Toggle("Celebration sounds", isOn: $celebrationSoundsEnabled)
+            } footer: {
+                Text("Plays a short sound for streak moments and badges. Silent mode keeps it quiet.")
+            }
 
             HealthSettingsSection()
 
