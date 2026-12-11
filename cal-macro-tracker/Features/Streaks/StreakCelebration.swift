@@ -101,9 +101,19 @@ struct StreakMilestoneSheet: View {
             }
         }
         .accessibilityIdentifier("streak-milestone-sheet")
+        #if DEBUG
+        .overlay(alignment: .bottomLeading) {
+            Color.clear.frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityLabel("Celebration sound log")
+            .accessibilityValue(CelebrationSound.debugLastPlayed.map { "celebration-sound-played: \($0)" } ?? "none")
+            .accessibilityIdentifier("celebration-sound-log")
+        }
+        #endif
         .sensoryFeedback(.success, trigger: didAppear)
         .onAppear {
             didAppear = true
+            CelebrationSound.play(.badge)
             if reduceMotion {
                 progress = 1
             } else {
@@ -136,7 +146,15 @@ struct StreakMilestoneSheet: View {
 }
 
 private extension StreakBadge {
-    var celebrationLine: String { "\(days) days logged in a row." }
+    var celebrationLine: String {
+        switch self {
+        case .oneWeek: "A full week of logging. That is a real habit starting."
+        case .oneMonth: "A month of showing up. Your routine is taking shape."
+        case .threeMonths: "Three months of steady logging. You should be proud of this."
+        case .sixMonths: "Half a year of logging. This is part of your life now."
+        case .oneYear: "A whole year of logging. What a long way you have come."
+        }
+    }
 }
 
 /// The image the Share button sends: the medallion, its name and the app name on a plain background.

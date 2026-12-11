@@ -3,7 +3,7 @@ import UserNotifications
 
 struct ReminderSettingsSection: View {
     @AppStorage(AppStorageKeys.reminderEnabled) private var isEnabled = false
-    @AppStorage(AppStorageKeys.reminderHour) private var hour = 20
+    @AppStorage(AppStorageKeys.reminderHour) private var hour = ReminderLimits.defaultDailyHour
     @AppStorage(AppStorageKeys.reminderMinute) private var minute = 0
     @AppStorage(AppStorageKeys.reminderBreakfastEnabled) private var breakfastEnabled = false
     @AppStorage(AppStorageKeys.reminderBreakfastHour) private var breakfastHour = 8

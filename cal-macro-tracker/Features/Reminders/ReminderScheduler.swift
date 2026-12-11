@@ -12,6 +12,15 @@ struct ReminderDefinition: Equatable {
 enum ReminderLimits {
     /// Most reminders a user can enable, including the daily reminder.
     static let maxCount = 3
+    /// Evening, so the nudge lands after most people have eaten something worth logging.
+    static let defaultDailyHour = 19
+    /// iOS keeps at most 64 pending local notifications, so the horizon shrinks as reminders are added.
+    static let maxPendingNotifications = 60
+    static let maxHorizonDays = 28
+
+    static func horizonDays(reminderCount: Int) -> Int {
+        min(maxHorizonDays, maxPendingNotifications / max(1, reminderCount))
+    }
 }
 
 enum ReminderScheduler {
@@ -61,18 +70,11 @@ enum ReminderScheduler {
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
         let context = container.mainContext
         let entries = (try? context.fetch(FetchDescriptor<LogEntry>())) ?? []
-        let days = Self.upcomingDays(from: .now, count: 7, loggedDates: [], calendar: calendar)
-        let unloggedDays = Self.upcomingDays(
-            from: .now,
-            count: 7,
-            loggedDates: entries.map(\.dateLogged),
-            calendar: calendar
-        )
         let freeReminder =
             defaults.bool(forKey: AppStorageKeys.reminderEnabled)
             ? ReminderDefinition(
                 title: "Log today’s meals",
-                hour: Self.hour(forKey: AppStorageKeys.reminderHour, default: 20),
+                hour: Self.hour(forKey: AppStorageKeys.reminderHour, default: ReminderLimits.defaultDailyHour),
                 minute: Self.minute(forKey: AppStorageKeys.reminderMinute),
                 onlyIfNothingLogged: true
             )
@@ -105,6 +107,19 @@ enum ReminderScheduler {
         ].compactMap { $0 }
 
         let reminders = Self.resolveReminders(free: freeReminder, pro: proReminders, hasPro: hasPro)
+        let horizon = ReminderLimits.horizonDays(reminderCount: reminders.count)
+        let days = Self.upcomingDays(from: .now, count: horizon, loggedDates: [], calendar: calendar)
+        let unloggedDays = Self.upcomingDays(
+            from: .now,
+            count: horizon,
+            loggedDates: entries.map(\.dateLogged),
+            calendar: calendar
+        )
+        let streak = LoggingStreakSummary.make(
+            entries: entries.map { LoggingStreakEntry(dateLogged: $0.dateLogged, createdAt: $0.createdAt) },
+            today: CalendarDay(date: .now, calendar: calendar),
+            flexDays: FlexDayMarks.days(from: defaults.string(forKey: AppStorageKeys.streakFlexDays) ?? "", calendar: calendar)
+        )
         for reminder in reminders {
             let scheduledDays = reminder.onlyIfNothingLogged ? unloggedDays : days
             await schedule(
@@ -114,7 +129,14 @@ enum ReminderScheduler {
                 prefix: hasPro ? "reminder.pro.\(reminder.title.lowercased())" : "reminder.daily",
                 days: scheduledDays,
                 calendar: calendar,
-                center: center)
+                center: center,
+                body: { day in
+                    guard reminder.onlyIfNothingLogged else { return ReminderCopy.mealBody }
+                    return ReminderCopy.body(
+                        streakDay: ReminderCopy.streakDay(for: CalendarDay(date: day, calendar: calendar), summary: streak),
+                        dayOrdinal: ReminderCopy.dayOrdinal(for: day, calendar: calendar)
+                    )
+                })
         }
     }
 
@@ -125,7 +147,8 @@ enum ReminderScheduler {
         prefix: String,
         days: [Date],
         calendar: Calendar,
-        center: UNUserNotificationCenter
+        center: UNUserNotificationCenter,
+        body: (Date) -> String
     ) async {
         for day in days {
             var components = calendar.dateComponents([.year, .month, .day], from: day)
@@ -134,7 +157,7 @@ enum ReminderScheduler {
             guard let fireDate = calendar.date(from: components), fireDate > .now else { continue }
             let content = UNMutableNotificationContent()
             content.title = title
-            content.body = "Take a moment to log your food."
+            content.body = body(day)
             content.sound = .default
             content.userInfo = ["openRequest": "add-food"]
             let request = UNNotificationRequest(

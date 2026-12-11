@@ -567,7 +567,7 @@ nonisolated struct BackupStreakProgress: Codable, Equatable, Sendable {
 
 nonisolated struct BackupReminderConfiguration: Codable, Equatable, Sendable {
     var enabled = false
-    var hour = 20
+    var hour = ReminderLimits.defaultDailyHour
     var minute = 0
     var breakfastEnabled = false
     var breakfastHour = 8
@@ -582,7 +582,7 @@ nonisolated struct BackupReminderConfiguration: Codable, Equatable, Sendable {
 
     @MainActor mutating func capture(from defaults: UserDefaults) {
         enabled = defaults.object(forKey: AppStorageKeys.reminderEnabled) as? Bool ?? false
-        hour = defaults.object(forKey: AppStorageKeys.reminderHour) as? Int ?? 20
+        hour = defaults.object(forKey: AppStorageKeys.reminderHour) as? Int ?? ReminderLimits.defaultDailyHour
         minute = defaults.object(forKey: AppStorageKeys.reminderMinute) as? Int ?? 0
         breakfastEnabled = defaults.object(forKey: AppStorageKeys.reminderBreakfastEnabled) as? Bool ?? false
         breakfastHour = defaults.object(forKey: AppStorageKeys.reminderBreakfastHour) as? Int ?? 8

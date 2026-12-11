@@ -32,8 +32,7 @@ struct InsightsScreen: View {
                 InsightsScrollableContent(
                     range: .sevenDays,
                     today: dayContext.today,
-                    isPresentingWeightTrendsPro: $isPresentingWeightTrendsPro,
-                    isPresentingInsightsPro: $isPresentingPro
+                    isPresentingWeightTrendsPro: $isPresentingWeightTrendsPro
                 )
             }
         }
@@ -178,7 +177,6 @@ private struct InsightsScrollableContent: View {
     let range: InsightsRange
     let today: CalendarDay
     @Binding var isPresentingWeightTrendsPro: Bool
-    var isPresentingInsightsPro: Binding<Bool>?
 
     var body: some View {
         ScrollView {
@@ -189,11 +187,7 @@ private struct InsightsScrollableContent: View {
                     today: today,
                     isPresentingPro: $isPresentingWeightTrendsPro
                 )
-                InsightsRangeQueryContent(
-                    range: range,
-                    today: today,
-                    isPresentingPro: isPresentingInsightsPro
-                )
+                InsightsRangeQueryContent(range: range, today: today)
             }
             .padding(20)
             .padding(.bottom, 32)
@@ -228,20 +222,13 @@ private extension InsightsRange {
 private struct InsightsRangeQueryContent: View {
     let range: InsightsRange
     let today: CalendarDay
-    var isPresentingPro: Binding<Bool>?
-
-    init(range: InsightsRange, today: CalendarDay, isPresentingPro: Binding<Bool>? = nil) {
-        self.range = range
-        self.today = today
-        self.isPresentingPro = isPresentingPro
-    }
 
     @ViewBuilder
     var body: some View {
         if range == .allTime {
-            InsightsAllTimeRangeQueryContent(today: today, isPresentingPro: isPresentingPro)
+            InsightsAllTimeRangeQueryContent(today: today)
         } else {
-            InsightsRangeQueryResults(range: range, today: today, isPresentingPro: isPresentingPro)
+            InsightsRangeQueryResults(range: range, today: today)
         }
     }
 }
@@ -250,11 +237,9 @@ private struct InsightsAllTimeRangeQueryContent: View {
     @Query private var earliestEntries: [LogEntry]
 
     let today: CalendarDay
-    var isPresentingPro: Binding<Bool>?
 
-    init(today: CalendarDay, isPresentingPro: Binding<Bool>?) {
+    init(today: CalendarDay) {
         self.today = today
-        self.isPresentingPro = isPresentingPro
         var descriptor = FetchDescriptor<LogEntry>(sortBy: [SortDescriptor(\LogEntry.dateLogged)])
         descriptor.fetchLimit = 1
         _earliestEntries = Query(descriptor)
@@ -266,8 +251,7 @@ private struct InsightsAllTimeRangeQueryContent: View {
             InsightsRangeQueryResults(
                 range: .allTime,
                 today: today,
-                startingAt: CalendarDay(date: earliestEntry.dateLogged, calendar: today.resolvedCalendar),
-                isPresentingPro: isPresentingPro
+                startingAt: CalendarDay(date: earliestEntry.dateLogged, calendar: today.resolvedCalendar)
             )
         } else {
             ContentUnavailableView("No entries yet", systemImage: "chart.bar.xaxis")
@@ -282,15 +266,8 @@ private struct InsightsRangeQueryResults: View {
     let range: InsightsRange
     let today: CalendarDay
     let startingAt: CalendarDay?
-    var isPresentingPro: Binding<Bool>?
 
-    init(
-        range: InsightsRange,
-        today: CalendarDay,
-        startingAt: CalendarDay? = nil,
-        isPresentingPro: Binding<Bool>? = nil
-    ) {
-        self.isPresentingPro = isPresentingPro
+    init(range: InsightsRange, today: CalendarDay, startingAt: CalendarDay? = nil) {
         self.range = range
         self.today = today
         self.startingAt = startingAt
@@ -326,50 +303,25 @@ private struct InsightsRangeQueryResults: View {
                 showsComparison: range != .allTime
             )
 
-            ZStack(alignment: .top) {
-                VStack(spacing: 16) {
-                    InsightsCaloriesCard(
-                        points: currentPoints,
-                        previousPoints: comparisons,
-                        goals: currentGoals,
-                        chartPoints: chartPoints
-                    )
+            InsightsCaloriesCard(
+                points: currentPoints,
+                previousPoints: comparisons,
+                goals: currentGoals,
+                chartPoints: chartPoints
+            )
 
-                    InsightsMacrosCard(
-                        points: currentPoints,
-                        previousPoints: comparisons,
-                        goals: currentGoals,
-                        chartPoints: chartPoints
-                    )
+            InsightsMacrosCard(
+                points: currentPoints,
+                previousPoints: comparisons,
+                goals: currentGoals,
+                chartPoints: chartPoints
+            )
 
-                    InsightsNutrientsCard(
-                        points: currentPoints,
-                        previousPoints: comparisons,
-                        chartPoints: chartPoints
-                    )
-                }
-                .blur(radius: isPresentingPro == nil ? 0 : 6)
-                .allowsHitTesting(isPresentingPro == nil)
-                .accessibilityHidden(isPresentingPro != nil)
-
-                if let isPresentingPro {
-                    VStack(spacing: 12) {
-                        Text("Insights is a Pro feature")
-                            .font(.title2.bold())
-                        Text("Explore your calorie, macro, and nutrient trends.")
-                            .multilineTextAlignment(.center)
-                        Text("Included with \(AppBrand.displayName) Pro")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                        AppAccentActionButton(title: "Unlock Insights", systemImage: "lock.open.fill", isCompact: false) {
-                            isPresentingPro.wrappedValue = true
-                        }
-                    }
-                    .padding(24)
-                    .background(PlatformColors.groupedBackground, in: RoundedRectangle(cornerRadius: 24))
-                    .padding(.top, 40)
-                }
-            }
+            InsightsNutrientsCard(
+                points: currentPoints,
+                previousPoints: comparisons,
+                chartPoints: chartPoints
+            )
         }
     }
 }
