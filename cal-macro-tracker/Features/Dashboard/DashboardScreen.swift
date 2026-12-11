@@ -16,6 +16,7 @@ struct DashboardScreen: View {
         MacroRingColorStorage.defaultCarbHex
     @AppStorage(AppStorageKeys.customFatRingColor, store: .macroRingColors) private var customFatRingColor =
         MacroRingColorStorage.defaultFatHex
+    @AppStorage(AppStorageKeys.todayShowsRemaining) private var showsRemaining = false
 
     let transitionNamespace: Namespace.ID
     let onOpenAddFood: (CalendarDay) -> Void
@@ -27,6 +28,7 @@ struct DashboardScreen: View {
     let onOpenSharing: () -> Void
     let onOpenSharingSetup: () -> Void
     let onShareUIStateChange: (Bool) -> Void
+    let onOpenLogFood: (PrefilledFoodLog, CalendarDay) -> Void
 
     @Query private var goals: [DailyGoals]
 
@@ -38,6 +40,8 @@ struct DashboardScreen: View {
     @State private var isAddFoodButtonCompact = false
     @State private var selectedMacro: MacroMetric?
     @State private var isMacroRingExpanded = false
+    @State private var goalFeedbackToken = 0
+    @State private var proteinShineToken = 0
     #if os(iOS)
     @State var isShareSheetPresented = false
     #endif
@@ -121,6 +125,7 @@ struct DashboardScreen: View {
                     .tutorialTarget(.bottomBar, in: tutorial)
             }
             .sensoryFeedback(.success, trigger: logAgainFeedbackToken)
+            .sensoryFeedback(.success, trigger: goalFeedbackToken)
             .sensoryFeedback(.impact(weight: .medium), trigger: deleteFeedbackToken)
             .sensoryFeedback(.selection, trigger: daySelection.selectedDay)
             .errorBanner(message: $errorMessage)
@@ -142,8 +147,8 @@ struct DashboardScreen: View {
 
     private var emptyLogDescription: String {
         daySelection.selectedDay.isToday
-            ? "Tap the add button to log your first food today."
-            : "Tap the add button to log your first food for this day."
+            ? "Tap Add Food to search, or Camera to scan. Your first food starts the day."
+            : "Tap Add Food to search, or Camera to scan, to log food for this day."
     }
 
     private var dayNavigationGesture: some Gesture {
@@ -219,6 +224,11 @@ struct DashboardScreen: View {
                 onEditEntry: onEditEntry,
                 onLogAgain: logEntryAgain
             )
+
+            if snapshot.entries.isEmpty {
+                TodayEmptySuggestions(day: daySelection.selectedDay, onOpen: onOpenLogFood)
+                    .dashboardListRow(bottom: 12)
+            }
         }
     }
 
@@ -236,8 +246,14 @@ struct DashboardScreen: View {
             }
 
             if tutorial.step != .macros && tutorial.step != .done {
-                LoggingStreakLine(today: dayContext.today, onOpenInsights: onOpenInsights)
-                    .disabled(tutorial.isRunning)
+                TodayStreakSection(
+                    today: dayContext.today,
+                    isViewingToday: daySelection.selectedDay == dayContext.today,
+                    goals: currentGoals,
+                    onOpenInsights: onOpenInsights,
+                    onGoalMoment: celebrateGoalMoment
+                )
+                .disabled(tutorial.isRunning)
 
                 RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
                     SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)
@@ -264,7 +280,10 @@ struct DashboardScreen: View {
             selectedMacro: selectedMacro,
             isExpanded: isMacroRingExpanded,
             colorStyle: customRingPalette.map(MacroRingColorStyle.custom) ?? .standard,
+            showsRemaining: showsRemaining,
+            proteinShineToken: proteinShineToken,
             onToggleExpansion: toggleMacroRingExpansion,
+            onToggleRemaining: toggleRemaining,
             onOpenSharing: onOpenSharing,
             onShowYesterday: { moveSelection(by: -1) }
         )
@@ -277,6 +296,7 @@ struct DashboardScreen: View {
             selectedMacro: $selectedMacro,
             palette: customRingPalette,
             canCustomizeColors: entitlements.canUse(.customMacroRingColors),
+            showsRemaining: showsRemaining,
             onChangeColor: presentColorPicker
         )
         .tutorialTarget(.legend, in: tutorial)
@@ -425,6 +445,16 @@ struct DashboardScreen: View {
         withAnimation(.smooth(duration: 0.22)) {
             isAddFoodButtonCompact = shouldCompact
         }
+    }
+
+    private func toggleRemaining() {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { showsRemaining.toggle() }
+    }
+
+    /// The haptic is ours (the rings are not a system control). The shine is skipped with Reduce Motion inside the ring.
+    private func celebrateGoalMoment(shinesProtein: Bool) {
+        goalFeedbackToken += 1
+        if shinesProtein { proteinShineToken += 1 }
     }
 
     private func toggleMacroRingExpansion() {

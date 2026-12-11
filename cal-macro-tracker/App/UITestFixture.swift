@@ -51,6 +51,18 @@ struct UITestFixture {
     let keepsTipState: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
+    /// Today's history is a streak of this many days ending today (for example 3), instead of the 90-day demo history.
+    let streakDays: Int?
+    /// No food ever logged: empty history and an empty Today, to log a first food through the real screens.
+    let firstLogEver: Bool
+    /// A seven-day streak ending nine days ago, then a new day 1 today, for the welcome-back note.
+    let brokenStreak: Bool
+    /// The normal demo history with nothing logged today, to see the empty state and the recent-food suggestions.
+    let emptyToday: Bool
+    /// Treats today as a Monday for the weekly recap. Without it the recap never shows in UI tests.
+    let forcesMondayRecap: Bool
+    /// Carries the shown-moment memory and the left-today choice across a relaunch.
+    let keepsMomentState: Bool
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -81,7 +93,13 @@ struct UITestFixture {
             whatsNewRingProgress: environment["MACROS_FIXTURE_WHATS_NEW_RING_PROGRESS"].flatMap(Double.init),
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
-            foodImages: FoodImageFixture(environment: environment)
+            foodImages: FoodImageFixture(environment: environment),
+            streakDays: environment["MACROS_FIXTURE_STREAK_DAYS"].flatMap(Int.init),
+            firstLogEver: environment["MACROS_FIXTURE_FIRST_LOG"] == "1",
+            brokenStreak: environment["MACROS_FIXTURE_BROKEN_STREAK"] == "1",
+            emptyToday: environment["MACROS_FIXTURE_EMPTY_TODAY"] == "1",
+            forcesMondayRecap: environment["MACROS_FIXTURE_MONDAY_RECAP"] == "1",
+            keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1"
         )
     }()
 
@@ -89,6 +107,10 @@ struct UITestFixture {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
         UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
+        if !keepsMomentState {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayMomentsSeen)
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayShowsRemaining)
+        }
         entitlements.update(
             EntitlementResolution(
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false
