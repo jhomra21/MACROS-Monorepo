@@ -1,0 +1,78 @@
+import XCTest
+@testable import cal_macro_tracker
+
+final class WhatsNewReleaseTests: XCTestCase {
+    func testMajorMinorVersionUsesItsCard() {
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.4")?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.3.1")?.version, "1.3")
+    }
+
+    func testPatchVersionUsesMajorMinorCard() {
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.4.1")?.version, "1.4")
+    }
+
+    func testPatchEntryWinsOverMajorMinor() {
+        let patch = WhatsNewRelease(version: "1.4.1", items: [])
+        let releases = [patch] + WhatsNewRelease.all
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.4.1", releases: releases)?.version, "1.4.1")
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.4.2", releases: releases)?.version, "1.4")
+    }
+
+    func testUnknownAndSilentVersionsShowNothingAutomatically() {
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.5"))
+        XCTAssertNil(WhatsNewRelease.automatic(for: ""))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.4", silentVersions: ["1.4"]))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.4.1", silentVersions: ["1.4"]))
+    }
+
+    func testSettingsFallsBackToNewestEntryAtOrBelowVersion() {
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.4")?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5")?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5", silentVersions: ["1.5"])?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.3.5")?.version, "1.3")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.10")?.version, "1.4")
+        XCTAssertNil(WhatsNewRelease.forSettings(appVersion: "1.2"))
+        XCTAssertNil(WhatsNewRelease.forSettings(appVersion: ""))
+    }
+
+    func testPresentationNeedsCardUnseenExistingUserAndNoOtherPresentation() {
+        let card = WhatsNewRelease.automatic(for: "1.4")
+        XCTAssertTrue(present(card, lastSeen: "1.3"))
+        XCTAssertFalse(present(card, lastSeen: "1.4"))
+        XCTAssertFalse(present(card, lastSeen: "", isExisting: false))
+        XCTAssertFalse(present(card, lastSeen: "1.3", isOtherActive: true))
+        XCTAssertFalse(present(nil, lastSeen: ""))
+    }
+
+    func testRunningAppVersionHasCardOrIsSilent() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let majorMinor = ReleaseVersion(version)?.majorMinor ?? ""
+        XCTAssertFalse(majorMinor.isEmpty, "Unparseable app version \(version)")
+        XCTAssertTrue(
+            WhatsNewRelease.automatic(for: version) != nil
+                || WhatsNewRelease.silentVersions.contains(version)
+                || WhatsNewRelease.silentVersions.contains(majorMinor),
+            "App version \(version) needs a WhatsNewRelease entry or a silentVersions mark"
+        )
+    }
+
+    func testEveryCardHasUniqueVersionAndRows() {
+        let versions = WhatsNewRelease.all.map(\.version)
+        XCTAssertEqual(Set(versions).count, versions.count)
+        XCTAssertTrue(WhatsNewRelease.all.allSatisfy { !$0.items.isEmpty })
+    }
+
+    private func present(
+        _ release: WhatsNewRelease?,
+        lastSeen: String,
+        isExisting: Bool = true,
+        isOtherActive: Bool = false
+    ) -> Bool {
+        WhatsNewPresentation.shouldPresent(
+            release: release,
+            lastSeenVersion: lastSeen,
+            isExistingUser: isExisting,
+            isOtherPresentationActive: isOtherActive
+        )
+    }
+}

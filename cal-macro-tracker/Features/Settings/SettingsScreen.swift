@@ -17,6 +17,7 @@ struct SettingsScreen: View {
         MacroRingColorStorage.defaultFatHex
     @FocusState private var focusedField: DailyGoalsField?
     @State private var paywallContext: ProPaywallContext?
+    @State private var isWhatsNewPresented = false
 
     var body: some View {
         Form {
@@ -80,6 +81,12 @@ struct SettingsScreen: View {
             BackupSettingsSection()
 
             Section {
+                if whatsNewRelease != nil {
+                    Button("What's New") {
+                        isWhatsNewPresented = true
+                    }
+                    .accessibilityIdentifier("settings-whats-new")
+                }
                 Button("Show Dashboard Tips") {
                     hasCompletedDashboardTutorial = false
                 }
@@ -119,6 +126,20 @@ struct SettingsScreen: View {
         .sheet(item: $paywallContext) { context in
             ProPaywallSheet(context: context)
         }
+        .sheet(isPresented: $isWhatsNewPresented) {
+            if let release = whatsNewRelease {
+                NavigationStack {
+                    WhatsNewSheet(release: release) {
+                        isWhatsNewPresented = false
+                    }
+                }
+                .presentationDetents([.large])
+            }
+        }
+    }
+
+    private var whatsNewRelease: WhatsNewRelease? {
+        WhatsNewRelease.forSettings(appVersion: WhatsNewRelease.currentAppVersion)
     }
 
     private var activeGoals: DailyGoals? {

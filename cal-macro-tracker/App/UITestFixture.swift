@@ -12,6 +12,8 @@ import UIKit
 struct UITestFixture {
     let isPro: Bool
     let whatsNewMode: String?
+    /// Pins the app version that picks the What's New card, so UI tests do not depend on the build's marketing version.
+    let appVersion: String?
     let resetsWhatsNewVersion: Bool
     let isSharingOn: Bool
     let isRemoteOffline: Bool
@@ -54,6 +56,7 @@ struct UITestFixture {
         return UITestFixture(
             isPro: environment["MACROS_FIXTURE_PRO"] == "1",
             whatsNewMode: environment["MACROS_FIXTURE_WHATS_NEW"],
+            appVersion: environment["MACROS_FIXTURE_APP_VERSION"],
             resetsWhatsNewVersion: environment["MACROS_FIXTURE_WHATS_NEW_RESET"] == "1",
             isSharingOn: environment["MACROS_FIXTURE_SHARING"] == "on",
             isRemoteOffline: environment["MACROS_FIXTURE_REMOTE"] == "offline",

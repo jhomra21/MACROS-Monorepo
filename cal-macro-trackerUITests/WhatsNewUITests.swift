@@ -14,12 +14,15 @@ final class WhatsNewUITests: XCTestCase {
         let app = launch(whatsNewMode: "existing", resetWhatsNewVersion: true)
         XCTAssertTrue(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 15))
 
-        for symbol in ["camera", "flame", "rosette"] {
+        for symbol in ["medal", "flame"] {
             XCTAssertTrue(
                 app.descendants(matching: .any)["whats-new-row-\(symbol)"].waitForExistence(timeout: 5),
                 "Missing What's New row for \(symbol)"
             )
         }
+        XCTAssertTrue(app.staticTexts["Level up your streak"].exists)
+        XCTAssertTrue(app.staticTexts["See your best streak"].exists)
+        XCTAssertTrue(app.staticTexts["Version 1.4"].exists)
         let continueButton = app.descendants(matching: .any)["whats-new-continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 3), app.debugDescription)
 
@@ -63,7 +66,7 @@ final class WhatsNewUITests: XCTestCase {
             contentSize: "UICTContentSizeCategoryAccessibilityXXXL"
         )
         XCTAssertTrue(largeTextApp.staticTexts["What's new in MACROS"].waitForExistence(timeout: 10))
-        let finalRow = largeTextApp.descendants(matching: .any)["whats-new-row-rosette"]
+        let finalRow = largeTextApp.descendants(matching: .any)["whats-new-row-flame"]
         XCTAssertTrue(finalRow.waitForExistence(timeout: 5))
         let content = largeTextApp.scrollViews["whats-new-content"]
         XCTAssertTrue(content.exists)
@@ -89,6 +92,41 @@ final class WhatsNewUITests: XCTestCase {
         XCTAssertFalse(relaunchedApp.staticTexts["What's new in MACROS"].exists)
     }
 
+    func testPatchVersionUsesMajorMinorCardAndUnknownVersionShowsNothing() {
+        let patch = launch(whatsNewMode: "existing", resetWhatsNewVersion: true, appVersion: "1.4.1")
+        XCTAssertTrue(patch.staticTexts["Version 1.4"].waitForExistence(timeout: 15))
+        patch.terminate()
+
+        let unknown = launch(whatsNewMode: "existing", resetWhatsNewVersion: true, appVersion: "9.9")
+        XCTAssertTrue(unknown.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(unknown.staticTexts["What's new in MACROS"].exists)
+    }
+
+    func testSettingsAboutRowOpensWhatsNewEvenWhenSeen() {
+        let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true)
+        openSettingsWhatsNewRow(in: app).tap()
+        XCTAssertTrue(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["whats-new-row-medal"].exists)
+        app.descendants(matching: .any)["whats-new-continue"].tap()
+        XCTAssertTrue(waitUntilDismissed(app))
+    }
+
+    func testSettingsRowFallsBackToNewestEarlierCardForUnknownVersion() {
+        let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true, appVersion: "9.9")
+        openSettingsWhatsNewRow(in: app).tap()
+        XCTAssertTrue(app.staticTexts["Version 1.4"].waitForExistence(timeout: 5))
+    }
+
+    func testSettingsAboutScreenshots() {
+        for appearance in ["light", "dark"] {
+            let app = launch(appearance: appearance, whatsNewMode: "fresh", resetWhatsNewVersion: true)
+            _ = openSettingsWhatsNewRow(in: app)
+            attachScreenshot(of: app, named: "settings-about-\(appearance)")
+            app.terminate()
+        }
+    }
+
     func testFreshUserDoesNotSeeWhatsNew() {
         let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true)
         XCTAssertTrue(app.buttons["Share daily summary"].waitForExistence(timeout: 15))
@@ -102,9 +140,11 @@ final class WhatsNewUITests: XCTestCase {
         contentSize: String? = nil,
         ringAnimationDuration: TimeInterval? = nil,
         whatsNewMode: String? = nil,
-        resetWhatsNewVersion: Bool = false
+        resetWhatsNewVersion: Bool = false,
+        appVersion: String = "1.4"
     ) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchEnvironment["MACROS_FIXTURE_APP_VERSION"] = appVersion
         if forceShow { app.launchArguments.append("-ForceWhatsNew") }
         if let ringAnimationDuration {
             app.launchArguments += ["-WhatsNewRingAnimationDuration", String(ringAnimationDuration)]
@@ -117,6 +157,19 @@ final class WhatsNewUITests: XCTestCase {
         if resetWhatsNewVersion { app.launchEnvironment["MACROS_FIXTURE_WHATS_NEW_RESET"] = "1" }
         app.launch()
         return app
+    }
+
+    private func openSettingsWhatsNewRow(in app: XCUIApplication) -> XCUIElement {
+        XCTAssertTrue(app.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        let settings = app.buttons["Open settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), app.debugDescription)
+        settings.tap()
+        let row = app.buttons["settings-whats-new"]
+        for _ in 0..<12 where !row.exists || !row.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.isHittable, app.debugDescription)
+        return row
     }
 
     @discardableResult

@@ -4,6 +4,10 @@ Mac, on `main` after all Phase 1 and Phase 2 branches are merged and an interim 
 
 The in-app What's New sheet is shown once per app version to users whose goal setup was already complete at launch; it is not shown during onboarding or UI-fixture runs. Dismissing by Continue or swipe-down records the version.
 
+What's New is automated (from 1.4). `WhatsNewRelease.all` in `cal-macro-tracker/Features/WhatsNew/WhatsNewRelease.swift` is the single list of cards; the app picks the card by its own `CFBundleShortVersionString` (exact entry, else the "major.minor" entry, so 1.4.1 uses 1.4's card). A version without a card shows nothing and records nothing. Settings > About > What's New reopens the card at any time (the newest entry at or below the running version when that version has none).
+
+**Release guard.** Before every "release: prepare" commit, add the new version's card to `WhatsNewRelease.all`, or list its "major.minor" in `WhatsNewRelease.silentVersions` for a release that intentionally has no card, then run `make release-check`. It runs `tools/release/whats_new_check.py` (fails when `MARKETING_VERSION` has neither a card nor a silent mark) and its tests; `make submission-check` runs it first. `WhatsNewReleaseTests.testRunningAppVersionHasCardOrIsSilent` enforces the same rule against the built app in the unit suite.
+
 ## Required before every App Review submission
 
 Added 2026-11-11 after the 1.0 (23) rejection for unavailable purchases. A submission may not go out until this line is filled in for the exact build being submitted, and `make submission-check BUILD=<n> COMMIT=<sha>` passes. That check (`tools/release/submission_check.py`) fails unless `docs/app-store/submission-checks.json` has an entry for that build and commit, dated within 14 days, from a sandbox or TestFlight account, with a real price for every plan, an enabled purchase button and the screenshot's SHA-256, or an `ownerConfirmed` note when the owner ran the check personally and chose not to keep a screenshot. Pass `SCREENSHOT=<path>` to verify the screenshot file too.

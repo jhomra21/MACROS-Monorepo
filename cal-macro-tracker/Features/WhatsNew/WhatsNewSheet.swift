@@ -1,50 +1,5 @@
 import SwiftUI
 
-struct WhatsNewItem: Identifiable {
-    let symbol: String
-    let title: String
-    let detail: String
-
-    var id: String { title }
-}
-
-struct WhatsNewRelease {
-    let version: String
-    let items: [WhatsNewItem]
-
-    static let current = WhatsNewRelease(
-        version: "1.3",
-        items: [
-            WhatsNewItem(
-                symbol: "camera",
-                title: "Log a meal photo",
-                detail: "Review calories and macros before logging."
-            ),
-            WhatsNewItem(
-                symbol: "flame",
-                title: "Keep a logging streak",
-                detail: "Log by the next day. One flex day each week."
-            ),
-            WhatsNewItem(
-                symbol: "rosette",
-                title: "Show friend badges",
-                detail: "Choose your badge and streak to share."
-            )
-        ]
-    )
-}
-
-enum WhatsNewPresentation {
-    static func shouldPresent(
-        currentVersion: String,
-        lastSeenVersion: String,
-        isExistingUser: Bool,
-        isOtherPresentationActive: Bool
-    ) -> Bool {
-        !currentVersion.isEmpty && lastSeenVersion != currentVersion && isExistingUser && !isOtherPresentationActive
-    }
-}
-
 struct WhatsNewSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
