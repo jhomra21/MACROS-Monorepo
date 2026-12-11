@@ -45,9 +45,15 @@ quality-storekit: config/apple/MACROSPro.storekit
 lint-js:
 	bun "$(OXLINT)" --config .oxlintrc.json
 
+.PHONY: release-check
+# Run before every "release: prepare" commit: the marketing version needs a What's New card or a silent mark.
+release-check:
+	cd tools/release && python3 -m unittest test_whats_new_check
+	python3 tools/release/whats_new_check.py
+
 .PHONY: submission-check
 # Required before any App Review submission; see docs/plans/active/testflight-release-tracker.md.
-submission-check:
+submission-check: release-check
 	python3 tools/release/submission_check.py --build "$(BUILD)" --commit "$(COMMIT)" $(if $(SCREENSHOT),--screenshot "$(SCREENSHOT)")
 
 .PHONY: qa-network

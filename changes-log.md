@@ -18,6 +18,10 @@ Build 47 is live on the App Store in all 175 storefronts (manual release, no pha
 ## 2026-12-08 Version 1.3 submitted for review
 
 Build 56 (`522cc359`) submitted to App Review at 12:51 CST with automatic release after approval. Before submitting: the owner's non-Pro sandbox price check on build 56 was recorded and `make submission-check BUILD=56` passed; all 7 screenshots were recaptured from release/1.3 for both 6.9-inch (1260×2736) and 6.1-inch (1179×2556) sets (`transfer/appstore-screenshots-1.3`, `b8b31f19`), replacing a 6-shot 6.9-inch set and a shot 1 that showed the old camera card; the 1.1 preview video was removed; the description now covers meal photo scanning, streaks, friend badges, the current sharing choices (it previously said individual foods are not shared), and "over 10x smaller than other popular calorie trackers" (14.1 MB vs Cronometer 158 MB on 2026-12-08); What's New and review notes were rewritten for 1.3.
+## 2026-12-10 What's New automation
+
+The What's New card is now chosen by the app's own version from one list (`WhatsNewRelease.all`): 1.4 and 1.3 entries, exact entry first, then the "major.minor" entry. A version with no entry shows nothing. Settings > About has a What's New row that opens the card for the current version at any time. `make release-check` (`tools/release/whats_new_check.py`) fails a release whose marketing version has no card and no silent mark; `make submission-check` runs it too. Unit tests cover version matching and the guard; `WhatsNewUITests` covers the 1.4 card (once after update, light, dark, largest text) and the Settings row.
+
 ## 2026-12-06 Version 1.3, What's New
 
 Added a one-time 1.3 update sheet for existing users, with a reusable macro-ring animation and release highlights. It stays out of onboarding and other presentations.

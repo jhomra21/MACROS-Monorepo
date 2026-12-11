@@ -155,7 +155,7 @@ struct AppRootView: View {
         }
         .sheet(isPresented: $isWhatsNewPresented, onDismiss: markWhatsNewSeen) {
             NavigationStack {
-                WhatsNewSheet(release: .current) {
+                WhatsNewSheet(release: automaticWhatsNewRelease ?? .all[0]) {
                     markWhatsNewSeen()
                     isWhatsNewPresented = false
                 }
@@ -221,7 +221,6 @@ struct AppRootView: View {
         suppressesWhatsNewAsOtherPresentation = false
         #endif
 
-        let version = WhatsNewRelease.current.version
         #if DEBUG
         let forceFromUITest =
             UITestFixture.current != nil
@@ -244,15 +243,20 @@ struct AppRootView: View {
             || isWhatsNewPresented
             || suppressesWhatsNewAsOtherPresentation
         return WhatsNewPresentation.shouldPresent(
-            currentVersion: version,
+            release: automaticWhatsNewRelease,
             lastSeenVersion: whatsNewLastSeenVersion,
             isExistingUser: wasExistingUserAtLaunch,
             isOtherPresentationActive: hasOtherPresentation
         )
     }
 
+    private var automaticWhatsNewRelease: WhatsNewRelease? {
+        WhatsNewRelease.automatic(for: WhatsNewRelease.currentAppVersion)
+    }
+
     private func markWhatsNewSeen() {
-        whatsNewLastSeenVersion = WhatsNewRelease.current.version
+        guard let release = automaticWhatsNewRelease else { return }
+        whatsNewLastSeenVersion = release.version
     }
 
     private func open(_ route: Route) {
