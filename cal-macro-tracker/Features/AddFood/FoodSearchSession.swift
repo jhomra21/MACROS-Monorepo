@@ -9,6 +9,9 @@ struct FoodSearchRequest: Hashable {
 @MainActor
 @Observable
 final class FoodSearchSession {
+    /// Each keystroke restarts the wait, so typing a word sends one request after the pause, not one per letter.
+    static let typingPause: Duration = .milliseconds(400)
+
     private(set) var query = ""
     private(set) var results: [RemoteSearchResult] = []
     private(set) var nextCursor: String?
@@ -79,7 +82,7 @@ final class FoodSearchSession {
         }
         do {
             if debounce && !immediate {
-                try await Task.sleep(for: .milliseconds(700))
+                try await Task.sleep(for: Self.typingPause)
             }
             try Task.checkCancellation()
             let page = try await search(normalizedQuery, cursor)

@@ -16,6 +16,7 @@ struct AddFoodScreen: View {
     @State private var isScanActionBarCompact = false
     @State private var searchScrollTracking = AddFoodSearchScrollTracking()
     @State private var isFoodCameraPresented = false
+    @State private var manualEntryName = ""
     @Namespace private var cameraTransition
     private let cameraTransitionSourceID = "search-camera"
 
@@ -38,8 +39,11 @@ struct AddFoodScreen: View {
                             suggestions: foodSuggestions,
                             remoteSearch: remoteSearch,
                             searchText: searchText,
+                            lastEntryByFoodID: lastEntryByFoodID,
                             onFoodLogged: closeSheet,
-                            onScrollOffsetChange: updateScanActionBarDisplay
+                            onScrollOffsetChange: updateScanActionBarDisplay,
+                            onEnterManually: enterManually,
+                            onScanInstead: { isFoodCameraPresented = true }
                         )
                         .searchable(
                             text: $searchText,
@@ -50,7 +54,9 @@ struct AddFoodScreen: View {
                             remoteSearch.submit(query: trimmedSearchText)
                         }
                     case .manual:
-                        ManualFoodEntryScreen(loggingDay: loggingDay, onFoodLogged: closeSheet)
+                        ManualFoodEntryScreen(
+                            loggingDay: loggingDay, initialName: manualEntryName, onFoodLogged: closeSheet
+                        )
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -58,7 +64,8 @@ struct AddFoodScreen: View {
         }
         .navigationTitle("Add Food")
         .inlineNavigationTitle()
-        .onChange(of: selectedMode) { _, _ in
+        .onChange(of: selectedMode) { _, newMode in
+            if newMode == .search { manualEntryName = "" }
             resetSearchScrollTracking()
         }
         .toolbar {
@@ -99,6 +106,20 @@ struct AddFoodScreen: View {
     private var foodSuggestions: [FoodSuggestion] {
         guard selectedMode == .search, trimmedSearchText.isEmpty, isFoodSuggestionsEnabled else { return [] }
         return FoodSuggestionEngine.suggestions(from: recentLogEntries)
+    }
+
+    /// The latest entry per food in the suggestion window, to repeat a recent row's last confirmed amount.
+    private var lastEntryByFoodID: [UUID: LogEntry] {
+        recentLogEntries.reduce(into: [:]) { latest, entry in
+            guard let foodItemID = entry.foodItemID, entry.repeatableAmount != nil else { return }
+            if let existing = latest[foodItemID], existing.dateLogged >= entry.dateLogged { return }
+            latest[foodItemID] = entry
+        }
+    }
+
+    private func enterManually(_ name: String) {
+        manualEntryName = name
+        withAnimation(.smooth(duration: 0.25)) { selectedMode = .manual }
     }
 
     private var scanActionBar: some View {

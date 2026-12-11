@@ -11,11 +11,20 @@ struct ManualFoodEntryScreen: View {
     let loggingDay: CalendarDay?
     let onFoodLogged: () -> Void
 
-    @State private var draft = FoodDraft()
+    @State private var draft: FoodDraft
     @State private var numericText = FoodDraftNumericText(draft: FoodDraft())
     @State private var errorMessage: String?
     @State private var isPresentingLogFood = false
     @FocusState private var focusedField: FoodDraftField?
+
+    /// `initialName` carries the words from a search that found nothing, so the user does not type them twice.
+    init(loggingDay: CalendarDay?, initialName: String = "", onFoodLogged: @escaping () -> Void) {
+        self.loggingDay = loggingDay
+        self.onFoodLogged = onFoodLogged
+        var draft = FoodDraft()
+        draft.name = initialName
+        _draft = State(initialValue: draft)
+    }
 
     var body: some View {
         FoodDraftEditorForm(

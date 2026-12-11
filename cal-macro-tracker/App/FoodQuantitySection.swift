@@ -10,6 +10,10 @@ struct FoodQuantitySection: View {
     let showsGramLoggingMessageOnlyInGramsMode: Bool
     let isInline: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var typedEditor = QuantityTypedEditor()
+    @FocusState private var isAmountFocused: Bool
+
     init(
         quantityMode: Binding<QuantityMode>,
         servingsAmount: Binding<Double>,
@@ -115,6 +119,7 @@ struct FoodQuantitySection: View {
             },
             set: { newMode in
                 guard canLogByGrams || newMode != .grams else { return }
+                finishTyping()
                 quantityMode = newMode
             }
         )
@@ -125,47 +130,81 @@ struct FoodQuantitySection: View {
         return !showsGramLoggingMessageOnlyInGramsMode || quantityMode == .grams
     }
 
-    @ViewBuilder
+    private var activeAmount: Double { quantityMode == .servings ? servingsAmount : gramsAmount }
+
+    private func setActiveAmount(_ amount: Double) {
+        if quantityMode == .servings {
+            servingsAmount = amount
+        } else {
+            gramsAmount = amount
+        }
+    }
+
+    /// Ends typing before a stepper or the mode picker acts, so they never work from a half-typed or invalid amount.
+    @discardableResult
+    private func finishTyping() -> Double {
+        if let kept = typedEditor.finish(mode: quantityMode) {
+            setActiveAmount(kept)
+            isAmountFocused = false
+            return kept
+        }
+        return activeAmount
+    }
+
     private var quantityStepper: some View {
-        switch quantityMode {
-        case .servings:
-            Stepper {
-                LabeledContent("Servings") {
-                    Text(servingsAmount.formattedQuantityAmount(maxFractionDigits: 2))
-                        .monospacedDigit()
+        let title = quantityMode == .servings ? "Servings" : "Grams"
+        let field = QuantityAmountField(
+            mode: quantityMode,
+            amount: activeAmount,
+            editor: $typedEditor,
+            isFocused: $isAmountFocused,
+            onChange: setActiveAmount
+        )
+        let stepper = Stepper(
+            title,
+            onIncrement: { step(by: 1) },
+            onDecrement: { step(by: -1) }
+        )
+        .labelsHidden()
+        return VStack(alignment: .leading, spacing: 6) {
+            if dynamicTypeSize.isAccessibilitySize {
+                Text(title)
+                HStack(spacing: 12) {
+                    field
+                    stepper
                 }
-            } onIncrement: {
-                servingsAmount = servingsAmount < 0.25 ? 0.25 : servingsAmount + 0.25
-            } onDecrement: {
-                guard servingsAmount > 0.25 else { return }
-                servingsAmount = max(0.25, servingsAmount - 0.25)
+            } else {
+                HStack(spacing: 12) {
+                    Text(title)
+                    Spacer(minLength: 8)
+                    field
+                    stepper
+                }
             }
-        case .grams:
-            Stepper {
-                LabeledContent("Grams") {
-                    Text("\(gramsAmount.formattedQuantityAmount(maxFractionDigits: 2)) g")
-                        .monospacedDigit()
-                }
-            } onIncrement: {
-                gramsAmount = gramsAmount < 1 ? 1 : gramsAmount + 5
-            } onDecrement: {
-                guard gramsAmount > 1 else { return }
-                gramsAmount = max(1, gramsAmount - 5)
+            if let issue = typedEditor.issue {
+                QuantityAmountIssueText(issue: issue, mode: quantityMode)
             }
         }
     }
 
-}
-
-private extension Double {
-    func formattedQuantityAmount(maxFractionDigits: Int) -> String {
-        formatted(
-            FloatingPointFormatStyle<Double>.number
-                .grouping(.never)
-                .precision(.fractionLength(0...maxFractionDigits))
-                .locale(.current)
-        )
+    private func step(by direction: Double) {
+        let current = finishTyping()
+        switch quantityMode {
+        case .servings:
+            if direction > 0 {
+                servingsAmount = current < 0.25 ? 0.25 : current + 0.25
+            } else if current > 0.25 {
+                servingsAmount = max(0.25, current - 0.25)
+            }
+        case .grams:
+            if direction > 0 {
+                gramsAmount = current < 1 ? 1 : current + 5
+            } else if current > 1 {
+                gramsAmount = max(1, current - 5)
+            }
+        }
     }
+
 }
 
 enum FoodQuantityState {

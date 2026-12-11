@@ -62,16 +62,23 @@ extension LogEntryRepository {
     }
 
     func logAgain(entry: LogEntry, loggedAt: Date = .now, operation: String) throws {
+        _ = try logAgainReturningID(entry: entry, loggedAt: loggedAt, operation: operation)
+    }
+
+    /// Logs the entry's own confirmed amount again and returns the new entry's id, so a caller can offer Undo.
+    func logAgainReturningID(entry: LogEntry, loggedAt: Date = .now, operation: String) throws -> UUID? {
         let draft = FoodDraft(logEntry: entry, saveAsCustomFood: false)
         let quantityMode = entry.quantityModeKind
         let quantityAmount = quantityMode == .servings ? (entry.servingsConsumed ?? 0) : (entry.gramsConsumed ?? 0)
 
-        try logFood(
-            draft: draft,
-            reusableFoodPersistenceMode: .none,
+        return try logFoodReturningID(
+            action: FoodDraftLoggingAction(
+                draft: draft,
+                quantityMode: quantityMode,
+                quantityAmount: quantityAmount,
+                reusableFoodPersistenceMode: .none
+            ),
             loggedAt: loggedAt,
-            quantityMode: quantityMode,
-            quantityAmount: quantityAmount,
             operation: operation
         )
     }
@@ -101,6 +108,14 @@ extension LogEntryRepository {
         loggedAt: Date = .now,
         operation: String
     ) throws {
+        _ = try logFoodReturningID(action: action, loggedAt: loggedAt, operation: operation)
+    }
+
+    private func logFoodReturningID(
+        action: FoodDraftLoggingAction,
+        loggedAt: Date,
+        operation: String
+    ) throws -> UUID? {
         if let validationError = action.validationError {
             throw validationError
         }
@@ -129,6 +144,7 @@ extension LogEntryRepository {
         onDailyTotalsChanged?(modelContext.container)
         NotificationCenter.default.post(name: .didSuccessfullyLogFood, object: nil)
         NotificationCenter.default.post(name: .logEntryDidMutate, object: loggedEntryID?.uuidString)
+        return loggedEntryID
     }
 
     private func resolvedLoggedFoodDraft(
