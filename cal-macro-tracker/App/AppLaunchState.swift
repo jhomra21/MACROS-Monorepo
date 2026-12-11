@@ -20,7 +20,9 @@ final class AppLaunchState {
         #if DEBUG
         if UITestFixture.current != nil {
             let container = try AppModelContainerFactory.makePreviewContainer()
-            try await DemoDataSeeder.seed(into: container)
+            if UITestFixture.current?.isFreshInstall != true {
+                try await DemoDataSeeder.seed(into: container)
+            }
             return container
         }
         #endif

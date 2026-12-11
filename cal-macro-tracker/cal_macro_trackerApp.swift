@@ -51,6 +51,7 @@ struct cal_macro_trackerApp: App {
     init() {
         #if DEBUG
         let fixture = UITestFixture.current
+        fixture?.resetFirstRunStateIfNeeded()
         if fixture?.resetsWhatsNewVersion == true {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.whatsNewLastSeenVersion)
         }
