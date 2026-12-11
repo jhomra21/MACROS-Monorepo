@@ -1,6 +1,22 @@
 # Typed quantity entry
 
-Status: proposed, 2026-11-07. Not started.
+Status: implemented on branch `delight/logging` for MACROS 1.4, 2026-12-11. Pending: owner device check and merge. Move to completed when it ships.
+
+## Settled rules (as built)
+
+- Servings and Grams values are text fields (`QuantityAmountField`) beside the steppers in `FoodQuantitySection` and on the camera card's Servings row. Steppers stay.
+- Valid input is positive and finite: servings 0.01 to 1,000, grams 0.1 to 10,000. Amounts round to two decimals, so the stored value is the value shown.
+- Digits and at most one separator. Either `.` or `,` reads as the locale's decimal separator. No minus, no exponent, no grouping.
+- Tapping the value clears it and shows the current amount as the prompt; a blank field means unchanged.
+- While typing, a valid number applies at once. Anything else applies 0, which keeps Log disabled. When typing ends, an invalid entry is dropped, the amount from before typing returns, and a short message explains.
+- A stepper tap or a mode switch ends typing first, then steps from the typed amount (grams and servings convert with the existing math).
+- Volume-only foods keep the existing rule: Grams stays closed until the user supplies grams per serving. Nothing infers grams.
+- VoiceOver: the field reads "Servings amount" or "Grams amount" and invalid input is announced. At accessibility sizes the row stacks.
+- Pure rules live in `QuantityInput` and `QuantityTypedEditor` (`QuantityInputTests`). E2E: `LoggingSpeedUITests`.
+
+Follow-up still open: update the blog draft line on branch `web/blog-drafts` when this ships.
+
+Original proposal, 2026-11-07:
 
 ## Problem
 
