@@ -8,7 +8,7 @@
 | 3 servings of each | 342.8 + 186.8 + 306.2 = 836 cal, shown as 840 | https://fdc.nal.usda.gov/food-details/173414/nutrients |
 
 Plain, unbranded foods, so every value is USDA FoodData Central (SR Legacy or FNDDS 2024, per 100 g, read from the FDC bulk CSV downloads on 2026-12-11), scaled by FDC's own portion weights and rounded to the nearest 10 above 100 calories. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images); they show the food, not the exact amount. The total is computed from unrounded values.
-Slide 3 is a real screenshot of MACROS (origin/main 023a569c, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only, status bar 9:41), captured 2026-12-11 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test: the food search for "cheddar cheese". Cheddar entries from on-device foods and the online search.
+Slide 3 is a real MACROS camera capture (origin/main 81deea43, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production Meal Photo and food search, status bar 9:41), captured 2026-12-12 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test. The test opens the camera sheet and taps Choose a Photo; the Debug build's MACROS_FIXTURE_CAMERA_IMAGE hook hands that button the photo, because the simulator's Photos picker cannot be scripted. Photo: wm-saltines.jpg (Images table). Meal Photo matched it to USDA FNDDS Crackers, saltine (418 kcal per 100 g); the amount was set to 14.9 g (5 crackers), and the card reads Saltine crackers, 62 kcal, the FDC value this post shows as 60.
 
 ## Hook candidates (hooks.md)
 
