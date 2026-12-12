@@ -62,8 +62,8 @@ private struct TodayMomentSlot: View {
         let isShowingMoment: Bool
     }
 
-    /// A tip that is up has the screen; the moment waits for it.
-    private var canShow: Bool { isTodayQuiet && tipGroup?.currentTip == nil }
+    /// A tip that is up has the screen; the moment waits for it. A moment is about today, so it also waits while another day is shown.
+    private var canShow: Bool { isTodayQuiet && isViewingToday && tipGroup?.currentTip == nil }
 
     private var streak: TodayMomentContext.Streak {
         TodayMomentContext.Streak(
@@ -88,9 +88,10 @@ private struct TodayMomentSlot: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: moment)
         .onAppear(perform: baselineGoalMoments)
-        .onChange(of: moment != nil, initial: true) { _, isShowing in
+        .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
             TodayTipGate.isMomentShowing = isShowing
         }
+        .onChange(of: today) { _, _ in moment = nil }
         .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
             await presentWhenDue()
         }
