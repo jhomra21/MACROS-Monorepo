@@ -22,7 +22,7 @@ export type CarouselSlideData =
   | { kind: "meal"; meal: Meal };
 
 /** A 3D side's `scale` is in model units, so the two foods keep their true size relation; a photo side's `scale` (default 1) sizes its card. `brand` puts its logo after the label. */
-export type PairSide = ({ food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number }) & { brand?: Brand };
+export type PairSide = ({ food: CarouselFood; label: string; scale: number } | { image: ImageFile; label: string; scale?: number }) & { brand?: Brand; total?: string };
 
 /** One source line per number shown or written: what it is and the official page or label it came from. */
 export type Source = { item: string; value: string; url: string };

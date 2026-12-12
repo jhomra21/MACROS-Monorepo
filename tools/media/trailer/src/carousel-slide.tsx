@@ -104,6 +104,9 @@ const PairVisual: React.FC<{ sides: readonly PairSide[] }> = ({ sides }) => {
 
 const muted = INK.muted;
 
+/** F1 pair totals: red over the small side, green over the big one. */
+const PAIR_TOTAL_COLORS = ["#FF5A4F", "#34D96B"] as const;
+
 /** Pair foods keep their relative scale; this sets how large both read on the slide. */
 const PAIR_SIZE = 1.05;
 
@@ -128,16 +131,23 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
         <Text top={1110} height={170} size={slide.statSize ?? 136} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1290} height={180} size={52} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;
-    case "pair":
+    case "pair": {
+      const totals = slide.left.total !== undefined;
+
       return <>
         <PairVisual sides={[slide.left, slide.right]} />
-        <Text top={SAFE.top + 10} height={300} size={slide.titleSize ?? 96}>{slide.title}</Text>
+        <Text top={SAFE.top + 10} height={totals ? 180 : 300} size={slide.titleSize ?? 96}>{slide.title}</Text>
+        {totals && [slide.left, slide.right].map((side, i) =>
+          <div key={i} style={{ position: "absolute", left: PAIR_CARDS[i].left, top: 395, width: PAIR_CARDS[i].width, height: 120, display: "flex", alignItems: "center", justifyContent: "center",
+            color: PAIR_TOTAL_COLORS[i], fontSize: 112, fontWeight: 700, letterSpacing: "-0.04em" }}>{side.total}</div>)}
         {[slide.left, slide.right].map((side, i) =>
           <div key={side.label} style={{ position: "absolute", left: i === 0 ? SAFE.left : 540 + 10, top: 1040, width: SAFE.width / 2 - 10, height: 140, display: "flex", alignItems: "flex-start", justifyContent: "center",
             textAlign: "center", textWrap: "balance", color: INK.text, fontSize: side.brand ? 46 : 54, fontWeight: 700, lineHeight: 1.04, letterSpacing: "-0.02em" }}><span>{withLogo(side.label, side.brand && { brand: side.brand })}</span></div>)}
         <Text top={1200} height={130} size={slide.statSize ?? 92} color={ACCENT[slide.accent]} nowrap>{slide.stat}</Text>
         {slide.note && <Text top={1330} height={140} size={50} weight={500} color={muted} align="flex-start">{slide.note}</Text>}
       </>;
+    }
+
     case "app":
       return <>
         <Text top={SAFE.top + 10} height={170} size={78}>{slide.text}</Text>

@@ -89,6 +89,21 @@ const CUTS = {
   // Today at 1310, the Mitten Shaped Shortbread cookie (410 kcal), Log Food, Today at 1720; then the 20 fl oz Signature
   // Hot Chocolate (420 kcal), Log Food, Today at 2140. Typing and searching are cut.
   "cookie-cocoa-log": { seconds: 7.6, segments: [[13.0, 13.9], [23.3, 24.5], [26.0, 26.9], [30.3, 31.3], [41.3, 42.5], [45.5, 46.4], [50.3, 51.8]] },
+  // Dec 19-23 remakes: real Open Food Facts label photos read by the camera sheet's Choose a Photo path (iPhone Air, 1260 x 2736,
+  // release/1.3 Debug, MACROS_FIXTURE_PRO=1). Each scan keeps the photo landing and "Finding foods in your photo", then the result
+  // card landing; the wait while it reads, the typing of the name and the idle holds are cut. Nothing is sped up.
+  // DiGiorno Three Meat label: 310 kcal, renamed "Three meat pizza"; SkinnyPop label: 150 kcal, renamed "Popcorn"; Sargento
+  // string cheese label: 80 kcal, then four taps of the servings stepper to 2 (160 kcal).
+  "pizza-pile-scan": { seconds: 7.5, segments: [[30.15, 30.9], [43.7, 45.1], [53.7, 54.05], [54.8, 55.5], [68.0, 68.6],
+    [77.75, 78.35], [79.1, 79.9], [82.75, 83.15], [83.85, 84.25], [84.9, 85.3], [86.0, 86.7]] },
+  // Knudsen Low Fat Eggnog 120 kcal, Hershey's Kisses Candy Cane 140 kcal, Drizzilicious Gingerbread Bites 120 kcal (renamed),
+  // Swiss Miss Reduced Calorie Hot Cocoa 35 kcal (renamed): 2.5 s per product.
+  "holiday-finds-scan": { seconds: 10, segments: [[44.4, 45.1], [45.7, 47.5], [57.0, 57.7], [58.3, 60.1], [69.15, 69.85], [70.45, 71.25],
+    [85.5, 86.5], [95.9, 96.6], [97.2, 98.0], [110.9, 111.9]] },
+  // Member's Mark Pumpkin Pie 370 kcal (renamed), then SkinnyPop 150, Sargento string cheese 80, Cal-Organic baby carrots 35
+  // and Swiss Miss Reduced Calorie Hot Cocoa 35 (renamed where the label has no name).
+  "pumpkin-pie-scan": { seconds: 7.7, segments: [[30.8, 31.5], [32.1, 32.7], [45.9, 46.4], [52.1, 52.7], [62.0, 62.5], [74.15, 75.4],
+    [85.9, 86.5], [99.0, 99.9], [110.8, 111.3], [123.0, 124.4]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });

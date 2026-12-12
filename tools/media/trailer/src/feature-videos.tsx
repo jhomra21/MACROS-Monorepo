@@ -7,7 +7,7 @@ import { logoWords } from "./brand-logos";
 import { fontFamily } from "./font";
 import { LessonEndCard } from "./lesson-end-card";
 import { CAROUSEL_FOODS } from "./carousel-foods";
-import { FEATURE_VIDEOS, type AppShot, type Beat, type CardBeat, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
+import { FEATURE_VIDEOS, type AppShot, type Beat, type Caption, type CardBeat, type CardLayout, type FeatureVideo, type HookFood, type HookImage } from "./feature-video-data";
 import { FaceCard, type CardBox } from "./photo-card";
 import { TIKTOK_VIDEOS } from "./tiktok-video-data";
 import { TABLE_CAMERA, onTable } from "./stage";
@@ -33,6 +33,12 @@ const SAFE = { left: 150, width: 780, top: 200, bottom: 1480 };
 
 /** The phone fills the safe area's height. */
 const PHONE = { top: SAFE.top, height: SAFE.bottom - SAFE.top };
+
+/** A compact phone sits under a caption block (y 200-520) and ends on the safe area's bottom edge. */
+const PHONE_COMPACT = { top: 540, height: SAFE.bottom - 540 };
+
+/** F1 totals: red over the small side, green over the big one, as in the formats.md proof posts. */
+const TOTAL_COLORS = ["#FF5A4F", "#34D96B"] as const;
 
 /** Where a single food sits on the table unless the video places it. */
 const FOOD_AT = [540, 1130] as const;
@@ -129,12 +135,32 @@ const HOOK_CARD_BOXES = new Map<number, readonly CardBox[]>([
   [5, [{ left: 240, top: 620, width: 600, height: 440 }, ...[120, 330, 540, 750].map((left) => ({ left, top: 1110, width: 190, height: 260 }))]],
 ]);
 
+/** `versus`: one card on the left (y 760-1440) against the rest stacked in a column on the right, 20 px apart. */
+const versusBoxes = (count: number): readonly CardBox[] => {
+  const rest = count - 1;
+  const height = (680 - 20 * (rest - 1)) / rest;
+
+  return [{ left: 130, top: 760, width: 400, height: 680 }, ...Array.from({ length: rest }, (_, i) => ({ left: 550, top: 760 + i * (height + 20), width: 400, height }))];
+};
+
+/** `grid`: four cards two by two under the text. */
+const GRID_BOXES: readonly CardBox[] = [{ left: 150, top: 620, width: 380, height: 400 }, { left: 550, top: 620, width: 380, height: 400 }, { left: 150, top: 1040, width: 380, height: 400 }, { left: 550, top: 1040, width: 380, height: 400 }];
+
+const layoutBoxes = (layout: CardLayout, count: number) => layout === "versus" ? versusBoxes(count) : GRID_BOXES;
+
+/** The versus totals sit over each side, between the beat's text and the cards. */
+const TOTAL_BOXES = [{ left: 130, width: 400 }, { left: 550, width: 400 }] as const;
+
+const Totals: React.FC<{ totals: readonly [string, string] }> = ({ totals }) =>
+  <>{totals.map((total, i) => <div key={i} style={{ position: "absolute", left: TOTAL_BOXES[i].left, width: TOTAL_BOXES[i].width, top: 630, height: 120, display: "flex", alignItems: "center", justifyContent: "center",
+    color: TOTAL_COLORS[i], fontFamily, fontSize: 104, fontWeight: 700, letterSpacing: "-0.04em" }}>{total}</div>)}</>;
+
 /**
  * Real product photos on cards under the hook. Each card is whole on frame 1 and scales in gently (0.92 to 1, staggered 0.08 s); on a reveal
  * the winner lifts 30 px and grows 6% while the other shrinks back and dims; the cards fade and shrink as the hook leaves.
  */
-const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: number; reveal?: Reveal }> = ({ images, t, exitAt, reveal }) => {
-  const boxes = HOOK_CARD_BOXES.get(images.length);
+const HookCards: React.FC<{ images: readonly HookImage[]; t: number; exitAt: number; reveal?: Reveal; layout?: CardLayout }> = ({ images, t, exitAt, reveal, layout }) => {
+  const boxes = layout ? layoutBoxes(layout, images.length) : HOOK_CARD_BOXES.get(images.length);
 
   if (!boxes) throw new Error(`No hook card layout for ${images.length} photos`);
   const exit = progress(t, exitAt - TEXT_EXIT, exitAt, exitEase);
@@ -164,7 +190,8 @@ const BeatCards: React.FC<{ beat: CardBeat & { winner?: number }; t: number }> =
   const reveal = beat.winner === undefined ? undefined : { at: 0, winner: beat.winner };
 
   return <AbsoluteFill style={{ opacity: progress(t, beat.from, beat.from + TEXT_EXIT, enterEase) }}>
-    <HookCards images={beat.images} t={t - beat.from} exitAt={beat.to - beat.from} reveal={reveal} />
+    <HookCards images={beat.images} t={t - beat.from} exitAt={beat.to - beat.from} reveal={reveal} layout={beat.layout} />
+    {beat.totals && <div style={{ opacity: 1 - progress(t, beat.to - TEXT_EXIT, beat.to, exitEase) }}><Totals totals={beat.totals} /></div>}
   </AbsoluteFill>;
 };
 
@@ -181,7 +208,8 @@ const PHONE_RISE = 480;
  * The recording is frozen on its first frame while the phone rises and on its last while it leaves, so all 6 s play on a still phone.
  */
 const FeatureAppShot: React.FC<{ app: AppShot; t: number }> = ({ app, t }) => {
-  const { from, to, clip, start = 0 } = app;
+  const { from, to, clip, start = 0, compact = false } = app;
+  const phone = compact ? PHONE_COMPACT : PHONE;
 
   if (t < from - PHONE_IN || t >= to + PHONE_OUT) return null;
   const rise = 1 - progress(t, from - PHONE_IN, from, enterEase);
@@ -192,7 +220,7 @@ const FeatureAppShot: React.FC<{ app: AppShot; t: number }> = ({ app, t }) => {
 
   return (
     <AbsoluteFill style={{ opacity, transform: `translateY(${rise * PHONE_RISE + sink * PHONE_RISE * 0.6}px)` }}>
-      <BezelFrame top={PHONE.top} height={PHONE.height}>
+      <BezelFrame top={phone.top} height={phone.height}>
         <Freeze frame={clipFrame}>
           <OffthreadVideo src={staticFile(clip)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </Freeze>
@@ -200,6 +228,23 @@ const FeatureAppShot: React.FC<{ app: AppShot; t: number }> = ({ app, t }) => {
     </AbsoluteFill>
   );
 };
+
+/** A product's name, calories and protein, centred over the compact phone; whole on its first frame, fading out over its last 0.25 s. */
+const CaptionBlock: React.FC<{ caption: Caption; t: number }> = ({ caption: { from, to, lines }, t }) => {
+  if (t < from || t >= to) return null;
+  const exit = progress(t, to - 0.25, to, exitEase);
+  const [name, calories, protein] = lines;
+
+  return <div style={{ position: "absolute", left: SAFE.left, top: SAFE.top, width: SAFE.width, height: 320, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+    textAlign: "center", textWrap: "balance", color: "#fff", fontFamily, fontWeight: 700, opacity: 1 - exit, lineHeight: 1.02 }}>
+    <div style={{ fontSize: 64, letterSpacing: "-0.03em" }}>{name}</div>
+    <div style={{ fontSize: 108, letterSpacing: "-0.045em", marginTop: 8 }}>{calories}</div>
+    <div style={{ fontSize: 64, letterSpacing: "-0.03em", color: "#64B5FF", marginTop: 4 }}>{protein}</div>
+  </div>;
+};
+
+const CaptionBlocks: React.FC<{ captions?: readonly Caption[]; t: number }> = ({ captions = [], t }) =>
+  <>{captions.map((caption) => <CaptionBlock key={caption.from} caption={caption} t={t} />)}</>;
 
 const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => {
   const frame = useCurrentFrame();
@@ -217,11 +262,12 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
     <AbsoluteFill style={{ background: "#050609", overflow: "hidden", fontFamily }}>
       {foods && t < foodsLeaveAt && <HookFoodCanvas foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
       {foods && t < foodsLeaveAt && <FoodLabels foods={foods} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
-      {images && t < foodsLeaveAt && <HookCards images={images} t={t} exitAt={foodsLeaveAt} reveal={reveal} />}
+      {images && t < foodsLeaveAt && <HookCards images={images} t={t} exitAt={foodsLeaveAt} reveal={reveal} layout={video.hook.layout} />}
       <TextBeat beat={video.hook} t={t} atTop={foods !== undefined || images !== undefined} />
       {video.setup && <TextBeat beat={video.setup} t={t} atTop={foods !== undefined || images !== undefined} />}
       {video.reveal && <TextBeat beat={video.reveal} t={t} atTop />}
       <FeatureAppShot app={video.app} t={t} />
+      <CaptionBlocks captions={video.captions} t={t} />
       {video.interlude && <BeatCards beat={video.interlude} t={t} />}
       {video.interlude && <TextBeat beat={video.interlude} t={t} atTop={video.interlude.images !== undefined} />}
       {video.app2 && <FeatureAppShot app={video.app2} t={t} />}

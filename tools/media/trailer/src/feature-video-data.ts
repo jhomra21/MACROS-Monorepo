@@ -15,11 +15,20 @@ export type HookFood = { food: CarouselFood; scale: number; at?: readonly [numbe
 /** A real product photo on a card under the opening text, in place of 3D foods; `label` names it under the card. `brand`'s logo follows the label, or the name on a name card. */
 export type HookImage = CardFace & { label?: string; brand?: Brand };
 
-/** A beat over photo or name cards, laid out as the hook's. */
-export type CardBeat = Beat & { images?: readonly HookImage[] };
+/**
+ * How cards sit when the count alone does not say: `versus` puts the first card on the left against a column of the rest
+ * (formats.md F1, one food against a pile); `grid` sets four cards two by two.
+ */
+export type CardLayout = "versus" | "grid";
 
-/** `start` skips that many seconds at the head of the recording. */
-export type AppShot = { from: number; to: number; clip: string; start?: number };
+/** A beat over photo or name cards, laid out as the hook's. `totals` (versus only) puts a red number over the left side and a green one over the right. */
+export type CardBeat = Beat & { images?: readonly HookImage[]; layout?: CardLayout; totals?: readonly [string, string] };
+
+/** `start` skips that many seconds at the head of the recording. `compact` sets the phone under a caption block instead of filling the safe area. */
+export type AppShot = { from: number; to: number; clip: string; start?: number; compact?: boolean };
+
+/** Three centred lines over a compact phone (formats.md F4: name, calories, protein), one product per caption. */
+export type Caption = { from: number; to: number; lines: readonly [string, string, string] };
 
 export type FeatureVideo = {
   /** The outcome the video sells; output files are `outcome-<n>-<id>`. */
@@ -27,7 +36,7 @@ export type FeatureVideo = {
   composition: string;
   durationSeconds: number;
   caption: string;
-  hook: Beat & { foods?: readonly HookFood[]; images?: readonly HookImage[] };
+  hook: Beat & { foods?: readonly HookFood[]; images?: readonly HookImage[]; layout?: CardLayout };
   /** A second line over the same foods, after the hook and before the phone rises. */
   setup?: Beat;
   /** Guess videos: the answer over the same foods or photos; hook food or photo `winner` lifts while the others shrink back. */
@@ -43,6 +52,8 @@ export type FeatureVideo = {
   app: AppShot;
   /** A second app shot after the interlude. */
   app2?: AppShot;
+  /** F4 videos: one caption per product over the compact app shot. */
+  captions?: readonly Caption[];
 };
 
 /** The hook question is whole on frame 1; it (and any food) leaves over the 0.4 s before `to` while the phone rises (2.6-3.1 s). */
