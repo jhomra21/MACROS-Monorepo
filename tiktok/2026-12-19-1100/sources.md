@@ -8,7 +8,7 @@
 | Black Beans, 4 oz | 8 g protein (130 cal) | https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf |
 | Chips (regular), 4 oz, serves 2 | 540 cal | https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf |
 
-Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. "The most protein of any meat" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). "Fewest calories of these three" compares chicken 180, barbacoa 170 and steak 150. Photos are Chipotle's own images from its chipotle.com order page (listed under Images). Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging.
+Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. "The most protein of any meat" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). "Fewest calories of these three" compares chicken 180, barbacoa 170 and steak 150. Photos are Chipotle's own images from its chipotle.com order page (listed under Images). Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging. Slide 3 stays a search frame: Meal Photo on Chipotle's own chicken, black beans and burrito bowl images returned generic USDA foods (diced chicken breast, black beans), never Chipotle's entries; restaurant items have no barcode or label (camera paths checked 2026-12-12 on main c179cb7f, production meal photo and food search).
 
 ## Hook candidates (hooks.md)
 

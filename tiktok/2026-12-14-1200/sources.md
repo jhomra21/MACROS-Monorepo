@@ -8,7 +8,7 @@
 | Turkey Sausage Wake Up Wrap, 1 wrap | 11 g protein (230 cal) | https://assets.ctfassets.net/ubkcphxhphh0/6eWteuQMjRtyQjxnYls5a1/978d4208c77de257455362434eb59b90/DD_W9_nutrition_guide.pdf |
 | Peppermint Mocha Coffee Chiller, medium | 790 cal | https://assets.ctfassets.net/ubkcphxhphh0/6eWteuQMjRtyQjxnYls5a1/978d4208c77de257455362434eb59b90/DD_W9_nutrition_guide.pdf |
 
-Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. "Most protein" and "fewest calories" compare the four picks: 630 cal / 30 g, 460 / 22, 280 / 17 and 230 / 11. Photos are Dunkin's own product images from its dunkindonuts.com menu pages (listed under Images). Slide 3 is a real frame of the MACROS food search for "wake-up wrap", which lists Dunkin' wraps.
+Values are from Dunkin's US Nutrition Guide PDF (dated 11-19-2026), fetched 2026-12-02. "Most protein" and "fewest calories" compare the four picks: 630 cal / 30 g, 460 / 22, 280 / 17 and 230 / 11. Photos are Dunkin's own product images from its dunkindonuts.com menu pages (listed under Images). Slide 3 is a real frame of the MACROS food search for "wake-up wrap", which lists Dunkin' wraps. Slide 3 stays a search frame: Meal Photo on Dunkin's own Wake-Up Wrap, sourdough sandwich, English muffin sandwich and omelet bites images returned generic parts (tortilla, egg, cheese, sausage; donuts for the bites), never a Dunkin' entry, and on the Coffee Chiller image it listed bottled Dunkin' iced coffees instead of the Chiller; these items have no barcode or label (camera paths checked 2026-12-12 on main c179cb7f, production meal photo and food search).
 
 ## Hook candidates (hooks.md)
 

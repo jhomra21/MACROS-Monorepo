@@ -36,7 +36,7 @@
 
 Every meal's numbers are computed in tools/media/trailer/src/carousel-data-f8.ts: USDA FoodData Central SR Legacy per 100 g x grams / 100, summed, then rounded to whole numbers. Grams are cooked weights for the FDC entries described as cooked or baked (chicken, turkey, beef, salmon, rice, pasta, beans, potato, frozen vegetables), and as bought for the rest; each slide names its cooked ingredients.
 Dish photos (slides 2 and 4 to 9, f8-dish-*.jpg): AI-generated with Google Gemini, 2026-12-06 (Google SynthID watermark), owner-approved F8 exception in playbook.md. Each carries an "AI image" note on the slide. Ingredient photos are real Wikimedia Commons photos (owner and licence under Images); egg whites had no usable free photo, so that chip shows its name and grams only.
-Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, 482 kcal, P 47, C 48, F 10) and logged; Today shows it at the top of the list.
+Slide 3 is a real screenshot of MACROS (release/1.3 Debug, MACROS_FIXTURE_PRO=1, demo day, captured 2026-12-06 on an iPhone 17 simulator by a temporary UI test): "Chicken rice bowl" entered manually (1 bowl, 385 g, 482 kcal, P 47, C 48, F 10) and logged; Today shows it at the top of the list. It stays a manual entry: the bowl's numbers are summed here from USDA values for weighed ingredients, a home meal has no barcode or label, and Meal Photo estimates grams from the photo, so no camera path can show this exact total (checked 2026-12-12).
 
 ## Hook candidates (hooks.md)
 
