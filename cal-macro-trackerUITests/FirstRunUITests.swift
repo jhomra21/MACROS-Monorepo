@@ -51,6 +51,38 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertLessThan(elapsed, 45, "First log took \(elapsed) s")
     }
 
+    /// Fresh install with every Today tip allowed: the first food ends the tutorial, the first-food card shows alone,
+    /// and no tip appears on top of it, while it is up or after it is dismissed.
+    func testFirstFoodCardAfterTutorialNeverSharesTheScreenWithATip() throws {
+        let app = launchFresh(allowsTips: true)
+        walkGoalsKnownNumbers(app)
+        app.buttons["Continue"].tap()
+        app.buttons["Continue"].tap()
+        app.buttons["Not now"].tap()
+        XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15))
+        XCTAssertFalse(tipIsVisible(app), "A tip showed during the tutorial")
+        try saveEvidence(app, "e2e-1-tutorial")
+
+        app.buttons["Add Food"].tap()
+        let firstFood = app.collectionViews.cells.firstMatch
+        XCTAssertTrue(firstFood.waitForExistence(timeout: 10))
+        firstFood.tap()
+        app.buttons["Log Food"].tap()
+
+        let card = app.staticTexts["Your first food is in."]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "First food card missing")
+        XCTAssertFalse(tutorialCaption(app).exists)
+        XCTAssertFalse(tipIsVisible(app), "A tip showed with the first-food card")
+        try saveEvidence(app, "e2e-2-first-food-card")
+
+        app.buttons["today-moment-dismiss"].tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 3))
+        sleep(4)
+        XCTAssertFalse(tipIsVisible(app), "A tip showed after the card was dismissed")
+        XCTAssertFalse(card.exists, "Card came back")
+        try saveEvidence(app, "e2e-3-card-dismissed")
+    }
+
     func testSoundsOptInAndSkippingTheTutorial() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
@@ -135,10 +167,28 @@ final class FirstRunUITests: XCTestCase {
         next.tap()
     }
 
-    private func launchFresh(colorScheme: String? = nil, contentSize: String? = nil) -> XCUIApplication {
+    private func tipIsVisible(_ app: XCUIApplication) -> Bool {
+        ["Tap the rings", "Focus on a macro", "Put MACROS on your Home Screen"].contains { app.staticTexts[$0].exists }
+    }
+
+    private func saveEvidence(_ app: XCUIApplication, _ name: String) throws {
+        attach(app, name)
+        guard let root = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"] else { return }
+        try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+        try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: root).appendingPathComponent("\(name).png"))
+    }
+
+    private func launchFresh(
+        colorScheme: String? = nil, contentSize: String? = nil, allowsTips: Bool = false
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_FRESH_INSTALL"] = "1"
+        if allowsTips {
+            app.launchEnvironment["MACROS_FIXTURE_SHOW_TIPS"] = "1"
+            app.launchEnvironment["MACROS_FIXTURE_DASHBOARD_TIPS"] = "1"
+            app.launchEnvironment["MACROS_FIXTURE_WIDGET_TIP"] = "1"
+        }
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launch()
