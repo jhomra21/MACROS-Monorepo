@@ -26,12 +26,14 @@ struct InsightsScreen: View {
                 InsightsScrollableContent(
                     range: selectedRange.wrappedValue,
                     today: dayContext.today,
+                    comparesPriorPeriod: true,
                     isPresentingWeightTrendsPro: $isPresentingWeightTrendsPro
                 )
             } locked: {
                 InsightsScrollableContent(
                     range: .sevenDays,
                     today: dayContext.today,
+                    comparesPriorPeriod: false,
                     isPresentingWeightTrendsPro: $isPresentingWeightTrendsPro
                 )
             }
@@ -176,6 +178,8 @@ struct InsightsScreen: View {
 private struct InsightsScrollableContent: View {
     let range: InsightsRange
     let today: CalendarDay
+    /// Comparing with the period before is a Pro view; free Insights reads only the current week.
+    let comparesPriorPeriod: Bool
     @Binding var isPresentingWeightTrendsPro: Bool
 
     var body: some View {
@@ -187,7 +191,7 @@ private struct InsightsScrollableContent: View {
                     today: today,
                     isPresentingPro: $isPresentingWeightTrendsPro
                 )
-                InsightsRangeQueryContent(range: range, today: today)
+                InsightsRangeQueryContent(range: range, today: today, comparesPriorPeriod: comparesPriorPeriod)
             }
             .padding(20)
             .padding(.bottom, 32)
@@ -222,13 +226,14 @@ private extension InsightsRange {
 private struct InsightsRangeQueryContent: View {
     let range: InsightsRange
     let today: CalendarDay
+    let comparesPriorPeriod: Bool
 
     @ViewBuilder
     var body: some View {
         if range == .allTime {
-            InsightsAllTimeRangeQueryContent(today: today)
+            InsightsAllTimeRangeQueryContent(today: today, comparesPriorPeriod: comparesPriorPeriod)
         } else {
-            InsightsRangeQueryResults(range: range, today: today)
+            InsightsRangeQueryResults(range: range, today: today, comparesPriorPeriod: comparesPriorPeriod)
         }
     }
 }
@@ -237,9 +242,11 @@ private struct InsightsAllTimeRangeQueryContent: View {
     @Query private var earliestEntries: [LogEntry]
 
     let today: CalendarDay
+    let comparesPriorPeriod: Bool
 
-    init(today: CalendarDay) {
+    init(today: CalendarDay, comparesPriorPeriod: Bool) {
         self.today = today
+        self.comparesPriorPeriod = comparesPriorPeriod
         var descriptor = FetchDescriptor<LogEntry>(sortBy: [SortDescriptor(\LogEntry.dateLogged)])
         descriptor.fetchLimit = 1
         _earliestEntries = Query(descriptor)
@@ -251,6 +258,7 @@ private struct InsightsAllTimeRangeQueryContent: View {
             InsightsRangeQueryResults(
                 range: .allTime,
                 today: today,
+                comparesPriorPeriod: comparesPriorPeriod,
                 startingAt: CalendarDay(date: earliestEntry.dateLogged, calendar: today.resolvedCalendar)
             )
         } else {
@@ -265,14 +273,16 @@ private struct InsightsRangeQueryResults: View {
 
     let range: InsightsRange
     let today: CalendarDay
+    let comparesPriorPeriod: Bool
     let startingAt: CalendarDay?
 
-    init(range: InsightsRange, today: CalendarDay, startingAt: CalendarDay? = nil) {
+    init(range: InsightsRange, today: CalendarDay, comparesPriorPeriod: Bool, startingAt: CalendarDay? = nil) {
         self.range = range
         self.today = today
+        self.comparesPriorPeriod = comparesPriorPeriod
         self.startingAt = startingAt
         let currentDays = range.days(endingOn: today, startingAt: startingAt)
-        let previousDays = range.previousDays(endingBefore: today)
+        let previousDays = comparesPriorPeriod ? range.previousDays(endingBefore: today) : []
         let start = previousDays.first?.startDate ?? currentDays.first?.startDate ?? today.startDate
         let end = currentDays.last?.dayInterval.end ?? today.dayInterval.end
         _entries = Query(LogEntryQuery.descriptor(start: start, end: end, order: .forward))
@@ -287,7 +297,8 @@ private struct InsightsRangeQueryResults: View {
     }
 
     private var previousPoints: [InsightsDayPoint] {
-        InsightsAnalytics.points(for: entries, days: range.previousDays(endingBefore: today))
+        guard comparesPriorPeriod else { return [] }
+        return InsightsAnalytics.points(for: entries, days: range.previousDays(endingBefore: today))
     }
 
     var body: some View {
@@ -300,7 +311,7 @@ private struct InsightsRangeQueryResults: View {
             InsightsSummaryTiles(
                 points: currentPoints,
                 previousPoints: comparisons,
-                showsComparison: range != .allTime
+                showsComparison: range != .allTime && comparesPriorPeriod
             )
 
             InsightsCaloriesCard(

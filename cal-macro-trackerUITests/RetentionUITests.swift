@@ -27,6 +27,23 @@ final class RetentionUITests: XCTestCase {
         attach(app, "insights-30d-paywall")
     }
 
+    func testPriorPeriodComparisonIsProOnly() {
+        let comparison = NSPredicate(format: "label CONTAINS 'vs previous'")
+        var app = launch(pro: true)
+        openInsights(app)
+        XCTAssertTrue(app.staticTexts["Calories"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(comparison).firstMatch.waitForExistence(timeout: 5), "Pro compares with the week before")
+        app.terminate()
+
+        app = launch(pro: false)
+        openInsights(app)
+        XCTAssertTrue(app.staticTexts["Calories"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts.matching(comparison).firstMatch.waitForExistence(timeout: 3), "Free tiles read days 8 to 14")
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertFalse(app.staticTexts.matching(comparison).firstMatch.exists, "Free chart cards read days 8 to 14")
+    }
+
     func testFreeInsightsDarkAndLargestText() {
         var app = launch(pro: false, colorScheme: "dark")
         openInsights(app)
