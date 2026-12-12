@@ -26,6 +26,7 @@ struct DashboardScreen: View {
     }
 
     let transitionNamespace: Namespace.ID
+    let todayResetToken: Int
     let onOpenAddFood: (CalendarDay) -> Void
     let onOpenFoodCamera: (CalendarDay) -> Void
     let onEditEntry: (LogEntry) -> Void
@@ -117,6 +118,7 @@ struct DashboardScreen: View {
                 guard daySelection.followsCurrentDay else { return }
                 daySelection.resetToToday(dayContext.today)
             }
+            .onChange(of: todayResetToken) { _, _ in returnToToday() }
             .onChange(of: dayContext.today) { oldToday, newToday in
                 daySelection.syncToday(from: oldToday, to: newToday)
             }

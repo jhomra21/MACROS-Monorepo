@@ -22,6 +22,17 @@ final class WidgetRoutingUITests: XCTestCase {
         attach(app, name: "today-link")
     }
 
+    func testTodayLinkLeavesAnotherDayForToday() {
+        let app = launch()
+        app.windows.firstMatch.swipeRight()
+        let back = app.buttons["Return to today"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "The swipe did not open another day")
+
+        open("calmacrotracker://today", in: app)
+        XCTAssertTrue(back.waitForNonExistence(timeout: 10), "The Today link left the dashboard on another day")
+        attach(app, name: "today-link-from-other-day")
+    }
+
     func testAddFoodLinkOpensAddFood() {
         let app = launch()
         open("calmacrotracker://add-food", in: app)

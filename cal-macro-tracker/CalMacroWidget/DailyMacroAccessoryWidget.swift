@@ -9,6 +9,7 @@ struct DailyMacroAccessoryWidget: Widget {
             provider: DailyMacroWidgetProvider(includesAppearance: false)
         ) { entry in
             DailyMacroAccessoryWidgetContentView(entry: entry)
+                .widgetURL(entry.snapshot.openRequest.url)
                 .redacted(reason: entry.isPlaceholder ? .placeholder : [])
                 .containerBackground(for: .widget) {
                     AccessoryWidgetBackground()

@@ -61,6 +61,8 @@ struct AppRootView: View {
     @State private var isWhatsNewPresented = false
     @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
+    /// Bumped by a Today route so the dashboard leaves any other day it was showing.
+    @State private var todayResetToken = 0
     @State private var launchTimestamp = Date.now.timeIntervalSince1970
     private let wasExistingUserAtLaunch: Bool
 
@@ -76,6 +78,7 @@ struct AppRootView: View {
         NavigationStack(path: $path) {
             DashboardScreen(
                 transitionNamespace: dashboardTransition,
+                todayResetToken: todayResetToken,
                 onOpenAddFood: { loggingDay in
                     presentSheet(.dashboardAddFood(loggingDay))
                 },
@@ -314,6 +317,7 @@ struct AppRootView: View {
             presentSheet(.addFood(entryPoint, nil))
         case .today:
             resetPresentedState()
+            todayResetToken += 1
         case .logAgain:
             // With nothing to repeat, a tap on the control still lands where logging starts.
             if let entry = LastLoggedFood.entry(in: modelContext) {
