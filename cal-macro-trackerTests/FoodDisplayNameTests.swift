@@ -14,7 +14,7 @@ final class FoodDisplayNameTests: XCTestCase {
 
     func testExactRepeatCollapses() {
         XCTAssertEqual(
-            FoodDisplayName.searchRow("SPINACH AND FETA CHEESE WRAP, SPINACH AND FETA CHEESE WRAP"), "SPINACH AND FETA CHEESE WRAP")
+            FoodDisplayName.searchRow("SPINACH AND FETA CHEESE WRAP, SPINACH AND FETA CHEESE WRAP"), "Spinach And Feta Cheese Wrap")
     }
 
     func testRepeatMatchesIgnoringCaseAndAccents() {

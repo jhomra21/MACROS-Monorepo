@@ -31,10 +31,10 @@ final class FoodImagesUITests: XCTestCase {
     func testSearchShowsPhotosAndPlaceholdersThenLoggedPhotoSurvivesOffline() throws {
         var app = launch()
         search(app, "zzq")
-        XCTAssertTrue(app.staticTexts["Hazelnut spread"].waitForExistence(timeout: 15), "Photo result missing")
-        XCTAssertTrue(app.staticTexts["Ferrero, Nutella"].exists, "Tagged brands should be formatted in search rows")
-        XCTAssertTrue(app.staticTexts["Chick-fil-A"].exists, "Known restaurant brands should use official casing")
-        XCTAssertTrue(app.staticTexts["Chicken breast, roasted"].exists, "Result without a photo key missing")
+        XCTAssertTrue(app.buttons["food-row-Hazelnut spread"].waitForExistence(timeout: 15), "Photo result missing")
+        XCTAssertTrue(rowLabel(app, contains: "Ferrero, Nutella"), "Tagged brands should be formatted in search rows")
+        XCTAssertTrue(rowLabel(app, contains: "Chick-fil-A"), "Known restaurant brands should use official casing")
+        XCTAssertTrue(app.buttons["food-row-Chicken breast, roasted"].exists, "Result without a photo key missing")
         // The seeded Today entries already pinned the hazelnut photo, so only the granola photo lands in the cache.
         XCTAssertTrue(waitForFiles("cache", named: "thumb.jpg", count: 1), "The unpinned photo result should fetch a thumbnail")
         XCTAssertEqual(
@@ -43,7 +43,7 @@ final class FoodImagesUITests: XCTestCase {
         save(app, "search-results")
 
         let pinnedBefore = files("pinned", named: "thumb.jpg").count
-        app.staticTexts["Granola bar"].tap()
+        app.buttons["food-row-Granola bar"].tap()
         XCTAssertTrue(app.staticTexts.matching(creditPredicate).firstMatch.waitForExistence(timeout: 15), "Photo credit missing")
         XCTAssertTrue(waitForFiles("cache", named: "detail.jpg", count: 1), "Detail photo was not fetched")
         recordCutoutOutcome(app)
@@ -68,8 +68,8 @@ final class FoodImagesUITests: XCTestCase {
     func testResultWithoutPhotoHasNoCreditAndPhotoFallbackStillLogs() throws {
         let app = launch()
         search(app, "zzq")
-        XCTAssertTrue(app.staticTexts["Zzyzx mystery dish"].waitForExistence(timeout: 15))
-        app.staticTexts["Zzyzx mystery dish"].tap()
+        XCTAssertTrue(app.buttons["food-row-Zzyzx mystery dish"].waitForExistence(timeout: 15))
+        app.buttons["food-row-Zzyzx mystery dish"].tap()
         XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts.matching(creditPredicate).count, 0, "No photo, so no credit")
         XCTAssertEqual(files("cache", named: "detail.jpg").count, 0)
@@ -80,15 +80,20 @@ final class FoodImagesUITests: XCTestCase {
         FileManager.default.createFile(atPath: offlineFlag.path, contents: Data())
         let app = launch()
         search(app, "zzq")
-        XCTAssertTrue(app.staticTexts["Hazelnut spread"].waitForExistence(timeout: 15), "Rows must still list offline")
+        XCTAssertTrue(app.buttons["food-row-Hazelnut spread"].waitForExistence(timeout: 15), "Rows must still list offline")
         XCTAssertEqual(files("cache", named: "thumb.jpg").count, 0)
         save(app, "search-offline")
-        app.staticTexts["Hazelnut spread"].tap()
+        app.buttons["food-row-Hazelnut spread"].tap()
         XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10), "Logging stays available without a photo")
         XCTAssertEqual(app.staticTexts.matching(creditPredicate).count, 0, "No photo shown, so no credit")
     }
 
     // MARK: Helpers
+
+    /// A search row is one accessibility element whose label holds the name, brand and nutrition.
+    private func rowLabel(_ app: XCUIApplication, contains text: String) -> Bool {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'food-row-' AND label CONTAINS %@", text)).firstMatch.exists
+    }
 
     private var creditPredicate: NSPredicate {
         NSPredicate(format: "label CONTAINS %@", "Open Food Facts contributors, CC BY-SA 4.0")

@@ -239,7 +239,7 @@ final class TodayMomentsUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Chicken and rice")
-        let row = app.staticTexts["Chicken and rice bowl"].firstMatch
+        let row = app.buttons["food-row-Chicken and rice bowl"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         app.buttons["Log Food"].tap()
