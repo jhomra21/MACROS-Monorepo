@@ -1,0 +1,26 @@
+{
+  "swift-concurrency-expert": {
+    "repo": "Dimillian/Skills",
+    "path": "swift-concurrency-expert",
+    "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+    "updatedAt": "2026-12-12T00:00:00Z"
+  },
+  "swiftui-liquid-glass": {
+    "repo": "Dimillian/Skills",
+    "path": "swiftui-liquid-glass",
+    "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+    "updatedAt": "2026-12-12T00:00:00Z"
+  },
+  "swiftui-performance-audit": {
+    "repo": "Dimillian/Skills",
+    "path": "swiftui-performance-audit",
+    "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+    "updatedAt": "2026-12-12T00:00:00Z"
+  },
+  "swiftui-view-refactor": {
+    "repo": "Dimillian/Skills",
+    "path": "swiftui-view-refactor",
+    "commit": "05ba982bfeb0d77d3c97d4542b0ee15034d05f84",
+    "updatedAt": "2026-12-12T00:00:00Z"
+  }
+}
