@@ -104,12 +104,33 @@ const CUTS = {
   // and Swiss Miss Reduced Calorie Hot Cocoa 35 (renamed where the label has no name).
   "pumpkin-pie-scan": { seconds: 7.7, segments: [[30.8, 31.5], [32.1, 32.7], [45.9, 46.4], [52.1, 52.7], [62.0, 62.5], [74.15, 75.4],
     [85.9, 86.5], [99.0, 99.9], [110.8, 111.3], [123.0, 124.4]] },
+  // Camera takes below were recorded on the media iPhone 18 Pro Max (1320 x 2868), each photo picked from Photos in the camera sheet.
+  // Carousel stills: one second around the frame each carousel reads at 0.5 s.
+  // The Ocean Spray Whole Berry Cranberry Sauce label photo, named "Cranberry sauce": 110 kcal, 1/4 cup (70 g).
+  "cranberry-scan": { seconds: 1, segments: [[30.5, 31.5]] },
+  // The Great Value Plain Greek yogurt label photo, named "Greek yogurt": 100 kcal, P 17, 3/4 cup (170 g).
+  "greek-scan": { seconds: 1, segments: [[24.8, 25.8]] },
+  // The same take after four taps of the servings stepper to 2: 200 kcal, 340 g total.
+  "greek-scan-2": { seconds: 1, segments: [[32.6, 33.2]] },
+  // Meal Photo on Dunkin's own Hot Chocolate image: "Looks like Dunkin' Hot Chocolate" with Dunkin's Large, Medium (330 kcal) and Small.
+  "dunkin-cocoa-scan": { seconds: 1, segments: [[21.5, 22.5]] },
+  // Meal Photo on Popeyes' own Cajun Fries image, then Cajun Fries (Large), Popeyes, 740 kcal.
+  "popeyes-fries-scan": { seconds: 1, segments: [[24.5, 25.5]] },
+  // Today at 1310, Camera, the muffin photo picked, the Meal Photo card (Blueberry muffin, Muffin, NFS), the amount set to 130 g
+  // (488 kcal), then Today at 1798. The photo picker, the estimate wait, the typing and the hidden-fat question (No) are cut.
+  "muffin-scan": { seconds: 5.1, segments: [[2.2, 3.4], [14.5, 15.3], [17.2, 18.2], [24.4, 25.4], [29.8, 30.88]] },
+  // Today at 1310, Camera, the almond label photo picked, its barcode read as Wellsley Farms Whole Salted & Roasted Almonds
+  // (1 portion, 28 g, 170 kcal), Log, Logged, then Today at 1480. The photo picker and the lookup wait are cut.
+  "almonds-scan": { seconds: 5.1, segments: [[2.2, 3.3], [14.4, 15.0], [15.8, 16.8], [18.3, 19.6], [22.0, 23.1]] },
+  // Today at 1310, Camera, the olive oil photo picked, Meal Photo finds olive oil and asks for an amount, 14 g (one tablespoon)
+  // entered (126 kcal), Log Meal, then Today at 1436. The photo picker, the estimate wait and the hidden-fat question are cut.
+  "oil-scan": { seconds: 6, segments: [[2.2, 3.3], [14.0, 14.7], [17.2, 18.0], [19.8, 21.4], [22.6, 23.4], [28.3, 29.1]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });
 
 for (const [id, { seconds, segments }] of Object.entries(CUTS)) {
-  const input = `${RAW}/${id}.mov`;
+  const input = `${RAW}/${id.replace(/-2$/, "")}.mov`;
 
   if (!existsSync(input)) {
     console.log(`Skipping ${id}: missing raw take ${input}`);

@@ -1,3 +1,4 @@
+import { CAMERA_TAKE } from "./carousel-notes";
 import type { FeatureVideo } from "./feature-video-data";
 
 /**
@@ -124,7 +125,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "",
       "All values are USDA FoodData Central, checked 2026-12-07, with FDC's own portion weights, the same data the app's generic entries use: banana 89 x 1.18 = 105.02, apple 52 x 1.82 = 94.64, Greek yogurt 59 x 1.70 = 100.3, white rice 130 x 1.58 = 205.4, pecan pie 449 x 1.50 = 673.5. The app shows them as 105, 95, 100, 205 and 674 kcal; the answer line uses 674, the app's whole-number display of 673.5. The four foods total 505 (105 + 95 + 100 + 205), which Today shows before the pie; the slice alone adds 674, so Today ends at 1179 (505 + 673.5 = 1178.5). Every number on screen is in the app frames except the answer line.",
       "",
-      "The app frames show MACROS (release/1.3 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, demo day with Today's four demo entries swiped away first, status bar 9:41, production food search read-only) logging Banana (1 medium), Apple (1 medium), Greek Yogurt (3/4 cup, 170 g), White Rice (1 cup cooked, 158 g) and then Pie, Pecan at 150 g (one regular slice); Today goes 0, 105, 200, 300, 505, 1179. Recorded on the iPhone 17 simulator because the iPhone 17e was claimed by another task. Searching, typing and the gram stepper taps are cut; nothing is sped up. The opening frames show Wikimedia Commons photos of a pecan pie slice, a banana, an apple, plain yogurt and a bowl of rice (owner and licence under Images). No brand is named, so no logo is shown.",
+      "The app frames show MACROS (release/1.3 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, demo day with Today's four demo entries swiped away first, status bar 9:41, production food search read-only) logging Banana (1 medium), Apple (1 medium), Greek Yogurt (3/4 cup, 170 g), White Rice (1 cup cooked, 158 g) and then Pie, Pecan at 150 g (one regular slice); Today goes 0, 105, 200, 300, 505, 1179. Recorded on the iPhone 17 simulator because the iPhone 17e was claimed by another task. Searching, typing and the gram stepper taps are cut; nothing is sped up. The app frames stay on search (checked 2026-12-12): Meal Photo on the banana and apple photos matches FNDDS Banana, raw (97 kcal per 100 g) and Apple, raw (61), so it would show 114 and 111 kcal, not the 105 and 95 sourced here, and plain produce has no barcode or label. The opening frames show Wikimedia Commons photos of a pecan pie slice, a banana, an apple, plain yogurt and a bowl of rice (owner and licence under Images). No brand is named, so no logo is shown.",
       "",
       "## Hook candidates (hooks.md)",
       "",
@@ -173,13 +174,13 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: MUFFIN_PIZZA },
     setup: GUESS_SETUP,
-    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/muffin-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/muffin-scan.mp4" },
     answer: { ...GUESS_LATE_ANSWER, text: "The muffin. About 490 calories.", size: 100, images: MUFFIN_PIZZA, winner: 0 },
     sources: [
       { item: "Muffin, fruit (FNDDS 52302010, FDC 2707830), 1 medium (130 g, FNDDS portion)", value: "375 kcal per 100 g, so 487.5 cal, shown as about 490", url: `${FDC}/2707830/nutrients` },
       { item: "Pizza chain 14\" pizza, cheese topping, regular crust (FDC 173292), 1 slice (107 g, FDC portion)", value: "266 kcal per 100 g, so 285 cal (not shown on screen)", url: `${FDC}/173292/nutrients` },
     ],
-    notes: "Both foods are unbranded, so both values are USDA FoodData Central. The muffin uses FNDDS (the dataset the app's generic Muffin, Fruit comes from) with its 1 medium portion of 130 g: 375 x 1.3 = 487.5. The pizza uses SR Legacy's pizza-chain cheese slice of 107 g: 266 x 1.07 = 284.6. The app frames show MACROS logging its generic Muffin, Fruit (1 medium, 487.5 kcal); Today goes from 1310 to 1797.5. The opening frames show Wikimedia Commons photos of a blueberry muffin and a cheese pizza slice (owner and licence under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.",
+    notes: `Both foods are unbranded, so both values are USDA FoodData Central. The muffin uses FNDDS with its 1 medium portion of 130 g: 375 x 1.3 = 487.5. The pizza uses SR Legacy's pizza-chain cheese slice of 107 g: 266 x 1.07 = 284.6. The app frames show MACROS Meal Photo on the blueberry muffin photo from the opening frames (Renee Comet, NIH, public domain, Wikimedia Commons "Muffin NIH.jpg"): it finds a blueberry muffin matched to FNDDS Muffin, NFS (375 kcal per 100 g, the same values as Muffin, fruit), the amount is set to 130 g (488 kcal, the app's whole-number 487.5), Log Meal, and Today goes from 1310 to 1798. The photo picker, the estimate wait, the typing and the hidden-fat question (answered No) are cut; nothing is sped up. The opening frames show Wikimedia Commons photos of a blueberry muffin and a cheese pizza slice (owner and licence under Images). ${CAMERA_TAKE}`,
   },
   {
     id: "popeyes-order-redo",
@@ -212,7 +213,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "",
       "All four values are Popeyes' US nutrition PDF as MACROS's Popeyes menu carries it (worker/usda-proxy/src/foodSources/restaurantMenuData/popeyes.ts, retrieved 2026-11-27): Tenders - Classic Or Spicy (5 Pieces) 650, Cajun Fries (Large) 740, Tenders - Blackened (5 Pieces) 280, Mashed Potatoes With Cajun Gravy (Regular) 110. On 2026-12-10 the production food search (read-only) returned each of these exact Popeyes entries. On screen: \"1,390 calories\" (650 + 740) and \"390 calories\" (280 + 110), one number per beat; the app frames show Today going 650, 1390 for the usual and 280, 390 for the redo.",
       "",
-      "The app frames show MACROS (release/1.3 build 55 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, MACROS_FIXTURE_BADGE_DAYS=90 so clearing the demo day does not bring back the streak badge sheet, status bar 9:41, production food search read-only) on the iPhone Air simulator, in two takes that each start from the demo day with its entries swiped away. Each clip keeps the search results, the item's Log Food screen and the Log Food tap into Today; typing and searching are cut and nothing is sped up. The Classic Tenders, Cajun Fries and mashed potatoes show Popeyes' own images from popeyes.com (owner and licence under Images); popeyes.com has no image of the 5-piece Blackened Tenders, so that item shows a name card with the Popeyes logo.",
+      "The app frames show MACROS (release/1.3 build 55 Debug, MACROS_UI_FIXTURE=1, MACROS_FIXTURE_PRO=1, MACROS_FIXTURE_BADGE_DAYS=90 so clearing the demo day does not bring back the streak badge sheet, status bar 9:41, production food search read-only) on the iPhone Air simulator, in two takes that each start from the demo day with its entries swiped away. Each clip keeps the search results, the item's Log Food screen and the Log Food tap into Today; typing and searching are cut and nothing is sped up. The app frames stay on search (checked 2026-12-12): Meal Photo on the Classic Tenders image returned generic fried tenders, popeyes.com has no Blackened Tenders image, and the Cajun Fries image reached Popeyes' entries on only some runs, so no camera take could log every food of either order in turn. The Classic Tenders, Cajun Fries and mashed potatoes show Popeyes' own images from popeyes.com (owner and licence under Images); popeyes.com has no image of the 5-piece Blackened Tenders, so that item shows a name card with the Popeyes logo.",
       "",
       "## Hook candidates (hooks.md)",
       "",
@@ -252,13 +253,14 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: ALMONDS_EGG },
     setup: GUESS_SETUP,
-    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/almonds-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/almonds-scan.mp4" },
     answer: { ...GUESS_LATE_ANSWER, text: "The almonds. About 170 calories.", size: 100, images: ALMONDS_EGG, winner: 0 },
     sources: [
       { item: "Almonds, salted (FNDDS 42101110, FDC 2707487), 1 oz (28.35 g)", value: "601 kcal per 100 g, so 170 cal", url: `${FDC}/2707487/nutrients` },
       { item: "Egg, whole, hard-boiled (FDC 173424), 1 large (50 g)", value: "155 kcal per 100 g, so 78 cal (not shown on screen)", url: `${FDC}/173424/nutrients` },
+      { item: "Wellsley Farms Whole Salted & Roasted Almonds, 1 portion (28 g), scanned in the app frames", value: "170 cal, from its Nutrition Facts label and barcode 0888670173831", url: `${OFF}/0888670173831` },
     ],
-    notes: "Both foods are unbranded, so both values are USDA FoodData Central with FDC's own portions. The almonds use FNDDS (the dataset the app's generic Almonds, Salted entry comes from), 1 oz: 601 x 0.2835 = 170.4. The egg uses SR Legacy, 1 large: 155 x 0.5 = 77.5. The app frames show MACROS logging Almonds, Salted (1 oz, 170.38 kcal). The opening frames show Wikimedia Commons photos of almonds and a halved boiled egg (owner and licence under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.",
+    notes: `Both foods are unbranded, so both values are USDA FoodData Central with FDC's own portions. The almonds use FNDDS (Almonds, Salted), 1 oz: 601 x 0.2835 = 170.4. The egg uses SR Legacy, 1 large: 155 x 0.5 = 77.5. The app frames show MACROS reading the barcode on the Nutrition Facts label photo of a bag of Wellsley Farms Whole Salted & Roasted Almonds (Open Food Facts product 0888670173831, image nutrition_en.5, Open Food Facts contributors, CC BY-SA 4.0): the card reads 170 kcal for 1 portion (28 g, 1 oz), the answer's 170 calories; Log, then Today goes from 1310 to 1480. The photo picker and the lookup wait are cut; nothing is sped up. Meal Photo on the almond photo read it as candy-coated nuts, so the label path is used. The opening frames show Wikimedia Commons photos of almonds and a halved boiled egg (owner and licence under Images). ${CAMERA_TAKE}`,
   },
   {
     id: "pizza-pile",
@@ -317,13 +319,13 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ),
     hook: { ...LABEL_HOOK, text: "Is cooking spray really zero calories?", size: 104, photo: "carousel/off-0064144030941.jpg" },
     setup: { ...LABEL_SETUP, text: "One serving is a quarter-second spray.", size: 100, photo: "carousel/label-0064144030941.jpg" },
-    app: { from: LABEL_APP_FROM, to: LABEL_APP_FROM + 6, clip: "screens/tiktok-dec/oil-log.mp4" },
+    app: { from: LABEL_APP_FROM, to: LABEL_APP_FROM + 6, clip: "screens/tiktok-dec/oil-scan.mp4" },
     answer: { from: LABEL_APP_FROM + 6.2, to: 12.8, text: "Oil still counts. Log what you pour.", size: 108 },
     sources: [
       { item: "PAM Original No-Stick Cooking Spray: serving size", value: "1/4 second spray (0.25 g), 0 calories, from the label photo", url: `${OFF}/0064144030941` },
       { item: "Olive oil, 1 tablespoon (14 g), the app's generic entry (FNDDS 82104000)", value: "126 kcal, shown in the app frames only", url: `${FDC}/2710177/nutrients` },
     ],
-    notes: `${OFF_NOTE} On screen: "a quarter-second spray" only. Labels may round a serving under 5 calories down to zero, which is why a tiny serving can read 0. The app frames show MACROS logging its generic Olive Oil entry (1 tablespoon, 126 kcal); Today goes from 1310 to 1436. Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.`,
+    notes: `${OFF_NOTE} On screen: "a quarter-second spray" only. Labels may round a serving under 5 calories down to zero, which is why a tiny serving can read 0. The app frames show MACROS Meal Photo on a photo of a bottle of olive oil (margenauer from Pixabay, CC0, Wikimedia Commons "Bottle of olive oil.jpg"): it finds olive oil matched to FNDDS Olive oil (900 kcal per 100 g) and, as for any pour, asks for the amount; 14 g (one tablespoon, the weight the app uses for a tablespoon of oil) is entered, 126 kcal, Log Meal, and Today goes from 1310 to 1436. The photo picker, the estimate wait and the hidden-fat question (answered No) are cut; nothing is sped up. ${CAMERA_TAKE}`,
   },
   {
     id: "holiday-finds",
@@ -392,7 +394,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Chipotle Chicken, 4 oz", value: "32 g protein (180 cal)", url: "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf" },
       { item: "Chipotle Steak, 4 oz", value: "21 g protein (150 cal), not shown on screen", url: "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf" },
     ],
-    notes: "Values are from Chipotle's US Nutrition Facts PDF. The app frames show MACROS logging Chipotle's Chicken (4 oz, 180 kcal, 32 g protein), matching the PDF; Today goes from 1310 to 1490. The opening frames show Chipotle's own Chicken and Steak images from chipotle.com (listed under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1 and the production food search (read-only).",
+    notes: "Values are from Chipotle's US Nutrition Facts PDF. The app frames show MACROS logging Chipotle's Chicken (4 oz, 180 kcal, 32 g protein), matching the PDF; Today goes from 1310 to 1490. The opening frames show Chipotle's own Chicken and Steak images from chipotle.com (listed under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1 and the production food search (read-only). The app frames stay on search (checked 2026-12-12): Meal Photo on Chipotle's own chicken image returned generic diced chicken breast, never Chipotle's Chicken, and restaurant items have no barcode or label.",
   },
   {
     id: "pumpkin-pie-vs-foods",
@@ -459,7 +461,7 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       { item: "Turkey, light meat, roasted, skin not eaten (FNDDS 24201120), 1 medium slice (60 g)", value: "17.3 g protein, shown in the app frames only", url: `${FDC}/2705795/nutrients` },
       { item: "Bread stuffing (FNDDS 51182010), 1 cup (200 g)", value: "6.3 g protein, not shown", url: `${FDC}/2707962/nutrients` },
     ],
-    notes: "No number is written on screen; \"by a lot\" compares one medium slice of turkey (17.3 g protein) with one cup of stuffing (6.28 g), both the app's generic FNDDS entries with their own portions. The app frames show MACROS logging the turkey slice (83.4 kcal, 17.3 g protein). The opening frames show Wikimedia Commons photos of sliced turkey breast and stuffing (owner and licence under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.",
+    notes: "No number is written on screen; \"by a lot\" compares one medium slice of turkey (17.3 g protein) with one cup of stuffing (6.28 g), both the app's generic FNDDS entries with their own portions. The app frames show MACROS logging the turkey slice (83.4 kcal, 17.3 g protein). They stay on search (checked 2026-12-12): Meal Photo on the sliced turkey breast photo matched a roasted turkey drumstick on every run, not turkey light meat, and plain turkey has no barcode or label. The opening frames show Wikimedia Commons photos of sliced turkey breast and stuffing (owner and licence under Images). Recorded on release/1.3 with MACROS_FIXTURE_PRO=1.",
   },
   {
     id: "guess-burger-fries",
