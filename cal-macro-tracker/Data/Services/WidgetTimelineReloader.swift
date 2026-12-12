@@ -17,8 +17,8 @@ enum WidgetTimelineReloader {
         WidgetCenter.shared.reloadTimelines(ofKind: SharedAppConfiguration.sharedPersonMacroAccessoryWidgetKind)
     }
 
-    static func reloadAppearanceWidgets() {
-        reloadMacroWidgets()
+    static func reloadAppearanceWidgets(publishingHabitFrom container: ModelContainer? = nil) {
+        reloadMacroWidgets(publishingHabitFrom: container)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedAppConfiguration.sharedPersonMacroWidgetKind)
     }
 }
