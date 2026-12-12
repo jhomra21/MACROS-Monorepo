@@ -59,7 +59,7 @@ final class WidgetRoutingUITests: XCTestCase {
             for _ in 0..<12 where !row.isHittable { app.swipeUp() }
             XCTAssertTrue(row.waitForExistence(timeout: 10), "Guide row missing")
             row.tap()
-            XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForExistence(timeout: 10), "Guide sheet did not open")
+            XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 10), "Guide sheet did not open")
             XCTAssertTrue(app.staticTexts["Touch and hold an empty spot on your Home Screen."].exists)
             attach(app, name: name)
             app.terminate()
@@ -69,22 +69,22 @@ final class WidgetRoutingUITests: XCTestCase {
     func testTodayShowsNoWidgetTipAndNoGuideSheetByDefault() {
         let app = launch()
         XCTAssertFalse(app.staticTexts["Put MACROS on your Home Screen"].waitForExistence(timeout: 4))
-        XCTAssertFalse(app.staticTexts["Tap the widget to log"].exists)
+        XCTAssertFalse(app.staticTexts["Tap the widget to log food"].exists)
     }
 
     /// An existing user with three or more logged days gets the guide once, as a system sheet that Done closes.
     func testExistingUserSeesGuideSheetOnceAndNeverAgain() {
         let app = launch(guide: "1")
-        XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForExistence(timeout: 15), "Guide sheet missing")
+        XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 15), "Guide sheet missing")
         XCTAssertFalse(app.staticTexts["Put MACROS on your Home Screen"].exists, "No inline tip belongs on Today")
         attach(app, name: "guide-sheet-medium")
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Open settings"].isHittable, "Today should be usable again")
         app.terminate()
 
         let again = launch(guide: "keep")
-        XCTAssertFalse(again.staticTexts["Tap the widget to log"].waitForExistence(timeout: 6), "Guide came back")
+        XCTAssertFalse(again.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 6), "Guide came back")
     }
 
     private func open(_ url: String, in app: XCUIApplication) {

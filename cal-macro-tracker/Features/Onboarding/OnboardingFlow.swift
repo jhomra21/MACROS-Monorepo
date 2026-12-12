@@ -535,8 +535,8 @@ private struct OnboardingHomeScreenGuideScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: OnboardingLayout.headerSpacing) {
                     OnboardingHeader(
-                        symbol: "apps.iphone.badge.plus", title: "Add MACROS to your Home Screen",
-                        subtitle: "Your rings at a glance, and one tap to log.")
+                        symbol: "apps.iphone.badge.plus", title: "Add the MACROS Widget",
+                        subtitle: "See today's rings without opening the app.")
                     HomeScreenGuideContent()
                 }
                 .padding(.horizontal, OnboardingLayout.horizontalInset)

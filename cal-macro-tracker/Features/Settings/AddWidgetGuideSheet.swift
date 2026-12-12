@@ -10,14 +10,14 @@ struct AddWidgetGuideSection: View {
             Button {
                 isGuidePresented = true
             } label: {
-                Label("Add MACROS to your Home Screen", systemImage: "apps.iphone.badge.plus")
+                Label("Add the MACROS Widget", systemImage: "apps.iphone.badge.plus")
             }
             .accessibilityIdentifier("add-widget-guide-row")
             .sheet(isPresented: $isGuidePresented) {
                 AddWidgetGuideSheet()
             }
         } footer: {
-            Text("See today's rings at a glance, and log again in one tap.")
+            Text("See today's rings on your Home Screen.")
         }
     }
 }
@@ -33,7 +33,7 @@ struct AddWidgetGuideSheet: View {
                 HomeScreenGuideContent()
                     .padding(20)
             }
-            .navigationTitle("Home Screen")
+            .navigationTitle("Widget")
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -52,7 +52,7 @@ struct HomeScreenGuideContent: View {
     private static let steps = [
         "Touch and hold an empty spot on your Home Screen.",
         "Tap Edit, then Add Widget.",
-        "Search for MACROS and pick a size.",
+        "Search for MACROS and choose a size.",
         "Tap Add Widget, then Done."
     ]
 
@@ -80,10 +80,10 @@ struct HomeScreenGuideContent: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Tap the widget to log")
+                Text("Tap the widget to log food")
                     .font(.headline)
                 Text(
-                    "It opens Add Food when today is empty, and Today once you have logged. For one-tap logging again, add the Log Again control from Control Center."
+                    "On a day with nothing logged, it opens Add Food. Otherwise it opens Today. To log your last food again, add the Log Again control to Control Center."
                 )
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
