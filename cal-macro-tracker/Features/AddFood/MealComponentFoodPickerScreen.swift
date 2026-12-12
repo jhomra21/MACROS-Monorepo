@@ -36,7 +36,7 @@ struct MealComponentFoodPickerScreen: View {
                             toggleFoodSelection(id: food.id)
                         } label: {
                             HStack(spacing: 12) {
-                                LocalFoodSearchResultRow(result: food)
+                                SearchFoodRow(food: food)
 
                                 Spacer(minLength: 8)
 

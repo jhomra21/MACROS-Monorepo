@@ -12,6 +12,10 @@ Owner feedback: a system message does not belong where food sits. The inline Tod
 
 Removed the "Start with one of these" suggestion pills from the empty Today screen (Food Suggestions stay in Add Food search). The empty message is now compact and clears the pinned Camera and Add Food bar on iPhone 17e at default text size, and scrolls clear of it at the largest text size. The Home Screen widget tip is now TipKit's own inline `TipView` (hint style) with a standard `Tips.Action`, below the rings instead of a popover over them; it stays in the Today `TipGroup(.firstAvailable)` and the three-logged-days rule. Unit suite 488/488. `LoggingSpeedUITests` has 3 failures on iPhone 17e that also fail on main (81deea43).
 
+## 2026-12-12 Add Food search polish (1.4 build 71 feedback)
+
+The owner found the Add Food pills and rows unbalanced: some had a "+", spacing varied, macro lines wrapped. Every inline "+" is gone. Log Again is now a leading swipe action on rows and a context menu on rows and pills (plus a VoiceOver action), all using the existing latest-amount path and Undo banner. Pills are system glass buttons (one line, tail truncation, name as stored). Every row shares one layout: 44 pt thumbnail, name up to two lines, one-line brand, and a fixed-width trailing column with whole-number calories and macros. The What's New "Log again in one tap" subtitle now says to swipe right.
+
 ## 2026-12-11 Version 1.4 delight features and review fixes
 
 Version 1.4 (`delight/integration`, not yet released) adds the Delight features: Today moments and tips, one-tap Log Again (list, widget and a Control Center control), widget and Lock Screen routing, onboarding and retention touches (streak levels, prior-period Insights for Pro, reminders) and celebration sounds under 1 s. Its What's New card has four rows: Log again in one tap, See what's left today, Insights free for 7 days, Level up your streak.

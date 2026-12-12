@@ -26,54 +26,42 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Lets descendant `RepeatLogButton` rows log a food's last amount right away, and offers Undo for about five seconds.
+    /// Lets descendant `repeatLogActions` views log a food's last amount right away, and offers Undo for about five seconds.
     func oneTapRepeat(loggingDay: CalendarDay?) -> some View {
         modifier(OneTapRepeatModifier(loggingDay: loggingDay))
     }
 
-    /// Long-press shortcut for rows whose main tap opens Log Food.
-    func repeatLogLongPress(_ entry: LogEntry?) -> some View {
-        modifier(RepeatLogLongPress(entry: entry))
+    /// Context menu, VoiceOver action and, for list rows, a leading swipe action that log a food's last confirmed amount.
+    /// Nothing is added when `entry` is nil or has no amount to repeat. Pills sit outside the list's row, so they pass
+    /// `offersSwipe: false`.
+    func repeatLogActions(_ entry: LogEntry?, offersSwipe: Bool) -> some View {
+        modifier(RepeatLogActions(entry: entry, offersSwipe: offersSwipe))
     }
 }
 
-/// The trailing "+" on a suggestion or recent row. Shows nothing when there is no confirmed amount to repeat.
-struct RepeatLogButton: View {
+private struct RepeatLogActions: ViewModifier {
     @Environment(\.repeatLogAction) private var action
     let entry: LogEntry?
-    /// Rows keep the slot when there is nothing to repeat, so their calorie columns line up.
-    var reservesSpace = false
+    let offersSwipe: Bool
 
-    var body: some View {
-        if let action, let entry, let amount = entry.repeatAmountDescription {
-            Button {
-                action.perform(entry)
-            } label: {
-                Image(systemName: "plus")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Log \(entry.foodName) again, \(amount)")
-            .accessibilityIdentifier("repeat-log-\(entry.foodName)")
-        } else if reservesSpace, action != nil {
-            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-        }
-    }
-}
-
-private struct RepeatLogLongPress: ViewModifier {
-    @Environment(\.repeatLogAction) private var action
-    let entry: LogEntry?
-
+    @ViewBuilder
     func body(content: Content) -> some View {
         if let action, let entry, let amount = entry.repeatAmountDescription {
-            // The gesture sits on a parent of the row's own button and has high priority; on the button itself, or at normal
-            // priority, the button takes the touch and a long press never fires.
-            HStack(spacing: 0) { content }
-                .highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in action.perform(entry) })
-                .accessibilityAction(named: "Log again, \(amount)") { action.perform(entry) }
+            let perform = { action.perform(entry) }
+            let base =
+                content
+                .contextMenu {
+                    Button("Log Again (\(amount))", systemImage: "arrow.clockwise", action: perform)
+                }
+                .accessibilityAction(named: "Log again, \(amount)", perform)
+            if offersSwipe {
+                base.swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    Button("Log Again", systemImage: "arrow.clockwise", action: perform)
+                        .tint(.accentColor)
+                }
+            } else {
+                base
+            }
         } else {
             content
         }

@@ -2,15 +2,21 @@ import SwiftData
 import SwiftUI
 
 enum SearchFoodSpacing {
-    static let targetVisualGap: CGFloat = 16
-    static let suggestionGlassBleed: CGFloat = 4
-    static let suggestionToHeader = targetVisualGap - suggestionGlassBleed
-    static let headerLeading: CGFloat = 12
-    static let headerRowTop: CGFloat = 8
-    static let foodRowHorizontal: CGFloat = 16
+    /// The list's content margin: rows, pills and headers all start here.
+    static let contentMargin: CGFloat = 16
+    static let rowSpacing: CGFloat = 12
+    static let rowVertical: CGFloat = 10
     static let pillSpacing: CGFloat = 8
+    static let pillMaxWidth: CGFloat = 220
+    /// Room above and below the pills for the glass edge, which draws outside the button.
+    static let pillRowVertical: CGFloat = 6
     static let pillHorizontalPadding: CGFloat = 14
     static let pillVerticalPadding: CGFloat = 8
+}
+
+extension FoodSuggestion: Hashable {
+    static func == (lhs: FoodSuggestion, rhs: FoodSuggestion) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 struct LocalFoodSearchResult: Identifiable {
@@ -90,34 +96,35 @@ struct SearchFoodListView: View {
     @State private var selectedLocalFoodDraft: FoodDraft?
     @State private var selectedMeal: Meal?
     @State private var selectedRemoteResult: RemoteSearchResult?
+    @State private var selectedSuggestion: FoodSuggestion?
     @State private var localSearchRevision = 0
 
     var body: some View {
         List {
-            Section {
-                localResultsHeader
-                    .environment(\.defaultMinListRowHeight, 0)
-                    .listRowInsets(
-                        EdgeInsets(
-                            top: SearchFoodSpacing.headerRowTop,
-                            leading: 0,
-                            bottom: 0,
-                            trailing: 0
+            if suggestions.isEmpty == false {
+                Section {
+                    suggestionPillRow
+                        .listRowInsets(
+                            EdgeInsets(
+                                top: SearchFoodSpacing.pillRowVertical, leading: 0, bottom: SearchFoodSpacing.pillRowVertical, trailing: 0)
                         )
-                    )
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+                .listSectionSpacing(0)
+            }
 
+            Section {
                 if localResults.isEmpty {
                     if isLocalSearchLoading {
                         HStack {
                             ProgressView()
                             Text("Searching on-device foods and meals…")
-                                .foregroundStyle(.secondary)
                         }
+                        .searchMessageRow()
                     } else {
                         Text(localEmptyMessage)
-                            .foregroundStyle(.secondary)
+                            .searchMessageRow()
                     }
                 } else {
                     ForEach(localResults) { result in
@@ -126,6 +133,8 @@ struct SearchFoodListView: View {
                             .listRowInsets(foodRowInsets)
                     }
                 }
+            } header: {
+                Text("On Device")
             } footer: {
                 if let localResultsFooter {
                     Text(localResultsFooter)
@@ -145,6 +154,7 @@ struct SearchFoodListView: View {
             }
         }
         .listStyle(.plain)
+        .listSectionSpacing(.compact)
         .oneTapRepeat(loggingDay: loggingDay)
         .savedFoodDeletion { id in
             localResults.removeAll { $0.id == id }
@@ -170,6 +180,9 @@ struct SearchFoodListView: View {
                 onFoodLogged: onFoodLogged
             )
         }
+        .navigationDestination(item: $selectedSuggestion) { suggestion in
+            suggestionDestination(for: suggestion)
+        }
         .navigationDestination(item: $selectedMeal) { meal in
             LogMealScreen(meal: meal, loggingDay: loggingDay, onMealLogged: onFoodLogged)
         }
@@ -182,111 +195,77 @@ struct SearchFoodListView: View {
         }
     }
 
-    @ViewBuilder
-    private var localResultsHeader: some View {
-        if suggestions.isEmpty {
-            onDeviceHeader
-                .padding(.leading, SearchFoodSpacing.headerLeading)
-        } else {
-            VStack(alignment: .leading, spacing: SearchFoodSpacing.suggestionToHeader) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    suggestionPills
-                        .padding(.horizontal, SearchFoodSpacing.headerLeading)
-                        .padding(.vertical, SearchFoodSpacing.suggestionGlassBleed)
-                        .contentShape(Rectangle())
-                }
-                .scrollClipDisabled()
-
-                onDeviceHeader
-                    .padding(.leading, SearchFoodSpacing.headerLeading)
-            }
-        }
-    }
-
-    private var onDeviceHeader: some View {
-        Text("On Device")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
-    }
-
     private var foodRowInsets: EdgeInsets {
         EdgeInsets(
             top: 0,
-            leading: SearchFoodSpacing.foodRowHorizontal,
+            leading: SearchFoodSpacing.contentMargin,
             bottom: 0,
-            trailing: SearchFoodSpacing.foodRowHorizontal
+            trailing: SearchFoodSpacing.contentMargin
         )
     }
 
-    @ViewBuilder
-    private var suggestionPills: some View {
-        if #available(iOS 26, macOS 26, *) {
+    private var suggestionPillRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
             GlassEffectContainer(spacing: SearchFoodSpacing.pillSpacing) {
-                suggestionPillStack
+                HStack(spacing: SearchFoodSpacing.pillSpacing) {
+                    ForEach(suggestions) { suggestion in
+                        suggestionLink(for: suggestion)
+                    }
+                }
             }
-        } else {
-            suggestionPillStack
+            .padding(.horizontal, SearchFoodSpacing.contentMargin)
         }
-    }
-
-    private var suggestionPillStack: some View {
-        HStack(spacing: SearchFoodSpacing.pillSpacing) {
-            ForEach(suggestions) { suggestion in
-                suggestionLink(for: suggestion)
-                    .buttonStyle(.plain)
-            }
-        }
+        .scrollClipDisabled()
     }
 
     private func suggestionLink(for suggestion: FoodSuggestion) -> some View {
+        Button {
+            selectedSuggestion = suggestion
+        } label: {
+            SuggestionGlassPillLabel(title: suggestion.foodName)
+                .contentShape(.contextMenuPreview, Capsule())
+                .repeatLogActions(suggestion.repeatEntry, offersSwipe: false)
+        }
+        .buttonStyle(.glass)
+        .accessibilityIdentifier("suggestion-pill-\(suggestion.foodName)")
+    }
+
+    private func suggestionDestination(for suggestion: FoodSuggestion) -> some View {
         let initialAmounts = FoodQuantityState.initialAmounts(for: suggestion.sourceEntry)
         let initialQuantityAmount =
             suggestion.sourceEntry.quantityModeKind == .servings ? initialAmounts.servings : initialAmounts.grams
 
-        let repeatEntry = suggestion.repeatEntry
-        return HStack(spacing: 0) {
-            NavigationLink {
-                LogFoodScreen(
-                    initialDraft: FoodDraft(logEntry: suggestion.sourceEntry, saveAsCustomFood: false),
-                    loggingDay: loggingDay,
-                    initialQuantityMode: suggestion.sourceEntry.quantityModeKind,
-                    initialQuantityAmount: initialQuantityAmount,
-                    showsSourceAttribution: false,
-                    onFoodLogged: onFoodLogged
-                )
-            } label: {
-                SuggestionPillLabel(title: suggestion.foodName, hasTrailingAction: repeatEntry != nil)
-            }
-            .repeatLogLongPress(repeatEntry)
-            RepeatLogButton(entry: repeatEntry)
-                .padding(.trailing, 2)
-        }
-        .suggestionPillChrome()
+        return LogFoodScreen(
+            initialDraft: FoodDraft(logEntry: suggestion.sourceEntry, saveAsCustomFood: false),
+            loggingDay: loggingDay,
+            initialQuantityMode: suggestion.sourceEntry.quantityModeKind,
+            initialQuantityAmount: initialQuantityAmount,
+            showsSourceAttribution: false,
+            onFoodLogged: onFoodLogged
+        )
     }
 
     @ViewBuilder
     private func localResultLink(for result: LocalAddFoodSearchResult) -> some View {
         switch result {
         case let .food(food):
-            let repeatEntry = lastEntryByFoodID[food.id]
-            HStack(spacing: 0) {
-                Button {
-                    selectedLocalFoodDraft = localFoodDraft(for: food.id)
-                } label: {
-                    LocalFoodSearchResultRow(result: food)
-                }
-                .buttonStyle(.plain)
-                .repeatLogLongPress(repeatEntry)
-                RepeatLogButton(entry: repeatEntry, reservesSpace: true)
+            Button {
+                selectedLocalFoodDraft = localFoodDraft(for: food.id)
+            } label: {
+                SearchFoodRow(food: food)
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("food-row-\(food.name)")
+            .repeatLogActions(lastEntryByFoodID[food.id], offersSwipe: true)
             .savedFoodDeleteSwipeAction(foodID: food.savedFoodID)
         case let .meal(meal):
             Button {
                 selectedMeal = localMeal(for: meal.id)
             } label: {
-                LocalMealSearchResultRow(result: meal)
+                SearchFoodRow(meal: meal)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("food-row-\(meal.name)")
         }
     }
 
@@ -539,3 +518,36 @@ private func localMealCandidates(
 
     return candidates
 }
+
+extension View {
+    /// A compact secondary line (empty, loading, hint) with the same inset as the food rows.
+    func searchMessageRow() -> some View {
+        font(.subheadline)
+            .foregroundStyle(.secondary)
+            .listRowInsets(searchRowInsets)
+    }
+
+}
+
+/// A standard full-width secondary button row (system bordered style) with the same inset as the food rows.
+struct SearchActionButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            label().frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .listRowInsets(searchRowInsets)
+        .listRowSeparator(.hidden)
+    }
+}
+
+let searchRowInsets = EdgeInsets(
+    top: SearchFoodSpacing.rowVertical,
+    leading: SearchFoodSpacing.contentMargin,
+    bottom: SearchFoodSpacing.rowVertical,
+    trailing: SearchFoodSpacing.contentMargin
+)

@@ -1,0 +1,82 @@
+{
+ "query": "spinach feta wrap",
+ "results": [
+  {
+   "id": "wrap-1",
+   "source": "openFoodFacts",
+   "externalProductID": "wrap-1",
+   "sourceName": "Open Food Facts",
+   "sourceURL": null,
+   "name": "Spinach, Feta & Egg White Wrap",
+   "brand": "Dunkin'",
+   "barcode": null,
+   "servingDescription": "1 wrap (150 g)",
+   "gramsPerServing": 150,
+   "nutrition": {
+    "calories": 290,
+    "protein": 19,
+    "fat": 10.4,
+    "carbs": 31.2
+   },
+   "requiredReviewNutrients": []
+  },
+  {
+   "id": "wrap-2",
+   "source": "openFoodFacts",
+   "externalProductID": "wrap-2",
+   "sourceName": "Open Food Facts",
+   "sourceURL": null,
+   "name": "Spanakopita Spinach & Feta Cheese a Blend of Spinach, Feta and Cream Cheese Wrapped in Flaky Fillo Dough, Spanakopita Spinach & Feta Cheese",
+   "brand": "Price Chopper Supermarkets",
+   "barcode": null,
+   "servingDescription": "1 piece (85 g)",
+   "gramsPerServing": 85,
+   "nutrition": {
+    "calories": 230,
+    "protein": 6.4,
+    "fat": 14.2,
+    "carbs": 20.1
+   },
+   "requiredReviewNutrients": []
+  },
+  {
+   "id": "wrap-3",
+   "source": "usda",
+   "externalProductID": "wrap-3",
+   "sourceName": "USDA FoodData Central",
+   "sourceURL": null,
+   "name": "SPINACH AND FETA CHEESE WRAP, SPINACH AND FETA CHEESE WRAP",
+   "brand": null,
+   "barcode": null,
+   "servingDescription": "1 wrap (120 g)",
+   "gramsPerServing": 120,
+   "nutrition": {
+    "calories": 1234,
+    "protein": 120.4,
+    "fat": 100.2,
+    "carbs": 101.6
+   },
+   "requiredReviewNutrients": []
+  },
+  {
+   "id": "wrap-4",
+   "source": "openFoodFacts",
+   "externalProductID": "wrap-4",
+   "sourceName": "Open Food Facts",
+   "sourceURL": null,
+   "name": "Greek Wrap",
+   "brand": "Trader Joe's",
+   "barcode": null,
+   "servingDescription": "1 wrap (140 g)",
+   "gramsPerServing": 140,
+   "nutrition": {
+    "calories": 310,
+    "protein": 12,
+    "fat": 9,
+    "carbs": 42
+   },
+   "requiredReviewNutrients": []
+  }
+ ],
+ "nextCursor": "page-2"
+}

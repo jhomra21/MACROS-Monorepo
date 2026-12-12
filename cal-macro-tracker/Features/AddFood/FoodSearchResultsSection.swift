@@ -12,19 +12,22 @@ struct FoodSearchResultsSection: View {
         Section("Search Results") {
             if query.count < FoodSearchClient.minimumQueryLength {
                 Text("Type 3 or more characters to search online.")
-                    .foregroundStyle(.secondary)
+                    .searchMessageRow()
             } else {
                 if session.query == query {
                     ForEach(session.results) { result in
                         Button {
                             onSelect(result)
                         } label: {
-                            RemoteFoodRow(result: result)
+                            SearchFoodRow(remote: result)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("food-row-\(result.name)")
                         .environment(\.defaultMinListRowHeight, 0)
                         .listRowInsets(
-                            EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+                            EdgeInsets(
+                                top: 0, leading: SearchFoodSpacing.contentMargin, bottom: 0,
+                                trailing: SearchFoodSpacing.contentMargin)
                         )
                     }
                 }
@@ -32,8 +35,8 @@ struct FoodSearchResultsSection: View {
                     HStack {
                         ProgressView()
                         Text("Searching…")
-                            .foregroundStyle(.secondary)
                     }
+                    .searchMessageRow()
                 } else if session.didFail {
                     deadEnd(
                         message: "Can't reach online search right now.",
@@ -48,7 +51,7 @@ struct FoodSearchResultsSection: View {
                     )
                 }
                 if session.nextCursor != nil && !session.didFail {
-                    Button("Load more", action: session.loadMore)
+                    SearchActionButton(action: session.loadMore) { Text("Load more") }
                         .disabled(session.isLoading)
                 }
             }
@@ -60,16 +63,17 @@ struct FoodSearchResultsSection: View {
     private func deadEnd(message: String, detail: String, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(message)
-                .foregroundStyle(.secondary)
+                .font(.subheadline)
             Text(detail)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
         }
+        .foregroundStyle(.secondary)
+        .searchMessageRow()
         if retry {
-            Button("Try again", action: session.retry)
+            SearchActionButton(action: session.retry) { Text("Try again") }
         }
         if let onEnterManually {
-            Button {
+            SearchActionButton {
                 onEnterManually(query)
             } label: {
                 Label("Enter manually", systemImage: "square.and.pencil")
@@ -77,7 +81,7 @@ struct FoodSearchResultsSection: View {
             .accessibilityIdentifier("search-enter-manually")
         }
         if let onScanInstead {
-            Button(action: onScanInstead) {
+            SearchActionButton(action: onScanInstead) {
                 Label("Scan instead", systemImage: "camera.viewfinder")
             }
             .accessibilityIdentifier("search-scan-instead")
