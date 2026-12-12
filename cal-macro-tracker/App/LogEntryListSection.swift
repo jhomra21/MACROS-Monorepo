@@ -120,8 +120,22 @@ struct LogEntryListSection: View {
                 .background(PlatformColors.cardBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         case .plain:
-            emptyStateContent
+            compactEmptyStateContent
         }
+    }
+
+    /// No large icon, so the message fits above the pinned buttons on the smallest iPhone without scrolling.
+    private var compactEmptyStateContent: some View {
+        VStack(spacing: 6) {
+            Text(emptyTitle)
+                .font(.title3.bold())
+            Text(emptyDescription)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, emptyVerticalPadding)
     }
 
     private var emptyStateContent: some View {

@@ -2,8 +2,7 @@
 import SwiftUI
 import TipKit
 
-/// One-time Today hint, shown after three different days of logging. It sits on the rings as a popover, so it never takes
-/// a row from Today. It ends when dismissed or when the guide opens.
+/// One-time Today hint, shown after three different days of logging. It ends when dismissed or when the guide opens.
 struct WidgetDiscoveryTip: Tip {
     @Parameter static var loggedDays: Int = 0
 
@@ -25,45 +24,44 @@ struct WidgetDiscoveryTip: Tip {
     }
 }
 
-private struct WidgetDiscoveryTipModifier: ViewModifier {
+/// The hint-style inline tip Apple's Offering help guidance describes for a tip that is not about one control. It is TipKit's
+/// own `TipView` with its system styling and action button, placed below the rings so nothing is covered.
+struct WidgetDiscoveryTipHint: View {
     let today: CalendarDay
     @Environment(\.todayTipGroup) private var tipGroup
     @State private var isGuidePresented = false
-    private let tip = WidgetDiscoveryTip()
 
-    func body(content: Content) -> some View {
-        content
-            .groupedPopoverTip(WidgetDiscoveryTip.self, in: tipGroup) { action in
-                guard action.id == "show-guide" else { return }
-                tip.invalidate(reason: .actionPerformed)
-                isGuidePresented = true
-            }
-            .background {
-                LoggingStreakReader(today: today) { summary, _ in
-                    Color.clear.onChange(of: summary.totalLoggedDays, initial: true) { _, days in
-                        WidgetDiscoveryTip.loggedDays = days
-                    }
-                }
-            }
-            .sheet(isPresented: $isGuidePresented) {
-                AddWidgetGuideSheet()
-            }
-    }
-}
-
-extension View {
-    /// UI fixtures hide this tip unless a test asks for it, so it never covers unrelated controls.
-    @ViewBuilder
-    func widgetDiscoveryTip(today: CalendarDay) -> some View {
+    var body: some View {
         #if DEBUG
-        if UITestFixture.current?.showsWidgetTip == false {
-            self
-        } else {
-            modifier(WidgetDiscoveryTipModifier(today: today))
-        }
+        // UI fixtures hide this tip unless a test asks for it, so it never covers unrelated controls.
+        if UITestFixture.current?.showsWidgetTip != false { content }
         #else
-        modifier(WidgetDiscoveryTipModifier(today: today))
+        content
         #endif
     }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            if let tip = tipGroup?.currentTip as? WidgetDiscoveryTip {
+                TipView(tip) { action in
+                    guard action.id == "show-guide" else { return }
+                    tip.invalidate(reason: .actionPerformed)
+                    isGuidePresented = true
+                }
+                .padding(.top, 12)
+            }
+        }
+        .background {
+            LoggingStreakReader(today: today) { summary, _ in
+                Color.clear.onChange(of: summary.totalLoggedDays, initial: true) { _, days in
+                    WidgetDiscoveryTip.loggedDays = days
+                }
+            }
+        }
+        .sheet(isPresented: $isGuidePresented) {
+            AddWidgetGuideSheet()
+        }
+    }
 }
+
 #endif

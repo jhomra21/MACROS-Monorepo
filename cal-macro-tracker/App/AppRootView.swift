@@ -1,6 +1,15 @@
 import SwiftData
 import SwiftUI
 
+/// A food and amount ready for the Log Food screen. The amount is one the user confirmed before, or the food's own default.
+struct PrefilledFoodLog: Hashable, Identifiable {
+    let draft: FoodDraft
+    let quantityMode: QuantityMode
+    let quantityAmount: Double?
+
+    var id: UUID { draft.id }
+}
+
 private enum AppRootSheetDestination: Identifiable, Hashable {
     case addFood(AddFoodEntryPoint, CalendarDay?)
     case dashboardAddFood(CalendarDay)
@@ -93,10 +102,7 @@ struct AppRootView: View {
                 onOpenSettings: { open(.settings) },
                 onOpenSharing: { open(.sharingDashboard) },
                 onOpenSharingSetup: { open(.sharing(inviteInput: nil, requestId: 0)) },
-                onShareUIStateChange: { isDashboardShareUIUp = $0 },
-                onOpenLogFood: { food, loggingDay in
-                    presentSheet(.logFood(food, loggingDay))
-                }
+                onShareUIStateChange: { isDashboardShareUIUp = $0 }
             )
             .navigationDestination(for: Route.self) { route in
                 switch route {
