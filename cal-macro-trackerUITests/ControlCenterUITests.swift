@@ -15,7 +15,36 @@ final class ControlCenterUITests: XCTestCase {
         set { super.executionTimeAllowance = newValue }
     }
 
-    func testLogAgainControlOpensLogFoodFromControlCenter() throws {
+    /// The app is alive in the background with the fixture store, so the control's intent runs inside it.
+    func testLogAgainControlOpensPrefilledLogFoodWhileAppIsInBackground() throws {
+        let app = launchFixtureApp()
+        try tapLogAgainControl()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "The control did not bring the app forward")
+        XCTAssertTrue(app.navigationBars["Log Food"].waitForExistence(timeout: 15), "Log Food did not open")
+        XCTAssertTrue(app.buttons["Log Food"].exists, "The user must confirm with Log Food")
+        // The demo history's newest entry is the Protein bar logged at 15:30, 1 serving.
+        let name = app.textFields["Name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "The name field is missing")
+        XCTAssertEqual(name.value as? String, "Protein bar", "Log Food is not prefilled with the most recent food")
+        let amount = app.textFields["quantity-amount-field"]
+        for _ in 0..<4 where !amount.exists { app.swipeUp() }
+        XCTAssertEqual(amount.value as? String, "1", "Log Food is not prefilled with the last confirmed amount")
+        attach(app, name: "control-center-log-again")
+    }
+
+    /// With the app not running, the system launches it without the fixture, so the store is the simulator's own. The
+    /// route still has to survive the launch and land on a logging screen instead of being dropped on Today.
+    func testLogAgainControlOpensLoggingWhenAppIsNotRunning() throws {
+        let app = launchFixtureApp()
+        app.terminate()
+        try tapLogAgainControl()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The control did not launch the app")
+        let opened = app.navigationBars["Log Food"].waitForExistence(timeout: 20) || app.navigationBars["Add Food"].exists
+        attach(app, name: "control-center-log-again-cold")
+        XCTAssertTrue(opened, "A cold launch from the control did not open a logging screen")
+    }
+
+    private func launchFixtureApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
@@ -23,8 +52,10 @@ final class ControlCenterUITests: XCTestCase {
         app.launchEnvironment["MACROS_FIXTURE_REMOTE"] = "online"
         app.launch()
         XCTAssertTrue(app.buttons["Open settings"].waitForExistence(timeout: 30), "Home did not load")
+        return app
+    }
 
-        // The app stays alive in the background, with the fixture store, so the control's intent runs inside it.
+    private func tapLogAgainControl() throws {
         XCUIDevice.shared.press(.home)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         openControlCenter(springboard)
@@ -48,12 +79,11 @@ final class ControlCenterUITests: XCTestCase {
         let control = springboard.buttons["Log again"]
         XCTAssertTrue(control.waitForExistence(timeout: 10), "The control is not in Control Center")
         control.tap()
+    }
 
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "The control did not bring the app forward")
-        XCTAssertTrue(app.navigationBars["Log Food"].waitForExistence(timeout: 15), "Log Food did not open")
-        XCTAssertTrue(app.buttons["Log Food"].exists, "The user must confirm with Log Food")
+    private func attach(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "control-center-log-again"
+        attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
     }
