@@ -8,7 +8,7 @@
 | Cookie, butter or sugar (FNDDS 2707970), 1 large (45 g) | 464 kcal per 100 g, so 209 cal, shown as 210 | https://fdc.nal.usda.gov/food-details/2707970/nutrients |
 
 Plain, unbranded foods, so every value is USDA FoodData Central (SR Legacy or FNDDS 2024, per 100 g, read from the FDC bulk CSV downloads on 2026-12-11), scaled by FDC's own portion weights and rounded to the nearest 10 above 100 calories. Photos are Wikimedia Commons photos of each plain food (owner and licence under Images); they show the food, not the exact amount. The spinach dip photo is a spinach and artichoke dip; the number is FNDDS regular spinach dip.
-Slide 3 is a real screenshot of MACROS (origin/main 023a569c, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only, status bar 9:41), captured 2026-12-11 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test: the food search for "pigs in a blanket". MACROS' on-device Pig In A Blanket entry and online results.
+Slide 3 is a real MACROS camera capture (origin/main 81deea43, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production Meal Photo and food search, status bar 9:41), captured 2026-12-12 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test. The test opens the camera sheet and taps Choose a Photo; the Debug build's MACROS_FIXTURE_CAMERA_IMAGE hook hands that button the photo, because the simulator's Photos picker cannot be scripted. Photo: wm-pigs-in-blanket.jpg (Images table). Meal Photo matched it to USDA FNDDS Pig in a blanket (310 kcal per 100 g); the amount was set to 100 g (5 cocktail size), and the card reads Pigs in a blanket, 310 kcal, matching this post.
 
 ## Hook candidates (hooks.md)
 
