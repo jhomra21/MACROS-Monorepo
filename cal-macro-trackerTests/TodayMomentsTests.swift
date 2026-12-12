@@ -191,11 +191,27 @@ final class TodayMomentsTests: XCTestCase {
         XCTAssertEqual(result.first?.foodName, "Newer")
     }
 
-    private func makeEntry(_ name: String, at date: Date) -> LogEntry {
+    func testOneTapRepeatUsesTheLatestAmountNotTheBestMatchingEntry() {
+        let bestMatch = makeEntry("Chicken", at: date(12, 4, hour: 12), servings: 1)
+        let latest = makeEntry("Chicken", at: date(12, 10, hour: 20), servings: 3)
+        let result = FoodSuggestionEngine.suggestions(from: [bestMatch, latest], now: date(12, 11, hour: 12), calendar: calendar)
+        XCTAssertEqual(result.first?.sourceEntry.servingsConsumed, 1, "Log Food still opens the best match")
+        XCTAssertEqual(result.first?.repeatEntry?.servingsConsumed, 3)
+    }
+
+    func testOneTapRepeatSkipsLatestEntriesWithoutARepeatableAmount() {
+        let earlier = makeEntry("Chicken", at: date(12, 8, hour: 12), servings: 2)
+        let latest = makeEntry("Chicken", at: date(12, 10, hour: 12), servings: 0)
+        let result = FoodSuggestionEngine.suggestions(from: [earlier, latest], now: date(12, 11, hour: 12), calendar: calendar)
+        XCTAssertEqual(result.first?.repeatEntry?.servingsConsumed, 2)
+        XCTAssertNil(FoodSuggestionEngine.suggestions(from: [latest], now: date(12, 11, hour: 12), calendar: calendar).first?.repeatEntry)
+    }
+
+    private func makeEntry(_ name: String, at date: Date, servings: Double = 1) -> LogEntry {
         LogEntry(
             dateLogged: date, foodName: name, source: .custom, servingDescription: "1 serving",
             caloriesPerServing: 0, proteinPerServing: 0, fatPerServing: 0, carbsPerServing: 0,
-            quantityMode: .servings, servingsConsumed: 1, caloriesConsumed: 0, proteinConsumed: 0,
+            quantityMode: .servings, servingsConsumed: servings, caloriesConsumed: 0, proteinConsumed: 0,
             fatConsumed: 0, carbsConsumed: 0
         )
     }

@@ -243,7 +243,7 @@ struct SearchFoodListView: View {
         let initialQuantityAmount =
             suggestion.sourceEntry.quantityModeKind == .servings ? initialAmounts.servings : initialAmounts.grams
 
-        let repeatEntry = suggestion.sourceEntry.repeatableAmount == nil ? nil : suggestion.sourceEntry
+        let repeatEntry = suggestion.repeatEntry
         return HStack(spacing: 0) {
             NavigationLink {
                 LogFoodScreen(
