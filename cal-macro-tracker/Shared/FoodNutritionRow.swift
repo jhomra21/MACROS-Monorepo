@@ -77,7 +77,7 @@ struct FoodNutritionRow<Title: View>: View {
 
     private func nutritionContent(alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 6) {
-            Text("\(showsWholeNumbers ? calories.wholeNumberForDisplay : calories.roundedForDisplay) kcal")
+            Text("\(showsWholeNumbers ? calories.groupedWholeNumberForDisplay : calories.roundedForDisplay) kcal")
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .monospacedDigit()

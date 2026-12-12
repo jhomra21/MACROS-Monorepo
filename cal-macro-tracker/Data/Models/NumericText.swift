@@ -73,6 +73,13 @@ extension Double {
         return String(format: "%.1f", self)
     }
 
+    /// Whole number with the locale's grouping, such as "1,234". Used where a calorie total is shown to the eye.
+    var groupedWholeNumberForDisplay: String {
+        let rounded = self.rounded()
+        guard isFinite, rounded >= Double(Int.min), rounded < Double(Int.max) else { return "N/A" }
+        return Int(rounded).formatted(.number.grouping(.automatic))
+    }
+
     var wholeNumberForDisplay: String {
         let rounded = self.rounded()
         guard isFinite, rounded >= Double(Int.min), rounded < Double(Int.max) else { return "N/A" }

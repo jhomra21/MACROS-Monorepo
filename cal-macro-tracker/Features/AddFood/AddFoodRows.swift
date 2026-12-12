@@ -21,7 +21,7 @@ struct SuggestionGlassPillLabel: View {
     let title: String
 
     var body: some View {
-        Text(title)
+        Text(FoodDisplayName.titleCased(title))
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .truncationMode(.tail)
@@ -77,18 +77,29 @@ struct SearchFoodRow<Thumbnail: View>: View {
         .accessibilityLabel(spokenLabel)
     }
 
+    /// The reserved two-line name height is the row's minimum, so a one-line name sits centered like the kcal column.
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(FoodDisplayName.searchRow(name))
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .lineLimit(2, reservesSpace: true)
-                .truncationMode(.tail)
-                .multilineTextAlignment(.leading)
-            Text(subtitle ?? " ")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+        ZStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("0").font(.headline).lineLimit(2, reservesSpace: true)
+                Text(" ").font(.subheadline)
+            }
+            .hidden()
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(FoodDisplayName.searchRow(name))
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .multilineTextAlignment(.leading)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
     }
 
@@ -110,7 +121,7 @@ struct SearchFoodRow<Thumbnail: View>: View {
         VStack(alignment: alignment, spacing: 2) {
             if let nutrition {
                 fixedLine(font: .headline.weight(.semibold), alignment: alignment == .leading ? .leading : .trailing) {
-                    Text("\(nutrition.calories.wholeNumberForDisplay) kcal")
+                    Text("\(nutrition.calories.groupedWholeNumberForDisplay) kcal")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .monospacedDigit()
@@ -154,9 +165,10 @@ struct SearchFoodRow<Thumbnail: View>: View {
 
     private var spokenLabel: String {
         let brand = subtitle.map { ", \($0)" } ?? ""
-        guard let nutrition else { return "\(spokenPrefix)\(name)\(brand), nutrition missing" }
+        let displayName = FoodDisplayName.searchRow(name)
+        guard let nutrition else { return "\(spokenPrefix)\(displayName)\(brand), nutrition missing" }
         return
-            "\(spokenPrefix)\(name)\(brand), \(nutrition.calories.wholeNumberForDisplay) calories, "
+            "\(spokenPrefix)\(displayName)\(brand), \(nutrition.calories.wholeNumberForDisplay) calories, "
             + "\(nutrition.protein.wholeNumberForDisplay) grams protein, \(nutrition.carbs.wholeNumberForDisplay) grams carbs, "
             + "\(nutrition.fat.wholeNumberForDisplay) grams fat"
     }
