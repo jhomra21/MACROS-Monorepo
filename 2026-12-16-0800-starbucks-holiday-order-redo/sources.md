@@ -8,7 +8,7 @@
 | Egg White & Roasted Red Pepper Egg Bites | 170 cal | https://www.starbucks.com/menu/product/2122117/single/nutrition |
 
 Starbucks values are from each product's nutrition data on starbucks.com (the menu API behind the product pages), fetched 2026-12-11; drinks are the standard recipe (2% milk, whipped cream where the recipe has it). Photos are Starbucks' own product images from those pages. Totals: 480 + 290 = 770 and 190 + 170 = 360. Second remake of the Nov 28 swaps winner, F3.
-Slide 3 is a real screenshot of MACROS (origin/main 023a569c, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only, status bar 9:41), captured 2026-12-11 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test: the food search for "caffe latte". Starbucks' Caffè Latte at 190 kcal, matching the grande on starbucks.com.
+Slide 3 is a real MACROS camera capture (origin/main 81deea43, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production Meal Photo and food search, status bar 9:41), captured 2026-12-12 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test. The test opens the camera sheet and taps Choose a Photo; the Debug build's MACROS_FIXTURE_CAMERA_IMAGE hook hands that button the photo, because the simulator's Photos picker cannot be scripted. Photo: sbux-caffe-latte.png, Starbucks' own product image (Images table). Meal Photo read it as a generic latte with no amount; in Edit foods that was removed and Starbucks' Caffè Latte (Grande 16 fl oz) added from the food search, so the card reads Caffè Latte, 190 kcal, matching the grande on starbucks.com.
 
 ## Hook candidates (hooks.md)
 

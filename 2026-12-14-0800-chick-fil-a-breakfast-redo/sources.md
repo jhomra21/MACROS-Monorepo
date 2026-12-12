@@ -8,7 +8,7 @@
 | Fruit Cup (the page's order tag is FRUIT_CUP_MEDIUM) | 70 cal | https://www.chick-fil-a.com/menu/sides/fruit-cup |
 
 Values are each chick-fil-a.com product page's nutrition panel ("Amount per serving"), fetched 2026-12-11. Totals: 700 + 270 = 970 and 300 + 70 = 370. Photos are Chick-fil-A's own product images (each page's og:image). Remake of the Nov 28 fast-food swaps carousel (568 views), F3.
-Slide 3 is a real screenshot of MACROS (origin/main 023a569c, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only, status bar 9:41), captured 2026-12-11 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test: the food search for "egg white grill". Chick-fil-A's Egg White Grill at 300 kcal, P 27, matching Chick-fil-A.
+Slide 3 is a real MACROS camera capture (origin/main 81deea43, Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production Meal Photo and food search, status bar 9:41), captured 2026-12-12 on the media iPhone 18 Pro Max simulator by a temporary, uncommitted UI test. The test opens the camera sheet and taps Choose a Photo; the Debug build's MACROS_FIXTURE_CAMERA_IMAGE hook hands that button the photo, because the simulator's Photos picker cannot be scripted. Photo: cfa-egg-white-grill.png, Chick-fil-A's own product image (Images table). Meal Photo read it as generic foods (English muffin, grilled chicken); in Edit foods those were removed and Chick-fil-A's Egg White Grill added from the food search, so the card reads Egg White Grill, 300 kcal, P 27, matching Chick-fil-A.
 
 ## Hook candidates (hooks.md)
 
