@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-12 Build 71 feedback: Home Screen guide moved out of Today
+
+Owner feedback: a system message does not belong where food sits. The inline Today widget tip is gone, and nothing about widgets appears on Today. The existing Home Screen guide (widget preview, four steps, tap hint) is now a skippable last onboarding page, "Add MACROS to your Home Screen" (Continue or Not now, same layout as the reminders page). Users who onboarded before this page get the same guide once, as a system sheet (medium and large detents, drag indicator, Done), after three logged days and only when Today is quiet and no moment is due; seeing the onboarding page or the sheet marks it seen for good. The Settings row still opens it. Apple HIG: Onboarding, Sheets. Unit suite 488/488 on iPhone 17e; the widget extension's Log Again control needs the slim profile's Siri category enabled to run UI tests, restored afterwards.
+
 ## 2026-12-12 Build 71 feedback: Today empty state and widget tip
 
 Removed the "Start with one of these" suggestion pills from the empty Today screen (Food Suggestions stay in Add Food search). The empty message is now compact and clears the pinned Camera and Add Food bar on iPhone 17e at default text size, and scrolls clear of it at the largest text size. The Home Screen widget tip is now TipKit's own inline `TipView` (hint style) with a standard `Tips.Action`, below the rings instead of a popover over them; it stays in the Today `TipGroup(.firstAvailable)` and the three-logged-days rule. Unit suite 488/488. `LoggingSpeedUITests` has 3 failures on iPhone 17e that also fail on main (81deea43).

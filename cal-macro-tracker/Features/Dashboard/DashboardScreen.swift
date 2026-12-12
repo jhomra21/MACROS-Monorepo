@@ -22,7 +22,6 @@ struct DashboardScreen: View {
     @State private var tipGroup = TipGroup(.firstAvailable) {
         RingDetailsTip()
         MacroFocusTip()
-        WidgetDiscoveryTip()
     }
 
     let transitionNamespace: Namespace.ID
@@ -36,6 +35,7 @@ struct DashboardScreen: View {
     let onOpenSharing: () -> Void
     let onOpenSharingSetup: () -> Void
     let onShareUIStateChange: (Bool) -> Void
+    let onShowHomeScreenGuide: () -> Void
 
     @Query private var goals: [DailyGoals]
 
@@ -251,11 +251,10 @@ struct DashboardScreen: View {
                 isViewingToday: daySelection.selectedDay == dayContext.today,
                 goals: currentGoals,
                 onOpenInsights: onOpenInsights,
-                onGoalMoment: celebrateGoalMoment
+                onGoalMoment: celebrateGoalMoment,
+                onShowHomeScreenGuide: onShowHomeScreenGuide
             )
             .disabled(tutorial.isRunning)
-
-            WidgetDiscoveryTipHint(today: dayContext.today)
 
             RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
                 SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)

@@ -5,7 +5,7 @@ import XCTest
 /// - The Add Food link opens nothing, or opens the wrong screen.
 /// - The Log Again link saves a log without the user confirming the amount.
 /// - The Settings guide row is missing or the sheet does not open.
-/// - The Home Screen tip appears in fixtures that did not ask for it.
+/// - The Home Screen guide sheet appears in fixtures that did not ask for it, or repeats after Done.
 final class WidgetRoutingUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -66,17 +66,25 @@ final class WidgetRoutingUITests: XCTestCase {
         }
     }
 
-    func testHomeScreenTipShowsOnTodayWhenAskedAndOpensGuide() {
-        let app = launch(showsWidgetTip: true)
-        XCTAssertTrue(app.staticTexts["Put MACROS on your Home Screen"].waitForExistence(timeout: 15), "Tip missing")
-        attach(app, name: "tip")
-        app.buttons["Show me how"].tap()
-        XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForExistence(timeout: 10))
-    }
-
-    func testTipStaysHiddenByDefault() {
+    func testTodayShowsNoWidgetTipAndNoGuideSheetByDefault() {
         let app = launch()
         XCTAssertFalse(app.staticTexts["Put MACROS on your Home Screen"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts["Tap the widget to log"].exists)
+    }
+
+    /// An existing user with three or more logged days gets the guide once, as a system sheet that Done closes.
+    func testExistingUserSeesGuideSheetOnceAndNeverAgain() {
+        let app = launch(guide: "1")
+        XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForExistence(timeout: 15), "Guide sheet missing")
+        XCTAssertFalse(app.staticTexts["Put MACROS on your Home Screen"].exists, "No inline tip belongs on Today")
+        attach(app, name: "guide-sheet-medium")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Tap the widget to log"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open settings"].isHittable, "Today should be usable again")
+        app.terminate()
+
+        let again = launch(guide: "keep")
+        XCTAssertFalse(again.staticTexts["Tap the widget to log"].waitForExistence(timeout: 6), "Guide came back")
     }
 
     private func open(_ url: String, in app: XCUIApplication) {
@@ -90,17 +98,14 @@ final class WidgetRoutingUITests: XCTestCase {
         add(attachment)
     }
 
-    private func launch(colorScheme: String? = nil, contentSize: String? = nil, showsWidgetTip: Bool = false) -> XCUIApplication {
+    private func launch(colorScheme: String? = nil, contentSize: String? = nil, guide: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_SHARING"] = "off"
         app.launchEnvironment["MACROS_FIXTURE_REMOTE"] = "online"
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
-        if showsWidgetTip {
-            app.launchEnvironment["MACROS_FIXTURE_SHOW_TIPS"] = "1"
-            app.launchEnvironment["MACROS_FIXTURE_WIDGET_TIP"] = "1"
-        }
+        if let guide { app.launchEnvironment["MACROS_FIXTURE_HOME_GUIDE"] = guide }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launch()
         XCTAssertTrue(app.buttons["Open settings"].waitForExistence(timeout: 30), "Home did not load")

@@ -31,7 +31,11 @@ struct OnboardingFlow: View {
                         path.append(.reminders)
                     }
                 case .reminders:
-                    OnboardingRemindersScreen(onComplete: onComplete)
+                    OnboardingRemindersScreen {
+                        path.append(.homeScreen)
+                    }
+                case .homeScreen:
+                    OnboardingHomeScreenGuideScreen(onComplete: onComplete)
                 }
             }
         }
@@ -49,6 +53,7 @@ enum OnboardingStep: Hashable {
     case preview
     case sounds
     case reminders
+    case homeScreen
 }
 
 private struct OnboardingWelcomeScreen: View {
@@ -516,6 +521,42 @@ private struct OnboardingRemindersScreen: View {
         guard !didFinish else { return }
         didFinish = true
         onComplete()
+    }
+}
+
+/// Last step. Continue and Not now both finish onboarding; the page counts as seen as soon as it appears, so Today never
+/// offers the guide again.
+private struct OnboardingHomeScreenGuideScreen: View {
+    let onComplete: () -> Void
+    @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenGuide = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: OnboardingLayout.headerSpacing) {
+                    OnboardingHeader(
+                        symbol: "apps.iphone.badge.plus", title: "Add MACROS to your Home Screen",
+                        subtitle: "Your rings at a glance, and one tap to log.")
+                    HomeScreenGuideContent()
+                }
+                .padding(.horizontal, OnboardingLayout.horizontalInset)
+                .padding(.vertical, OnboardingLayout.verticalPadding)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+
+            BottomPinnedActionBar(
+                title: "Continue", systemImage: nil, isDisabled: false,
+                edgeFadeColor: PlatformColors.groupedBackground, action: onComplete)
+        }
+        .background(PlatformColors.groupedBackground)
+        .navigationTitle("")
+        .inlineNavigationTitle()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Not now", action: onComplete)
+            }
+        }
+        .onAppear { hasSeenGuide = true }
     }
 }
 

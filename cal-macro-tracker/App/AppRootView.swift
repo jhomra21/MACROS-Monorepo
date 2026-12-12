@@ -68,6 +68,7 @@ struct AppRootView: View {
     @State private var sheetDestination: AppRootSheetDestination?
     @State private var isDashboardShareUIUp = false
     @State private var isWhatsNewPresented = false
+    @State private var isHomeScreenGuidePresented = false
     @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
     /// Bumped by a Today route so the dashboard leaves any other day it was showing.
@@ -102,7 +103,8 @@ struct AppRootView: View {
                 onOpenSettings: { open(.settings) },
                 onOpenSharing: { open(.sharingDashboard) },
                 onOpenSharingSetup: { open(.sharing(inviteInput: nil, requestId: 0)) },
-                onShareUIStateChange: { isDashboardShareUIUp = $0 }
+                onShareUIStateChange: { isDashboardShareUIUp = $0 },
+                onShowHomeScreenGuide: { isHomeScreenGuidePresented = true }
             )
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -172,6 +174,9 @@ struct AppRootView: View {
             }
             .presentationDetents([.large])
         }
+        .sheet(isPresented: $isHomeScreenGuidePresented) {
+            AddWidgetGuideSheet(detents: [.medium, .large])
+        }
         .onChange(of: pendingOpenRequest) { _, newValue in
             applyPendingOpenRequest(newValue)
         }
@@ -183,7 +188,7 @@ struct AppRootView: View {
         // The review prompt waits while the milestone sheet is up, so the two never stack.
         .modifier(
             ReviewPromptModifier(
-                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented
+                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isHomeScreenGuidePresented
             )
         )
     }
@@ -220,6 +225,7 @@ struct AppRootView: View {
 
     private var canShowTodayMoments: Bool {
         isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
+            && !isHomeScreenGuidePresented
     }
 
     private var canStartTutorial: Bool {

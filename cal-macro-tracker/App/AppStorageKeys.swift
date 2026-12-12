@@ -48,4 +48,5 @@ enum AppStorageKeys {
     static let celebrationSoundsEnabled = "celebrationSoundsEnabled"
     static let todayShowsRemaining = "todayShowsRemaining"
     static let todayMomentsSeen = "todayMomentsSeen"
+    static let hasSeenHomeScreenGuide = "hasSeenHomeScreenGuide"
 }
