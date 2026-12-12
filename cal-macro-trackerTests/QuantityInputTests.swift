@@ -9,10 +9,53 @@ final class QuantityInputTests: XCTestCase {
         XCTAssertEqual(QuantityInput.parse("137", mode: .grams), .valid(137))
         XCTAssertEqual(QuantityInput.parse(" 1 ", mode: .servings), .valid(1))
         XCTAssertEqual(QuantityInput.parse("1.", mode: .servings), .valid(1), "A half-typed separator is not an error")
-        XCTAssertEqual(QuantityInput.parse("1,5", mode: .servings), .valid(1.5), "Either separator reads as the decimal")
         XCTAssertEqual(QuantityInput.parse(".5", mode: .servings), .valid(0.5))
         XCTAssertEqual(QuantityInput.parse("0.01", mode: .servings), .valid(0.01))
         XCTAssertEqual(QuantityInput.parse("0.1", mode: .grams), .valid(0.1))
+    }
+
+    private let enUS = Locale(identifier: "en_US")
+    private let deDE = Locale(identifier: "de_DE")
+    private let frFR = Locale(identifier: "fr_FR")
+    private let arabicIndic = Locale(identifier: "ar_EG@numbers=arab")
+
+    func testGroupingNeverChangesMagnitudeInEnglish() {
+        XCTAssertEqual(QuantityInput.parse("1,000", mode: .servings, locale: enUS), .valid(1_000))
+        XCTAssertEqual(QuantityInput.parse("1,000", mode: .grams, locale: enUS), .valid(1_000))
+        XCTAssertEqual(QuantityInput.parse("2,500.5", mode: .grams, locale: enUS), .valid(2_500.5))
+        XCTAssertEqual(QuantityInput.parse("1,000,000", mode: .grams, locale: enUS), .invalid(.tooLarge))
+        XCTAssertEqual(QuantityInput.parse("1,5", mode: .servings, locale: enUS), .invalid(.notANumber), "Ambiguous, so never read as 1.5")
+        XCTAssertEqual(QuantityInput.parse("1,50", mode: .servings, locale: enUS), .invalid(.notANumber))
+        XCTAssertEqual(QuantityInput.parse("1,2,3", mode: .servings, locale: enUS), .invalid(.notANumber))
+        XCTAssertEqual(QuantityInput.parse("0,500", mode: .grams, locale: enUS), .invalid(.notANumber))
+        XCTAssertEqual(QuantityInput.parse("1.2.3", mode: .servings, locale: enUS), .invalid(.notANumber))
+    }
+
+    func testGermanUsesCommaAsDecimalAndDotAsGrouping() {
+        XCTAssertEqual(QuantityInput.parse("1,5", mode: .servings, locale: deDE), .valid(1.5))
+        XCTAssertEqual(QuantityInput.parse("1.000", mode: .servings, locale: deDE), .valid(1_000))
+        XCTAssertEqual(QuantityInput.parse("1.000,5", mode: .grams, locale: deDE), .valid(1_000.5))
+        XCTAssertEqual(QuantityInput.parse("1.5", mode: .servings, locale: deDE), .invalid(.notANumber), "Ambiguous, so never read as 1.5")
+        XCTAssertEqual(QuantityInput.parse("2,5,1", mode: .servings, locale: deDE), .invalid(.notANumber))
+    }
+
+    func testForeignSeparatorIsADecimalOnlyWhenTheLocaleDoesNotGroupWithIt() {
+        XCTAssertEqual(QuantityInput.parse("1.5", mode: .servings, locale: frFR), .valid(1.5))
+        XCTAssertEqual(QuantityInput.parse("1,5", mode: .servings, locale: frFR), .valid(1.5))
+        let space = frFR.groupingSeparator ?? "\u{202F}"
+        XCTAssertEqual(QuantityInput.parse("1\(space)000", mode: .grams, locale: frFR), .valid(1_000))
+        XCTAssertEqual(QuantityInput.parse("1 000", mode: .grams, locale: frFR), .valid(1_000), "A plain space groups too")
+    }
+
+    func testNonASCIIDigitsAreRead() {
+        let decimal = arabicIndic.decimalSeparator ?? "٫"
+        XCTAssertEqual(QuantityInput.parse("١٢", mode: .grams, locale: arabicIndic), .valid(12))
+        XCTAssertEqual(QuantityInput.parse("١\(decimal)٥", mode: .servings, locale: arabicIndic), .valid(1.5))
+        XCTAssertEqual(QuantityInput.parse("١.٥", mode: .servings, locale: arabicIndic), .valid(1.5))
+        XCTAssertEqual(QuantityInput.parse("٢٠٠١", mode: .servings, locale: arabicIndic), .invalid(.tooLarge))
+        XCTAssertEqual(QuantityInput.parse("²", mode: .servings, locale: arabicIndic), .invalid(.notANumber), "Superscripts are not digits")
+        XCTAssertEqual(QuantityInput.parse("Ⅻ", mode: .servings, locale: enUS), .invalid(.notANumber))
+        XCTAssertEqual(QuantityInput.parse("١٢", mode: .grams, locale: enUS), .valid(12), "Digits parse in any locale")
     }
 
     func testRoundsToTwoDecimalsSoStoredEqualsShown() {
