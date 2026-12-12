@@ -22,6 +22,8 @@ From @julscales (1.2M views on slideshows, $5k app revenue in 45 days) and the s
 1. Slide 1: the hook. One line, 10 words or less, big text, nothing else. Speaks to the viewer's problem, wish or fear.
 2. Slide 2: the problem. Make them feel it.
 3. Slide 3: the app moment. A native-looking MACROS screen doing the job (search, scan, logged ring). People drop off after slide 3, so the app must be there, not at the end.
+
+   The app moment shows the camera reading real food, the way users log: a barcode scan, a nutrition label scan, or Meal Photo on a real photo, landing on the logged result. Packaged foods use barcode or label scans; restaurant items use Meal Photo on the brand's own product image and land on the chain's entry. Manual search is the fallback only when no camera path can show the sourced number, and the post's sources.md says why (owner, 2026-12-12).
 4. Slides 4 to 6: the real value (the list, the numbers, the swaps), one idea per slide.
 5. Last slide: soft recap. No hard sell, never a price.
 

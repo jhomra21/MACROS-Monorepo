@@ -1,5 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 
+export const OWNER_BAR_VIEWS = 1000;
+
+export const OWNER_STRETCH_VIEWS = 10000;
+
 export type Post = {
   created: string;
   kind: string;
@@ -262,11 +266,32 @@ function median(values: number[]): number | null {
   return ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
+function ownerBarLine(posts: Post[]): string {
+  const measured: { post: Post; views: number }[] = [];
+
+  for (const post of posts) {
+    const views = Number(post.views_72h);
+
+    if (post.views_72h !== "" && Number.isFinite(views)) measured.push({ post, views });
+  }
+
+  const ownerCount = measured.filter(({ views }) => views >= OWNER_BAR_VIEWS).length;
+
+  const stretchCount = measured.filter(({ views }) => views >= OWNER_STRETCH_VIEWS).length;
+
+  const best = measured.reduce<{ post: Post; views: number } | null>(
+    (current, item) => current === null || item.views > current.views ? item : current,
+    null,
+  );
+
+  return `Owner bar (72h views): 1K+ ${ownerCount} of ${measured.length} posts, 10K+ ${stretchCount}; best ${best?.views ?? "n/a"} | ${best?.post.caption_prefix ?? ""}`;
+}
+
 export function scoreSummary(posts: Post[], now: Date, offset: number): string {
   const recent = [...posts]
     .filter((post) => post.views_72h !== "")
     .sort((left, right) => (createdTimestamp(right.created, now, offset) ?? 0) - (createdTimestamp(left.created, now, offset) ?? 0))
-    .slice(0, 14);
+    .slice(0, 21);
 
   const accountMedian = median(recent.map((post) => Number(post.views_72h)).filter(Number.isFinite));
   const groups = new Map<string, Post[]>();
@@ -277,7 +302,10 @@ export function scoreSummary(posts: Post[], now: Date, offset: number): string {
     groups.set(post.format, group);
   }
 
-  const lines = [`Account median (last 14 with 72h views): ${accountMedian ?? "n/a"}`];
+  const lines = [
+    `Account median (last 21 with 72h views): ${accountMedian ?? "n/a"}`,
+    ownerBarLine(posts),
+  ];
 
   for (const [format, group] of [...groups.entries()].sort(([left], [right]) => left.localeCompare(right))) {
     const values = group
@@ -299,7 +327,8 @@ export function scoreSummary(posts: Post[], now: Date, offset: number): string {
   if (accountMedian !== null) {
     for (const post of posts) {
       if (Number(post.views_72h) >= accountMedian * 1.5) {
-        lines.push(`winner: ${post.created} | ${post.caption_prefix}`);
+        const belowOwnerBar = Number(post.views_72h) < OWNER_BAR_VIEWS;
+        lines.push(`winner: ${post.created} | ${post.caption_prefix}${belowOwnerBar ? " (below owner bar)" : ""}`);
       }
     }
   }

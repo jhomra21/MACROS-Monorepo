@@ -1,6 +1,6 @@
 # TikTok improvement loop
 
-A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO workflow](../../seo/daily.md). Each day changes at most two upcoming posts, and every change cites a number from this folder.
+A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO workflow](../../seo/daily.md). Every upcoming post that fails a check is fixed in the run that finds it, and every change cites a number from this folder.
 
 - [playbook.md](playbook.md): what we post and why, with the evidence behind each rule.
 - [formats.md](formats.md): the only formats we post, each copied from a 100K+ like post in our niche. No invented formats.
@@ -15,11 +15,12 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
 
 1. Read TikTok Studio > Posts in the T3 preview browser (default profile, @macrosios). Run the extractor in `tools/marketing/studio-extract.js` with `preview_evaluate` while scrolling the list, and save the rows to `build/evidence/<date>-tiktok/studio.tsv`.
 2. From `tools/marketing`, run `bun run score -- build/evidence/<date>-tiktok/studio.tsv`. It fills `views_24h` and `views_72h` in posts.csv for posts that crossed 24 or 72 hours, and prints each format's median at 72 hours against the account median of the last 14 posts, with a decision per the rules below. Never edit numbers by hand.
-3. Re-check every post in the 7-day window from scratch, every run. Open each post's current media in PostJr (slide 1, or frame 1 through second 3 and the payoff), run every check below against today's numbers, and record each post's result in log.md. Never carry a pass over from an earlier day: new numbers can fail a post that passed yesterday, and a reason used to change one post applies to every post in the window. Apply the decisions to posts scheduled in the next 48 hours, at most two changes; flagged posts past today's cap go in the log, soonest first, for the next run:
+3. Re-check every post in the 7-day window from scratch, every run. Open each post's current media in PostJr (slide 1, or frame 1 through second 3 and the payoff), run every check below against today's numbers, and record each post's result in log.md. Never carry a pass over from an earlier day: new numbers can fail a post that passed yesterday, and a reason used to change one post applies to every post in the window. Fix every post that fails a check in this run. There is no daily cap, and a known fix is never deferred to a later run; if a fix is blocked (worker or machine down, missing footage), say so in the log and the summary and retry it before the run ends or first thing next run:
    - A post whose format is marked **retire** is replaced by the best **double** format.
-   - A post scheduled in the next 7 days that fits no ID in formats.md is remade into the closest ID (formats.md lists the target). This check looks 7 days ahead so the remake is ready in time; the two-change cap still applies.
+   - A post scheduled in the next 7 days that fits no ID in formats.md is remade into the closest ID (formats.md lists the target). This check looks 7 days ahead so the remake is ready in time.
    - A post in the next 7 days whose slide 1 or frame 1 fails the 2-second test in hooks.md (audience + tension + promise, one mechanism M1-M5, payoff delivered) gets a rewritten hook from hooks.md. Record the test result per post in log.md.
    - A post with a hook not taken from hooks.md gets one from it (slide 1 or frame 1 only).
+   - A post in the 7-day window whose app beat is manual search when a camera path (barcode, label or Meal Photo) could show the same sourced number gets its app beat re-captured through the camera (playbook.md, slide 3).
    - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
 4. Media changes go to an Opus 5.5 (medium) worker only (owner rule for marketing media). Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
 5. Append one line to log.md: numbers read, decisions, what changed (or "changed nothing" and why). Commit with the same worker or on Windows.
@@ -36,7 +37,9 @@ Three posts a day since 2026-12-12: a morning slot (08:00 CT; 14:30 on days whos
 
 ## Decision rules
 
-Account median = median 72 h views of the last 21 posts.
+Owner bar: a post is good only at **1,000+ views at 72 h**; the next bar is **10,000+**. Below 1,000 a post is not good enough, whatever its multiple of the account median. The scorer prints how many posts clear each bar; report it every run.
+
+Account median = median 72 h views of the last 21 posts. It ranks our formats against each other; it does not say a post is good.
 
 | Status | Rule |
 | --- | --- |
