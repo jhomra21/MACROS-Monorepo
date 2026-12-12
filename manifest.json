@@ -269,5 +269,68 @@
       "2026-12-24-0800-christmas-morning-redo/08.jpg"
     ],
     "alt": "Photo carousel, 8 slides: Christmas morning: large cinnamon roll and cocoa versus a small roll and eggs. Slide 3 shows the MACROS food search."
+  },
+  {
+    "date": "2026-12-25",
+    "time": "08:00",
+    "timezone": "America/Chicago",
+    "formatId": "F7",
+    "hookId": "H6/M1",
+    "slug": "ferrero-rocher-serving",
+    "title": "Ferrero Rocher serving size",
+    "body": "Ferrero Rocher serving size\nThe label's serving is 2 pieces (25 g) for 150 calories. 4 pieces is 300, 6 is 450 and 12 is 900. Numbers are from the Ferrero Rocher Nutrition Facts label.\n#FerreroRocher #ChristmasCandy #CalorieDeficit #ServingSize #MACROSapp\nHow many do you usually have?",
+    "slides": [
+      "2026-12-25-0800-ferrero-rocher-serving/01.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/02.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/03.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/04.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/05.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/06.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/07.jpg",
+      "2026-12-25-0800-ferrero-rocher-serving/08.jpg"
+    ],
+    "alt": "Photo carousel, 8 slides: Ferrero Rocher label serving (2 pieces, 150 calories) against 4, 6 and 12 pieces. Slide 3 shows the MACROS camera's label scan landing on 150 kcal."
+  },
+  {
+    "date": "2026-12-25",
+    "time": "12:00",
+    "timezone": "America/Chicago",
+    "formatId": "F3",
+    "hookId": "H3",
+    "slug": "movie-night-snack-redo",
+    "title": "movie night snacks low calorie",
+    "body": "movie night snacks low calorie\nThe usual: a mini bag of movie theater butter popcorn (210) and a share bag of Peanut M&M's (480), 690 calories. The redo: a light butter popcorn mini bag (100) and 3 Twizzlers twists (110), 210 calories. Numbers are from each package's Nutrition Facts label.\n#MovieNight #ChristmasMovies #HealthySnacks #CalorieDeficit #MACROSapp\nWhat's your movie night snack?",
+    "slides": [
+      "2026-12-25-1200-movie-night-snack-redo/01.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/02.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/03.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/04.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/05.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/06.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/07.jpg",
+      "2026-12-25-1200-movie-night-snack-redo/08.jpg"
+    ],
+    "alt": "Photo carousel, 8 slides: Christmas movie night snacks, usual run (popcorn and Peanut M&M's, 690 calories) versus the redo (light popcorn and Twizzlers, 210). Slide 3 shows the MACROS camera's label scan landing on 100 kcal."
+  },
+  {
+    "date": "2026-12-25",
+    "time": "18:30",
+    "timezone": "America/Chicago",
+    "formatId": "F6",
+    "hookId": "M1 (Dec 8 hidden-calories hook shape)",
+    "slug": "christmas-cookies-calories",
+    "title": "christmas cookies calories",
+    "body": "christmas cookies calories\nOne large cookie each: an iced sugar cookie is 273 calories, a molasses cookie 194, a peanut butter blossom 214 and shortbread 231. Numbers are from USDA FoodData Central for its large cookie size.\n#ChristmasCookies #HolidayBaking #CalorieDeficit #WeightLoss #MACROSapp\nWhich cookie is your favorite?",
+    "slides": [
+      "2026-12-25-1830-christmas-cookies-calories/01.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/02.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/03.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/04.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/05.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/06.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/07.jpg",
+      "2026-12-25-1830-christmas-cookies-calories/08.jpg"
+    ],
+    "alt": "Photo carousel, 8 slides: four Christmas cookies with USDA calories for one large cookie. Slide 3 shows MACROS Meal Photo on a peanut butter blossom landing on 214 kcal."
   }
 ]
