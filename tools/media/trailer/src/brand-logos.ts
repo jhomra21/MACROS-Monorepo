@@ -135,6 +135,27 @@ export const BRAND_LOGOS = {
     page: "https://commons.wikimedia.org/wiki/File:Domino%27s_2025.svg",
     url: "https://upload.wikimedia.org/wikipedia/commons/6/64/Domino%27s_2025.svg",
   },
+  ferreroRocher: {
+    name: "Ferrero Rocher",
+    file: "ferrero-rocher.png",
+    source: "Wikimedia Commons (Ferrero Rocher brand logo)",
+    page: "https://commons.wikimedia.org/wiki/File:Ferrerorocher_brand_logo.png",
+    url: "https://upload.wikimedia.org/wikipedia/commons/8/87/Ferrerorocher_brand_logo.png",
+  },
+  mms: {
+    name: "M&M's",
+    file: "mms.svg",
+    source: "Wikimedia Commons (M&M's 2022 logo)",
+    page: "https://commons.wikimedia.org/wiki/File:M%26M%27s_2022.svg",
+    url: "https://upload.wikimedia.org/wikipedia/commons/4/45/M%26M%27s_2022.svg",
+  },
+  twizzlers: {
+    name: "Twizzlers",
+    file: "twizzlers.png",
+    source: "Wikimedia Commons (Twizzlers brand logo)",
+    page: "https://commons.wikimedia.org/wiki/File:Twizzlers_brand_logo.png",
+    url: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Twizzlers_brand_logo.png",
+  },
 } satisfies Record<string, LogoSource>;
 
 export type Brand = keyof typeof BRAND_LOGOS;

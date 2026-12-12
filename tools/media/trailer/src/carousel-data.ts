@@ -1,6 +1,7 @@
 import type { CarouselFood } from "./carousel-foods";
 import type { Accent } from "./carousel-slide";
 import { DEC11_CAROUSELS } from "./carousel-data-dec11";
+import { DEC25_CAROUSELS } from "./carousel-data-dec25";
 import { F8_CAROUSELS, type Meal } from "./carousel-data-f8";
 import type { Brand, BrandMark } from "./brand-logos";
 import type { CardFace, ImageFile } from "./product-images";
@@ -361,4 +362,4 @@ const DEC3_CAROUSELS: readonly Carousel[] = [
     ].join("\n"),
   },];
 
-export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS, ...F8_CAROUSELS];
+export const CAROUSELS: readonly Carousel[] = [...DEC3_CAROUSELS, ...DEC11_CAROUSELS, ...F8_CAROUSELS, ...DEC25_CAROUSELS];
