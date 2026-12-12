@@ -30,15 +30,31 @@ enum ReminderScheduler {
         hasPro: Bool
     ) -> [ReminderDefinition] {
         var scheduledTimes: Set<Int> = []
+        let candidates = hasPro ? pro + [free].compactMap { $0 } : [free].compactMap { $0 }
+        let scheduled =
+            candidates.filter { reminder in
+                let minuteOfDay = reminder.hour * 60 + reminder.minute
+                return scheduledTimes.insert(minuteOfDay).inserted
+            }
+            .prefix(hasPro ? ReminderLimits.maxCount : 1)
+            .map { $0 }
         // The evening check-in is also an "only if nothing is logged" nudge, so keeping the daily one too would ping twice in one evening.
-        let proHasNothingLoggedReminder = pro.contains { $0.onlyIfNothingLogged }
-        let candidates = hasPro ? pro + (proHasNothingLoggedReminder ? [] : [free].compactMap { $0 }) : [free].compactMap { $0 }
-        return candidates.filter { reminder in
-            let minuteOfDay = reminder.hour * 60 + reminder.minute
-            return scheduledTimes.insert(minuteOfDay).inserted
+        // The daily reminder only gives way when the check-in is really scheduled, not when time dedup or the cap dropped it.
+        let eveningCheckInIsScheduled = scheduled.contains { reminder in
+            reminder.onlyIfNothingLogged && pro.contains(reminder)
         }
-        .prefix(hasPro ? ReminderLimits.maxCount : 1)
-        .map { $0 }
+        guard eveningCheckInIsScheduled, let free else { return scheduled }
+        return scheduled.filter { $0 != free }
+    }
+
+    /// Before 1.4 the daily reminder fell back to 20:00 when no hour was stored; the fallback is now 19:00. Someone who
+    /// turned the reminder on and never picked a time keeps 20:00. Runs once, so a reminder enabled later keeps the new default.
+    static func migrateLegacyDailyHour(defaults: UserDefaults) {
+        guard !defaults.bool(forKey: AppStorageKeys.reminderHourMigrated) else { return }
+        defaults.set(true, forKey: AppStorageKeys.reminderHourMigrated)
+        if defaults.bool(forKey: AppStorageKeys.reminderEnabled), defaults.object(forKey: AppStorageKeys.reminderHour) == nil {
+            defaults.set(20, forKey: AppStorageKeys.reminderHour)
+        }
     }
 
     static func upcomingDays(

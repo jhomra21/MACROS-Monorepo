@@ -67,6 +67,7 @@ struct cal_macro_trackerApp: App {
         #endif
         try? Tips.configure()
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
+        ReminderScheduler.migrateLegacyDailyHour(defaults: .standard)
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
         #if DEBUG

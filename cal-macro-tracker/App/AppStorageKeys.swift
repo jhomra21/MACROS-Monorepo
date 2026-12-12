@@ -33,6 +33,7 @@ enum AppStorageKeys {
     static let healthWeightReadEnabled = "healthWeightReadEnabled"
     static let reminderEnabled = "reminderEnabled"
     static let reminderHour = "reminderHour"
+    static let reminderHourMigrated = "reminderHourMigrated"
     static let reminderMinute = "reminderMinute"
     static let reminderBreakfastEnabled = "reminderBreakfastEnabled"
     static let reminderBreakfastHour = "reminderBreakfastHour"
