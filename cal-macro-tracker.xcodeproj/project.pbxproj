@@ -87,6 +87,7 @@
 				Shared/MacroSummaryColumnView.swift,
 				Shared/MacroSummaryText.swift,
 				Shared/NutritionSnapshot.swift,
+				Shared/OpenLogAgainIntent.swift,
 				Shared/SharedAppConfiguration.swift,
 				Shared/SharedModelContainerFactory.swift,
 				Shared/SharedPersonWidgetModels.swift,
