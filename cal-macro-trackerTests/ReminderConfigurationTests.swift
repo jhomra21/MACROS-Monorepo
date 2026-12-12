@@ -24,11 +24,13 @@ final class ReminderConfigurationTests: XCTestCase {
             hasPro: true
         )
 
-        XCTAssertEqual(reminders, [
-            reminder("Breakfast", hour: 8, minute: 0),
-            reminder("Lunch", hour: 12, minute: 30),
-            reminder("Dinner", hour: 18, minute: 0)
-        ])
+        XCTAssertEqual(
+            reminders,
+            [
+                reminder("Breakfast", hour: 8, minute: 0),
+                reminder("Lunch", hour: 12, minute: 30),
+                reminder("Dinner", hour: 18, minute: 0)
+            ])
     }
 
     func testDailyAndEveningRemindersDeduplicateByTime() {

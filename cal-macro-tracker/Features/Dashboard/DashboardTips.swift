@@ -14,7 +14,9 @@ extension EnvironmentValues {
 
 extension View {
     /// Presents the tip only while the Today group has chosen it.
-    func groupedPopoverTip<T: Tip>(_ type: T.Type, in group: TipGroup?, action: @escaping @MainActor @Sendable (Tips.Action) -> Void = { _ in }) -> some View {
+    func groupedPopoverTip<T: Tip>(
+        _ type: T.Type, in group: TipGroup?, action: @escaping @MainActor @Sendable (Tips.Action) -> Void = { _ in }
+    ) -> some View {
         popoverTip(group?.currentTip as? T, action: action)
     }
 }
