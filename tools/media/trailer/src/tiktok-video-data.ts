@@ -26,6 +26,12 @@ const BAGEL_DONUT = [{ image: "wm-plain-bagel.jpg", label: "Bagel" }, { image: "
 
 const MUFFIN_PIZZA = [{ image: "wm-blueberry-muffin.jpg", label: "Muffin" }, { image: "wm-cheese-pizza-slice.jpg", label: "Pizza slice" }] as const;
 
+const ALMONDS_EGG = [{ image: "wm-almonds.jpg", label: "Almonds" }, { image: "wm-boiled-egg.jpg", label: "Boiled egg" }] as const;
+
+const CHIPOTLE_PROTEIN = [{ image: "cmg-chicken.png", label: "Chicken", brand: "chipotle" }, { image: "cmg-steak.png", label: "Steak", brand: "chipotle" }] as const;
+
+const TURKEY_STUFFING = [{ image: "wm-turkey-breast.jpg", label: "Turkey" }, { image: "wm-stuffing.jpg", label: "Stuffing" }] as const;
+
 /** Label videos: the hook over the product photo, a setup line over its label, then the scan from 5.35 s. */
 const LABEL_HOOK = { from: 0, to: 2.5, instant: true } as const;
 
@@ -33,17 +39,13 @@ const LABEL_SETUP = { from: 2.5, to: 5.2 } as const;
 
 const LABEL_APP_FROM = 5.35;
 
-/** Guess videos: the question over two foods, "comment your guess", the answer, then the phone from 6.9 s until 12 s. */
+/** Guess videos: the question over two foods, "comment your guess", the phone, then the answer held to the end. */
 const GUESS_HOOK = { from: 0, to: 2.2, instant: true } as const;
 
 const GUESS_SETUP = { from: 2.2, to: 4.0, text: "Comment your guess.", size: 116 } as const;
 
-const GUESS_REVEAL = { from: 4.0, to: 6.4 } as const;
-
-const GUESS_APP = { from: 6.9, to: 12.0 } as const; // 5.1 s, the length of each guess clip
-
 /**
- * Guess videos that hold the answer to the end (hooks.md H16): the cards leave with "comment your guess" (3.6-4.0 s) while the phone
+ * The answer is held to the end (hooks.md H16): the cards leave with "comment your guess" (3.6-4.0 s) while the phone
  * rises (3.7-4.2 s), the clip plays 4.2-9.3 s, then the answer over the same cards until the end card starts at 12.4 s.
  */
 const GUESS_LATE_APP = { from: 4.2, to: 9.3 } as const;
@@ -248,10 +250,10 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Calories #GuessTheCalories #HealthySnacks #CalorieCounting #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: [{ image: "wm-almonds.jpg", label: "Almonds" }, { image: "wm-boiled-egg.jpg", label: "Boiled egg" }] },
+    hook: { ...GUESS_HOOK, text: "Trying to lose weight? Which has more calories?", size: 92, images: ALMONDS_EGG },
     setup: GUESS_SETUP,
-    reveal: { ...GUESS_REVEAL, text: "The almonds. About 170 calories.", size: 100, winner: 0 },
-    app: { ...GUESS_APP, clip: "screens/tiktok-dec/almonds-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/almonds-log.mp4" },
+    answer: { ...GUESS_LATE_ANSWER, text: "The almonds. About 170 calories.", size: 100, images: ALMONDS_EGG, winner: 0 },
     sources: [
       { item: "Almonds, salted (FNDDS 42101110, FDC 2707487), 1 oz (28.35 g)", value: "601 kcal per 100 g, so 170 cal", url: `${FDC}/2707487/nutrients` },
       { item: "Egg, whole, hard-boiled (FDC 173424), 1 large (50 g)", value: "155 kcal per 100 g, so 78 cal (not shown on screen)", url: `${FDC}/173424/nutrients` },
@@ -324,10 +326,10 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Chipotle #HighProtein #GuessTheProtein #WeightLoss #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Want more protein? Which one has more?", size: 100, images: [{ image: "cmg-chicken.png", label: "Chicken", brand: "chipotle" }, { image: "cmg-steak.png", label: "Steak", brand: "chipotle" }] },
+    hook: { ...GUESS_HOOK, text: "Want more protein? Which one has more?", size: 100, images: CHIPOTLE_PROTEIN },
     setup: GUESS_SETUP,
-    reveal: { ...GUESS_REVEAL, text: "The chicken. 32 g protein.", size: 108, winner: 0 },
-    app: { ...GUESS_APP, clip: "screens/tiktok-dec/chipotle-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/chipotle-log.mp4" },
+    answer: { ...GUESS_LATE_ANSWER, text: "The chicken. 32 g protein.", size: 108, images: CHIPOTLE_PROTEIN, winner: 0 },
     sources: [
       { item: "Chipotle Chicken, 4 oz", value: "32 g protein (180 cal)", url: "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf" },
       { item: "Chipotle Steak, 4 oz", value: "21 g protein (150 cal), not shown on screen", url: "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/US-Nutrition-Facts-Paper-Menu-3-2025.pdf" },
@@ -362,10 +364,10 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
       "#Christmas #HighProtein #GuessTheProtein #HolidayEating #MACROSapp",
       "Did you get it right?",
     ),
-    hook: { ...GUESS_HOOK, text: "Want more protein at dinner? Which has more?", size: 96, images: [{ image: "wm-turkey-breast.jpg", label: "Turkey" }, { image: "wm-stuffing.jpg", label: "Stuffing" }] },
+    hook: { ...GUESS_HOOK, text: "Want more protein at dinner? Which has more?", size: 96, images: TURKEY_STUFFING },
     setup: GUESS_SETUP,
-    reveal: { ...GUESS_REVEAL, text: "The turkey. By a lot.", size: 116, winner: 0 },
-    app: { ...GUESS_APP, clip: "screens/tiktok-dec/turkey-log.mp4" },
+    app: { ...GUESS_LATE_APP, clip: "screens/tiktok-dec/turkey-log.mp4" },
+    answer: { ...GUESS_LATE_ANSWER, text: "The turkey. By a lot.", size: 116, images: TURKEY_STUFFING, winner: 0 },
     sources: [
       { item: "Turkey, light meat, roasted, skin not eaten (FNDDS 24201120), 1 medium slice (60 g)", value: "17.3 g protein, shown in the app frames only", url: `${FDC}/2705795/nutrients` },
       { item: "Bread stuffing (FNDDS 51182010), 1 cup (200 g)", value: "6.3 g protein, not shown", url: `${FDC}/2707962/nutrients` },
