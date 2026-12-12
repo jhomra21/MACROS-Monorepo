@@ -69,7 +69,7 @@ export const pages = {
 	},
 	'/tools/serving-size-calculator/': {
 		title: 'Serving Size Calculator: Calories in the Whole Package',
-		description: 'Calculate calories in a whole package: 3 servings × 300 calories = 900 calories. Scale protein, carbs, and fat to the portion you ate.',
+		description: 'Whole package = servings × amount per serving: 3 servings × 300 calories = 900 calories, and 8 servings × 3 g protein = 24 g. Works for carbs and fat too.',
 	},
 } as const;
 

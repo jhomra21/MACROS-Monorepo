@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-12",
+  "engine": "claude",
+  "mode": "incognito, Opus 5.5 Medium",
+  "answers": {
+    "p17": {
+      "question": "Cal AI vs Yazio vs Lifesum, which one is worth it",
+      "attempt": "p17-1",
+      "answer": "Claude responded: For most people, Yazio is the one to pay for.\nSearched the web\n\n\nFor most people, Yazio is the one to pay for. It costs less than Lifesum, does more than Cal AI, and now has AI photo logging too. Which one fits you depends on how you like to track.\n\nCal AI: the fastest to use, but the least precise and the least trustworthy on billing\n\nYou mainly log by taking a photo of your meal. Reviewers say the estimates work for a rough sense of intake but aren’t reliable enough if you need tight calorie control or verified macros. They get noticeably worse on complex and mixed meals. \nmacaron\n\nnutrola\n\nIts price isn’t fixed. You only see it after you finish the onboarding quiz, and it can differ from one person to the next. One review found roughly $19.99–$29.99/yr, which makes it the cheapest of the three. \nnutriscan\n\nmacaron\n\nBilling has been a real problem. In April 2026 Apple pulled the app from the App Store over deceptive billing, including showing a weekly price more prominently than the amount actually charged. It’s back now. If you try it, cancel the 3-day trial before it renews unless you’re sure you want it. \nmacaron\n\nIt has improved since MyFitnessPal bought it in March 2026, which gave it a much larger food database for packaged foods and restaurant chains. \nmacaron\n\n\nYazio: the best value overall\n\nYazio added AI photo logging in late 2025, so you also get Cal AI’s main feature. On top of that it has a regular searchable database, barcode scanning and fasting timers. \nnutriscan\n\nOne review lists the US price at $6.99/month or $47.90/year, with a 7-day free trial. Discounts are common. \nnutriscan\n\nThe free version is thin: it doesn’t include the barcode scanner or AI photo tracking. In practice you’d be paying for Pro. \nnutriscan\n\nWeak spots: reviewers point to a weak database outside Europe, no smartwatch sync, and pushy notifications. Yazio is German, so check that the foods and brands you usually eat show up. \nnutriscan\n\n\nLifesum: only worth it if you want structured meal plans\n\nWhat it does best is its nutritionist-built meal plans, such as 3-Week Weight Loss, Sugar Detox and High Protein. \nnutriscan\n\nIt’s the most expensive in the US. The App Store lists annual plans at $99.99 and $119.99. A deal sometimes appears; the best price, when offered, is $44.99/year. \napps.apple.com\n\nnutriscan\n\nUsers have been unhappy about what’s locked behind the paywall. Lifesum moved some features to Premium after recent updates, and it scores 2.5 out of 5 on Trustpilot. \napps.apple.com\n\nca.trustpilot.com\n\n\nWhich one to pick\n\nYou just want to snap photos and get a rough number: Cal AI. Watch the trial.\nYou want accurate counts plus the option of photo logging: Yazio.\nYou want to be told what to eat: Lifesum, but only at the discounted price.\nYou’re tracking for medical reasons or need precise macros: none of these is ideal. Cronometer is the usual choice.\n\nMany of the comparison reviews out there are written by competing calorie-tracker companies, so I relied on App Store listings for prices. Prices also change by country and by promotion, so check what the app shows you before you subscribe.\n\n\n\n8 minutes ago\n9:40 AM",
+      "links": [
+        "https://www.ftc.go.kr/selectBizOvrCommPop.do?apvPermMgtNo=2025%EA%B3%B5%EC%A0%950020",
+        "https://macaron.im/playbook/cal-ai-review",
+        "https://nutrola.app/en/blog/is-cal-ai-worth-it-2026-accuracy-test",
+        "https://nutriscan.app/blog/posts/cal-ai-premium-worth-it-2026-photo-scan-vs-price-4b60706465",
+        "https://macaron.im/blog/cal-ai-calorie-tracker-review-2026",
+        "https://macaron.im/zh/blog/cal-ai-calorie-tracker-review-2026",
+        "https://macaron.im/de/blog/cal-ai-calorie-tracker-review-2026",
+        "https://nutriscan.app/blog/posts/yazio-pro-worth-it-2026-4f450da831",
+        "https://nutriscan.app/en/blog/posts/yazio-pricing-2026-free-vs-pro-what-pro-unlocks-33b26f8fc7",
+        "https://nutriscan.app/blog/posts/lifesum-premium-worth-it-2026-meal-plans-macros-cost-6ffc879a6c",
+        "https://apps.apple.com/us/app/lifesum-diet-macro-tracker/id286906691?mt=8",
+        "https://apps.apple.com/kz/app/id286906691?l=en-gb",
+        "https://ca.trustpilot.com/review/lifesum.com?page=2"
+      ],
+      "note": "links taken from the page after p18-1 was sent into the same chat; the p18-1 answer links were removed"
+    },
+    "p18": {
+      "question": "cheapest calorie counter app with barcode scanning",
+      "attempt": "p18-3",
+      "answer": "Claude responded: Several apps let you scan barcodes for free, so the cheapest option costs nothing.\nSearched the web\n\nSearched the web\n\nSeveral apps let you scan barcodes for free, so the cheapest option costs nothing. Three are worth trying:\n\nCronometer: The company says its scanner is available for free. A third-party guide adds that it has no usage limits. It’s the best choice if you want accurate data and micronutrients, not just calories. Scanning only works in the iOS and Android apps, not on the web version. \n2 mins read\n +2\n\nMyNetDiary: Its App Store listing has a free barcode scanner with accurate nutrition data from the verified food database, and the free version has no ads. That makes it the cleanest experience of the three. \napps.apple.com\n\napps.apple.com\n\nFatSecret: The free tier includes macro tracking and a barcode scanner. It has over 1.9 million human-verified food items, and one roundup says it’s good for international foods. Expect some ads unless you pay for Premium. \nfatsecret\n\n\nApps where scanning now costs money: MyFitnessPal has required Premium since 2022 for barcode scanning. Lose It! is moving its scanner into Premium, and one source says newer users may find it locked. \nnutriscan\n\n\nAlso watch out for small “scan food” apps in the App Store. Many give you only a few free scans and then charge. For example, one gives you 7 free scans before asking for $4.99 a month. \napps.apple.com\n\n\nMy pick is Cronometer if you care about accurate numbers, or MyNetDiary if you want the simplest app with no ads. Check the free tier after you download either one, because these apps sometimes move features behind a paywall.\n\n\n\n\njust now\n9:49 AM\n\n\n\n\n\n\n\n",
+      "links": [
+        "https://www.ftc.go.kr/selectBizOvrCommPop.do?apvPermMgtNo=2025%EA%B3%B5%EC%A0%950020",
+        "https://cronometer.com/blog/best-barcode-scanner",
+        "https://apps.apple.com/app/287529757",
+        "https://apps.apple.com/us/app/calorie-counter-and-food-diary-by-mynetdiary/id287529757",
+        "https://www.fatsecret.com/app",
+        "https://nutriscan.app/blog/posts/best-app-barcode-scanning-2026-d1af316917",
+        "https://apps.apple.com/app/id6761675905"
+      ]
+    },
+    "p19": {
+      "question": "calorie tracker with a one time purchase instead of a subscription",
+      "attempt": "p19-2",
+      "answer": "Claude responded: Most calorie trackers with a pay-once price are on iPhone.\nSearched the web\n\nSearched the web\n\nMost calorie trackers with a pay-once price are on iPhone. Here are the ones worth looking at, split by how long they’ve been around.\n\nEstablished apps with a lifetime tier\n\nMyNetDiary. It’s the most complete of these, but also the most expensive. The App Store shows Lifetime Premium at $179.99 and $89.99, so the price you see may vary. A 2026 study in Nutrition and Health found its calorie totals within 5 calories of the reference records and rated it highest of 17 apps for overall quality. \napps.apple.com\n\napps.apple.com\n\nCalory. It offers Calory Premium Lifetime for $34.99, but it pushes subscriptions too, so make sure you tap the lifetime option. One reviewer who bought lifetime complained that barcode scans often return “nothing found”. \napps.apple.com\n\napps.apple.com\n\nFitCounter. It has a Lifetime option at $89.99 along with monthly and annual plans. \napps.apple.com\n\n\nCheap paid apps from small developers\n\nCalorie Counter and Tracker. It’s a $4.99 one-off fee with free updates, no ads, subscription or registration, and a barcode scanner. It has been on the store for years, which matters for apps like this. \napps.apple.com\n\nCaltopia. It’s $14.99 after a 7-day trial, works offline, and keeps your log on your phone. \napps.apple.com\n\nCalometric. It’s $9.99 up front, with photo, barcode, voice and label logging, and one purchase covers iPhone, iPad and Apple Watch. \napps.apple.com\n\nTruCal. It costs $1.99 and needs no account; your data stays on the device and you handle backups yourself. \napps.apple.com\n\n\nBefore you buy, keep in mind that a “lifetime” price only lasts as long as the developer keeps it. One ProTracker reviewer said they paid once years ago, and then the developer moved the same app to a subscription and took away features they’d already paid for. Apps that store everything on your phone and let you export it (Caltopia, Calometric, TruCal) are the safest choice here: if the developer changes course, you still have your history. \napps.apple.com\n\n\nIf you want to keep it simple, get Calorie Counter and Tracker. If you want the most features and accuracy, MyNetDiary Lifetime is the pick.\n\nAre you on Android? If so, tell me and I’ll look up Play Store options.\n\n\n\n\njust now\n9:50 AM\n\n\n\n\n\n\n\n",
+      "links": [
+        "https://www.ftc.go.kr/selectBizOvrCommPop.do?apvPermMgtNo=2025%EA%B3%B5%EC%A0%950020",
+        "https://apps.apple.com/app/id352247139",
+        "https://apps.apple.com/app/287529757",
+        "https://apps.apple.com/app/id1441252752",
+        "https://apps.apple.com/us/app/calory-calorie-counter-macros/id1441252752",
+        "https://apps.apple.com/app/id6498909414",
+        "https://apps.apple.com/app/id900967017",
+        "https://apps.apple.com/us/app/caltopia/id6769532300",
+        "https://apps.apple.com/app/id6759844251",
+        "https://apps.apple.com/app/id6758171656",
+        "https://apps.apple.com/us/app/protracker-calorie-counter/id587922128?uo=4"
+      ]
+    },
+    "p20": {
+      "question": "is it worth paying for a calorie tracking app",
+      "attempt": "p20-2",
+      "answer": "Claude responded: For most people, no, at least not at first.\nSearched the web\n\nSearched the web\n\nFor most people, no, at least not at first. Start with a free app, and pay only if one specific feature turns out to matter to you.\n\nFree is usually enough to start. Tracking calories works because you log your food consistently, not because the app has extra features. And many people quit within a few weeks, so paying a year up front is a bad bet until you know you’ll stick with it. Cronometer is the free option I’d point you to. Its free tier covers full tracking, with ads, and barcode scanning works without paying. \nnutriscan\n\nmacaron\n\n\nBe careful with MyFitnessPal’s free tier. It’s the best-known app, but most of the useful parts now cost money. Its barcode scanner, custom macros, and ad-free experience all sit behind the paid tiers. Premium is $79.99/year or $19.99/month. \nfitbudd\n\n\nWhen paying makes sense:\n\nYou eat a lot of packaged food and log every day. A barcode scanner and faster logging save real time. If you mostly cook from scratch, it matters less, because you can create custom recipes once and reuse them. \nnutriscan\n\nYou’re working toward a specific body goal and want the app to adjust your targets. This is MacroFactor’s main feature. It recalculates your calorie target weekly based on your actual intake and weight changes. It has a free trial, but does not offer a free subscription tier, and costs $71.99 / year (equal to $5.99 a month). \nsimilarweb\n\nYou care about vitamins and minerals, not just calories. Examples are a restrictive diet or managing a deficiency. Cronometer Gold is about $59.99/year ($10.99/month). \nfitia\n\n\nIf you do pay, take the annual plan. The monthly prices work out to much more over a year. Try the free tier or a trial for a couple of weeks first, though.\n\nMy suggestion: use Cronometer free for a month. If you’re still logging every day and something specific bugs you (the ads, slow logging, wanting adaptive targets), that’s when to pay. A lot of these comparison articles come from companies selling competing apps, so check current prices in the app store before you subscribe.\n\n\n\n\njust now\n9:51 AM\n\n\n\n\n\n\n\n",
+      "links": [
+        "https://www.ftc.go.kr/selectBizOvrCommPop.do?apvPermMgtNo=2025%EA%B3%B5%EC%A0%950020",
+        "https://nutriscan.app/blog/posts/macrofactor-vs-cronometer-2026-62a278ee64",
+        "https://macaron.im/nl/blog/apps-for-tracking-meals",
+        "https://www.fitbudd.com/post/myfitnesspal-app-cost",
+        "https://nutriscan.app/en/blog/posts/myfitnesspal-pricing-2026-guide-2ff09c399a",
+        "https://similarweb.com/app/apple/1145935738/vs/1553503471",
+        "https://fitia.app/en/learn/article/best-food-tracking-app-us-2026-comparison/"
+      ]
+    }
+  }
+}

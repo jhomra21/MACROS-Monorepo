@@ -32,3 +32,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-11,claude,p14,0,0,1,OpenNutriTracker,attempt p14-2
 2026-12-11,claude,p15,0,0,1,Cronometer,
 2026-12-11,claude,p16,0,0,1,MacroFactor,
+2026-12-12,chatgpt,p17,0,0,1,Yazio,source links not captured
+2026-12-12,chatgpt,p18,0,0,1,MyNetDiary,source links not captured
+2026-12-12,chatgpt,p19,0,0,1,Calometric,closing pick OpenNutriTracker; source links not captured
+2026-12-12,chatgpt,p20,0,0,0,,no app recommended (advised starting with any free tracker); source links not captured
+2026-12-12,claude,p17,0,0,1,Yazio,
+2026-12-12,claude,p18,0,0,1,Cronometer,attempt p18-3 (p18-1 went into the p17 chat because Claude incognito kept the chat at a new address; later questions used a new tab each)
+2026-12-12,claude,p19,0,0,1,MyNetDiary,attempt p19-2; closing picks Calorie Counter and Tracker (simple) and MyNetDiary Lifetime
+2026-12-12,claude,p20,0,0,1,Cronometer,attempt p20-2
