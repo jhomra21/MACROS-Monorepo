@@ -275,7 +275,7 @@ final class LoggingSpeedUITests: XCTestCase {
                 app.descendants(matching: .any)["repeat-log-banner"].waitForExistence(timeout: 5), "Banner missing (\(suffix))")
             attach(app, name: "add-food-banner-\(suffix)")
             app.buttons["repeat-log-undo"].tap()
-            app.staticTexts["Almonds"].firstMatch.tap()
+            foodRow("Almonds", in: app).tap()
             let field = amountField(in: app)
             XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10))
             // The Form builds rows lazily, so at the largest text size the quantity rows exist only once scrolled to.
@@ -314,7 +314,7 @@ final class LoggingSpeedUITests: XCTestCase {
         app.buttons["Add Food"].tap()
         XCTAssertTrue(app.staticTexts["On Device"].waitForExistence(timeout: 10))
         guard suffix != "ax5" else { app.terminate(); return }
-        let row = foodRow(chicken, in: app)
+        let row = foodRow("Barebells Protein Bar Cookies & Cream", in: app)
         revealLeadingSwipeAction(on: row)
         _ = app.buttons["Log Again"].firstMatch.waitForExistence(timeout: 5)
         save(app, "swipe-\(suffix)", to: evidence)
@@ -323,6 +323,70 @@ final class LoggingSpeedUITests: XCTestCase {
         app.buttons["food-row-Barebells Protein Bar Cookies & Cream"].firstMatch.press(forDuration: 1.0)
         _ = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log Again ('")).firstMatch.waitForExistence(timeout: 5)
         save(app, "menu-\(suffix)", to: evidence)
+        app.terminate()
+    }
+
+    // MARK: Equal row heights
+
+    private let spanakopita =
+        "Spanakopita Spinach & Feta Cheese a Blend of Spinach, Feta and Cream Cheese Wrapped in Flaky Fillo Dough, "
+        + "Spanakopita Spinach & Feta Cheese"
+
+    func testSearchResultRowsHaveEqualHeights() {
+        let app = launchSpinachSearch()
+        let heights = spinachRowHeights(in: app)
+        print("ROW-HEIGHTS", heights)
+        XCTAssertEqual(heights.count, 4)
+        XCTAssertEqual(Set(heights.map { $0.rounded() }).count, 1, "Rows differ in height: \(heights)")
+    }
+
+    func testRecentRowsHaveEqualHeights() {
+        let app = launch(longNames: true)
+        app.buttons["Add Food"].tap()
+        let names = ["Almonds", "Barebells Protein Bar Cookies & Cream", chicken]
+        let heights = names.map { foodRow($0, in: app).frame.height }
+        print("ROW-HEIGHTS", heights)
+        XCTAssertEqual(Set(heights.map { $0.rounded() }).count, 1, "Rows differ in height: \(heights)")
+    }
+
+    private func launchSpinachSearch(colorScheme: String? = nil, contentSize: String? = nil) -> XCUIApplication {
+        let app = launch(
+            emptySearch: true, colorScheme: colorScheme, contentSize: contentSize, searchPage: "spinach-feta-wrap-page.json")
+        app.buttons["Add Food"].tap()
+        search(app, "spinach feta wrap")
+        XCTAssertTrue(
+            app.buttons["food-row-Spinach, Feta & Egg White Wrap"].waitForExistence(timeout: 20), "Fixture results missing")
+        return app
+    }
+
+    private func spinachRowHeights(in app: XCUIApplication) -> [CGFloat] {
+        ["Spinach, Feta & Egg White Wrap", spanakopita, "SPINACH AND FETA CHEESE WRAP, SPINACH AND FETA CHEESE WRAP", "Greek Wrap"]
+            .map { id in
+                let row = app.buttons.matching(NSPredicate(format: "identifier == %@", "food-row-\(id)")).firstMatch
+                for _ in 0..<10 where !row.exists { app.swipeUp() }
+                XCTAssertTrue(row.exists, "\(id) missing")
+                // A row cut off by the viewport reports a clipped frame, so scroll until the whole row is on screen.
+                for _ in 0..<10 where row.frame.maxY > app.frame.height - 120 { app.swipeUp() }
+                return row.frame.height
+            }
+    }
+
+    func testCaptureSpinachFetaWrapLight() throws { try captureSpinach("light", scheme: "light", size: nil) }
+
+    func testCaptureSpinachFetaWrapDark() throws { try captureSpinach("dark", scheme: "dark", size: nil) }
+
+    func testCaptureSpinachFetaWrapAX5() throws {
+        try captureSpinach("ax5", scheme: "light", size: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    private func captureSpinach(_ suffix: String, scheme: String, size: String?) throws {
+        let evidence = try XCTUnwrap(
+            ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"], "Set TEST_RUNNER_MACROS_EVIDENCE_DIR")
+        let app = launchSpinachSearch(colorScheme: scheme, contentSize: size)
+        save(app, "spinach-\(suffix)", to: evidence)
+        let heights = spinachRowHeights(in: app)
+        print("ROW-HEIGHTS-\(suffix)", heights)
+        XCTAssertEqual(Set(heights.map { $0.rounded() }).count, 1, "Rows differ in height at \(suffix): \(heights)")
         app.terminate()
     }
 
@@ -335,7 +399,8 @@ final class LoggingSpeedUITests: XCTestCase {
     }
 
     private func launch(
-        emptySearch: Bool = false, colorScheme: String? = nil, contentSize: String? = nil, longNames: Bool = false
+        emptySearch: Bool = false, colorScheme: String? = nil, contentSize: String? = nil, longNames: Bool = false,
+        searchPage: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
@@ -347,7 +412,8 @@ final class LoggingSpeedUITests: XCTestCase {
             // Only the word "spread" matches the scripted route, so any other search finds nothing.
             let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
             app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_DIR"] = fixtures.path
-            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] = "1"
+            app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_EXACT"] = searchPage == nil ? "1" : "0"
+            if let searchPage { app.launchEnvironment["MACROS_FIXTURE_FOOD_SEARCH_PAGE"] = fixtures.appending(path: searchPage).path }
             app.launchEnvironment["MACROS_FIXTURE_FOOD_IMAGE_ROOT"] = "/tmp/macros-logging-speed-ui/\(UUID().uuidString)"
         }
         app.launch()

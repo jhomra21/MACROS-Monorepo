@@ -120,11 +120,11 @@ struct SearchFoodListView: View {
                         HStack {
                             ProgressView()
                             Text("Searching on-device foods and meals…")
-                                .foregroundStyle(.secondary)
                         }
+                        .searchMessageRow()
                     } else {
                         Text(localEmptyMessage)
-                            .foregroundStyle(.secondary)
+                            .searchMessageRow()
                     }
                 } else {
                     ForEach(localResults) { result in
@@ -252,7 +252,7 @@ struct SearchFoodListView: View {
             Button {
                 selectedLocalFoodDraft = localFoodDraft(for: food.id)
             } label: {
-                LocalFoodSearchResultRow(result: food)
+                SearchFoodRow(food: food)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("food-row-\(food.name)")
@@ -262,7 +262,7 @@ struct SearchFoodListView: View {
             Button {
                 selectedMeal = localMeal(for: meal.id)
             } label: {
-                LocalMealSearchResultRow(result: meal)
+                SearchFoodRow(meal: meal)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("food-row-\(meal.name)")
@@ -518,3 +518,36 @@ private func localMealCandidates(
 
     return candidates
 }
+
+extension View {
+    /// A compact secondary line (empty, loading, hint) with the same inset as the food rows.
+    func searchMessageRow() -> some View {
+        font(.subheadline)
+            .foregroundStyle(.secondary)
+            .listRowInsets(searchRowInsets)
+    }
+
+}
+
+/// A standard full-width secondary button row (system bordered style) with the same inset as the food rows.
+struct SearchActionButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            label().frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .listRowInsets(searchRowInsets)
+        .listRowSeparator(.hidden)
+    }
+}
+
+let searchRowInsets = EdgeInsets(
+    top: SearchFoodSpacing.rowVertical,
+    leading: SearchFoodSpacing.contentMargin,
+    bottom: SearchFoodSpacing.rowVertical,
+    trailing: SearchFoodSpacing.contentMargin
+)
