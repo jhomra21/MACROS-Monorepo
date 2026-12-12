@@ -121,11 +121,10 @@ final class TodayMomentsUITests: XCTestCase {
     }
 
     func testMomentWaitsWhileAnotherDayIsShownAndComesBackOnToday() {
-        let app = launch(extra: ["MACROS_FIXTURE_STREAK_DAYS": "1"])
+        let app = launch(extra: ["MACROS_FIXTURE_STREAK_DAYS": "1", "MACROS_FIXTURE_START_PREVIOUS_DAY": "1"])
         let card = app.staticTexts["Your first food is in."]
-        app.windows.firstMatch.swipeRight()
         let back = app.buttons["Return to today"]
-        XCTAssertTrue(back.waitForExistence(timeout: 5), "The swipe did not open another day")
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "Another day is not shown")
         sleep(4)
         XCTAssertFalse(card.exists, "A moment must not show for another day")
 

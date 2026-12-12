@@ -117,6 +117,11 @@ struct DashboardScreen: View {
             .onAppear {
                 guard daySelection.followsCurrentDay else { return }
                 daySelection.resetToToday(dayContext.today)
+                #if DEBUG
+                if UITestFixture.current?.startsOnPreviousDay == true, let yesterday = dayContext.today.advanced(byDays: -1) {
+                    daySelection.select(yesterday, today: dayContext.today)
+                }
+                #endif
             }
             .onChange(of: todayResetToken) { _, _ in returnToToday() }
             .onChange(of: dayContext.today) { oldToday, newToday in

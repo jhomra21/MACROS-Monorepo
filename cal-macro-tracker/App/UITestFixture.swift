@@ -69,6 +69,8 @@ struct UITestFixture {
     let forcesMondayRecap: Bool
     /// Carries the shown-moment memory and the left-today choice across a relaunch.
     let keepsMomentState: Bool
+    /// Opens Today on the day before, so a check can leave a moment due while another day is shown.
+    let startsOnPreviousDay: Bool
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -108,7 +110,8 @@ struct UITestFixture {
             brokenStreak: environment["MACROS_FIXTURE_BROKEN_STREAK"] == "1",
             emptyToday: environment["MACROS_FIXTURE_EMPTY_TODAY"] == "1",
             forcesMondayRecap: environment["MACROS_FIXTURE_MONDAY_RECAP"] == "1",
-            keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1"
+            keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1",
+            startsOnPreviousDay: environment["MACROS_FIXTURE_START_PREVIOUS_DAY"] == "1"
         )
     }()
 

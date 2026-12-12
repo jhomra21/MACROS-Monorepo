@@ -132,7 +132,7 @@ final class CameraStateMachineUITests: XCTestCase {
         result.tap()
         let field = app.textFields["quantity-amount-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        let log = app.buttons["camera-log"]
+        let log = app.buttons["Log"]
         XCTAssertTrue(log.isEnabled)
         XCTAssertTrue(app.staticTexts["190 kcal"].exists)
 
@@ -143,7 +143,7 @@ final class CameraStateMachineUITests: XCTestCase {
 
         field.typeText("001")
         XCTAssertFalse(log.isEnabled, "2001 servings is over the limit, so Log must not save an earlier amount")
-        app.keys["delete"].tap()
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
         XCTAssertTrue(log.isEnabled, "200 servings is valid again")
         save(app, "packaged-typed-servings")
     }
