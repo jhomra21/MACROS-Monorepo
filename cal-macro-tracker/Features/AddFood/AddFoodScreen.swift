@@ -125,7 +125,7 @@ struct AddFoodScreen: View {
     private var scanActionBar: some View {
         BottomPinnedActionBar(
             title: "Camera",
-            systemImage: "camera.viewfinder",
+            systemImage: "camera",
             isDisabled: false,
             displayMode: isScanActionBarCompact ? .compactIcon : .expanded,
             topPadding: 0,
