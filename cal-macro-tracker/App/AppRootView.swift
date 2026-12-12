@@ -1,6 +1,15 @@
 import SwiftData
 import SwiftUI
 
+/// A food and amount ready for the Log Food screen. The amount is one the user confirmed before, or the food's own default.
+struct PrefilledFoodLog: Hashable, Identifiable {
+    let draft: FoodDraft
+    let quantityMode: QuantityMode
+    let quantityAmount: Double?
+
+    var id: UUID { draft.id }
+}
+
 private enum AppRootSheetDestination: Identifiable, Hashable {
     case addFood(AddFoodEntryPoint, CalendarDay?)
     case dashboardAddFood(CalendarDay)
@@ -59,6 +68,7 @@ struct AppRootView: View {
     @State private var sheetDestination: AppRootSheetDestination?
     @State private var isDashboardShareUIUp = false
     @State private var isWhatsNewPresented = false
+    @State private var isHomeScreenGuidePresented = false
     @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
     /// Bumped by a Today route so the dashboard leaves any other day it was showing.
@@ -94,9 +104,7 @@ struct AppRootView: View {
                 onOpenSharing: { open(.sharingDashboard) },
                 onOpenSharingSetup: { open(.sharing(inviteInput: nil, requestId: 0)) },
                 onShareUIStateChange: { isDashboardShareUIUp = $0 },
-                onOpenLogFood: { food, loggingDay in
-                    presentSheet(.logFood(food, loggingDay))
-                }
+                onShowHomeScreenGuide: { isHomeScreenGuidePresented = true }
             )
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -166,6 +174,9 @@ struct AppRootView: View {
             }
             .presentationDetents([.large])
         }
+        .sheet(isPresented: $isHomeScreenGuidePresented) {
+            AddWidgetGuideSheet(detents: [.medium, .large])
+        }
         .onChange(of: pendingOpenRequest) { _, newValue in
             applyPendingOpenRequest(newValue)
         }
@@ -177,7 +188,7 @@ struct AppRootView: View {
         // The review prompt waits while the milestone sheet is up, so the two never stack.
         .modifier(
             ReviewPromptModifier(
-                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented
+                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isHomeScreenGuidePresented
             )
         )
     }
@@ -214,6 +225,7 @@ struct AppRootView: View {
 
     private var canShowTodayMoments: Bool {
         isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
+            && !isHomeScreenGuidePresented
     }
 
     private var canStartTutorial: Bool {

@@ -26,6 +26,11 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "3-reminders")
         app.buttons["Not now"].tap()
 
+        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Tap the widget to log"].exists, "Guide content missing")
+        attach(app, "3b-home-screen-guide")
+        app.buttons["Continue"].tap()
+
         XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(app.buttons["Add Food"].exists && app.buttons["Camera"].exists)
         attach(app, "4-tutorial-log-first-food")
@@ -59,6 +64,7 @@ final class FirstRunUITests: XCTestCase {
         app.buttons["Continue"].tap()
         app.buttons["Continue"].tap()
         app.buttons["Not now"].tap()
+        finishHomeScreenPage(app)
         XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15))
         XCTAssertFalse(tipIsVisible(app), "A tip showed during the tutorial")
         try saveEvidence(app, "e2e-1-tutorial")
@@ -94,6 +100,8 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "sounds-on")
         app.buttons["Continue"].tap()
         app.buttons["Not now"].tap()
+        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
 
         let skip = app.buttons["tutorial.skip.button"]
         XCTAssertTrue(skip.waitForExistence(timeout: 15))
@@ -106,16 +114,19 @@ final class FirstRunUITests: XCTestCase {
     func testOnboardingHasNoStreakOrProScreens() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
-        for title in ["Your rings are ready", "Celebration sounds", "Stay on track"] {
+        let titles = ["Your rings are ready", "Celebration sounds", "Stay on track", "Add MACROS to your Home Screen"]
+        for title in titles {
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), title)
             XCTAssertFalse(app.staticTexts["Build a streak"].exists)
             XCTAssertFalse(app.staticTexts["MACROS Pro"].exists)
-            if title == "Stay on track" { break }
-            app.buttons["Continue"].tap()
+            if title == titles.last { break }
+            app.buttons[title == "Stay on track" ? "Not now" : "Continue"].tap()
         }
     }
 
     func testCaptureScreenshots() {
+        // Three full onboarding walks (light, dark, largest text) need more than the 60 s default.
+        executionTimeAllowance = 90
         for (name, scheme, size) in [
             ("light", nil, nil), ("dark", "dark", nil), ("ax", nil, "UICTContentSizeCategoryAccessibilityXXXL")
         ] as [(String, String?, String?)] {
@@ -131,6 +142,9 @@ final class FirstRunUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Stay on track"].waitForExistence(timeout: 5))
             attach(app, "reminders-\(name)")
             app.buttons["Not now"].tap()
+            XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+            attach(app, "home-screen-guide-\(name)")
+            app.buttons["Continue"].tap()
             XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15))
             Thread.sleep(forTimeInterval: 0.5)
             attach(app, "tutorial-\(name)")
@@ -147,6 +161,12 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Tap the rings"].waitForExistence(timeout: 15), app.debugDescription)
         attach(app, "ring-tip")
         XCTAssertFalse(tutorialCaption(app).exists)
+    }
+
+    /// The last onboarding page, skipped the same way as the reminders page.
+    private func finishHomeScreenPage(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+        app.buttons["Continue"].tap()
     }
 
     /// The caption is one combined accessibility element, so it is found by identifier.
@@ -168,7 +188,9 @@ final class FirstRunUITests: XCTestCase {
     }
 
     private func tipIsVisible(_ app: XCUIApplication) -> Bool {
-        ["Tap the rings", "Focus on a macro", "Put MACROS on your Home Screen"].contains { app.staticTexts[$0].exists }
+        ["Tap the rings", "Focus on a macro", "Put MACROS on your Home Screen", "Tap the widget to log"].contains {
+            app.staticTexts[$0].exists
+        }
     }
 
     private func saveEvidence(_ app: XCUIApplication, _ name: String) throws {
@@ -187,7 +209,6 @@ final class FirstRunUITests: XCTestCase {
         if allowsTips {
             app.launchEnvironment["MACROS_FIXTURE_SHOW_TIPS"] = "1"
             app.launchEnvironment["MACROS_FIXTURE_DASHBOARD_TIPS"] = "1"
-            app.launchEnvironment["MACROS_FIXTURE_WIDGET_TIP"] = "1"
         }
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }

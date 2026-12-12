@@ -1,6 +1,6 @@
 import XCTest
 
-/// Today's daily loop: the "left today" ring readout, the single moment card, and the empty-state suggestions.
+/// Today's daily loop: the "left today" ring readout, the single moment card, and the empty state.
 /// Every scenario starts from a DEBUG-only fixture and goes through the real screens.
 final class TodayMomentsUITests: XCTestCase {
     private static let accessibilityXXXL = "UICTContentSizeCategoryAccessibilityXXXL"
@@ -62,48 +62,41 @@ final class TodayMomentsUITests: XCTestCase {
 
     // MARK: Empty state
 
-    func testEmptyTodayNamesBothButtonsAndOffersRecentFoods() {
+    func testEmptyTodayShowsNoSuggestionsAndTheMessageClearsTheBottomBar() {
         let app = launch(extra: ["MACROS_FIXTURE_EMPTY_TODAY": "1"])
-        XCTAssertTrue(
-            app.staticTexts["Tap Add Food to search, or Camera to scan. Your first food starts the day."].waitForExistence(timeout: 10))
-        let suggestions = app.descendants(matching: .any)["today-empty-suggestions"]
-        XCTAssertTrue(suggestions.waitForExistence(timeout: 5), "Suggestions missing")
-        let pills = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log '"))
-        XCTAssertTrue((2...3).contains(pills.count), "Expected 2 or 3 pills, got \(pills.count)")
-        XCTAssertTrue(pills.firstMatch.isHittable, "Pills are covered by the bottom bar")
+        let message = emptyMessage(app)
+        XCTAssertTrue(message.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.descendants(matching: .any)["today-empty-suggestions"].exists)
+        XCTAssertFalse(app.staticTexts["Start with one of these"].exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log '")).firstMatch.exists)
+        assertClearsBottomBar(message, in: app)
         attach(app, "empty-today-light")
-        let first = pills.firstMatch
-        let name = String(first.label.dropFirst(4))
-        first.tap()
-        XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 5), "Log Food did not open")
-        XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5) || app.textFields[name].exists)
-        attach(app, "empty-today-prefilled-log-food")
     }
 
-    func testEmptyTodayOnFreshInstallOffersCommonFoodsAndDarkAndLargeText() {
-        var app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1", "MACROS_FIXTURE_COLOR_SCHEME": "dark"])
-        XCTAssertTrue(app.descendants(matching: .any)["today-empty-suggestions"].waitForExistence(timeout: 10))
-        attach(app, "empty-fresh-dark")
-        app.terminate()
-        app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1"], contentSize: Self.accessibilityXXXL)
-        let suggestions = app.descendants(matching: .any)["today-empty-suggestions"]
-        for _ in 0..<3 where !suggestions.exists {
-            scrollUp(app)
-            _ = suggestions.waitForExistence(timeout: 2)
-        }
-        XCTAssertTrue(suggestions.exists, "Suggestions not reachable at the largest text size")
-        attach(app, "empty-fresh-ax5")
+    func testEmptyTodayInDarkAndFreshInstall() {
+        let app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1", "MACROS_FIXTURE_COLOR_SCHEME": "dark"])
+        let message = emptyMessage(app)
+        XCTAssertTrue(message.waitForExistence(timeout: 10))
+        assertClearsBottomBar(message, in: app)
+        attach(app, "empty-today-dark")
+    }
+
+    func testEmptyTodayScrollsClearOfTheBottomBarAtLargestTextSize() {
+        let app = launch(extra: ["MACROS_FIXTURE_EMPTY_TODAY": "1"], contentSize: Self.accessibilityXXXL)
+        let message = emptyMessage(app)
+        for _ in 0..<6 where !message.exists || !isClear(message, in: app) { scrollUp(app) }
+        XCTAssertTrue(message.exists, "Message not reachable at the largest text size")
+        assertClearsBottomBar(message, in: app)
+        attach(app, "empty-today-ax5")
     }
 
     // MARK: Moments
 
     func testFirstFoodEverShowsTheFirstFoodCardAndHowStreaksWork() {
         let app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1"])
-        let pill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log '")).firstMatch
-        XCTAssertTrue(pill.waitForExistence(timeout: 10))
+        XCTAssertTrue(emptyMessage(app).waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["Your first food is in."].exists)
-        pill.tap()
-        app.buttons["Log Food"].tap()
+        logChickenBowl(in: app)
 
         XCTAssertTrue(app.staticTexts["Your first food is in."].waitForExistence(timeout: 10), "First food card missing")
         XCTAssertTrue(app.staticTexts["That is day 1. Log tomorrow to start your streak."].exists)
@@ -224,6 +217,21 @@ final class TodayMomentsUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    private func emptyMessage(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts["Tap Add Food to search, or Camera to scan. Your first food starts the day."]
+    }
+
+    private func isClear(_ message: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bar = app.buttons["Add Food"].frame
+        return message.exists && !bar.isEmpty && message.frame.maxY <= bar.minY
+    }
+
+    private func assertClearsBottomBar(_ message: XCUIElement, in app: XCUIApplication) {
+        let bar = app.buttons["Add Food"].frame
+        XCTAssertTrue(
+            isClear(message, in: app), "Message \(message.frame) is covered by the bottom bar at \(bar)")
+    }
 
     private func logChickenBowl(in app: XCUIApplication) {
         app.buttons["Add Food"].tap()

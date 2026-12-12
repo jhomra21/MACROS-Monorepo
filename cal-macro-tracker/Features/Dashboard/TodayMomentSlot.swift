@@ -16,6 +16,8 @@ struct TodayStreakSection: View {
     let onOpenInsights: () -> Void
     /// Called when a goal moment lands. `shinesProtein` is true when the protein goal itself was reached.
     let onGoalMoment: (_ shinesProtein: Bool) -> Void
+    /// Called once, for a user who never saw the onboarding page, when no moment is due and Today is quiet.
+    let onShowHomeScreenGuide: () -> Void
 
     var body: some View {
         LoggingStreakReader(today: today) { summary, earnedBadges in
@@ -28,7 +30,8 @@ struct TodayStreakSection: View {
                         totals: snapshot.totals,
                         goals: goals,
                         summary: summary,
-                        onGoalMoment: onGoalMoment
+                        onGoalMoment: onGoalMoment,
+                        onShowHomeScreenGuide: onShowHomeScreenGuide
                     )
                 }
             }
@@ -43,12 +46,14 @@ private struct TodayMomentSlot: View {
     let goals: MacroGoalsSnapshot
     let summary: LoggingStreakSummary
     let onGoalMoment: (Bool) -> Void
+    let onShowHomeScreenGuide: () -> Void
 
     @Environment(\.canShowTodayMoments) private var isTodayQuiet
     @Environment(\.todayTipGroup) private var tipGroup
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppStorageKeys.todayMomentsSeen) private var seenStored = ""
+    @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenHomeScreenGuide = false
     @State private var moment: TodayMoment?
     @State private var didBaselineGoals = false
     @State private var showsHowStreaksWork = false
@@ -114,7 +119,10 @@ private struct TodayMomentSlot: View {
         do { try await Task.sleep(for: .milliseconds(1_200)) } catch { return }
         guard canShow, moment == nil else { return }
         let context = makeContext(recap: dueRecap())
-        guard let next = TodayMomentPlanner.next(context) else { return }
+        guard let next = TodayMomentPlanner.next(context) else {
+            presentHomeScreenGuideIfDue()
+            return
+        }
 
         seenStored =
             TodayMomentSeen(stored: seenStored)
@@ -133,6 +141,22 @@ private struct TodayMomentSlot: View {
 
     private func dismiss() {
         moment = nil
+    }
+
+    /// Existing users get the guide once, after three logged days. Marked seen first so it can never repeat.
+    private func presentHomeScreenGuideIfDue() {
+        guard !hasSeenHomeScreenGuide, summary.totalLoggedDays >= 3, allowsHomeScreenGuide else { return }
+        hasSeenHomeScreenGuide = true
+        onShowHomeScreenGuide()
+    }
+
+    /// UI fixtures keep it off unless a test asks, so the sheet never covers unrelated checks.
+    private var allowsHomeScreenGuide: Bool {
+        #if DEBUG
+        return UITestFixture.current?.showsHomeScreenGuide ?? true
+        #else
+        return true
+        #endif
     }
 
     private func announce(_ moment: TodayMoment) {

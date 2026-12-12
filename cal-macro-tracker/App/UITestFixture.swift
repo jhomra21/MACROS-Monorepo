@@ -53,8 +53,10 @@ struct UITestFixture {
     let isFreshInstall: Bool
     /// Lets the Today ring and macro tips show; they would otherwise cover controls in unrelated tip tests.
     let showsDashboardTips: Bool
-    /// Lets the Home Screen widget tip show on Today. Other fixtures keep it hidden.
-    let showsWidgetTip: Bool
+    /// Lets the one-time Home Screen guide sheet show on Today. Other fixtures keep it off.
+    let showsHomeScreenGuide: Bool
+    /// Keeps the guide's seen flag across a relaunch, to check that it never comes back.
+    let keepsHomeScreenGuideState: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
     /// Today's history is a streak of this many days ending today (for example 3), instead of the 90-day demo history.
@@ -103,7 +105,8 @@ struct UITestFixture {
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             isFreshInstall: environment["MACROS_FIXTURE_FRESH_INSTALL"] == "1",
             showsDashboardTips: environment["MACROS_FIXTURE_DASHBOARD_TIPS"] == "1",
-            showsWidgetTip: environment["MACROS_FIXTURE_WIDGET_TIP"] == "1",
+            showsHomeScreenGuide: environment["MACROS_FIXTURE_HOME_GUIDE"] != nil,
+            keepsHomeScreenGuideState: environment["MACROS_FIXTURE_HOME_GUIDE"] == "keep",
             foodImages: FoodImageFixture(environment: environment),
             streakDays: environment["MACROS_FIXTURE_STREAK_DAYS"].flatMap(Int.init),
             firstLogEver: environment["MACROS_FIXTURE_FIRST_LOG"] == "1",
@@ -121,7 +124,7 @@ struct UITestFixture {
         let keys = [
             AppStorageKeys.hasCompletedGoalSetup, AppStorageKeys.hasCompletedDashboardTutorial,
             AppStorageKeys.celebrationSoundsEnabled, AppStorageKeys.reminderEnabled, AppStorageKeys.reminderHour,
-            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion
+            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion, AppStorageKeys.hasSeenHomeScreenGuide
         ]
         for key in keys { UserDefaults.standard.removeObject(forKey: key) }
     }
@@ -130,6 +133,9 @@ struct UITestFixture {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
         UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
+        if showsHomeScreenGuide, !keepsHomeScreenGuideState {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.hasSeenHomeScreenGuide)
+        }
         if !keepsMomentState {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayMomentsSeen)
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayShowsRemaining)

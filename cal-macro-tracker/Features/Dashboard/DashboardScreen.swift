@@ -22,7 +22,6 @@ struct DashboardScreen: View {
     @State private var tipGroup = TipGroup(.firstAvailable) {
         RingDetailsTip()
         MacroFocusTip()
-        WidgetDiscoveryTip()
     }
 
     let transitionNamespace: Namespace.ID
@@ -36,7 +35,7 @@ struct DashboardScreen: View {
     let onOpenSharing: () -> Void
     let onOpenSharingSetup: () -> Void
     let onShareUIStateChange: (Bool) -> Void
-    let onOpenLogFood: (PrefilledFoodLog, CalendarDay) -> Void
+    let onShowHomeScreenGuide: () -> Void
 
     @Query private var goals: [DailyGoals]
 
@@ -224,12 +223,6 @@ struct DashboardScreen: View {
     private func dashboardContent(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         macroRows(snapshot: snapshot, customRingPalette: customRingPalette)
 
-        if !tutorial.isRunning, snapshot.entries.isEmpty {
-            // Above the empty message so the foods are not hidden behind the bottom buttons.
-            TodayEmptySuggestions(day: daySelection.selectedDay, onOpen: onOpenLogFood)
-                .dashboardListRow(bottom: 8)
-        }
-
         LogEntryListSection(
             title: "Food",
             emptyTitle: "No food logged yet",
@@ -258,7 +251,8 @@ struct DashboardScreen: View {
                 isViewingToday: daySelection.selectedDay == dayContext.today,
                 goals: currentGoals,
                 onOpenInsights: onOpenInsights,
-                onGoalMoment: celebrateGoalMoment
+                onGoalMoment: celebrateGoalMoment,
+                onShowHomeScreenGuide: onShowHomeScreenGuide
             )
             .disabled(tutorial.isRunning)
 
@@ -293,7 +287,6 @@ struct DashboardScreen: View {
             onOpenSharing: onOpenSharing,
             onShowYesterday: { moveSelection(by: -1) }
         )
-        .widgetDiscoveryTip(today: dayContext.today)
     }
 
     private func macroLegend(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
