@@ -24,6 +24,9 @@ final class WhatsNewUITests: XCTestCase {
         for title in titles {
             XCTAssertTrue(app.staticTexts[title].exists, "Missing What's New title \(title)")
         }
+        XCTAssertTrue(
+            app.staticTexts["Swipe right on a food you logged before to add it again. Undo is right there."].exists,
+            "Log again subtitle should describe the swipe")
         XCTAssertTrue(app.staticTexts["Version 1.4"].exists)
         let continueButton = app.descendants(matching: .any)["whats-new-continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 3), app.debugDescription)

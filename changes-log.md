@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-12 Add Food search polish (1.4 build 71 feedback)
+
+The owner found the Add Food pills and rows unbalanced: some had a "+", spacing varied, macro lines wrapped. Every inline "+" is gone. Log Again is now a leading swipe action on rows and a context menu on rows and pills (plus a VoiceOver action), all using the existing latest-amount path and Undo banner. Pills are system glass buttons (one line, tail truncation, name as stored). Every row shares one layout: 44 pt thumbnail, name up to two lines, one-line brand, and a fixed-width trailing column with whole-number calories and macros. The What's New "Log again in one tap" subtitle now says to swipe right.
+
 ## 2026-12-11 Version 1.4 delight features and review fixes
 
 Version 1.4 (`delight/integration`, not yet released) adds the Delight features: Today moments and tips, one-tap Log Again (list, widget and a Control Center control), widget and Lock Screen routing, onboarding and retention touches (streak levels, prior-period Insights for Pro, reminders) and celebration sounds under 1 s. Its What's New card has four rows: Log again in one tap, See what's left today, Insights free for 7 days, Level up your streak.

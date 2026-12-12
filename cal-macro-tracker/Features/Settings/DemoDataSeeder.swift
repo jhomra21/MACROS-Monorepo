@@ -36,9 +36,9 @@ enum DemoDataSeeder {
             appVersion: "demo",
             goals: [BackupGoals(goals)],
             bodyProfile: [BackupBodyProfile(profile)],
-            foods: DemoFoods.all.map { BackupFood($0.foodItem(now: now)) },
+            foods: (DemoFoods.all + longNameFoods).map { BackupFood($0.foodItem(now: now)) },
             meals: [],
-            logEntries: todayEntries(now: now) + pastEntries(now: now),
+            logEntries: todayEntries(now: now) + pastEntries(now: now) + longNameEntries(now: now),
             weightEntries: weights,
             settings: .default
         )
@@ -69,6 +69,24 @@ enum DemoDataSeeder {
     private static func fractionalFixtureEntries(now: Date) -> [BackupLogEntry] {
         guard UITestFixture.current?.seedsFractionalFood == true else { return [] }
         return [logEntry(DemoFoods.fractionalBowl, servings: 1, at: date(daysAgo: 0, hour: 18, minute: 0, now: now))]
+    }
+
+    /// Read straight from the environment so this capture-only data stays out of the shared fixture type.
+    private static var seedsLongNames: Bool {
+        UITestFixture.current != nil && ProcessInfo.processInfo.environment["MACROS_FIXTURE_LONG_NAMES"] == "1"
+    }
+
+    private static var longNameFoods: [DemoFood] { seedsLongNames ? DemoFoods.longNames : [] }
+
+    /// A branded long name and an all-caps USDA name, each logged on three recent days so they become suggestion pills.
+    private static func longNameEntries(now: Date) -> [BackupLogEntry] {
+        longNameFoods.flatMap { food in
+            (1...13).map {
+                logEntry(
+                    food, servings: 1,
+                    at: date(daysAgo: $0, hour: Calendar.current.component(.hour, from: now), minute: 0, now: now))
+            }
+        }
     }
 
     /// Days before today that have food. The fixture can shorten the demo history to a streak, a broken streak or nothing.
@@ -122,6 +140,7 @@ enum DemoDataSeeder {
                 foodItemID: food.id,
                 dateLogged: date,
                 foodName: food.name,
+                brand: food.brand,
                 source: .custom,
                 imageKey: food.imageKey,
                 servingDescription: food.serving,
@@ -160,6 +179,7 @@ private struct DemoFood {
     let protein: Double
     let carbs: Double
     let fat: Double
+    var brand: String?
 
     var id: UUID {
         UUID(uuidString: "00000000-0000-4000-8000-\(String(format: "%012d", slot))") ?? UUID()
@@ -173,7 +193,7 @@ private struct DemoFood {
 
     func foodItem(now: Date) -> FoodItem {
         FoodItem(
-            id: id, name: name, source: .custom, imageKey: imageKey, servingDescription: serving, gramsPerServing: grams,
+            id: id, name: name, brand: brand, source: .custom, imageKey: imageKey, servingDescription: serving, gramsPerServing: grams,
             caloriesPerServing: kcal, proteinPerServing: protein, fatPerServing: fat, carbsPerServing: carbs,
             createdAt: now, updatedAt: now
         )
@@ -225,6 +245,15 @@ private enum DemoFoods {
     /// Fractional nutrients for the UI-test fixture only. Left out of `all`, so the demo library never shows it.
     static let fractionalBowl = DemoFood(
         slot: 21, name: "Fractional test bowl", serving: "1 bowl", grams: 300, kcal: 247.2, protein: 26.5, carbs: 0, fat: 14.9)
+
+    static let longNames = [
+        DemoFood(
+            slot: 23, name: "Barebells Protein Bar Cookies & Cream", serving: "1 bar", grams: 55, kcal: 200, protein: 20.4,
+            carbs: 17.1, fat: 6.6, brand: "Barebells"),
+        DemoFood(
+            slot: 24, name: "CHICKEN, BROILERS OR FRYERS, BREAST, MEAT ONLY, COOKED, ROASTED", serving: "100 g", grams: 100,
+            kcal: 165, protein: 31, carbs: 0, fat: 3.6)
+    ]
 
     static let all: [DemoFood] = [
         oatmeal, greekYogurt, chickenBowl, proteinBar, scrambledEggs, wholeWheatToast, apple, almonds, salmon,

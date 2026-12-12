@@ -21,7 +21,7 @@ struct WhatsNewRelease {
                 WhatsNewItem(
                     symbol: "arrow.clockwise",
                     title: "Log again in one tap",
-                    detail: "Tap + on a food you logged before to add it again. Undo is right there."
+                    detail: "Swipe right on a food you logged before to add it again. Undo is right there."
                 ),
                 WhatsNewItem(
                     symbol: "chart.pie",

@@ -1,6 +1,6 @@
 import XCTest
 
-/// Faster logging: one-tap repeat from Add Food with Undo, typed servings and grams, and search dead ends that offer
+/// Faster logging: swipe and context-menu repeat from Add Food with Undo, typed servings and grams, and search dead ends that offer
 /// a manual entry or the camera. Every test runs on the in-memory demo dataset and a scripted search route.
 final class LoggingSpeedUITests: XCTestCase {
     private let chicken = "Chicken and rice bowl"
@@ -16,62 +16,102 @@ final class LoggingSpeedUITests: XCTestCase {
 
     // MARK: One-tap repeat
 
-    func testPlusLogsLastAmountAndTheLogStays() {
+    func testSwipeRightRevealsLogAgainAndTheLogStays() {
         let app = launch()
-        let before = todayCount(of: chicken, in: app)
+        let before = todayItemCount(in: app)
         app.buttons["Add Food"].tap()
-        let plus = app.buttons["repeat-log-\(chicken)"].firstMatch
-        XCTAssertTrue(plus.waitForExistence(timeout: 10), "Plus missing on a recent row")
-        attach(app, name: "add-food-plus")
-        plus.tap()
+        let row = foodRow(chicken, in: app)
+        revealLeadingSwipeAction(on: row)
+        let action = app.buttons["Log Again"].firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 5), "Log Again swipe action missing")
+        attach(app, name: "add-food-swipe-action")
+        action.tap()
         let banner = app.staticTexts["repeat-log-banner"]
         XCTAssertTrue(banner.waitForExistence(timeout: 5), "Undo banner missing")
         XCTAssertEqual(banner.label, "Logged \(chicken), 1 serving")
         attach(app, name: "banner")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 10))
-        XCTAssertEqual(todayCount(of: chicken, in: app), before + 1, "The repeat should land on Today")
+        XCTAssertEqual(todayItemCount(in: app), before + 1, "The repeat should land on Today")
     }
 
-    func testUndoRemovesTheLoggedEntry() {
+    func testFullSwipeLogsAndUndoRemovesTheEntry() {
         let app = launch()
-        let before = todayCount(of: chicken, in: app)
+        let before = todayItemCount(in: app)
         app.buttons["Add Food"].tap()
-        app.buttons["repeat-log-\(chicken)"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["repeat-log-undo"].waitForExistence(timeout: 5))
+        fullSwipe(foodRow(chicken, in: app))
+        XCTAssertTrue(app.buttons["repeat-log-undo"].waitForExistence(timeout: 5), "Full swipe did not log")
         app.buttons["repeat-log-undo"].tap()
         XCTAssertTrue(app.buttons["repeat-log-undo"].waitForNonExistence(timeout: 5), "Banner should leave after Undo")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 10))
-        XCTAssertEqual(todayCount(of: chicken, in: app), before, "Undo should remove the entry")
+        XCTAssertEqual(todayItemCount(in: app), before, "Undo should remove the entry")
     }
 
     func testBannerLeavesAfterFiveSecondsAndKeepsTheEntry() {
         let app = launch()
-        let before = todayCount(of: chicken, in: app)
+        let before = todayItemCount(in: app)
         app.buttons["Add Food"].tap()
-        app.buttons["repeat-log-\(chicken)"].firstMatch.tap()
+        fullSwipe(foodRow(chicken, in: app))
         XCTAssertTrue(app.staticTexts["repeat-log-banner"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["repeat-log-banner"].waitForNonExistence(timeout: 9), "Banner should fade by itself")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 10))
-        XCTAssertEqual(todayCount(of: chicken, in: app), before + 1)
+        XCTAssertEqual(todayItemCount(in: app), before + 1)
     }
 
-    func testLongPressOnRowLogsLastAmount() {
+    func testContextMenuOnRowLogsLastAmount() {
         let app = launch()
         app.buttons["Add Food"].tap()
-        rowPoint(of: chicken, in: app).press(forDuration: 1.0)
-        XCTAssertTrue(app.staticTexts["repeat-log-banner"].waitForExistence(timeout: 5), "Long press did not log")
-        XCTAssertFalse(app.buttons["Log Food"].exists, "Long press should not also open the editor")
+        foodRow(chicken, in: app).press(forDuration: 1.0)
+        let item = app.buttons["Log Again (1 serving)"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Row context menu has no Log Again item")
+        attach(app, name: "add-food-context-menu-row")
+        item.tap()
+        XCTAssertEqual(app.staticTexts["repeat-log-banner"].label, "Logged \(chicken), 1 serving")
+        XCTAssertFalse(app.buttons["Log Food"].exists, "The menu should not also open the editor")
     }
 
-    func testTapStillOpensLogFood() {
+    func testContextMenuOnPillLogsLastAmount() {
+        let app = launch(longNames: true)
+        app.buttons["Add Food"].tap()
+        let pill = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'suggestion-pill-'")).firstMatch
+        XCTAssertTrue(pill.waitForExistence(timeout: 10), "No suggestion pill")
+        let name = String(pill.identifier.dropFirst("suggestion-pill-".count))
+        pill.press(forDuration: 1.0)
+        let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log Again ('")).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "Pill context menu has no Log Again item")
+        attach(app, name: "add-food-context-menu-pill")
+        item.tap()
+        let banner = app.staticTexts["repeat-log-banner"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 5))
+        XCTAssertTrue(banner.label.hasPrefix("Logged \(name), "), banner.label)
+    }
+
+    func testTapOnRowOpensLogFood() {
         let app = launch()
         app.buttons["Add Food"].tap()
-        rowPoint(of: chicken, in: app).tap()
+        foodRow(chicken, in: app).tap()
         XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["repeat-log-banner"].exists)
+    }
+
+    func testTapOnPillOpensLogFood() {
+        let app = launch(longNames: true)
+        app.buttons["Add Food"].tap()
+        let pill = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'suggestion-pill-'")).firstMatch
+        XCTAssertTrue(pill.waitForExistence(timeout: 10), "No suggestion pill")
+        pill.tap()
+        XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["repeat-log-banner"].exists)
+    }
+
+    func testNoInlinePlusRemains() {
+        let app = launch()
+        app.buttons["Add Food"].tap()
+        XCTAssertTrue(foodRow(chicken, in: app).waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Log \(chicken) again, 1 serving"].exists)
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == '+' OR identifier BEGINSWITH 'repeat-log-chicken'")).count, 0)
     }
 
     // MARK: Typed quantity
@@ -103,10 +143,12 @@ final class LoggingSpeedUITests: XCTestCase {
 
         // The log itself carries the typed amount: 200 g of a 600 kcal, 400 g bowl.
         app.buttons["Log Food"].tap()
-        let logged = app.buttons.matching(
+        let logged = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Chicken and rice bowl' AND label CONTAINS '300 calories'")
         ).firstMatch
-        XCTAssertTrue(logged.waitForExistence(timeout: 15), "Today should show the 300 calorie entry")
+        _ = app.buttons["Add Food"].waitForExistence(timeout: 15)
+        for _ in 0..<4 where !logged.exists { app.swipeUp() }
+        XCTAssertTrue(logged.exists, "Today should show the 300 calorie entry")
     }
 
     func testInvalidAmountIsRefusedAndExplained() {
@@ -226,11 +268,9 @@ final class LoggingSpeedUITests: XCTestCase {
         ] as [(String, String, String?)] {
             let app = launch(colorScheme: scheme, contentSize: size)
             app.buttons["Add Food"].tap()
-            let plus = app.buttons.matching(
-                NSPredicate(format: "identifier BEGINSWITH 'repeat-log-' AND identifier != 'repeat-log-undo'")
-            ).firstMatch
-            XCTAssertTrue(plus.waitForExistence(timeout: 10), "Plus missing (\(suffix))")
-            plus.tap()
+            XCTAssertTrue(foodRow("Almonds", in: app).waitForExistence(timeout: 10), "Row missing (\(suffix))")
+            attach(app, name: "add-food-list-\(suffix)")
+            fullSwipe(foodRow("Almonds", in: app))
             XCTAssertTrue(
                 app.descendants(matching: .any)["repeat-log-banner"].waitForExistence(timeout: 5), "Banner missing (\(suffix))")
             attach(app, name: "add-food-banner-\(suffix)")
@@ -251,16 +291,58 @@ final class LoggingSpeedUITests: XCTestCase {
         }
     }
 
+    /// Writes Add Food captures with long and all-caps names to `MACROS_EVIDENCE_DIR` when it is set.
+    func testCaptureSearchPolishEvidenceLight() throws { try captureSearchPolish("light", scheme: "light", size: nil) }
+
+    func testCaptureSearchPolishEvidenceDark() throws { try captureSearchPolish("dark", scheme: "dark", size: nil) }
+
+    func testCaptureSearchPolishEvidenceAX5() throws {
+        try captureSearchPolish("ax5", scheme: "light", size: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    private func captureSearchPolish(_ suffix: String, scheme: String, size: String?) throws {
+        let evidence = try XCTUnwrap(
+            ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"], "Set TEST_RUNNER_MACROS_EVIDENCE_DIR")
+        var app = launch(colorScheme: scheme, contentSize: size, longNames: true)
+        app.buttons["Add Food"].tap()
+        XCTAssertTrue(app.staticTexts["On Device"].waitForExistence(timeout: 10))
+        save(app, "list-\(suffix)", to: evidence)
+        for _ in 0..<25 { app.swipeUp(velocity: .fast) }
+        save(app, "bottom-\(suffix)", to: evidence)
+        app.terminate()
+        app = launch(colorScheme: scheme, contentSize: size, longNames: true)
+        app.buttons["Add Food"].tap()
+        XCTAssertTrue(app.staticTexts["On Device"].waitForExistence(timeout: 10))
+        guard suffix != "ax5" else { app.terminate(); return }
+        let row = foodRow(chicken, in: app)
+        revealLeadingSwipeAction(on: row)
+        _ = app.buttons["Log Again"].firstMatch.waitForExistence(timeout: 5)
+        save(app, "swipe-\(suffix)", to: evidence)
+        app.buttons["Log Again"].firstMatch.tap()
+        app.buttons["repeat-log-undo"].tap()
+        app.buttons["food-row-Barebells Protein Bar Cookies & Cream"].firstMatch.press(forDuration: 1.0)
+        _ = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log Again ('")).firstMatch.waitForExistence(timeout: 5)
+        save(app, "menu-\(suffix)", to: evidence)
+        app.terminate()
+    }
+
     // MARK: Helpers
 
+    private func save(_ app: XCUIApplication, _ name: String, to directory: String) {
+        let url = URL(fileURLWithPath: directory).appending(path: "\(name).png")
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? app.screenshot().pngRepresentation.write(to: url)
+    }
+
     private func launch(
-        emptySearch: Bool = false, colorScheme: String? = nil, contentSize: String? = nil
+        emptySearch: Bool = false, colorScheme: String? = nil, contentSize: String? = nil, longNames: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
+        if longNames { app.launchEnvironment["MACROS_FIXTURE_LONG_NAMES"] = "1" }
         if emptySearch {
             // Only the word "spread" matches the scripted route, so any other search finds nothing.
             let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
@@ -282,15 +364,29 @@ final class LoggingSpeedUITests: XCTestCase {
 
     private func openLogFood(for food: String, in app: XCUIApplication) {
         app.buttons["Add Food"].tap()
-        rowPoint(of: food, in: app).tap()
+        foodRow(food, in: app).tap()
         XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10))
     }
 
-    /// Today's list sits under the sheet with the same labels, so a row in the sheet is found by its plus button's height.
-    private func rowPoint(of food: String, in app: XCUIApplication) -> XCUICoordinate {
-        let plus = app.buttons["repeat-log-\(food)"].firstMatch
-        XCTAssertTrue(plus.waitForExistence(timeout: 10), "\(food) missing in Add Food")
-        return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 120, dy: plus.frame.midY))
+    /// Today's list sits under the sheet with the same labels, so rows are found by their own identifier.
+    private func foodRow(_ food: String, in app: XCUIApplication) -> XCUIElement {
+        let row = app.buttons["food-row-\(food)"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(food) missing in Add Food")
+        return row
+    }
+
+    /// A long drag across the row runs the leading action at once, like a fast flick.
+    private func fullSwipe(_ row: XCUIElement) {
+        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+        let end = row.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    }
+
+    /// A slow drag shows the swipe action without triggering the full swipe.
+    private func revealLeadingSwipeAction(on row: XCUIElement) {
+        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5))
+        let end = row.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end)
     }
 
     private func amountField(in app: XCUIApplication) -> XCUIElement {
@@ -302,9 +398,11 @@ final class LoggingSpeedUITests: XCTestCase {
         if title.exists { title.tap() }
     }
 
-    private func todayCount(of name: String, in app: XCUIApplication) -> Int {
-        _ = app.staticTexts[name].firstMatch.waitForExistence(timeout: 10)
-        return app.staticTexts.matching(identifier: name).count
+    /// Today shows "N items" over its list; rows below the fold are not in the accessibility tree, so count from that header.
+    private func todayItemCount(in app: XCUIApplication) -> Int {
+        let header = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+ items?")).firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 10), "Today's item count is missing")
+        return Int(header.label.split(separator: " ").first ?? "") ?? -1
     }
 
     private func attach(_ app: XCUIApplication, name: String) {
