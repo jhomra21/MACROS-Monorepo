@@ -38,6 +38,7 @@ struct AddWidgetGuideSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     AddWidgetPreview()
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .frame(maxWidth: .infinity)
 
                     VStack(alignment: .leading, spacing: 14) {

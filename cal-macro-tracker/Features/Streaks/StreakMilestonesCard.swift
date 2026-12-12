@@ -77,31 +77,44 @@ struct StreakMilestonesCard: View {
         let next = StreakBadge.allCases.first { !earned.contains($0) }
         let remaining = next.map { $0.days - summary.current }
         let nextCaption = remaining.map { $0 == 1 ? "1 to go" : "\($0) to go" } ?? ""
-        return HStack(spacing: 0) {
-            ForEach(StreakBadge.allCases, id: \.self) { badge in
-                let isNextBadge = badge == next
-                let daysRemaining = isNextBadge ? badge.days - summary.current : nil
-                let accessibilityLabel = daysRemaining.map {
-                    "\(badge.title) badge, \($0) \($0 == 1 ? "day" : "days") to go"
+        return VStack(spacing: 4) {
+            HStack(spacing: 0) {
+                ForEach(StreakBadge.allCases, id: \.self) { badge in
+                    let isNextBadge = badge == next
+                    let daysRemaining = isNextBadge ? badge.days - summary.current : nil
+                    let accessibilityLabel = daysRemaining.map {
+                        "\(badge.title) badge, \($0) \($0 == 1 ? "day" : "days") to go"
+                    }
+                    VStack(spacing: 2) {
+                        StreakMedallionView(
+                            badge: badge,
+                            palette: palette,
+                            isEarned: earned.contains(badge),
+                            lockedProgress: isNextBadge ? Double(summary.current) / Double(badge.days) : 0,
+                            accessibilityLabel: accessibilityLabel,
+                            diameter: 52,
+                            animatesShine: true
+                        )
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        if !dynamicTypeSize.isAccessibilitySize {
+                            Text(nextCaption)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .opacity(isNextBadge ? 1 : 0)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                VStack(spacing: 2) {
-                    StreakMedallionView(
-                        badge: badge,
-                        palette: palette,
-                        isEarned: earned.contains(badge),
-                        lockedProgress: isNextBadge ? Double(summary.current) / Double(badge.days) : 0,
-                        accessibilityLabel: accessibilityLabel,
-                        diameter: 52,
-                        animatesShine: true
-                    )
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    Text(nextCaption)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .opacity(isNextBadge ? 1 : 0)
-                        .accessibilityHidden(true)
-                }
-                .frame(maxWidth: .infinity)
+            }
+            if dynamicTypeSize.isAccessibilitySize, !nextCaption.isEmpty {
+                // Under the row, where the full width keeps it on one line; per-badge columns are too narrow at these sizes.
+                Text(nextCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
         }
     }

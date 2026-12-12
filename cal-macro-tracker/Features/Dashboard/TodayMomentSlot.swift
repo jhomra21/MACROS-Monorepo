@@ -124,8 +124,7 @@ private struct TodayMomentSlot: View {
         case .balancedDay, .proteinGoal:
             onGoalMoment(TodayMomentPlanner.reachesProteinGoal(next, in: context))
         case .streakNote:
-            // TODO(sound): CelebrationSound.play(.streak)
-            break
+            CelebrationSound.play(.streak)
         default:
             break
         }
