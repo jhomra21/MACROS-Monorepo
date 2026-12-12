@@ -49,8 +49,28 @@ struct UITestFixture {
     /// Lets a test see TipKit tips; `keepsTipState` carries tip history and the flex day across a relaunch.
     let showsTips: Bool
     let keepsTipState: Bool
+    /// Starts like a first launch: no demo data, goal setup and tutorial not done, and first-run preferences cleared.
+    let isFreshInstall: Bool
+    /// Lets the Today ring and macro tips show; they would otherwise cover controls in unrelated tip tests.
+    let showsDashboardTips: Bool
+    /// Lets the Home Screen widget tip show on Today. Other fixtures keep it hidden.
+    let showsWidgetTip: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
+    /// Today's history is a streak of this many days ending today (for example 3), instead of the 90-day demo history.
+    let streakDays: Int?
+    /// No food ever logged: empty history and an empty Today, to log a first food through the real screens.
+    let firstLogEver: Bool
+    /// A seven-day streak ending nine days ago, then a new day 1 today, for the welcome-back note.
+    let brokenStreak: Bool
+    /// The normal demo history with nothing logged today, to see the empty state and the recent-food suggestions.
+    let emptyToday: Bool
+    /// Treats today as a Monday for the weekly recap. Without it the recap never shows in UI tests.
+    let forcesMondayRecap: Bool
+    /// Carries the shown-moment memory and the left-today choice across a relaunch.
+    let keepsMomentState: Bool
+    /// Opens Today on the day before, so a check can leave a moment due while another day is shown.
+    let startsOnPreviousDay: Bool
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -81,14 +101,39 @@ struct UITestFixture {
             whatsNewRingProgress: environment["MACROS_FIXTURE_WHATS_NEW_RING_PROGRESS"].flatMap(Double.init),
             showsTips: environment["MACROS_FIXTURE_SHOW_TIPS"] == "1",
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
-            foodImages: FoodImageFixture(environment: environment)
+            isFreshInstall: environment["MACROS_FIXTURE_FRESH_INSTALL"] == "1",
+            showsDashboardTips: environment["MACROS_FIXTURE_DASHBOARD_TIPS"] == "1",
+            showsWidgetTip: environment["MACROS_FIXTURE_WIDGET_TIP"] == "1",
+            foodImages: FoodImageFixture(environment: environment),
+            streakDays: environment["MACROS_FIXTURE_STREAK_DAYS"].flatMap(Int.init),
+            firstLogEver: environment["MACROS_FIXTURE_FIRST_LOG"] == "1",
+            brokenStreak: environment["MACROS_FIXTURE_BROKEN_STREAK"] == "1",
+            emptyToday: environment["MACROS_FIXTURE_EMPTY_TODAY"] == "1",
+            forcesMondayRecap: environment["MACROS_FIXTURE_MONDAY_RECAP"] == "1",
+            keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1",
+            startsOnPreviousDay: environment["MACROS_FIXTURE_START_PREVIOUS_DAY"] == "1"
         )
     }()
+
+    /// Call first in app init, before anything reads `hasCompletedGoalSetup`.
+    func resetFirstRunStateIfNeeded() {
+        guard isFreshInstall else { return }
+        let keys = [
+            AppStorageKeys.hasCompletedGoalSetup, AppStorageKeys.hasCompletedDashboardTutorial,
+            AppStorageKeys.celebrationSoundsEnabled, AppStorageKeys.reminderEnabled, AppStorageKeys.reminderHour,
+            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion
+        ]
+        for key in keys { UserDefaults.standard.removeObject(forKey: key) }
+    }
 
     func apply(to entitlements: AppEntitlements) {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
         UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
+        if !keepsMomentState {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayMomentsSeen)
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayShowsRemaining)
+        }
         entitlements.update(
             EntitlementResolution(
                 source: isPro ? .lifetime : nil, expiration: nil, hasActiveSubscription: false

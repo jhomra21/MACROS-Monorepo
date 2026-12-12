@@ -36,6 +36,7 @@ struct MacroSummaryColumnView: View {
     let style: Style
     let minimumHeight: CGFloat?
     let accentColor: Color?
+    let showsRemaining: Bool
 
     init(
         metric: MacroMetric,
@@ -44,7 +45,8 @@ struct MacroSummaryColumnView: View {
         titleStyle: TitleStyle,
         style: Style,
         minimumHeight: CGFloat? = nil,
-        accentColor: Color? = nil
+        accentColor: Color? = nil,
+        showsRemaining: Bool = false
     ) {
         self.metric = metric
         self.totals = totals
@@ -53,6 +55,7 @@ struct MacroSummaryColumnView: View {
         self.style = style
         self.minimumHeight = minimumHeight
         self.accentColor = accentColor
+        self.showsRemaining = showsRemaining
     }
 
     private var presentation: MacroGoalValuePresentation {
@@ -106,7 +109,17 @@ struct MacroSummaryColumnView: View {
 
     @ViewBuilder
     var currentValueLine: some View {
-        if style.showsOverGoalIndicatorInValueLine, presentation.overGoalValueText != nil,
+        if showsRemaining {
+            Text(presentation.remainingValueText)
+                .font(style.valueFont)
+                .foregroundStyle(style.valueColor)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(style.valueMinimumScaleFactor)
+                .allowsTightening(true)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .center)
+        } else if style.showsOverGoalIndicatorInValueLine, presentation.overGoalValueText != nil,
             !style.hidesMissingGoals || metric.goal(from: goals) > 0
         {
             HStack(alignment: .firstTextBaseline, spacing: 1) {
@@ -145,6 +158,14 @@ struct MacroSummaryColumnView: View {
     var goalLine: some View {
         if style.hidesMissingGoals && metric.goal(from: goals) <= 0 {
             EmptyView()
+        } else if showsRemaining {
+            Text(presentation.isOverGoal ? "over goal" : "left of \(presentation.goalValueText) g")
+                .font(style.baselineFont)
+                .foregroundStyle(style.baselineColor)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(style.baselineMinimumScaleFactor)
+                .allowsTightening(true)
         } else if style.showsOverGoalDeltaInGoalLine, let overGoalValueText = presentation.overGoalValueText {
             HStack(spacing: style.goalSpacing) {
                 Text(goalText)
@@ -176,7 +197,9 @@ struct MacroSummaryColumnView: View {
             return "\(metric.title), \(presentation.currentValueText) grams"
         }
         let overGoal = presentation.overGoalValueText.map { ", over goal by \($0)" } ?? ""
-        return "\(metric.title), \(presentation.currentValueText) grams, goal \(presentation.goalValueText) grams\(overGoal)"
+        let left = presentation.isOverGoal ? "" : ", \(presentation.remainingValueText) grams left"
+        return
+            "\(metric.title), \(presentation.currentValueText) grams, goal \(presentation.goalValueText) grams\(overGoal)\(left)"
     }
 
 }
@@ -238,6 +261,29 @@ struct MacroGoalValuePresentation {
     let currentValueText: String
     let goalValueText: String
     let overGoalValueText: String?
+    /// Grams left to the goal, or "+N" once the goal is passed.
+    let remainingValueText: String
+
+    var isOverGoal: Bool { overGoalValueText != nil }
+}
+
+/// The calorie ring's "left today" reading. Eaten calories stay the default; this is the other side of the same goal.
+struct CalorieRemaining: Equatable {
+    let valueText: String
+    let captionText: String
+    let isOver: Bool
+
+    init(calories: Double, goal: Double) {
+        let over = calories - goal
+        let overDisplay = over.wholeNumberForDisplay
+        isOver = over.hasVisiblePositiveDisplayValue && overDisplay != "0"
+        valueText = isOver ? "+\(overDisplay)" : max(goal - calories, 0).wholeNumberForDisplay
+        captionText = isOver ? "kcal over" : "kcal left"
+    }
+
+    var spokenText: String {
+        isOver ? "\(valueText.dropFirst()) calories over goal" : "\(valueText) calories left"
+    }
 }
 
 extension MacroMetric {
@@ -259,7 +305,9 @@ extension MacroMetric {
         return MacroGoalValuePresentation(
             currentValueText: currentValue.wholeNumberForDisplay,
             goalValueText: goalValue.wholeNumberForDisplay,
-            overGoalValueText: overGoalValue.hasVisiblePositiveDisplayValue && overGoalDisplay != "0" ? "+\(overGoalDisplay)" : nil
+            overGoalValueText: overGoalValue.hasVisiblePositiveDisplayValue && overGoalDisplay != "0" ? "+\(overGoalDisplay)" : nil,
+            remainingValueText: overGoalValue.hasVisiblePositiveDisplayValue && overGoalDisplay != "0"
+                ? "+\(overGoalDisplay)" : max(-overGoalValue, 0).wholeNumberForDisplay
         )
     }
 }

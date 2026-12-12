@@ -3,7 +3,10 @@ import Foundation
 struct FoodSuggestion: Identifiable {
     let id: String
     let foodName: String
+    /// The entry the suggestion opens in Log Food: the one that best matches this time of day and weekday.
     let sourceEntry: LogEntry
+    /// The latest entry with an amount that can be repeated as is. One tap repeats what the person logged last, not the best match.
+    let repeatEntry: LogEntry?
 }
 
 @MainActor
@@ -16,6 +19,7 @@ enum FoodSuggestionEngine {
         var latestEntry: LogEntry
         var bestMatchingEntry: LogEntry
         var bestMatchingScore: Int
+        var latestRepeatableEntry: LogEntry?
     }
 
     static func suggestions(
@@ -26,7 +30,7 @@ enum FoodSuggestionEngine {
     ) -> [FoodSuggestion] {
         let today = CalendarDay(date: now, calendar: calendar)
         let distinctDays = Set(entries.map { CalendarDay(date: $0.dateLogged, calendar: calendar) })
-        guard distinctDays.count >= 2 else { return [] }
+        guard !distinctDays.isEmpty else { return [] }
 
         let todayIdentities = Set(
             entries.filter { CalendarDay(date: $0.dateLogged, calendar: calendar) == today }.map(FoodSuggestionIdentity.init))
@@ -61,7 +65,8 @@ enum FoodSuggestionEngine {
                     totalCount: 0,
                     latestEntry: entry,
                     bestMatchingEntry: entry,
-                    bestMatchingScore: 0
+                    bestMatchingScore: 0,
+                    latestRepeatableEntry: nil
                 )
 
             candidate.score += entryScore
@@ -69,6 +74,11 @@ enum FoodSuggestionEngine {
 
             if entry.dateLogged > candidate.latestEntry.dateLogged {
                 candidate.latestEntry = entry
+            }
+            if entry.repeatableAmount != nil,
+                candidate.latestRepeatableEntry.map({ entry.dateLogged > $0.dateLogged }) ?? true
+            {
+                candidate.latestRepeatableEntry = entry
             }
             if entryScore > candidate.bestMatchingScore {
                 candidate.bestMatchingEntry = entry
@@ -92,7 +102,8 @@ enum FoodSuggestionEngine {
                 FoodSuggestion(
                     id: $0.identity.rawValue,
                     foodName: $0.foodName,
-                    sourceEntry: $0.bestMatchingEntry
+                    sourceEntry: $0.bestMatchingEntry,
+                    repeatEntry: $0.latestRepeatableEntry
                 )
             }
     }

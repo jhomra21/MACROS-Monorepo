@@ -20,7 +20,8 @@ final class GlassRingUITests: XCTestCase {
             XCTAssertGreaterThan(overGoal, baseline, "Over-goal fixture did not add calories in \(scheme)")
 
             try save(ring.screenshot().image, named: "today-over-\(scheme).png")
-            ring.tap()
+            // The ring's center toggles calories eaten and left, so tap its upper arc to expand.
+            ring.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
             let expanded = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Collapse nutrition details'")).firstMatch
             XCTAssertTrue(expanded.waitForExistence(timeout: 5), "Ring did not expand in \(scheme)")
             try save(expanded.screenshot().image, named: "expanded-over-\(scheme).png")

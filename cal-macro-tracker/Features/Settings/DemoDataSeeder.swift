@@ -9,7 +9,7 @@ enum DemoDataSeeder {
         try await BackupImporter.apply(makeBackup(now: now), to: container, mode: .replace)
         UserDefaults.standard.set(true, forKey: AppStorageKeys.hasCompletedGoalSetup)
         UserDefaults.standard.set(true, forKey: AppStorageKeys.hasCompletedDashboardTutorial)
-        WidgetTimelineReloader.reloadMacroWidgets()
+        WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: container)
         NotificationCenter.default.post(name: .remindersDidChange, object: nil)
     }
 
@@ -45,6 +45,7 @@ enum DemoDataSeeder {
     }
 
     private static func todayEntries(now: Date) -> [BackupLogEntry] {
+        if let fixture = UITestFixture.current, fixture.firstLogEver || fixture.emptyToday { return [] }
         if let multiples = UITestFixture.current?.ringMultiples, multiples.count == 3 {
             let food = DemoFood(
                 slot: 22, name: "Ring multiple bowl", serving: "1 bowl", grams: 300, kcal: 1_800,
@@ -70,8 +71,17 @@ enum DemoDataSeeder {
         return [logEntry(DemoFoods.fractionalBowl, servings: 1, at: date(daysAgo: 0, hour: 18, minute: 0, now: now))]
     }
 
+    /// Days before today that have food. The fixture can shorten the demo history to a streak, a broken streak or nothing.
+    private static var historyDaysAgo: [Int] {
+        guard let fixture = UITestFixture.current else { return Array(1...89) }
+        if fixture.firstLogEver { return [] }
+        if let streakDays = fixture.streakDays { return streakDays > 1 ? Array(1..<streakDays) : [] }
+        if fixture.brokenStreak { return Array(10...16) }
+        return Array(1...89)
+    }
+
     private static func pastEntries(now: Date) -> [BackupLogEntry] {
-        (1...89).flatMap { daysAgo -> [BackupLogEntry] in
+        historyDaysAgo.flatMap { daysAgo -> [BackupLogEntry] in
             let portions = lightDays.contains(daysAgo) ? DemoDays.light : DemoDays.rotation[daysAgo % DemoDays.rotation.count]
             return portions.enumerated().map { index, portion in
                 let slot = slotTimes[index]

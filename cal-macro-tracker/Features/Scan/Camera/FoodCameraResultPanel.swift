@@ -65,6 +65,8 @@ struct FoodCameraResultPanel: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var servingFootnoteHeight: CGFloat = 18
+    @State private var typedServings = QuantityTypedEditor()
+    @FocusState private var isServingsFocused: Bool
 
     let content: Content
     let goals: MacroGoalsSnapshot
@@ -383,26 +385,38 @@ struct FoodCameraResultPanel: View {
 
     private func servingsRow(_ draft: FoodDraft, servings: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            let count = servings.formatted(.number.precision(.fractionLength(0...2)))
+            let field = QuantityAmountField(
+                mode: .servings,
+                amount: servings,
+                editor: $typedServings,
+                isFocused: $isServingsFocused,
+                onChange: onChangeServings,
+                minHeight: 32
+            )
+            let stepper = Stepper(
+                "Servings",
+                onIncrement: { stepServings(from: finishTypingServings(servings), by: 0.25) },
+                onDecrement: { stepServings(from: finishTypingServings(servings), by: -0.25) }
+            )
+            .labelsHidden()
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        Text("Servings")
-                        Text(count).monospacedDigit()
+                    Text("Servings")
+                    HStack(spacing: 12) {
+                        field
+                        stepper
                     }
-                    Stepper("Servings", value: Binding(get: { servings }, set: onChangeServings), in: 0.25...20, step: 0.25)
-                        .labelsHidden()
                 }
             } else {
                 HStack(spacing: 12) {
-                    HStack(spacing: 8) {
-                        Text("Servings")
-                        Text(count).monospacedDigit()
-                    }
+                    Text("Servings")
                     Spacer(minLength: 8)
-                    Stepper("Servings", value: Binding(get: { servings }, set: onChangeServings), in: 0.25...20, step: 0.25)
-                        .labelsHidden()
+                    field
+                    stepper
                 }
+            }
+            if let issue = typedServings.issue {
+                QuantityAmountIssueText(issue: issue, mode: .servings)
             }
             let serving = servingDescription(draft, servings: 1).map { "\($0) each" }
             let total = draft.gramsPerServing.map { "\(($0 * servings).roundedForDisplay) g total" }
@@ -425,6 +439,24 @@ struct FoodCameraResultPanel: View {
                 .minimumScaleFactor(0.75)
                 .frame(height: servingFootnoteHeight, alignment: .leading)
             }
+        }
+    }
+
+    private func finishTypingServings(_ servings: Double) -> Double {
+        guard let kept = typedServings.finish(mode: .servings) else { return servings }
+        isServingsFocused = false
+        onChangeServings(kept)
+        return kept
+    }
+
+    /// The card's stepper runs from 0.25 to 20, but a typed amount may sit above that; stepping then moves it by 0.25 without jumping back.
+    private func stepServings(from current: Double, by delta: Double) {
+        if delta > 0 {
+            guard current < 20 else { return }
+            onChangeServings(min(20, current + delta))
+        } else {
+            guard current > 0.25 else { return }
+            onChangeServings(max(0.25, current + delta))
         }
     }
 

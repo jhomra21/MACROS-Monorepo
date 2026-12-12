@@ -174,7 +174,7 @@ extension FoodCameraSheet {
             send(.logTapped)
             return
         }
-        guard let loggable = loggableResult else { return }
+        guard let loggable = loggableResult, !hasInvalidTypedServings else { return }
         let action = loggable.draft.loggingAction(
             initialDraft: loggable.initialDraft,
             quantityMode: .servings,

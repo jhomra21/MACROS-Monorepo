@@ -6,6 +6,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
     case dashboardAddFood(CalendarDay)
     case foodCamera(CalendarDay?)
     case editLogEntry(PersistentIdentifier)
+    case logFood(PrefilledFoodLog, CalendarDay)
 
     var isCameraPresentation: Bool {
         switch self {
@@ -13,7 +14,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             true
         case let .addFood(entryPoint, _):
             entryPoint == .scanBarcode || entryPoint == .scanLabel
-        case .dashboardAddFood, .editLogEntry:
+        case .dashboardAddFood, .editLogEntry, .logFood:
             false
         }
     }
@@ -28,12 +29,15 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
             "food-camera:\(String(describing: loggingDay))"
         case let .editLogEntry(entryID):
             "edit-log-entry:\(String(describing: entryID))"
+        case let .logFood(food, loggingDay):
+            "log-food:\(food.id.uuidString):\(String(describing: loggingDay))"
         }
     }
 }
 
 struct AppRootView: View {
     @Environment(SharingSyncService.self) private var sharing
+    @Environment(\.modelContext) private var modelContext
     private enum Route: Hashable {
         case history
         case insights
@@ -57,6 +61,8 @@ struct AppRootView: View {
     @State private var isWhatsNewPresented = false
     @State private var streakCelebration: StreakBadge?
     @State private var openRequestToken = 0
+    /// Bumped by a Today route so the dashboard leaves any other day it was showing.
+    @State private var todayResetToken = 0
     @State private var launchTimestamp = Date.now.timeIntervalSince1970
     private let wasExistingUserAtLaunch: Bool
 
@@ -72,6 +78,7 @@ struct AppRootView: View {
         NavigationStack(path: $path) {
             DashboardScreen(
                 transitionNamespace: dashboardTransition,
+                todayResetToken: todayResetToken,
                 onOpenAddFood: { loggingDay in
                     presentSheet(.dashboardAddFood(loggingDay))
                 },
@@ -86,7 +93,10 @@ struct AppRootView: View {
                 onOpenSettings: { open(.settings) },
                 onOpenSharing: { open(.sharingDashboard) },
                 onOpenSharingSetup: { open(.sharing(inviteInput: nil, requestId: 0)) },
-                onShareUIStateChange: { isDashboardShareUIUp = $0 }
+                onShareUIStateChange: { isDashboardShareUIUp = $0 },
+                onOpenLogFood: { food, loggingDay in
+                    presentSheet(.logFood(food, loggingDay))
+                }
             )
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -109,7 +119,7 @@ struct AppRootView: View {
         }
         .overlay {
             if let step = tutorial.step,
-                (path.isEmpty && step != .returnFromSharing || path.last == .sharingDashboard && step == .returnFromSharing),
+                path.isEmpty,
                 sheetDestination == nil
             {
                 GeometryReader { safeAreaProxy in
@@ -119,10 +129,7 @@ struct AppRootView: View {
                             origin: proxy.frame(in: .global).origin,
                             size: proxy.size,
                             safeAreaInsets: safeAreaProxy.safeAreaInsets,
-                            onSkipStep: {
-                                tutorial.skipStep()
-                                if path.last == .sharingDashboard { path.removeLast() }
-                            }
+                            onSkip: { tutorial.finish() }
                         )
                     }
                     .ignoresSafeArea()
@@ -130,10 +137,7 @@ struct AppRootView: View {
             }
         }
         .environment(tutorial)
-        .onChange(of: path) { _, newPath in
-            if newPath.last == .sharingDashboard { tutorial.didOpenSharing() }
-            if newPath.isEmpty { tutorial.didReturnToRoot() }
-        }
+        .environment(\.canShowTodayMoments, canShowTodayMoments)
         .onChange(of: canStartTutorial, initial: true) { _, canStart in
             if canStart { tutorial.start() }
         }
@@ -206,6 +210,10 @@ struct AppRootView: View {
 
     private var isTodayIdle: Bool {
         path.isEmpty && sheetDestination == nil && tutorial.step == nil && !isDashboardShareUIUp
+    }
+
+    private var canShowTodayMoments: Bool {
+        isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
     }
 
     private var canStartTutorial: Bool {
@@ -307,6 +315,21 @@ struct AppRootView: View {
         switch request {
         case let .addFood(entryPoint):
             presentSheet(.addFood(entryPoint, nil))
+        case .today:
+            resetPresentedState()
+            todayResetToken += 1
+        case .logAgain:
+            // With nothing to repeat, a tap on the control still lands where logging starts.
+            if let entry = LastLoggedFood.entry(in: modelContext) {
+                let food = PrefilledFoodLog(
+                    draft: FoodDraft(logEntry: entry, saveAsCustomFood: false),
+                    quantityMode: entry.quantityModeKind,
+                    quantityAmount: LastLoggedFood.confirmedAmount(of: entry)
+                )
+                presentSheet(.logFood(food, CalendarDay(date: .now)))
+            } else {
+                presentSheet(.addFood(.addFood, nil))
+            }
         case let .sharing(inviteInput):
             resetPresentedState()
             openRequestToken += 1
@@ -350,6 +373,20 @@ private struct AppRootSheetContent: View {
             FoodCameraSheet(loggingDay: loggingDay, onFoodLogged: dismissSheet)
         case let .editLogEntry(entryID):
             EditLogEntrySheetContent(entryID: entryID)
+        case let .logFood(food, loggingDay):
+            LogFoodScreen(
+                initialDraft: food.draft,
+                loggingDay: loggingDay,
+                initialQuantityMode: food.quantityMode,
+                initialQuantityAmount: food.quantityAmount,
+                showsSourceAttribution: false,
+                onFoodLogged: dismissSheet
+            )
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismissSheet() }
+                }
+            }
         }
     }
 

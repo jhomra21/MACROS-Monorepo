@@ -2,22 +2,33 @@ import SwiftUI
 
 struct SuggestionPillLabel: View {
     let title: String
+    /// A trailing "+" sits beside the title, so the capsule needs less padding on that side.
+    var hasTrailingAction = false
 
     var body: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .foregroundStyle(.primary)
-            .padding(.horizontal, SearchFoodSpacing.pillHorizontalPadding)
+            .padding(.leading, SearchFoodSpacing.pillHorizontalPadding)
+            .padding(.trailing, hasTrailingAction ? 4 : SearchFoodSpacing.pillHorizontalPadding)
             .padding(.vertical, SearchFoodSpacing.pillVerticalPadding)
             .frame(minHeight: 44)
-            .background(fallbackBackground)
+            .contentShape(Capsule())
+    }
+}
+
+extension View {
+    /// The glass capsule behind a suggestion pill and any trailing action in it.
+    func suggestionPillChrome() -> some View {
+        background(SuggestionPillFallbackBackground())
             .contentShape(Capsule())
             .ifAvailableSuggestionGlassCapsule()
     }
+}
 
-    @ViewBuilder
-    private var fallbackBackground: some View {
+private struct SuggestionPillFallbackBackground: View {
+    var body: some View {
         if #unavailable(iOS 26, macOS 26) {
             PlatformColors.cardBackground
                 .clipShape(Capsule())
@@ -104,7 +115,7 @@ struct RemoteFoodRow: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-                    Text("Nutrition missing — tap to fill manually")
+                    Text("Nutrition missing. Tap to fill it in.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

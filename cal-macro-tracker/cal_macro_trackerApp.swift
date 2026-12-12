@@ -51,6 +51,7 @@ struct cal_macro_trackerApp: App {
     init() {
         #if DEBUG
         let fixture = UITestFixture.current
+        fixture?.resetFirstRunStateIfNeeded()
         if fixture?.resetsWhatsNewVersion == true {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.whatsNewLastSeenVersion)
         }
@@ -66,6 +67,7 @@ struct cal_macro_trackerApp: App {
         #endif
         try? Tips.configure()
         MacroRingColorStorage.migrateLegacyStandardDefaultsToAppGroup()
+        ReminderScheduler.migrateLegacyDailyHour(defaults: .standard)
         let entitlements = AppEntitlements()
         let sharingAuthService = SharingAuthService()
         #if DEBUG
@@ -143,6 +145,7 @@ struct cal_macro_trackerApp: App {
             .task {
                 #if os(iOS)
                 consumePendingQuickActionIfNeeded()
+                consumeIntentOpenRequest()
                 #endif
                 await launchState.start()
                 refreshDayAndStartSharingDashboardSubscription()
@@ -204,6 +207,11 @@ struct cal_macro_trackerApp: App {
                     requestServiceRefresh()
                 }
             }
+            #if os(iOS)
+            .onReceive(NotificationCenter.default.publisher(for: .appIntentOpenRequestPosted)) { _ in
+                consumeIntentOpenRequest()
+            }
+            #endif
             .onReceive(NotificationCenter.default.publisher(for: .remindersDidChange)) { _ in
                 requestServiceRefresh()
             }
@@ -301,6 +309,12 @@ struct cal_macro_trackerApp: App {
     }
 
     #if os(iOS)
+    private func consumeIntentOpenRequest() {
+        if let request = IntentOpenRequestMailbox.take() {
+            pendingOpenRequest = request
+        }
+    }
+
     private func consumePendingQuickActionIfNeeded() {
         if let request = appDelegate.consumePendingRequest() {
             pendingOpenRequest = request

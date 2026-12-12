@@ -78,8 +78,12 @@ struct SearchFoodListView: View {
     let suggestions: [FoodSuggestion]
     let remoteSearch: FoodSearchSession
     let searchText: String
+    /// The latest logged entry per saved food, so a recent row can repeat the amount the user confirmed.
+    let lastEntryByFoodID: [UUID: LogEntry]
     let onFoodLogged: () -> Void
     let onScrollOffsetChange: (CGFloat) -> Void
+    let onEnterManually: (String) -> Void
+    let onScanInstead: () -> Void
 
     @State private var localResults: [LocalAddFoodSearchResult] = []
     @State private var isLocalSearchLoading = false
@@ -133,12 +137,15 @@ struct SearchFoodListView: View {
 
             FoodSearchResultsSection(
                 session: remoteSearch,
-                query: searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+                query: searchText.trimmingCharacters(in: .whitespacesAndNewlines),
+                onEnterManually: onEnterManually,
+                onScanInstead: onScanInstead
             ) { result in
                 selectedRemoteResult = result
             }
         }
         .listStyle(.plain)
+        .oneTapRepeat(loggingDay: loggingDay)
         .savedFoodDeletion { id in
             localResults.removeAll { $0.id == id }
         } onRestored: { _ in
@@ -236,30 +243,42 @@ struct SearchFoodListView: View {
         let initialQuantityAmount =
             suggestion.sourceEntry.quantityModeKind == .servings ? initialAmounts.servings : initialAmounts.grams
 
-        return NavigationLink {
-            LogFoodScreen(
-                initialDraft: FoodDraft(logEntry: suggestion.sourceEntry, saveAsCustomFood: false),
-                loggingDay: loggingDay,
-                initialQuantityMode: suggestion.sourceEntry.quantityModeKind,
-                initialQuantityAmount: initialQuantityAmount,
-                showsSourceAttribution: false,
-                onFoodLogged: onFoodLogged
-            )
-        } label: {
-            SuggestionPillLabel(title: suggestion.foodName)
+        let repeatEntry = suggestion.repeatEntry
+        return HStack(spacing: 0) {
+            NavigationLink {
+                LogFoodScreen(
+                    initialDraft: FoodDraft(logEntry: suggestion.sourceEntry, saveAsCustomFood: false),
+                    loggingDay: loggingDay,
+                    initialQuantityMode: suggestion.sourceEntry.quantityModeKind,
+                    initialQuantityAmount: initialQuantityAmount,
+                    showsSourceAttribution: false,
+                    onFoodLogged: onFoodLogged
+                )
+            } label: {
+                SuggestionPillLabel(title: suggestion.foodName, hasTrailingAction: repeatEntry != nil)
+            }
+            .repeatLogLongPress(repeatEntry)
+            RepeatLogButton(entry: repeatEntry)
+                .padding(.trailing, 2)
         }
+        .suggestionPillChrome()
     }
 
     @ViewBuilder
     private func localResultLink(for result: LocalAddFoodSearchResult) -> some View {
         switch result {
         case let .food(food):
-            Button {
-                selectedLocalFoodDraft = localFoodDraft(for: food.id)
-            } label: {
-                LocalFoodSearchResultRow(result: food)
+            let repeatEntry = lastEntryByFoodID[food.id]
+            HStack(spacing: 0) {
+                Button {
+                    selectedLocalFoodDraft = localFoodDraft(for: food.id)
+                } label: {
+                    LocalFoodSearchResultRow(result: food)
+                }
+                .buttonStyle(.plain)
+                .repeatLogLongPress(repeatEntry)
+                RepeatLogButton(entry: repeatEntry, reservesSpace: true)
             }
-            .buttonStyle(.plain)
             .savedFoodDeleteSwipeAction(foodID: food.savedFoodID)
         case let .meal(meal):
             Button {

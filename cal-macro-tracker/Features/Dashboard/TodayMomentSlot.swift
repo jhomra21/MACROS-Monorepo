@@ -1,0 +1,174 @@
+import SwiftData
+import SwiftUI
+import TipKit
+
+extension EnvironmentValues {
+    /// True while Today is quiet: no tutorial, sheet, pushed screen, What's New, badge sheet or paywall.
+    /// Set once by the app root so a moment never lands on top of another presentation.
+    @Entry var canShowTodayMoments = false
+}
+
+/// The streak line and the single moment slot below the rings. One streak query feeds both.
+struct TodayStreakSection: View {
+    let today: CalendarDay
+    let isViewingToday: Bool
+    let goals: MacroGoalsSnapshot
+    let onOpenInsights: () -> Void
+    /// Called when a goal moment lands. `shinesProtein` is true when the protein goal itself was reached.
+    let onGoalMoment: (_ shinesProtein: Bool) -> Void
+
+    var body: some View {
+        LoggingStreakReader(today: today) { summary, earnedBadges in
+            VStack(spacing: 0) {
+                LoggingStreakLine(summary: summary, earnedBadges: earnedBadges, onOpenInsights: onOpenInsights)
+                LogEntryDaySnapshotReader(day: today) { snapshot in
+                    TodayMomentSlot(
+                        today: today,
+                        isViewingToday: isViewingToday,
+                        totals: snapshot.totals,
+                        goals: goals,
+                        summary: summary,
+                        onGoalMoment: onGoalMoment
+                    )
+                }
+            }
+        }
+    }
+}
+
+private struct TodayMomentSlot: View {
+    let today: CalendarDay
+    let isViewingToday: Bool
+    let totals: NutritionSnapshot
+    let goals: MacroGoalsSnapshot
+    let summary: LoggingStreakSummary
+    let onGoalMoment: (Bool) -> Void
+
+    @Environment(\.canShowTodayMoments) private var isTodayQuiet
+    @Environment(\.todayTipGroup) private var tipGroup
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppStorageKeys.todayMomentsSeen) private var seenStored = ""
+    @State private var moment: TodayMoment?
+    @State private var didBaselineGoals = false
+    @State private var showsHowStreaksWork = false
+
+    /// Everything that can make a new moment due. The slot re-checks when any of it changes.
+    private struct Trigger: Equatable {
+        let canShow: Bool
+        let totals: NutritionSnapshot
+        let streak: TodayMomentContext.Streak
+        let seen: String
+        let isShowingMoment: Bool
+    }
+
+    /// A tip that is up has the screen; the moment waits for it. A moment is about today, so it also waits while another day is shown.
+    private var canShow: Bool { isTodayQuiet && isViewingToday && tipGroup?.currentTip == nil }
+
+    private var streak: TodayMomentContext.Streak {
+        TodayMomentContext.Streak(
+            current: summary.current,
+            best: summary.best,
+            totalLoggedDays: summary.totalLoggedDays,
+            loggedToday: summary.lastCountedDay == today
+        )
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if isViewingToday, let moment {
+                TodayMomentCard(
+                    moment: moment,
+                    onDismiss: dismiss,
+                    onShowHowStreaksWork: { showsHowStreaksWork = true }
+                )
+                .padding(.top, 12)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: moment)
+        .onAppear(perform: baselineGoalMoments)
+        .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
+            TodayTipGate.isMomentShowing = isShowing
+        }
+        .onChange(of: today) { _, _ in moment = nil }
+        .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
+            await presentWhenDue()
+        }
+        .sheet(isPresented: $showsHowStreaksWork) { HowStreaksWorkSheet() }
+    }
+
+    /// A goal already met when Today first opens was not reached just now, so it is remembered without a card.
+    private func baselineGoalMoments() {
+        guard !didBaselineGoals else { return }
+        didBaselineGoals = true
+        let keys = TodayMomentPlanner.goalKeysAlreadyReached(makeContext(recap: nil))
+        guard !keys.isEmpty else { return }
+        seenStored = TodayMomentSeen(stored: seenStored).inserting(keys).stored
+    }
+
+    /// One bounded wait, cancelled with the task whenever the inputs change or Today stops being quiet. It lets the
+    /// ring finish moving and the badge sheet, which appears one second after a log, go first.
+    private func presentWhenDue() async {
+        guard canShow, moment == nil else { return }
+        do { try await Task.sleep(for: .milliseconds(1_200)) } catch { return }
+        guard canShow, moment == nil else { return }
+        let context = makeContext(recap: dueRecap())
+        guard let next = TodayMomentPlanner.next(context) else { return }
+
+        seenStored =
+            TodayMomentSeen(stored: seenStored)
+            .inserting(TodayMomentPlanner.keysToMarkSeen(next, in: context)).stored
+        moment = next
+        announce(next)
+        switch next {
+        case .balancedDay, .proteinGoal:
+            onGoalMoment(TodayMomentPlanner.reachesProteinGoal(next, in: context))
+        case .streakNote:
+            CelebrationSound.play(.streak)
+        default:
+            break
+        }
+    }
+
+    private func dismiss() {
+        moment = nil
+    }
+
+    private func announce(_ moment: TodayMoment) {
+        AccessibilityNotification.Announcement("\(moment.title) \(moment.detail)").post()
+    }
+
+    private func makeContext(recap: WeeklyRecap?) -> TodayMomentContext {
+        TodayMomentContext(
+            today: today,
+            totals: totals,
+            goals: goals,
+            streak: streak,
+            recap: recap,
+            seen: TodayMomentSeen(stored: seenStored)
+        )
+    }
+
+    /// Last week's recap on Mondays, once, when the week has any food in it.
+    private func dueRecap() -> WeeklyRecap? {
+        guard isRecapDay, let start = WeeklyRecap.lastWeekStart(before: today), let end = start.advanced(byDays: 7) else {
+            return nil
+        }
+        let seen = TodayMomentSeen(stored: seenStored)
+        guard !seen.contains("recap:\(start.sharingDayKey)") else { return nil }
+        let entries = (try? modelContext.fetch(LogEntryQuery.descriptor(start: start.startDate, end: end.startDate))) ?? []
+        return WeeklyRecap.make(
+            weekStart: start,
+            dayTotals: WeeklyRecap.dayTotals(of: entries, calendar: today.resolvedCalendar),
+            goals: goals
+        )
+    }
+
+    private var isRecapDay: Bool {
+        #if DEBUG
+        if let fixture = UITestFixture.current { return fixture.forcesMondayRecap }
+        #endif
+        return WeeklyRecap.isMonday(today)
+    }
+}

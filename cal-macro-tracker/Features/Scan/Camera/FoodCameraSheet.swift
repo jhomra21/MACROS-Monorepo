@@ -58,6 +58,8 @@ struct FoodCameraSheet: View {
     @State var feedbackToken = 0
     @State var detectionFeedbackToken = 0
     @State var logError: String?
+    /// The typed servings text is not a usable amount. The flow keeps the last good amount meanwhile, so Log must not read it.
+    @State var hasInvalidTypedServings = false
 
     let barcodeScanner = BarcodeImageScanner()
     let labelRecognizer = NutritionLabelTextRecognizer()
@@ -159,6 +161,7 @@ struct FoodCameraSheet: View {
                 guard isPresented == false, selectedPhoto == nil, importingPhoto == false else { return }
                 send(.libraryCancelled)
             }
+            .onChange(of: result.kind) { _, _ in hasInvalidTypedServings = false }
             .onChange(of: route) { _, destination in
                 if destination != nil { isCameraOptionsExpanded = false }
             }
@@ -264,6 +267,7 @@ struct FoodCameraSheet: View {
             content: displayedResult,
             goals: MacroGoalsSnapshot(goals: DailyGoals.activeRecord(from: goals)),
             onChangeServings: { amount in
+                hasInvalidTypedServings = detailsEditor == nil && !(amount.isFinite && amount > 0)
                 if detailsEditor != nil {
                     detailsEditor?.servingsAmount = amount
                     return
@@ -274,6 +278,8 @@ struct FoodCameraSheet: View {
                     send(.contentChanged(.barcode(draft, servings: flow.servings, logged: logged)))
                 case let .label(draft, notes, missing, _, logged):
                     send(.contentChanged(.label(draft, notes: notes, missingNutrients: missing, servings: flow.servings, logged: logged)))
+                case let .remoteFood(title, results, selected, draft, _, logged):
+                    send(.contentChanged(.remoteFood(title, results, selected, draft, servings: flow.servings, logged: logged)))
                 default:
                     break
                 }
@@ -465,6 +471,7 @@ struct FoodCameraSheet: View {
     }
 
     private var canLogResult: Bool {
+        if hasInvalidTypedServings { return false }
         if let editor = detailsEditor { return editor.canSave }
         if case let .label(draft, _, _, amount, _) = result {
             return draft.loggingAction(initialDraft: labelInitialDraft ?? draft, quantityMode: .servings, quantityAmount: amount).canLog

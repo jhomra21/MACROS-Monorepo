@@ -74,6 +74,7 @@
 				CalMacroWidget/SharedPersonWidgetProvider.swift,
 				Shared/AppOpenRequest.swift,
 				Shared/BadgeMaterial.swift,
+				Shared/CelebrationSound.swift,
 				Shared/DailyMacroSnapshotLoader.swift,
 				Shared/FoodNutritionRow.swift,
 				Shared/ImageJPEGEncoder.swift,
@@ -86,6 +87,7 @@
 				Shared/MacroSummaryColumnView.swift,
 				Shared/MacroSummaryText.swift,
 				Shared/NutritionSnapshot.swift,
+				Shared/OpenLogAgainIntent.swift,
 				Shared/SharedAppConfiguration.swift,
 				Shared/SharedModelContainerFactory.swift,
 				Shared/SharedPersonWidgetModels.swift,
@@ -96,6 +98,7 @@
 				Shared/StreakMedallionView.swift,
 				Shared/WeightUnit.swift,
 				Shared/WidgetAppearanceStorage.swift,
+				Shared/WidgetHabitStorage.swift,
 			);
 			target = 0D8B87CC2F7D86E700453C64 /* cal-macro-tracker */;
 		};
@@ -113,6 +116,13 @@
 			);
 			target = 3D0000000000000000000004 /* cal-macro-trackerTests */;
 		};
+		4E0000000000000000000003 /* App-only sound player */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CelebrationSound.swift,
+			);
+			target = 1A111111111111111111111B /* CalMacroWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -126,6 +136,9 @@
 		};
 		1A1111111111111111111115 /* cal-macro-tracker/Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4E0000000000000000000003 /* App-only sound player */,
+			);
 			path = "cal-macro-tracker/Shared";
 			sourceTree = "<group>";
 		};

@@ -89,7 +89,7 @@ extension LogEntryRepository {
             }
         }
 
-        WidgetTimelineReloader.reloadMacroWidgets()
+        WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: modelContext.container)
         onDailyTotalsChanged?(modelContext.container)
         NotificationCenter.default.post(name: .didSuccessfullyLogFood, object: nil)
         NotificationCenter.default.post(name: .logEntryDidMutate, object: loggedEntryID?.uuidString)

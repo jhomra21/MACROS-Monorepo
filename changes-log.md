@@ -4,7 +4,12 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
-## 2026-12-08 Version 1.3 released
+## 2026-12-11 Version 1.4 delight features and review fixes
+
+Version 1.4 (`delight/integration`, not yet released) adds the Delight features: Today moments and tips, one-tap Log Again (list, widget and a Control Center control), widget and Lock Screen routing, onboarding and retention touches (streak levels, prior-period Insights for Pro, reminders) and celebration sounds under 1 s. Its What's New card has four rows: Log again in one tap, See what's left today, Insights free for 7 days, Level up your streak.
+
+A review of the branch found 11 real problems, all fixed: a typed amount that disabled Log in the camera sheet (and packaged foods ignoring it), locale-aware quantity parsing ("1,5" no longer becomes 15 in en_US), the Log Again control now runs a foreground AppIntent instead of opening a URL, the evening check-in reminder replaces the daily reminder only when it is actually scheduled, existing reminder users keep their 20:00 hour, repeat uses the latest entry, free Insights no longer loads prior-period data, Today moments wait for Today, the Today link and the Lock Screen widget return to today, and restoring a backup republishes the widget habit data.
+
 
 Apple approved 1.3 (build 56) and it went live automatically on the App Store at 19:33 CST (2026-12-09 01:33 UTC), confirmed by the public App Store lookup.
 ## 2026-12-07 Repository cleanup

@@ -123,6 +123,31 @@ final class CameraStateMachineUITests: XCTestCase {
         save(app, "reopened-clean")
     }
 
+    /// A typed amount drives the visible result, and text that is not a usable amount blocks Log instead of saving the last good one.
+    func testPackagedTypedServingsUpdateResultAndInvalidTextDisablesLog() {
+        let app = launch(mock: "packaged-with-product", captureLabel: true, foodSearch: true)
+        openCameraAndChooseLibraryPhoto(app)
+        let result = app.buttons["packaged-search-result-nature-valley-granola-bar"]
+        XCTAssertTrue(result.waitForExistence(timeout: 20))
+        result.tap()
+        let field = app.textFields["quantity-amount-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        let log = app.buttons["Log"]
+        XCTAssertTrue(log.isEnabled)
+        XCTAssertTrue(app.staticTexts["190 kcal"].exists)
+
+        field.tap()
+        field.typeText("2")
+        XCTAssertTrue(app.staticTexts["380 kcal"].waitForExistence(timeout: 5), "The result must read the typed amount")
+        XCTAssertTrue(log.isEnabled)
+
+        field.typeText("001")
+        XCTAssertFalse(log.isEnabled, "2001 servings is over the limit, so Log must not save an earlier amount")
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(log.isEnabled, "200 servings is valid again")
+        save(app, "packaged-typed-servings")
+    }
+
     // MARK: Helpers
 
     private func launch(
