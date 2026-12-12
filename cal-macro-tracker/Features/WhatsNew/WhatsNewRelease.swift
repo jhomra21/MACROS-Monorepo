@@ -19,14 +19,24 @@ struct WhatsNewRelease {
             version: "1.4",
             items: [
                 WhatsNewItem(
+                    symbol: "arrow.clockwise",
+                    title: "Log again in one tap",
+                    detail: "Tap + on a food you logged before to add it again. Undo is right there."
+                ),
+                WhatsNewItem(
+                    symbol: "chart.pie",
+                    title: "See what's left today",
+                    detail: "Tap the center of the ring to switch between eaten and left."
+                ),
+                WhatsNewItem(
+                    symbol: "chart.bar",
+                    title: "Insights free for 7 days",
+                    detail: "Look back at your last 7 days of calories and macros."
+                ),
+                WhatsNewItem(
                     symbol: "medal",
                     title: "Level up your streak",
                     detail: "Badges go from bronze to supernova at 7, 30, 90, 180 and 365 days."
-                ),
-                WhatsNewItem(
-                    symbol: "flame",
-                    title: "See your best streak",
-                    detail: "Current, best and days logged on Insights."
                 )
             ]
         ),

@@ -14,14 +14,16 @@ final class WhatsNewUITests: XCTestCase {
         let app = launch(whatsNewMode: "existing", resetWhatsNewVersion: true)
         XCTAssertTrue(app.staticTexts["What's new in MACROS"].waitForExistence(timeout: 15))
 
-        for symbol in ["medal", "flame"] {
+        for symbol in ["arrow.clockwise", "chart.pie", "chart.bar", "medal"] {
             XCTAssertTrue(
                 app.descendants(matching: .any)["whats-new-row-\(symbol)"].waitForExistence(timeout: 5),
                 "Missing What's New row for \(symbol)"
             )
         }
-        XCTAssertTrue(app.staticTexts["Level up your streak"].exists)
-        XCTAssertTrue(app.staticTexts["See your best streak"].exists)
+        let titles = ["Log again in one tap", "See what's left today", "Insights free for 7 days", "Level up your streak"]
+        for title in titles {
+            XCTAssertTrue(app.staticTexts[title].exists, "Missing What's New title \(title)")
+        }
         XCTAssertTrue(app.staticTexts["Version 1.4"].exists)
         let continueButton = app.descendants(matching: .any)["whats-new-continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 3), app.debugDescription)
@@ -66,7 +68,7 @@ final class WhatsNewUITests: XCTestCase {
             contentSize: "UICTContentSizeCategoryAccessibilityXXXL"
         )
         XCTAssertTrue(largeTextApp.staticTexts["What's new in MACROS"].waitForExistence(timeout: 10))
-        let finalRow = largeTextApp.descendants(matching: .any)["whats-new-row-flame"]
+        let finalRow = largeTextApp.descendants(matching: .any)["whats-new-row-medal"]
         XCTAssertTrue(finalRow.waitForExistence(timeout: 5))
         let content = largeTextApp.scrollViews["whats-new-content"]
         XCTAssertTrue(content.exists)

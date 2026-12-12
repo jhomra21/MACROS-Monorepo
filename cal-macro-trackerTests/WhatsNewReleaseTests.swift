@@ -62,6 +62,14 @@ final class WhatsNewReleaseTests: XCTestCase {
         XCTAssertTrue(WhatsNewRelease.all.allSatisfy { !$0.items.isEmpty })
     }
 
+    func testCard14HasTheFourAgreedRowsInOrder() {
+        let titles = WhatsNewRelease.automatic(for: "1.4")?.items.map(\.title)
+        XCTAssertEqual(
+            titles,
+            ["Log again in one tap", "See what's left today", "Insights free for 7 days", "Level up your streak"]
+        )
+    }
+
     private func present(
         _ release: WhatsNewRelease?,
         lastSeen: String,
