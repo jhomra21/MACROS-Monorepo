@@ -19,6 +19,12 @@ struct DashboardScreen: View {
         MacroRingColorStorage.defaultFatHex
     @AppStorage(AppStorageKeys.todayShowsRemaining) private var showsRemaining = false
 
+    @State private var tipGroup = TipGroup(.firstAvailable) {
+        RingDetailsTip()
+        MacroFocusTip()
+        WidgetDiscoveryTip()
+    }
+
     let transitionNamespace: Namespace.ID
     let onOpenAddFood: (CalendarDay) -> Void
     let onOpenFoodCamera: (CalendarDay) -> Void
@@ -91,6 +97,7 @@ struct DashboardScreen: View {
             .navigationTitle("")
             .inlineNavigationTitle()
             .tutorialTarget(.contentArea, in: tutorial)
+            .environment(\.todayTipGroup, tipGroup)
             .onChange(of: snapshot.entries.count) { oldCount, newCount in
                 if newCount > oldCount { tutorial.didLogFood() }
             }
@@ -279,6 +286,7 @@ struct DashboardScreen: View {
             onOpenSharing: onOpenSharing,
             onShowYesterday: { moveSelection(by: -1) }
         )
+        .widgetDiscoveryTip(today: dayContext.today)
     }
 
     private func macroLegend(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
@@ -291,7 +299,7 @@ struct DashboardScreen: View {
             showsRemaining: showsRemaining,
             onChangeColor: presentColorPicker
         )
-        .popoverTip(MacroFocusTip())
+        .groupedPopoverTip(MacroFocusTip.self, in: tipGroup)
     }
 
     private var pinnedCompactSummaryDayNavigationGesture: some Gesture {

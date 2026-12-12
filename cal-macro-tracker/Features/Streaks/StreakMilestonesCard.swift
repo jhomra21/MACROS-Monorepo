@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import TipKit
 
@@ -6,6 +7,7 @@ struct StreakMilestonesCard: View {
     let today: CalendarDay
 
     @AppStorage(AppStorageKeys.streakFlexDays) private var flexDays = ""
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var dotSize: CGFloat = 26
 
@@ -26,6 +28,10 @@ struct StreakMilestonesCard: View {
                 .appCardBackground(cornerRadius: 24)
                 .accessibilityIdentifier("milestones-card")
             }
+        }
+        // A flex day changes the streak the widget shows, so it is published the same way as after logging.
+        .onChange(of: flexDays) {
+            WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: modelContext.container)
         }
     }
 

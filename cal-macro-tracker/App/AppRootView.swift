@@ -37,6 +37,7 @@ private enum AppRootSheetDestination: Identifiable, Hashable {
 
 struct AppRootView: View {
     @Environment(SharingSyncService.self) private var sharing
+    @Environment(\.modelContext) private var modelContext
     private enum Route: Hashable {
         case history
         case insights
@@ -311,6 +312,20 @@ struct AppRootView: View {
         switch request {
         case let .addFood(entryPoint):
             presentSheet(.addFood(entryPoint, nil))
+        case .today:
+            resetPresentedState()
+        case .logAgain:
+            // With nothing to repeat, a tap on the control still lands where logging starts.
+            if let entry = LastLoggedFood.entry(in: modelContext) {
+                let food = PrefilledFoodLog(
+                    draft: FoodDraft(logEntry: entry, saveAsCustomFood: false),
+                    quantityMode: entry.quantityModeKind,
+                    quantityAmount: LastLoggedFood.confirmedAmount(of: entry)
+                )
+                presentSheet(.logFood(food, CalendarDay(date: .now)))
+            } else {
+                presentSheet(.addFood(.addFood, nil))
+            }
         case let .sharing(inviteInput):
             resetPresentedState()
             openRequestToken += 1

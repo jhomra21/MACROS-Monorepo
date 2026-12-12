@@ -126,6 +126,7 @@ struct MacroDashboardRingPanel: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DashboardTutorial.self) private var tutorial
+    @Environment(\.todayTipGroup) private var tipGroup
 
     private var ringDiameter: CGFloat { isExpanded ? 321 : 269 }
 
@@ -155,7 +156,7 @@ struct MacroDashboardRingPanel: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(UndimmedButtonStyle())
-        .popoverTip(RingDetailsTip())
+        .groupedPopoverTip(RingDetailsTip.self, in: tipGroup)
         .accessibilityLabel(
             "\(isExpanded ? "Collapse" : "Expand") nutrition details, \(totals.calories.wholeNumberForDisplay) calories, \(CalorieRemaining(calories: totals.calories, goal: goals.calorieGoal).spokenText)"
         )

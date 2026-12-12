@@ -13,6 +13,8 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
     case addFood(AddFoodEntryPoint)
     case sharing(inviteInput: String?)
     case sharingPerson(profileId: String)
+    case today
+    case logAgain
 
     init?(url: URL) {
         guard
@@ -39,6 +41,10 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
             } else {
                 self = .sharing(inviteInput: nil)
             }
+        case "today":
+            self = .today
+        case "log-again":
+            self = .logAgain
         default:
             return nil
         }
@@ -61,6 +67,10 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
             return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://sharing")!
                 .appendingPathComponent("person")
                 .appendingPathComponent(profileId)
+        case .today:
+            return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://today")!
+        case .logAgain:
+            return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://log-again")!
         }
     }
 }

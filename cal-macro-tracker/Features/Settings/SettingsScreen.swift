@@ -42,6 +42,7 @@ struct SettingsScreen: View {
 
             #if os(iOS)
             WidgetBackgroundSettingsSection()
+            AddWidgetGuideSection()
             #endif
 
             ReminderSettingsSection()

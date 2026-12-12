@@ -8,6 +8,7 @@ nonisolated enum SharedAppConfiguration {
     static let dailyMacroAccessoryWidgetKind = "DailyMacroAccessoryWidget"
     static let sharedPersonMacroWidgetKind = "SharedPersonMacroWidget"
     static let sharedPersonMacroAccessoryWidgetKind = "SharedPersonMacroAccessoryWidget"
+    static let logAgainControlKind = "LogAgainControl"
     static let deepLinkScheme = "calmacrotracker"
     static let quickActionTypePrefix = "juan-test.cal-macro-tracker."
 }

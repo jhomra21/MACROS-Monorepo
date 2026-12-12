@@ -15,6 +15,7 @@ struct DailyMacroWidgetEntry: TimelineEntry {
     let appearance: WidgetAppearanceRecord?
     let proAccess: WidgetProAccess
     let backgroundPhotoData: Data?
+    var habit: WidgetHabitRecord? = nil
     var isPlaceholder = false
 }
 
@@ -47,12 +48,15 @@ struct DailyMacroWidgetProvider: TimelineProvider {
             date: .now,
             snapshot: DailyMacroSnapshot(
                 totals: NutritionSnapshot(calories: 1_840, protein: 132, fat: 58, carbs: 176),
-                goals: .default
+                goals: .default,
+                entryCount: 4
             ),
             customRingPalette: nil,
             appearance: nil,
             proAccess: .unknown,
-            backgroundPhotoData: nil
+            backgroundPhotoData: nil,
+            habit: WidgetHabitRecord(
+                streakDays: 6, lastCountedDay: SharedPersonWidgetClock.dayKey(for: .now), lastFoodName: "Chicken bowl")
         )
     }
 
@@ -86,7 +90,8 @@ struct DailyMacroWidgetProvider: TimelineProvider {
             customRingPalette: MacroRingColorStorage.storedPalette(),
             appearance: appearance,
             proAccess: proAccess,
-            backgroundPhotoData: includesAppearance ? appearanceStorage.backgroundPhotoData(for: appearance, access: proAccess) : nil
+            backgroundPhotoData: includesAppearance ? appearanceStorage.backgroundPhotoData(for: appearance, access: proAccess) : nil,
+            habit: WidgetHabitStorage.shared.record
         )
     }
 }
@@ -94,7 +99,8 @@ struct DailyMacroWidgetProvider: TimelineProvider {
 struct DailyMacroWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: SharedAppConfiguration.dailyMacroWidgetKind, provider: DailyMacroWidgetProvider()) { entry in
-            DailyMacroWidgetContentView(entry: entry)
+            DailyMacroWidgetContentView(entry: entry, showsHabit: true)
+                .widgetURL(entry.snapshot.openRequest.url)
                 .redacted(reason: entry.isPlaceholder ? .placeholder : [])
                 .containerBackground(for: .widget) {
                     DailyMacroWidgetBackground(entry: entry)
@@ -118,6 +124,8 @@ struct DailyMacroWidgetContentView: View {
     var freshness: String? = nil
     var recognition: SharedRecognition? = nil
     var today = ""
+    /// Only the personal widget shows the streak and the Log again link. Shared-person widgets keep their own header.
+    var showsHabit = false
 
     var body: some View {
         Group {
@@ -256,10 +264,15 @@ struct DailyMacroWidgetContentView: View {
                     )
                     .widgetAccentable()
 
-                    HStack(alignment: .center, spacing: metricSpacing) {
-                        ForEach(MacroMetric.allCases) { metric in
-                            mediumMetric(metric: metric)
-                                .frame(width: columnWidth, alignment: .center)
+                    VStack(spacing: 8) {
+                        HStack(alignment: .center, spacing: metricSpacing) {
+                            ForEach(MacroMetric.allCases) { metric in
+                                mediumMetric(metric: metric)
+                                    .frame(width: columnWidth, alignment: .center)
+                            }
+                        }
+                        if showsHabit, entry.hasHabitRow(on: entry.date) {
+                            habitRow
                         }
                     }
                     .frame(width: metricWidth, alignment: .center)
@@ -271,6 +284,31 @@ struct DailyMacroWidgetContentView: View {
             .padding(.vertical, verticalPadding)
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .center)
         }
+    }
+
+    private var habitRow: some View {
+        let streak = entry.habit?.displayedStreakDays(on: entry.date) ?? 0
+        return HStack(spacing: 6) {
+            if streak > 1 {
+                Label("\(streak)-day streak", systemImage: "flame.fill")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .widgetAccentable()
+            }
+            Spacer(minLength: 0)
+            if let name = entry.habit?.lastFoodName {
+                Link(destination: AppOpenRequest.logAgain.url) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption.weight(.semibold))
+                        .frame(width: 28, height: 28)
+                        .background(.fill.tertiary, in: Circle())
+                }
+                .accessibilityLabel("Log again: \(name)")
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var smallMetricDisplayLengths: [Int] {
@@ -349,6 +387,13 @@ struct DailyMacroWidgetContentView: View {
                     .minimumScaleFactor(0.75)
             }
         }
+    }
+}
+
+private extension DailyMacroWidgetEntry {
+    func hasHabitRow(on date: Date) -> Bool {
+        guard let habit else { return false }
+        return habit.displayedStreakDays(on: date) > 1 || habit.lastFoodName != nil
     }
 }
 

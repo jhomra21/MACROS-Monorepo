@@ -39,13 +39,13 @@ final class AppLaunchState {
             let container = try await Self.makeContainer()
             let profile = try BodyProfileRepository.activeProfile(modelContext: container.mainContext)
             WeightUnit.initializeIfNeeded(profileUnitSystem: profile?.unitSystem)
-            WidgetTimelineReloader.reloadMacroWidgets()
+            WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: container)
             phase = .ready(container)
             Task { @MainActor in await FoodImageStore.removeOrphans(in: container) }
             Task { @MainActor in
                 do {
                     try await AppBootstrap.repairSecondaryNutrientsIfNeeded(in: container)
-                    WidgetTimelineReloader.reloadMacroWidgets()
+                    WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: container)
                 } catch {
                     Self.logger.error("Secondary nutrient repair failed: \(error.localizedDescription, privacy: .public)")
                 }

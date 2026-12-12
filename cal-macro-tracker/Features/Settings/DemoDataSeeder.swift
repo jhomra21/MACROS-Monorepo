@@ -9,7 +9,7 @@ enum DemoDataSeeder {
         try await BackupImporter.apply(makeBackup(now: now), to: container, mode: .replace)
         UserDefaults.standard.set(true, forKey: AppStorageKeys.hasCompletedGoalSetup)
         UserDefaults.standard.set(true, forKey: AppStorageKeys.hasCompletedDashboardTutorial)
-        WidgetTimelineReloader.reloadMacroWidgets()
+        WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: container)
         NotificationCenter.default.post(name: .remindersDidChange, object: nil)
     }
 

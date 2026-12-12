@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 extension EnvironmentValues {
     /// True while Today is quiet: no tutorial, sheet, pushed screen, What's New, badge sheet or paywall.
@@ -43,7 +44,8 @@ private struct TodayMomentSlot: View {
     let summary: LoggingStreakSummary
     let onGoalMoment: (Bool) -> Void
 
-    @Environment(\.canShowTodayMoments) private var canShow
+    @Environment(\.canShowTodayMoments) private var isTodayQuiet
+    @Environment(\.todayTipGroup) private var tipGroup
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppStorageKeys.todayMomentsSeen) private var seenStored = ""
@@ -59,6 +61,9 @@ private struct TodayMomentSlot: View {
         let seen: String
         let isShowingMoment: Bool
     }
+
+    /// A tip that is up has the screen; the moment waits for it.
+    private var canShow: Bool { isTodayQuiet && tipGroup?.currentTip == nil }
 
     private var streak: TodayMomentContext.Streak {
         TodayMomentContext.Streak(
@@ -83,6 +88,9 @@ private struct TodayMomentSlot: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: moment)
         .onAppear(perform: baselineGoalMoments)
+        .onChange(of: moment != nil, initial: true) { _, isShowing in
+            TodayTipGate.isMomentShowing = isShowing
+        }
         .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
             await presentWhenDue()
         }

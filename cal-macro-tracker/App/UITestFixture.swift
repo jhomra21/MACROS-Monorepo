@@ -53,6 +53,8 @@ struct UITestFixture {
     let isFreshInstall: Bool
     /// Lets the Today ring and macro tips show; they would otherwise cover controls in unrelated tip tests.
     let showsDashboardTips: Bool
+    /// Lets the Home Screen widget tip show on Today. Other fixtures keep it hidden.
+    let showsWidgetTip: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
     /// Today's history is a streak of this many days ending today (for example 3), instead of the 90-day demo history.
@@ -99,6 +101,7 @@ struct UITestFixture {
             keepsTipState: environment["MACROS_FIXTURE_KEEP_TIPS"] == "1",
             isFreshInstall: environment["MACROS_FIXTURE_FRESH_INSTALL"] == "1",
             showsDashboardTips: environment["MACROS_FIXTURE_DASHBOARD_TIPS"] == "1",
+            showsWidgetTip: environment["MACROS_FIXTURE_WIDGET_TIP"] == "1",
             foodImages: FoodImageFixture(environment: environment),
             streakDays: environment["MACROS_FIXTURE_STREAK_DAYS"].flatMap(Int.init),
             firstLogEver: environment["MACROS_FIXTURE_FIRST_LOG"] == "1",

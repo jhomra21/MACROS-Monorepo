@@ -9,6 +9,7 @@ struct CalMacroWidgetBundle: WidgetBundle {
         DailyMacroAccessoryWidget()
         SharedPersonMacroWidget()
         SharedPersonMacroAccessoryWidget()
+        LogAgainControl()
         #endif
     }
 }
