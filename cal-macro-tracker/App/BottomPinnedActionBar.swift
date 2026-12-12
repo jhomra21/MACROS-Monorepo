@@ -217,12 +217,16 @@ struct AppAccentActionLabel: View {
     let systemImage: String?
     let isCompact: Bool
     var isLoading = false
-    @ScaledMetric(relativeTo: .caption2) private var badgeSize: CGFloat = 18
 
     var body: some View {
         HStack(spacing: isCompact ? 0 : 8) {
             if let systemImage {
-                filledIcon(systemImage)
+                // Plain symbol in the label's foreground: the glass capsule is the container, so no circle behind it.
+                Image(systemName: systemImage)
+                    .font(.headline.weight(.semibold))
+                    .imageScale(isCompact ? .large : .medium)
+                    // The compact button is a fixed 60 pt circle, so its lone glyph stops growing before it clips.
+                    .dynamicTypeSize(isCompact ? .xSmall ... .xxxLarge : .xSmall ... .accessibility5)
             } else if isCompact {
                 Text(title.prefix(1))
                     .font(.headline.weight(.semibold))
@@ -231,7 +235,6 @@ struct AppAccentActionLabel: View {
             if !isCompact {
                 Text(title)
                     .font(.headline.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.82))
                     .transition(.opacity)
             }
         }
@@ -241,14 +244,6 @@ struct AppAccentActionLabel: View {
             if isLoading { ProgressView().tint(.white) }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private func filledIcon(_ systemImage: String) -> some View {
-        Image(systemName: systemImage)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(Color.accentColor)
-            .frame(width: badgeSize, height: badgeSize)
-            .background(.white, in: Circle())
     }
 }
 
