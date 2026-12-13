@@ -332,5 +332,67 @@
       "2026-12-25-1830-christmas-cookies-calories/08.jpg"
     ],
     "alt": "Photo carousel, 8 slides: four Christmas cookies with USDA calories for one large cookie. Slide 3 shows MACROS Meal Photo on a peanut butter blossom landing on 214 kcal."
+  },
+  {
+    "date": "2026-12-26",
+    "time": "08:00",
+    "timezone": "America/Chicago",
+    "formatId": "F7",
+    "hookId": "H15",
+    "slug": "eggnog-serving",
+    "title": "eggnog serving size",
+    "body": "eggnog serving size\nThe H-E-B Eggnog label's serving is 1/2 cup (120 mL) for 220 calories. A 1 cup mug is 440, a 1 1/2 cup mug is 660 and 2 cups are 880. Numbers are from the carton's Nutrition Facts label.\n#Eggnog #ChristmasDrinks #CalorieDeficit #ServingSize #MACROSapp\nHow big is your eggnog mug?",
+    "slides": [
+      "2026-12-26-0800-eggnog-serving/01.jpg",
+      "2026-12-26-0800-eggnog-serving/02.jpg",
+      "2026-12-26-0800-eggnog-serving/03.jpg",
+      "2026-12-26-0800-eggnog-serving/04.jpg",
+      "2026-12-26-0800-eggnog-serving/05.jpg",
+      "2026-12-26-0800-eggnog-serving/06.jpg",
+      "2026-12-26-0800-eggnog-serving/07.jpg",
+      "2026-12-26-0800-eggnog-serving/08.jpg"
+    ],
+    "alt": "Photo carousel, 8 slides: what one mug of store-bought eggnog costs against the label serving. Slide 3 shows the MACROS camera scanning the H-E-B Eggnog label, landing on 440 kcal at 2 servings."
+  },
+  {
+    "date": "2026-12-26",
+    "time": "12:00",
+    "timezone": "America/Chicago",
+    "formatId": "F5",
+    "hookId": "H1",
+    "slug": "panda-express-protein",
+    "title": "panda express high protein order",
+    "body": "panda express high protein order\nGrilled Teriyaki Chicken has 38 g of protein, Kung Pao Chicken 20 g and Broccoli Beef 17 g. A Super Greens side is 180 calories; The Original Orange Chicken is 560. Numbers are from Panda Express's nutrition information.\n#PandaExpress #HighProtein #FastFood #WeightLoss #MACROSapp\nWhere should I order next?",
+    "slides": [
+      "2026-12-26-1200-panda-express-protein/01.jpg",
+      "2026-12-26-1200-panda-express-protein/02.jpg",
+      "2026-12-26-1200-panda-express-protein/03.jpg",
+      "2026-12-26-1200-panda-express-protein/04.jpg",
+      "2026-12-26-1200-panda-express-protein/05.jpg",
+      "2026-12-26-1200-panda-express-protein/06.jpg",
+      "2026-12-26-1200-panda-express-protein/07.jpg",
+      "2026-12-26-1200-panda-express-protein/08.jpg"
+    ],
+    "alt": "Photo carousel, 8 slides: a high-protein Panda Express order with Panda nutrition numbers. Slide 3 shows the MACROS food search on Panda Express Grilled Teriyaki Chicken, 280 kcal and 38 g protein."
+  },
+  {
+    "date": "2026-12-26",
+    "time": "18:30",
+    "timezone": "America/Chicago",
+    "formatId": "F1",
+    "hookId": "H14",
+    "slug": "christmas-leftovers-same-calories",
+    "title": "christmas leftovers low calorie",
+    "body": "christmas leftovers low calorie\nA small slice of pecan pie (75 g) or 296 g of mashed potatoes, both 337. Two pieces of fudge (60 g) or 171 g of turkey breast, both 238. A cup of stuffing (200 g) or 432 g of baked sweet potato, both 354. Numbers are from USDA FoodData Central.\n#ChristmasLeftovers #VolumeEating #CalorieDeficit #HolidayEating #MACROSapp\nWhich side are you picking?",
+    "slides": [
+      "2026-12-26-1830-christmas-leftovers-same-calories/01.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/02.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/03.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/04.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/05.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/06.jpg",
+      "2026-12-26-1830-christmas-leftovers-same-calories/07.jpg"
+    ],
+    "alt": "Photo carousel, 7 slides: three Christmas leftover pairs at the same calories, red small pile and green big pile. Slide 3 shows MACROS Meal Photo on a pecan pie slice landing on 337 kcal."
   }
 ]
