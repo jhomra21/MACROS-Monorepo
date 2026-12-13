@@ -94,7 +94,8 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
         let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
         XCTAssertTrue(ring.waitForExistence(timeout: 10), "Today ring accessibility summary missing")
-        XCTAssertNil(ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
+        XCTAssertNil(
+            ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
         for macro in ["Protein", "Carbs", "Fat"] {
             let label = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label BEGINSWITH %@", "\(macro),")).firstMatch
