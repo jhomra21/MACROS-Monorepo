@@ -84,7 +84,10 @@ final class TodayMomentsUITests: XCTestCase {
     func testEmptyTodayScrollsClearOfTheBottomBarAtLargestTextSize() {
         let app = launch(extra: ["MACROS_FIXTURE_EMPTY_TODAY": "1"], contentSize: Self.accessibilityXXXL)
         let message = emptyMessage(app)
-        for _ in 0..<6 where !message.exists || !isClear(message, in: app) { scrollUp(app) }
+        for _ in 0..<6 where !message.exists || !isClear(message, in: app) {
+            scrollUp(app)
+            waitUntilStill(message)
+        }
         XCTAssertTrue(message.exists, "Message not reachable at the largest text size")
         assertClearsBottomBar(message, in: app)
         attach(app, "empty-today-ax5")
@@ -249,6 +252,17 @@ final class TodayMomentsUITests: XCTestCase {
     private func scrollUp(_ app: XCUIApplication) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.7))
         start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.25)))
+    }
+
+    /// A flick keeps decelerating after the gesture returns, so read the frame only once it stops moving.
+    private func waitUntilStill(_ element: XCUIElement) {
+        var last = element.exists ? element.frame : .zero
+        for _ in 0..<10 {
+            Thread.sleep(forTimeInterval: 0.3)
+            let current = element.exists ? element.frame : .zero
+            if current == last { return }
+            last = current
+        }
     }
 
     private func ringButton(_ app: XCUIApplication) -> XCUIElement {
