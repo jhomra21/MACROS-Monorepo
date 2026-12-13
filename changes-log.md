@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-13 usda-proxy Meal Photo promotion rolled back
+
+Version f6df2190 (tag mealphoto-38da91f1) was promoted to 100% and checked with read-only production calls. Pancake photos still matched "Pancakes, plain, frozen", and meal-photo responses had no count/unit or match.portions fields, so production went back to e479e4c4 within about 30 seconds. Every call returned 200, and banana and egg white grill searches were healthy. The Meal Photo worker changes are not live; the uploaded version needs to be checked against 38da91f1 before another promotion.
+
 ## 2026-12-12 Version 1.4 build 72: owner feedback merged
 
 Build 72 merges the three feedback branches. Today has no suggestion pills or widget tip. The Home Screen widget guide moved to a skippable last onboarding page plus a one-time sheet for existing users. Icon buttons follow the HIG (the Camera button lost its white circle and uses the plain "camera" symbol). Add Food search rows and pills were redesigned: one shared row layout, no inline "+", and Log Again as a leading swipe action or long-press menu. Search-row follow-ups: the name and brand block is vertically centered in the equal-height row, names stored in ALL CAPS display in title case (display only; USDA, BBQ and PB&J stay), calories group as "1,234 kcal" in search and Today rows, and the largest text size scrolls the last row clear of the Camera button. Unit suite 499/499 (StoreKit intro-eligibility flake passes alone); UI tests ran on iPhone 17 with the slim profile plus Siri enabled; `ControlCenterUITests` fail only on the slim profile and pass 2/2 on a stock device.
