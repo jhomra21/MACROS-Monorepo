@@ -40,3 +40,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-12,claude,p18,0,0,1,Cronometer,attempt p18-3 (p18-1 went into the p17 chat because Claude incognito kept the chat at a new address; later questions used a new tab each)
 2026-12-12,claude,p19,0,0,1,MyNetDiary,attempt p19-2; closing picks Calorie Counter and Tracker (simple) and MyNetDiary Lifetime
 2026-12-12,claude,p20,0,0,1,Cronometer,attempt p20-2
+2026-12-13,chatgpt,p21,0,0,1,Foodnoms,source links not captured
+2026-12-13,chatgpt,p22,0,0,1,Calorie Tracker + Counter,not in brand.json; source links not captured
+2026-12-13,chatgpt,p23,0,0,1,Cronometer,source links not captured
+2026-12-13,chatgpt,p24,0,0,1,Calory,not in brand.json; source links not captured
+2026-12-13,claude,p21,0,0,1,Foodnoms,attempt p21-2
+2026-12-13,claude,p22,0,0,1,Swift Calories,attempt p22-2; not in brand.json
+2026-12-13,claude,p23,0,0,1,MyFitnessPal,listed common choices without a single pick
+2026-12-13,claude,p24,0,0,0,,code listing; attempt p24-2
