@@ -142,7 +142,8 @@ final class MealPhotoSession {
     private func present(_ estimate: MealPhotoEstimate, matcher: MealPhotoMatcher) {
         self.estimate = estimate
         items = estimate.foods.map { suggestion in
-            .suggested(suggestion, food: suggestion.match.flatMap(matcher.serverMatch) ?? matcher.localMatch(for: suggestion.name))
+            let resolved = matcher.resolve(suggestion)
+            return .suggested(suggestion, food: resolved?.draft, servings: resolved?.servings)
         }
         phase = .review
     }

@@ -13,6 +13,8 @@ struct MealPhotoItem: Identifiable, Equatable {
     var food: FoodDraft?
     /// Grams when the food has a gram weight, otherwise servings. Nil until the user confirms a quantity.
     var amount: Double?
+    /// True when the amount counts servings of a household or menu serving, even though that serving also has a gram weight.
+    private(set) var countsServings = false
 
     var suggestion: MealPhotoSuggestedFood? {
         if case let .suggested(suggestion) = origin { return suggestion }
@@ -20,7 +22,7 @@ struct MealPhotoItem: Identifiable, Equatable {
     }
 
     var quantityMode: QuantityMode {
-        food?.canLogByGrams == true ? .grams : .servings
+        food?.canLogByGrams == true && !countsServings ? .grams : .servings
     }
 
     var isReadyToLog: Bool {
@@ -47,10 +49,15 @@ struct MealPhotoItem: Identifiable, Equatable {
         return food.loggingAction(initialDraft: food, quantityMode: quantityMode, quantityAmount: amount)
     }
 
-    static func suggested(_ suggestion: MealPhotoSuggestedFood, food: FoodDraft?) -> MealPhotoItem {
+    /// `servings` is set when `food` is a household or menu serving the photo showed that many of; otherwise the amount is grams.
+    static func suggested(_ suggestion: MealPhotoSuggestedFood, food: FoodDraft?, servings: Double? = nil) -> MealPhotoItem {
         // Volume-only suggestions have no grams, so the user confirms the quantity.
         var item = MealPhotoItem(id: suggestion.id, origin: .suggested(suggestion), food: nil, amount: nil)
         if let food { item.replaceFood(with: food) }
+        if food != nil, let servings, servings.isFinite, servings > 0 {
+            item.countsServings = true
+            item.amount = servings
+        }
         return item
     }
 
@@ -72,6 +79,7 @@ struct MealPhotoItem: Identifiable, Equatable {
     mutating func replaceFood(with newFood: FoodDraft) {
         let previousMode = quantityMode
         let carriedGrams = gramsEaten ?? suggestion?.grams
+        countsServings = false
         food = newFood
         if quantityMode == .grams {
             amount = previousMode == .grams ? amount ?? carriedGrams : carriedGrams

@@ -121,14 +121,12 @@ struct FoodCameraSheet: View {
             }
             .sheet(item: $mealPicker) { target in
                 NavigationStack {
-                    MealComponentFoodPickerScreen(excludedFoodIDs: []) { component in
-                        chooseMealFood(FoodDraft(foodItem: component.food, saveAsCustomFood: false), for: target)
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { mealPicker = nil }
+                    mealPickerContent(for: target)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Cancel") { mealPicker = nil }
+                            }
                         }
-                    }
                 }
             }
             .sheet(isPresented: $useStillCamera) {
@@ -954,6 +952,30 @@ struct FoodCameraSheet: View {
         case let .message(message):
             send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)), request: request)
         }
+    }
+
+    @ViewBuilder
+    private func mealPickerContent(for target: MealPhotoPickerTarget) -> some View {
+        let search = MealComponentFoodPickerScreen(excludedFoodIDs: []) { component in
+            chooseMealFood(FoodDraft(foodItem: component.food, saveAsCustomFood: false), for: target)
+        }
+        let alternates = alternateDrafts(for: target)
+        if alternates.isEmpty {
+            search
+        } else {
+            MealPhotoAlternatesList(alternates: alternates) {
+                chooseMealFood($0, for: target)
+            } search: {
+                search
+            }
+        }
+    }
+
+    private func alternateDrafts(for target: MealPhotoPickerTarget) -> [FoodDraft] {
+        guard case let .replace(id) = target, let suggestion = mealSession?.items.first(where: { $0.id == id })?.suggestion else {
+            return []
+        }
+        return MealPhotoMatcher(modelContext: modelContext).alternateDrafts(for: suggestion)
     }
 
     private func chooseMealFood(_ food: FoodDraft, for target: MealPhotoPickerTarget) {

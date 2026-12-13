@@ -121,7 +121,10 @@ struct MealPhotoItemSection: View {
         if suggestion.grams == nil, let volume = suggestion.volumeMl {
             return "About \(volume.roundedForDisplay) ml. Enter how much you had."
         }
-        if item.food != nil, item.quantityMode == .servings {
+        if let chain = suggestion.chain, item.food?.externalProductID == chain.externalProductID {
+            return "Official \(chain.brand ?? "menu") nutrition. Change food for the parts."
+        }
+        if item.food?.canLogByGrams == false {
             return "No gram weight for this food. Choose servings."
         }
         return suggestion.preparation

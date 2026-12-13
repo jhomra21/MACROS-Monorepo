@@ -1,15 +1,17 @@
 import type { FoodNutrition } from '../foodSearchTypes'
 import { findMenuItem } from '../foodSources/restaurantMenus'
 
+/** The same shape as a restaurant row in /v2/foods/search, so the app reads it like any remote food. */
 export interface ChainEntry {
   source: 'restaurantMenus'
   id: string
-  restaurant: string
+  externalProductID: string
   name: string
+  brand?: string
   servingDescription: string
   /** Absent when the menu publishes no weight, for example "Grande 16 fl oz". */
   gramsPerServing?: number
-  perServing: FoodNutrition
+  nutrition: FoodNutrition
   requiredReviewNutrients: string[]
   sourceName?: string
   sourceURL?: string
@@ -33,12 +35,14 @@ function chainEntry(restaurant: string, menuItem: string): ChainEntry | null {
   const entry: ChainEntry = {
     source: 'restaurantMenus',
     id: food.id,
-    restaurant: chainName,
+    externalProductID: food.externalProductID,
     name,
     servingDescription: food.servingDescription,
-    perServing: food.nutrition,
+    nutrition: food.nutrition,
     requiredReviewNutrients: food.requiredReviewNutrients,
   }
+
+  if (food.brand != null) entry.brand = food.brand
 
   if (food.gramsPerServing != null) entry.gramsPerServing = food.gramsPerServing
 

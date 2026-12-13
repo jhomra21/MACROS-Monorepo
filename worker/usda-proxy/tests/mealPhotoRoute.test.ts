@@ -71,10 +71,9 @@ const genericMatch = z.object({
 
 const chainEntry = z.object({
   name: z.string(),
-  restaurant: z.string(),
   servingDescription: z.string(),
   gramsPerServing: z.number().optional(),
-  perServing: z.object({ calories: z.number() }),
+  nutrition: z.object({ calories: z.number() }),
 })
 
 const responseSchema = z.object({
@@ -164,7 +163,7 @@ describe('Fix 3: chain items', () => {
 
     expect(foods).toHaveLength(1)
     expect(foods[0]?.chain?.name).toBe('Chick-fil-A Egg White Grill')
-    expect(foods[0]?.chain?.perServing.calories).toBe(300)
+    expect(foods[0]?.chain?.nutrition.calories).toBe(300)
     expect(foods[0]?.chain?.servingDescription).toBe('1 serving (172 g)')
     expect(foods[0]?.chain?.gramsPerServing).toBe(172)
     expect(foods[0]?.alternates?.length).toBeGreaterThanOrEqual(3)
@@ -176,7 +175,7 @@ describe('Fix 3: chain items', () => {
     const { foods } = await scan([food('Latte', 'Coffee, Latte', { grams: null, volumeMl: 350, restaurant: 'Starbucks', menuItem: 'Caffè Latte' })])
 
     expect(foods[0]?.chain?.name).toBe('Starbucks Caffè Latte')
-    expect(foods[0]?.chain?.perServing.calories).toBe(190)
+    expect(foods[0]?.chain?.nutrition.calories).toBe(190)
     expect(foods[0]?.chain?.servingDescription).toBe('Grande 16 fl oz')
     expect(foods[0]?.chain?.gramsPerServing).toBeUndefined()
     expect(foods[0]?.grams).toBeNull()
@@ -199,6 +198,6 @@ describe('Fix 3: chain items', () => {
   it('never lets the model supply nutrients', async () => {
     const { foods } = await scan([food('Latte', 'Coffee, Latte', { restaurant: 'Starbucks', menuItem: 'Caffè Latte', calories: 9999 })])
 
-    expect(foods[0]?.chain?.perServing.calories).toBe(190)
+    expect(foods[0]?.chain?.nutrition.calories).toBe(190)
   })
 })
