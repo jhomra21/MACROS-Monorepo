@@ -22,7 +22,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "grams", "lowGrams", "highGrams", "preparation", "hiddenFatLikely", "volumeMl", "foodKey", "genericName"],
+        "required": ["name", "grams", "lowGrams", "highGrams", "preparation", "hiddenFatLikely", "volumeMl", "foodKey", "genericName", "count", "unit", "restaurant", "menuItem"],
         "properties": {
           "name": { "type": "string" },
           "grams": { "type": ["number", "null"] },
@@ -32,7 +32,11 @@
           "hiddenFatLikely": { "type": "boolean" },
           "volumeMl": { "type": ["number", "null"] },
           "foodKey": { "type": ["string", "null"] },
-          "genericName": { "type": ["string", "null"] }
+          "genericName": { "type": ["string", "null"] },
+          "count": { "type": ["number", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "restaurant": { "type": ["string", "null"] },
+          "menuItem": { "type": ["string", "null"] }
         }
       }
     }

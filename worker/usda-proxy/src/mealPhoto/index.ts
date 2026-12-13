@@ -3,7 +3,9 @@ import { z } from 'zod'
 import { prompt } from './prompt'
 import responseSchema from './schema.json'
 import { clientKey } from '../rateLimit'
-import { matchGenericFood } from './genericMatch'
+import { groupChainItems } from './chainMatch'
+import { matchGenericFood, type GenericMatch } from './genericMatch'
+import { selectPortions } from './portions'
 
 const MODEL = 'gemini-3.5-flash-lite'
 
@@ -32,6 +34,10 @@ const foodBoundarySchema = z.object({
   highGrams: z.number().finite().nonnegative().nullable().catch(null),
   volumeMl: z.number().finite().nonnegative().nullable().catch(null),
   genericName: z.string().trim().min(1).transform((name) => name.slice(0, 120)).nullable().catch(null),
+  count: z.number().finite().positive().nullable().catch(null),
+  unit: z.string().trim().min(1).transform((unit) => unit.slice(0, 40)).nullable().catch(null),
+  restaurant: z.string().trim().min(1).transform((name) => name.slice(0, 80)).nullable().catch(null),
+  menuItem: z.string().trim().min(1).transform((name) => name.slice(0, 120)).nullable().catch(null),
   preparation: z.string().transform((preparation) => preparation.slice(0, 120)).nullable(),
 })
 
@@ -98,7 +104,7 @@ export function registerMealPhotoRoutes(app: MealPhotoApp): void {
       await counter.recordSuccess(installID, day)
       const duration = Date.now() - started
       console.info(JSON.stringify({ status: 200, durationMs: duration, model: MODEL }))
-      const foods = result.foods.map(({ genericName, ...food }) => ({ ...food, match: matchGenericFood({ genericName, name: food.name, preparation: food.preparation }) }))
+      const foods = resolveFoods(result.foods)
 
       return Response.json({ requestId: crypto.randomUUID(), model: MODEL, status: result.status, foods, product: result.product }, { headers: noStore })
     } catch (error) {
@@ -141,6 +147,51 @@ export function registerMealPhotoRoutes(app: MealPhotoApp): void {
     }
 
     return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } })
+  })
+}
+
+type ResolvedMatch = GenericMatch & { portions?: Array<{ label: string; grams: number }>; portionUnitMatched?: boolean }
+
+function genericMatchFor(food: Food): ResolvedMatch | null {
+  const generic = matchGenericFood({ genericName: food.genericName, name: food.name, preparation: food.preparation })
+
+  if (generic == null) return null
+  const { portions, unitMatched } = selectPortions(generic.fdcId, food.unit)
+
+  const resolved: ResolvedMatch = { ...generic }
+
+  if (portions.length > 0) resolved.portions = portions
+
+  if (unitMatched) resolved.portionUnitMatched = true
+
+  return resolved
+}
+
+// Restaurant and menu item only select a row from the bundled tables; they never reach the app.
+function resolveFoods(foods: Food[]) {
+  return groupChainItems(foods).map((group) => {
+    if (group.kind === 'food') {
+      const { genericName: _name, restaurant: _restaurant, menuItem: _menuItem, ...visible } = group.member
+
+      return { ...visible, match: genericMatchFor(group.member) }
+    }
+
+    const alternates = group.members.flatMap((member) => genericMatchFor(member) ?? [])
+
+    return {
+      name: group.entry.name,
+      grams: group.entry.gramsPerServing ?? null,
+      lowGrams: null,
+      highGrams: null,
+      preparation: null,
+      hiddenFatLikely: false,
+      volumeMl: null,
+      count: null,
+      unit: null,
+      match: null,
+      chain: group.entry,
+      alternates: alternates.filter((match, index) => alternates.findIndex((other) => other.fdcId === match.fdcId) === index).slice(0, 8),
+    }
   })
 }
 
@@ -200,7 +251,20 @@ async function callGemini(env: Env, image: ArrayBuffer): Promise<Estimate> {
 
 type Estimate = { status: 'ok' | 'not_food' | 'unclear' | 'packaged'; foods: Food[]; product: Product | null }
 
-type Food = { name: string; genericName: string | null; grams: number | null; lowGrams: number | null; highGrams: number | null; preparation: string | null; hiddenFatLikely: boolean; volumeMl: number | null }
+type Food = {
+  name: string
+  genericName: string | null
+  grams: number | null
+  lowGrams: number | null
+  highGrams: number | null
+  preparation: string | null
+  hiddenFatLikely: boolean
+  volumeMl: number | null
+  count: number | null
+  unit: string | null
+  restaurant: string | null
+  menuItem: string | null
+}
 
 type Product = { brand: string | null; name: string | null; variant: string | null; size: string | null }
 
@@ -226,6 +290,10 @@ function sanitize(value: z.infer<typeof estimateBoundarySchema>): Estimate {
       preparation: food.preparation,
       hiddenFatLikely: food.hiddenFatLikely,
       volumeMl: amount(food.volumeMl, 10000),
+      count: food.count == null ? null : Math.round(clamp(food.count, 0, 100) * 100) / 100,
+      unit: food.unit,
+      restaurant: food.restaurant,
+      menuItem: food.menuItem,
     }]
   })
 

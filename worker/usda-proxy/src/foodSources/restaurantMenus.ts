@@ -252,6 +252,43 @@ function toNormalizedFood(record: MenuRecord): NormalizedFood {
   return normalized
 }
 
+export interface MenuItemMatch {
+  food: NormalizedFood
+  chainName: string
+}
+
+/**
+ * Exact-ish lookup for a chain item the photo named. The chain must be bundled, every word of the item must be on the
+ * row, and at most one extra word may be there (none for an item of one or two words). Two different items that fit equally well
+ * match nothing, so a vague name can never pick a menu row by luck.
+ */
+export function findMenuItem(restaurant: string, menuItem: string): MenuItemMatch | null {
+  const chain = parseQuery(restaurant).chain
+
+  if (chain == null) return null
+  const chainWords = new Set(contentTokens(chain.menu.chain))
+  const tokens = [...new Set(contentTokens(menuItem).filter((token) => !chainWords.has(token)))]
+
+  if (tokens.length === 0) return null
+  const wanted = new Set(tokens)
+  const allowedExtras = tokens.length >= 3 ? 1 : 0
+
+  const fits = intersect(tokens, chain).flatMap((position) => {
+    const record = records[position]!
+    const extras = record.nameTokens.filter((token) => !wanted.has(token) && !chainWords.has(token)).length
+
+    return record.isComponent || extras > allowedExtras ? [] : [{ record, extras }]
+  })
+
+  if (fits.length === 0) return null
+  const best = Math.min(...fits.map((fit) => fit.extras))
+  const closest = fits.filter((fit) => fit.extras === best)
+
+  if (new Set(closest.map((fit) => fit.record.nameTokens.join(' '))).size > 1) return null
+
+  return { food: toNormalizedFood(closest[0]!.record), chainName: chain.menu.chain }
+}
+
 export function createRestaurantMenusSource(): FoodSource {
   return {
     id: 'restaurantMenus',

@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-13 usda-proxy Meal Photo fixes live
+
+Version 0c87d552 (tag mealphoto-38da91f1-b, built from worker code identical to 38da91f1) went to 100% at 16:07:20Z and is live. The first attempt (f6df2190) was rolled back after about 30 seconds; its saved responses still matched "Pancakes, plain, frozen" and had no count/unit or match.portions fields, and that version was created at 15:04Z, before the final commit, so it was probably not built from the final code. The clean dry-run bundle contains the new code (portionUnitMatched, menuItem, genericPortionData). The new shape appeared on the first production poll and held for three polls. Verification: cfa-white, sbux-full-white, pancake-stack, pancake-syrup, creamer and the egg white grill and banana searches all returned 200; pancakes match "Pancakes, plain"; non-packaged foods carry count and match.portions. Rollback target if needed: e479e4c4.
+
 ## 2026-12-12 Widget guide sheet layout
 
 The widget guide sheet (Settings row and one-time Today prompt) now uses one detent model, `presentationDetents([.medium, .large], selection:)`, and opens at medium. Medium shows a compact preview and the four steps without scrolling on iPhone 17e at default text size; large adds a bigger preview and the "Tap the widget to log food" section, which fades and slides in (opacity only with Reduce Motion). At accessibility text sizes medium scrolls. The onboarding page uses the expanded layout and clears the Continue bar. Copy is unchanged. WidgetRoutingUITests drag the sheet medium to large and back.

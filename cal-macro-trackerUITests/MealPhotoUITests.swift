@@ -94,7 +94,8 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
         let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
         XCTAssertTrue(ring.waitForExistence(timeout: 10), "Today ring accessibility summary missing")
-        XCTAssertNil(ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
+        XCTAssertNil(
+            ring.label.range(of: #"\d+\.\d"#, options: .regularExpression), "Calories should be announced as a whole number: \(ring.label)")
         for macro in ["Protein", "Carbs", "Fat"] {
             let label = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label BEGINSWITH %@", "\(macro),")).firstMatch
@@ -154,6 +155,128 @@ final class MealPhotoUITests: XCTestCase {
         app.buttons["Edit foods"].tap()
         XCTAssertTrue(app.staticTexts["About 250 ml. Enter how much you had."].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Log Meal"].isEnabled)
+    }
+
+    // MARK: Fixes: prepared foods, household portions, chain items
+
+    /// Opens the in-card editor for a mocked meal and waits until it is expanded.
+    private func openEditor(_ app: XCUIApplication) {
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20), "Result card missing")
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Card did not expand")
+    }
+
+    private func nutritionRow(_ app: XCUIApplication, startingWith calories: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "\(calories) kilocalories")).firstMatch
+    }
+
+    private func amountValue(_ field: XCUIElement) -> String {
+        field.value as? String ?? ""
+    }
+
+    func testChainItemShowsOfficialEntryFirstWithGenericPartsBehindChangeFood() {
+        let app = launch(mock: "chain-egg-white-grill", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+
+        XCTAssertTrue(app.staticTexts["Chick-fil-A Egg White Grill"].exists, "The chain entry is the only item")
+        XCTAssertFalse(app.staticTexts["English muffin"].exists, "Generic parts must not be separate rows")
+        XCTAssertTrue(nutritionRow(app, startingWith: "300").waitForExistence(timeout: 5), "Official 300 kcal missing")
+        let amount = app.textFields["Chick-fil-A Egg White Grill servings"]
+        XCTAssertTrue(scrollInCard(to: amount, in: app), "Servings field missing")
+        XCTAssertEqual(amountValue(amount), "1")
+        XCTAssertTrue(app.buttons["Log Meal"].isEnabled)
+        save(app, "mealphoto-chain-cfa")
+
+        let change = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Chick-fil-A Egg White Grill matched to")).firstMatch
+        XCTAssertTrue(scrollInCard(to: change, in: app))
+        change.tap()
+        XCTAssertTrue(app.navigationBars["Change food"].waitForExistence(timeout: 10), "Change food did not open")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Parts of this item")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["Muffin, English"].exists, "Generic alternate missing behind Change food")
+        XCTAssertTrue(app.buttons["Chicken breast, grilled without sauce, skin eaten"].exists)
+        XCTAssertTrue(app.buttons["Search all foods"].exists, "The full search must stay reachable")
+        save(app, "mealphoto-chain-cfa-alternates")
+        app.buttons["Muffin, English"].tap()
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Chick-fil-A Egg White Grill matched to Muffin, English")).firstMatch
+                .waitForExistence(timeout: 10),
+            "Choosing an alternate must replace the chain entry")
+    }
+
+    func testChainDrinkLogsOneServingWithoutAGramClaim() {
+        let app = launch(mock: "chain-caffe-latte", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+
+        XCTAssertTrue(app.staticTexts["Starbucks Caffè Latte"].exists)
+        XCTAssertTrue(nutritionRow(app, startingWith: "190").waitForExistence(timeout: 5), "Official 190 kcal missing")
+        let amount = app.textFields["Starbucks Caffè Latte servings"]
+        XCTAssertTrue(scrollInCard(to: amount, in: app))
+        XCTAssertEqual(amountValue(amount), "1")
+        XCTAssertFalse(app.textFields["Starbucks Caffè Latte grams"].exists, "A volume serving must not offer grams")
+        XCTAssertTrue(app.buttons["Log Meal"].isEnabled, "One official serving is ready to log")
+        save(app, "mealphoto-chain-starbucks")
+    }
+
+    func testPreparedPancakesCountServingsOfOneHouseholdPancake() {
+        let app = launch(mock: "pancakes-prepared", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label == %@", "Pancakes matched to Pancakes, plain")).firstMatch.exists,
+            "Prepared pancakes, not the frozen row")
+        let amount = app.textFields["Pancakes servings"]
+        XCTAssertTrue(scrollInCard(to: amount, in: app), "Counted servings missing")
+        XCTAssertEqual(amountValue(amount), "3")
+        // FNDDS: 1 medium pancake is 50 g of a 282 kcal per 100 g food, so 141 kcal each and 423 for three.
+        XCTAssertTrue(nutritionRow(app, startingWith: "423").waitForExistence(timeout: 5))
+        save(app, "mealphoto-pancakes")
+    }
+
+    func testCreamerCountsTablespoons() {
+        let app = launch(mock: "creamer-tbsp", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+
+        let amount = app.textFields["Coffee creamer servings"]
+        XCTAssertTrue(scrollInCard(to: amount, in: app))
+        XCTAssertEqual(amountValue(amount), "1")
+        XCTAssertTrue(nutritionRow(app, startingWith: "38").waitForExistence(timeout: 5), "1 tbsp (15 g) of 251 kcal per 100 g is 38 kcal")
+        save(app, "mealphoto-creamer")
+    }
+
+    func testGenericLatteWithoutACountStillAsksForAnAmount() {
+        let app = launch(mock: "generic-latte", pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["Log Meal"].isEnabled, "No count and no grams: the user must confirm a quantity")
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.staticTexts["About 350 ml. Enter how much you had."].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Log Meal"].isEnabled)
+    }
+
+    func testEverydayFoodsKeepGramAmounts() {
+        let app = launch(mock: "everyday-foods", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+
+        let expected = [
+            ("Dried cranberries", "40"),
+            ("Banana", "118"),
+            ("Saltine crackers", "15"),
+            ("Greek yogurt", "170"),
+            ("Cinnamon roll", "90")
+        ]
+        for (food, grams) in expected {
+            let field = app.textFields["\(food) grams"]
+            XCTAssertTrue(scrollInCard(to: field, in: app), "\(food) must stay a gram amount")
+            XCTAssertEqual(amountValue(field), grams)
+        }
+        XCTAssertTrue(app.buttons["Log Meal"].isEnabled)
     }
 
     func testNotFoodFallsBackToManualLogging() {

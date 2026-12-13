@@ -27,11 +27,20 @@ nonisolated struct PackagedMealPhotoProduct: Decodable, Equatable, Sendable {
     }
 }
 
+/// A household portion from the FNDDS portion table, with its published gram weight.
+nonisolated struct MealPhotoPortion: Decodable, Equatable, Sendable {
+    let label: String
+    let grams: Double
+}
+
 nonisolated struct MealPhotoFoodMatch: Decodable, Equatable, Sendable {
     let source: String
     let fdcId: Int
     let description: String
     let per100g: Nutrients
+    /// Absent from older Workers. When present, `portions[0]` is first only if `portionUnitMatched` says it is the unit the photo showed.
+    var portions: [MealPhotoPortion]? = nil
+    var portionUnitMatched: Bool? = nil
 
     struct Nutrients: Decodable, Equatable, Sendable {
         let calories: Double?
@@ -54,10 +63,18 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
     let hiddenFatLikely: Bool
     let volumeMl: Double?
     let match: MealPhotoFoodMatch?
+    /// Countable items the photo showed (3 pancakes) and the household unit they were counted in.
+    let count: Double?
+    let unit: String?
+    /// The official menu entry for a chain item the photo showed. Its per-serving values come from the Worker's menu tables.
+    let chain: RemoteSearchResult?
+    /// Generic matches for the parts of a chain item, offered behind Change food.
+    let alternates: [MealPhotoFoodMatch]
 
     init(
         id: UUID = UUID(), name: String, grams: Double?, preparation: String? = nil,
-        hiddenFatLikely: Bool = false, volumeMl: Double? = nil, match: MealPhotoFoodMatch? = nil
+        hiddenFatLikely: Bool = false, volumeMl: Double? = nil, match: MealPhotoFoodMatch? = nil,
+        count: Double? = nil, unit: String? = nil, chain: RemoteSearchResult? = nil, alternates: [MealPhotoFoodMatch] = []
     ) {
         self.id = id
         self.name = name
@@ -66,6 +83,10 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
         self.hiddenFatLikely = hiddenFatLikely
         self.volumeMl = volumeMl
         self.match = match
+        self.count = count
+        self.unit = unit
+        self.chain = chain
+        self.alternates = alternates
     }
 }
 
@@ -74,6 +95,7 @@ nonisolated enum MealPhotoResponseParser {
     static let maximumFoods = 15
     static let maximumGrams = 3_000.0
     static let maximumNameLength = 80
+    static let maximumCount = 100.0
 
     enum ParseError: Error { case invalidResponse }
 
@@ -92,6 +114,10 @@ nonisolated enum MealPhotoResponseParser {
         let hiddenFatLikely: Bool?
         let volumeMl: Double?
         let match: MealPhotoFoodMatch?
+        let count: Double?
+        let unit: String?
+        let chain: RemoteSearchResult?
+        let alternates: [MealPhotoFoodMatch]?
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: Key.self)
@@ -101,9 +127,15 @@ nonisolated enum MealPhotoResponseParser {
             hiddenFatLikely = try? container.decode(Bool.self, forKey: .hiddenFatLikely)
             volumeMl = try? container.decode(Double.self, forKey: .volumeMl)
             match = try? container.decodeIfPresent(MealPhotoFoodMatch.self, forKey: .match)
+            count = try? container.decode(Double.self, forKey: .count)
+            unit = try? container.decode(String.self, forKey: .unit)
+            chain = try? container.decodeIfPresent(RemoteSearchResult.self, forKey: .chain)
+            alternates = try? container.decodeIfPresent([MealPhotoFoodMatch].self, forKey: .alternates)
         }
 
-        private enum Key: String, CodingKey { case name, grams, preparation, hiddenFatLikely, volumeMl, match }
+        private enum Key: String, CodingKey {
+            case name, grams, preparation, hiddenFatLikely, volumeMl, match, count, unit, chain, alternates
+        }
     }
 
     static func parse(_ data: Data) throws -> MealPhotoEstimate {
@@ -135,7 +167,11 @@ nonisolated enum MealPhotoResponseParser {
             preparation: raw.preparation.flatMap(TextNormalization.trimmedNonEmpty),
             hiddenFatLikely: raw.hiddenFatLikely ?? false,
             volumeMl: volumeMl,
-            match: raw.match
+            match: raw.match,
+            count: raw.count.flatMap { $0.isFinite && $0 > 0 ? min($0, maximumCount) : nil },
+            unit: raw.unit.flatMap(TextNormalization.trimmedNonEmpty),
+            chain: raw.chain,
+            alternates: raw.alternates ?? []
         )
     }
 }

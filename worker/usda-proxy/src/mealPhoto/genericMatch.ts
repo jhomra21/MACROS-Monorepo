@@ -97,6 +97,8 @@ interface Candidate {
   core: Set<string>
   bigrams: Set<string>
   cooking: string[]
+  /** Preservation words in the name ("frozen", "canned"): the product as sold, not the dish as eaten. */
+  preservation: string[]
   processed: boolean
   produce: boolean
   junk: boolean
@@ -118,6 +120,13 @@ function bigramsOf(ordered: string[]): Set<string> {
   return pairs
 }
 
+// "Pizza, from frozen" names how a dish was made and eaten; only a bare "frozen" or "canned" names the product as sold.
+function soldPreservation(description: string): string[] {
+  const all = words(description)
+
+  return [...new Set(all.filter((word, index) => PRESERVATION_WORDS.has(word) && all[index - 1] !== 'from'))]
+}
+
 const candidates: Candidate[] = []
 
 // Token -> candidates whose first two comma segments contain it. Built once at module load.
@@ -132,6 +141,7 @@ genericFoodRows.forEach((row, position) => {
     core: new Set(contentTokens(row[1].split(',')[0]!)),
     bigrams: bigramsOf(ordered),
     cooking: [...tokens].filter((token) => COOKING_WORDS.has(token) && !PRESERVATION_WORDS.has(token)),
+    preservation: soldPreservation(row[1]),
     processed: [...tokens].some((token) => PRESERVATION_WORDS.has(token)),
     produce: isProduce(row[2]),
     junk: [...tokens].some((token) => JUNK_WORDS.has(token)),
@@ -195,7 +205,8 @@ function extraPenalty(candidate: Candidate, query: Set<string>): number {
   let penalty = 0
 
   for (const token of candidate.tokens) {
-    if (query.has(token) || COOKING_WORDS.has(token)) continue
+    // Preservation words are cooking words for coverage, but an unrequested one still changes the food.
+    if (query.has(token) || (COOKING_WORDS.has(token) && !candidate.preservation.includes(token))) continue
     // An unrequested word in the food's own name ("Broccoli raab") changes the food more than a qualifier does.
     penalty += candidate.core.has(token) ? 4 : 1
   }
@@ -207,7 +218,10 @@ function cookingAdjustment(candidate: Candidate, query: Set<string>, accepted: S
   if (accepted.size > 0) {
     if (candidate.cooking.some((word) => accepted.has(word))) return candidate.cooking.some((word) => query.has(word)) ? 3 : 2
 
-    return candidate.cooking.length > 0 ? -2 : 0
+    if (candidate.cooking.length > 0) return -2
+
+    // A cooked dish in the photo is not the frozen or canned product, unless the name asks for it.
+    return candidate.preservation.some((word) => !query.has(word)) ? -1 : 0
   }
 
   if (!candidate.produce) return 0
@@ -238,6 +252,11 @@ function score(candidate: Candidate, query: Set<string>, queryBigrams: Set<strin
   return value
 }
 
+// Equal scores: the lower fdcId, so the pick never depends on the order the pool was assembled in.
+function wins(candidate: Candidate, current: Candidate): boolean {
+  return candidate.row[0] < current.row[0]
+}
+
 function matchText(rawText: string, preparation: string | null): Candidate | null {
   // Model text may carry markup, parenthetical asides and quantities that are not part of the food's name.
   const text = rawText.replace(/<[^>]*>|\([^)]*\)/g, ' ')
@@ -261,8 +280,7 @@ function matchText(rawText: string, preparation: string | null): Candidate | nul
     const candidate = candidates[position]!
     const value = score(candidate, query, queryBigrams, accepted, heads)
 
-    // Strict ">" keeps the lowest fdcId on ties, so results are deterministic.
-    if (value != null && value > bestScore) {
+    if (value != null && (value > bestScore || (value === bestScore && best != null && wins(candidate, best)))) {
       best = candidate
       bestScore = value
     }

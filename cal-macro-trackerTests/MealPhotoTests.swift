@@ -70,13 +70,17 @@ final class MealPhotoTests: XCTestCase {
 
     func testPackagedProductDecodingAndStatusIsolation() throws {
         let packaged = try MealPhotoResponseParser.parse(
-            Data(#"{"requestId":"r1","model":"m","status":"packaged","foods":[],"product":{"brand":"High Noon","name":"Vodka Seltzer","variant":"Peach","size":"12 fl oz"}}"#.utf8))
+            Data(
+                #"{"requestId":"r1","model":"m","status":"packaged","foods":[],"product":{"brand":"High Noon","name":"Vodka Seltzer","variant":"Peach","size":"12 fl oz"}}"#
+                    .utf8))
         XCTAssertEqual(packaged.product?.searchQuery, "High Noon Vodka Seltzer Peach")
 
         let legacy = try MealPhotoResponseParser.parse(response(status: "packaged"))
         XCTAssertNil(legacy.product)
         let ordinary = try MealPhotoResponseParser.parse(
-            Data(#"{"requestId":"r1","model":"m","status":"ok","foods":[],"product":{"brand":"Ignored","name":"Ignored","variant":null,"size":null}}"#.utf8))
+            Data(
+                #"{"requestId":"r1","model":"m","status":"ok","foods":[],"product":{"brand":"Ignored","name":"Ignored","variant":null,"size":null}}"#
+                    .utf8))
         XCTAssertNil(ordinary.product)
     }
 
@@ -268,5 +272,140 @@ final class MealPhotoTests: XCTestCase {
         let result = feedback(suggested: [drink], final: [item])
         XCTAssertEqual(result.gramsEdited, 1)
         XCTAssertNil(result.medianGramChangePct)
+    }
+
+    // MARK: Household portions, chain items, packaged ranking
+
+    /// The container must outlive the matcher: a context whose container is gone crashes the test process.
+    private var container: ModelContainer?
+
+    private func matcher() throws -> MealPhotoMatcher {
+        let container = try ModelContainer(
+            for: FoodItem.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        self.container = container
+        return MealPhotoMatcher(modelContext: container.mainContext)
+    }
+
+    private func parsedFirstFood(_ json: String) throws -> MealPhotoSuggestedFood {
+        try XCTUnwrap(MealPhotoResponseParser.parse(response(foods: "[\(json)]")).foods.first)
+    }
+
+    private let pancakeMatch =
+        #"{"source":"usdaFNDDS","fdcId":2708304,"description":"Pancakes, plain","per100g":{"calories":282,"protein":7.41,"carbs":35.32,"fat":12.07},"portions":[{"label":"1 medium pancake","grams":50},{"label":"1 large pancake","grams":90}],"portionUnitMatched":true}"#
+
+    func testPortionDraftScalesPer100GramValuesByGramWeight() throws {
+        let food = try parsedFirstFood(#"{"name":"Pancakes","grams":120,"count":3,"unit":"pancake","match":\#(pancakeMatch)}"#)
+        let resolved = try XCTUnwrap(try matcher().resolve(food))
+        XCTAssertEqual(resolved.draft.servingDescription, "1 medium pancake (50 g)")
+        XCTAssertEqual(resolved.draft.gramsPerServing, 50)
+        XCTAssertEqual(resolved.draft.caloriesPerServing, 141, accuracy: 0.0001)
+        XCTAssertEqual(resolved.draft.externalProductID, "usda-fndds:2708304:1-medium-pancake")
+        XCTAssertEqual(resolved.servings, 3)
+        let item = MealPhotoItem.suggested(food, food: resolved.draft, servings: resolved.servings)
+        XCTAssertEqual(item.quantityMode, .servings)
+        XCTAssertEqual(item.amount, 3)
+        XCTAssertEqual(item.nutrients.calories, 423, accuracy: 0.0001)
+        XCTAssertEqual(item.gramsEaten ?? 0, 150, accuracy: 0.0001)
+    }
+
+    func testPortionIsIgnoredWithoutAUnitMatchAndGramsStayTheDefault() throws {
+        let unmatched = pancakeMatch.replacingOccurrences(of: #","portionUnitMatched":true"#, with: "")
+        let food = try parsedFirstFood(#"{"name":"Pancakes","grams":120,"count":3,"unit":"bowl","match":\#(unmatched)}"#)
+        let resolved = try XCTUnwrap(try matcher().resolve(food))
+        XCTAssertEqual(resolved.draft.servingDescription, "100 g")
+        XCTAssertNil(resolved.servings)
+        let item = MealPhotoItem.suggested(food, food: resolved.draft, servings: resolved.servings)
+        XCTAssertEqual(item.quantityMode, .grams)
+        XCTAssertEqual(item.amount, 120)
+    }
+
+    func testUnitWithoutCountDefaultsToOneServingAndBadCountsAreDropped() throws {
+        let one = try parsedFirstFood(#"{"name":"Pancake","grams":50,"unit":"pancake","match":\#(pancakeMatch)}"#)
+        XCTAssertNil(one.count)
+        XCTAssertEqual(try matcher().resolve(one)?.servings, 1)
+        for bad in ["0", "-2", "1e999"] {
+            let food = try parsedFirstFood(#"{"name":"Pancake","grams":50,"count":\#(bad),"unit":"pancake"}"#)
+            XCTAssertNil(food.count, "count \(bad) must be ignored")
+        }
+        XCTAssertEqual(try parsedFirstFood(#"{"name":"Toast","grams":50,"count":4000,"unit":"slice"}"#).count, 100)
+    }
+
+    func testVolumeOnlyDrinkWithoutCountStillAsksForAnAmountEvenWhenPortionsExist() throws {
+        let latte =
+            #"{"source":"usdaFNDDS","fdcId":2710386,"description":"Coffee, Latte","per100g":{"calories":43,"protein":2.81,"carbs":4.35,"fat":1.61},"portions":[{"label":"1 fl oz","grams":30},{"label":"1 cup (8 fl oz)","grams":240}]}"#
+        let food = try parsedFirstFood(#"{"name":"Latte","grams":null,"volumeMl":350,"match":\#(latte)}"#)
+        let resolved = try XCTUnwrap(try matcher().resolve(food))
+        let item = MealPhotoItem.suggested(food, food: resolved.draft, servings: resolved.servings)
+        XCTAssertNil(resolved.servings)
+        XCTAssertNil(item.amount)
+        XCTAssertFalse(item.isReadyToLog)
+    }
+
+    private let chainEntry =
+        #"{"source":"restaurantMenus","id":"restaurant:starbucks:caffe latte:grande 16 fl oz","externalProductID":"restaurant:starbucks:caffe latte:grande 16 fl oz","name":"Starbucks Caffè Latte","brand":"Starbucks","servingDescription":"Grande 16 fl oz","nutrition":{"calories":190,"protein":13,"carbs":19,"fat":7},"requiredReviewNutrients":[]}"#
+
+    func testChainEntryIsOneServingWithNoGramClaim() throws {
+        let food = try parsedFirstFood(#"{"name":"Starbucks Caffè Latte","grams":null,"chain":\#(chainEntry),"alternates":[]}"#)
+        let resolved = try XCTUnwrap(try matcher().resolve(food))
+        let item = MealPhotoItem.suggested(food, food: resolved.draft, servings: resolved.servings)
+        XCTAssertEqual(item.quantityMode, .servings)
+        XCTAssertEqual(item.amount, 1)
+        XCTAssertNil(item.gramsEaten, "A volume row must not claim grams")
+        XCTAssertEqual(item.nutrients.calories, 190, accuracy: 0.0001)
+        XCTAssertTrue(item.isReadyToLog)
+    }
+
+    func testChainEntryWithMissingNutritionFallsBackToTheGenericMatch() throws {
+        let review = chainEntry.replacingOccurrences(of: #""requiredReviewNutrients":[]"#, with: #""requiredReviewNutrients":["fat"]"#)
+        let latte =
+            #"{"source":"usdaFNDDS","fdcId":2710386,"description":"Coffee, Latte","per100g":{"calories":43,"protein":2.81,"carbs":4.35,"fat":1.61}}"#
+        let food = try parsedFirstFood(#"{"name":"Latte","grams":null,"volumeMl":350,"match":\#(latte),"chain":\#(review)}"#)
+        XCTAssertEqual(try matcher().resolve(food)?.draft.name, "Coffee, Latte")
+    }
+
+    func testChangingAPortionFoodReturnsToGrams() throws {
+        let food = try parsedFirstFood(#"{"name":"Pancakes","grams":120,"count":3,"unit":"pancake","match":\#(pancakeMatch)}"#)
+        let resolved = try XCTUnwrap(try matcher().resolve(food))
+        var item = MealPhotoItem.suggested(food, food: resolved.draft, servings: resolved.servings)
+        item.replaceFood(with: self.food(servingGrams: 100))
+        XCTAssertEqual(item.quantityMode, .grams)
+        XCTAssertEqual(item.amount, 150)
+    }
+
+    func testOldWorkerPayloadWithoutNewFieldsStillParses() throws {
+        let food = try parsedFirstFood(
+            #"{"name":"Rice","grams":150,"match":{"source":"usdaFNDDS","fdcId":1,"description":"Rice","per100g":{"calories":130}}}"#)
+        XCTAssertNil(food.count)
+        XCTAssertNil(food.chain)
+        XCTAssertTrue(food.alternates.isEmpty)
+        XCTAssertNil(food.match?.portions)
+    }
+
+    private func remote(_ name: String, serving: String, calories: Double? = 100) -> RemoteSearchResult {
+        let nutrition = calories.map { #"{"calories":\#($0),"protein":1,"fat":1,"carbs":1}"# } ?? "{}"
+        let review = calories == nil ? #"["calories"]"# : "[]"
+        let key = "\(name)|\(serving)"
+        let json =
+            #"{"id":"\#(key)","source":"openFoodFacts","externalProductID":"\#(key)","name":"\#(name)","#
+            + #""servingDescription":"\#(serving)","nutrition":\#(nutrition),"requiredReviewNutrients":\#(review)}"#
+        return try! JSONDecoder().decode(RemoteSearchResult.self, from: Data(json.utf8))
+    }
+
+    func testPackagedRankingDemotesBasisAndWholeContainerRowsWithoutDroppingThem() {
+        let rows = [
+            remote("Half & Half", serving: "100 g", calories: 133),
+            remote("Half", serving: "1 container (946 g)", calories: 1200),
+            remote("No nutrition", serving: "2 tbsp", calories: nil),
+            remote("Half and half", serving: "2 Tbsp (30 g)", calories: 40),
+            remote("Creamer", serving: "1 creamer", calories: 10),
+            remote("Half & Half", serving: "100 ml", calories: 130)
+        ]
+        let ranked = PackagedSearchRanking.ranked(rows)
+        let expected = ["2 Tbsp (30 g)", "1 creamer", "100 g", "1 container (946 g)", "100 ml", "2 tbsp"]
+        XCTAssertEqual(ranked.map(\.servingDescription), expected)
+        XCTAssertEqual(ranked.count, rows.count)
+        XCTAssertEqual(PackagedSearchRanking.ranked(rows.filter { $0.servingDescription.hasPrefix("100") }).count, 2)
     }
 }
