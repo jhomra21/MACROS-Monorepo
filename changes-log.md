@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-13 Version 1.4 build 73: widget guide wording and Meal Photo accuracy
+
+Build 73 merges `delight/widget-copy` and `mealphoto/fixes`. The Home Screen widget guide has plainer wording (onboarding page "Add the MACROS Widget") and an adaptive layout: the sheet opens at medium with the four steps and grows to large with a bigger preview and the tap-to-log hint. Meal Photo matching now prefers cooked over frozen foods, shows household portions with counts, and matches chain menu items when a logo or packaging is visible. The server side (usda-proxy version 0c87d552) has been live since 2026-12-13 16:07 UTC. Unit suite 508/508; MealPhotoUITests 25/25; CameraStateMachine 7/7, WidgetRouting 9/9, FirstRun 6/6, WhatsNew 8/8, LoggingSpeed 22/22 and TodayMoments 17/17 on iPhone 17e. On iPhone 17, `TodayMomentsUITests.testEmptyTodayScrollsClearOfTheBottomBarAtLargestTextSize` fails twice (message not reachable at the largest text size) with Today code unchanged since build 72; it passes on iPhone 17e.
+
 ## 2026-12-13 usda-proxy Meal Photo fixes live
 
 Version 0c87d552 (tag mealphoto-38da91f1-b, built from worker code identical to 38da91f1) went to 100% at 16:07:20Z and is live. The first attempt (f6df2190) was rolled back after about 30 seconds; its saved responses still matched "Pancakes, plain, frozen" and had no count/unit or match.portions fields, and that version was created at 15:04Z, before the final commit, so it was probably not built from the final code. The clean dry-run bundle contains the new code (portionUnitMatched, menuItem, genericPortionData). The new shape appeared on the first production poll and held for three polls. Verification: cfa-white, sbux-full-white, pancake-stack, pancake-syrup, creamer and the egg white grill and banana searches all returned 200; pancakes match "Pancakes, plain"; non-packaged foods carry count and match.portions. Rollback target if needed: e479e4c4.
