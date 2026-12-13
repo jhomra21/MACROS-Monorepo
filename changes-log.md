@@ -4,9 +4,9 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
-## 2026-12-13 usda-proxy Meal Photo promotion rolled back
+## 2026-12-13 usda-proxy Meal Photo fixes live
 
-Version f6df2190 (tag mealphoto-38da91f1) was promoted to 100% and checked with read-only production calls. Pancake photos still matched "Pancakes, plain, frozen", and meal-photo responses had no count/unit or match.portions fields, so production went back to e479e4c4 within about 30 seconds. Every call returned 200, and banana and egg white grill searches were healthy. The Meal Photo worker changes are not live; the uploaded version needs to be checked against 38da91f1 before another promotion.
+Version 0c87d552 (tag mealphoto-38da91f1-b, built from worker code identical to 38da91f1) went to 100% at 16:07:20Z and is live. The first attempt (f6df2190) was rolled back after about 30 seconds; its saved responses still matched "Pancakes, plain, frozen" and had no count/unit or match.portions fields, and that version was created at 15:04Z, before the final commit, so it was probably not built from the final code. The clean dry-run bundle contains the new code (portionUnitMatched, menuItem, genericPortionData). The new shape appeared on the first production poll and held for three polls. Verification: cfa-white, sbux-full-white, pancake-stack, pancake-syrup, creamer and the egg white grill and banana searches all returned 200; pancakes match "Pancakes, plain"; non-packaged foods carry count and match.portions. Rollback target if needed: e479e4c4.
 
 ## 2026-12-12 Version 1.4 build 72: owner feedback merged
 
