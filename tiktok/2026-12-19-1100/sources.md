@@ -12,8 +12,8 @@ Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its re
 
 ## Hook candidates (hooks.md)
 
-1. How do you build a high-protein Chipotle bowl? (chosen: the viewer's question in their words, 8 words, payoff on every slide)
-2. H1: Order with me at Chipotle for 32g of protein
+1. H1: Order with me at Chipotle for 32g of protein (chosen: the restaurant format our best posts use, 9 words, one number; 2-second test: audience is anyone eating Chipotle for protein, tension is the open loop of which order reaches 32g, promise is a specific 32g, mechanism M5 open loop, payoff lands on slide 4 with chicken at 32 g protein)
+2. How do you build a high-protein Chipotle bowl? (dropped 2026-12-13: a topic question with no tension, fails the 2-second test)
 3. H4: Build my high-protein Chipotle bowl
 4. H11: The lazy way to eat high protein at Chipotle
 5. H3: Chipotle bowl redo: same place, more protein

@@ -20,7 +20,7 @@ Each folder holds the files to upload, `caption.txt` (paste as is) and `sources.
 | Thu Dec 17, 6:30 PM | `2026-12-17-1830` | F8 meals for the week | 7 high protein meals from a single grocery run (slideshow, 7 recipe cards, Chicken rice bowl log on slide 3, 9 slides) |
 | Fri Dec 18, 12:00 PM | `2026-12-18-1200` | P2 chain carousel | Order with me at Five Guys for 39g of protein (slideshow, Five Guys search, 8 slides) |
 | Fri Dec 18, 6:30 PM | `2026-12-18-1830` | T1 guess video | Which has more calories? Almonds or a boiled egg (camera reads an almond bag barcode, 14.9 s) |
-| Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | How do you build a high-protein Chipotle bowl? (slideshow, Chipotle chicken entry, 8 slides) |
+| Sat Dec 19, 11:00 AM | `2026-12-19-1100` | P2 chain carousel | Order with me at Chipotle for 32g of protein (slideshow, Chipotle chicken entry, 8 slides) |
 | Sat Dec 19, 5:00 PM | `2026-12-19-1700` | F1 same calories video | Counting calories? One slice of pizza or all of this? (camera reads 3 labels, 14.9 s) |
 | Sun Dec 20, 9:00 AM | `2026-12-20-0900` | Store finds | If you're stuck at a gas station, grab this (slideshow, Greek yogurt label scan, 8 slides) |
 | Sun Dec 20, 6:30 PM | `2026-12-20-1830` | Label myth video | Is cooking spray really zero calories? (camera reads an olive oil photo, 14.9 s) |
