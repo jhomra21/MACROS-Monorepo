@@ -23,7 +23,7 @@ Chosen: 1. 10 words with the Panda Express logo beside the name, nothing else. 3
 
 ## Alt text
 
-Photo carousel, 8 slides on a dark background. Slide 1: "Order with me at Panda Express for 38g of protein" with the Panda Express logo. Slide 2: The Original Orange Chicken, 560 calories, photo of Panda orange chicken. Slide 3: MACROS food search result for Panda Express Grilled Teriyaki Chicken (6.1 oz), 280 kcal and 38 g protein, on the Log Food screen. Slides 4 to 7: Grilled Teriyaki Chicken 38 g protein (similar dish shown), Kung Pao Chicken 20 g protein (name card), Broccoli Beef 17 g protein (Panda plate photo), Super Greens 180 calories (name card), each with the Panda logo. Slide 8: "Teriyaki chicken with Super Greens. Easy order."
+Photo carousel, 8 slides on a dark background. Slide 1: "Order with me at Panda Express for 38g of protein" with the Panda Express logo. Slide 2: The Original Orange Chicken, 560 calories, photo of Panda orange chicken. Slide 3: MACROS food search result for Panda Express Grilled Teriyaki Chicken (6.1 oz), 280 kcal and 38 g protein, on the Log Food screen. Slides 4 to 7: Grilled Teriyaki Chicken 38 g protein (name card), Kung Pao Chicken 20 g protein (name card), Broccoli Beef 17 g protein (Panda plate photo), Super Greens 180 calories (name card), each with the Panda logo. Slide 8: "Teriyaki chicken with Super Greens. Easy order." over a Grilled Teriyaki Chicken name card with the Panda logo beside the Panda broccoli beef photo.
 
 ## Camera path
 
