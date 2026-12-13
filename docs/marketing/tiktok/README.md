@@ -23,7 +23,24 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
    - A post in the 7-day window whose app beat is manual search when a camera path (barcode, label or Meal Photo) could show the same sourced number gets its app beat re-captured through the camera (playbook.md, slide 3).
    - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
 4. Media changes go to an Opus 5.5 (medium) worker only (owner rule for marketing media). Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
-5. Append one line to log.md: numbers read, decisions, what changed (or "changed nothing" and why). Commit with the same worker or on Windows.
+5. Create 3 new posts every run and schedule them on the day after the last scheduled day (see "New posts every day" below).
+6. Append one line to log.md: numbers read, decisions, what changed (or "changed nothing" and why), and the 3 new posts with their dates. Commit with the same worker or on Windows.
+
+## New posts every day
+
+Every daily run creates one new day of posts, so the schedule never runs out.
+
+1. Read every scheduled publication on the channel (`list_publications` state=scheduled, all dates). Find the last scheduled day and check that every day from today to that day has 3 posts. Fill any gap first.
+2. Build 3 posts for the day after the last scheduled day, at the Cadence slots: a morning carousel (08:00 CT), a midday carousel (12:00) and an evening video (18:30). If fewer than 7 full days are scheduled ahead, build more days until 7 are, 3 posts per day.
+3. New posts meet the same checks as the review in step 3, plus:
+   - **Format and decisions:** pick formats from today's scorer output, favouring formats that do best against the owner bar. Never use a format marked retire, and never use app-feature posts. Every post uses one ID from formats.md.
+   - **Hook:** slide 1 or frame 1 comes from hooks.md and passes the 2-second test. Write 10 candidates and record them in sources.md.
+   - **App beat:** the camera reads real food (playbook.md slide 3) and shows real photos with a known licence.
+   - **Numbers and pacing:** every number has a source in sources.md. The video checklist applies: videos 15 s or less, the answer held to the end in guess formats, one number per beat, no em dashes, no Free, Pro or price.
+   - **Fresh subjects:** no subject, chain or product repeats one used in the 14 days before or after the new day.
+4. Media goes to the Opus 5.5 (medium) worker. Verify every slide and frame yourself, as in step 4.
+5. Schedule each post with PostJr `create_post` on channel 01M7JMXF9STDGPCDD2MQMVMTAM at its slot, with TikTok mode inbox. Photo posts take the first caption line as the title. Read the post back and confirm its media, time and inbox mode. List the video captions to paste in the summary.
+6. If a new post cannot be built (worker or Mac down, no licensed photo), log it and the date it was for. The next run builds it first, before its own new day.
 
 ## Weekly run (Mondays, after the daily run)
 
