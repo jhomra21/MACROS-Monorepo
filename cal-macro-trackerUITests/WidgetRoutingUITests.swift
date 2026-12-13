@@ -6,6 +6,7 @@ import XCTest
 /// - The Log Again link saves a log without the user confirming the amount.
 /// - The Settings guide row is missing or the sheet does not open.
 /// - The Home Screen guide sheet appears in fixtures that did not ask for it, or repeats after Done.
+/// - The guide's tap hint shows at the medium detent, or fails to appear at large and vanish again at medium.
 final class WidgetRoutingUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -48,22 +49,31 @@ final class WidgetRoutingUITests: XCTestCase {
         attach(app, name: "log-again-link")
     }
 
-    func testSettingsGuideRowOpensSheetInLightDarkAndLargestText() {
-        for (name, scheme, size) in [
-            ("guide-light", "light", nil), ("guide-dark", "dark", nil),
-            ("guide-accessibility", "light", "UICTContentSizeCategoryAccessibilityXXXL")
-        ] as [(String, String, String?)] {
-            let app = launch(colorScheme: scheme, contentSize: size)
-            app.buttons["Open settings"].tap()
-            let row = app.buttons["add-widget-guide-row"]
-            for _ in 0..<12 where !row.isHittable { app.swipeUp() }
-            XCTAssertTrue(row.waitForExistence(timeout: 10), "Guide row missing")
-            row.tap()
-            XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 10), "Guide sheet did not open")
-            XCTAssertTrue(app.staticTexts["Touch and hold an empty spot on your Home Screen."].exists)
-            attach(app, name: name)
-            app.terminate()
-        }
+    func testSettingsGuideOpensAtMediumAndExpandsInLightMode() {
+        checkSettingsGuide(name: "guide-light", scheme: "light", size: nil)
+    }
+
+    func testSettingsGuideOpensAtMediumAndExpandsInDarkMode() {
+        checkSettingsGuide(name: "guide-dark", scheme: "dark", size: nil)
+    }
+
+    func testSettingsGuideOpensAtMediumAndExpandsAtLargestText() {
+        checkSettingsGuide(name: "guide-accessibility", scheme: "light", size: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    private func checkSettingsGuide(name: String, scheme: String, size: String?) {
+        let app = launch(colorScheme: scheme, contentSize: size)
+        app.buttons["Open settings"].tap()
+        let row = app.buttons["add-widget-guide-row"]
+        for _ in 0..<12 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Guide row missing")
+        row.tap()
+        XCTAssertTrue(guideStep(app).waitForExistence(timeout: 10), "Guide sheet did not open")
+        XCTAssertFalse(guideHint(app).exists, "The tap hint belongs to the large detent")
+        attach(app, name: name + "-medium")
+        dragGuide(app, to: .large)
+        XCTAssertTrue(guideHint(app).waitForExistence(timeout: 5), "Large detent should show the tap hint")
+        attach(app, name: name + "-large")
     }
 
     func testTodayShowsNoWidgetTipAndNoGuideSheetByDefault() {
@@ -75,9 +85,15 @@ final class WidgetRoutingUITests: XCTestCase {
     /// An existing user with three or more logged days gets the guide once, as a system sheet that Done closes.
     func testExistingUserSeesGuideSheetOnceAndNeverAgain() {
         let app = launch(guide: "1")
-        XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 15), "Guide sheet missing")
+        XCTAssertTrue(guideStep(app).waitForExistence(timeout: 15), "Guide sheet missing")
         XCTAssertFalse(app.staticTexts["Put MACROS on your Home Screen"].exists, "No inline tip belongs on Today")
+        XCTAssertFalse(guideHint(app).exists, "Medium detent should hide the tap hint")
         attach(app, name: "guide-sheet-medium")
+        dragGuide(app, to: .large)
+        XCTAssertTrue(guideHint(app).waitForExistence(timeout: 5), "Dragging to large should show the tap hint")
+        attach(app, name: "guide-sheet-large")
+        dragGuide(app, to: .medium)
+        XCTAssertTrue(guideHint(app).waitForNonExistence(timeout: 5), "Back at medium the tap hint should hide")
         app.buttons["Done"].tap()
         XCTAssertTrue(app.staticTexts["Tap the widget to log food"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Open settings"].isHittable, "Today should be usable again")
@@ -85,6 +101,24 @@ final class WidgetRoutingUITests: XCTestCase {
 
         let again = launch(guide: "keep")
         XCTAssertFalse(again.staticTexts["Tap the widget to log food"].waitForExistence(timeout: 6), "Guide came back")
+    }
+
+    private func guideStep(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts["Touch and hold an empty spot on your Home Screen."]
+    }
+
+    private func guideHint(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts["Tap the widget to log food"]
+    }
+
+    private enum GuideDetent { case medium, large }
+
+    /// Drags the sheet by its drag indicator (up) or navigation bar (down), the way a person moves between detents.
+    private func dragGuide(_ app: XCUIApplication, to detent: GuideDetent) {
+        let window = app.windows.firstMatch
+        let (from, to) = detent == .large ? (0.48, 0.08) : (0.12, 0.7)
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: from))
+            .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: to)))
     }
 
     private func open(_ url: String, in app: XCUIApplication) {
