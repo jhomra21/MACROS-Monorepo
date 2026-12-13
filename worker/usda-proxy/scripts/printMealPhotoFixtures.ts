@@ -3,6 +3,7 @@
 import { mock, spyOn } from 'bun:test'
 
 mock.module('cloudflare:workers', () => ({ DurableObject: class {} }))
+
 const { default: app } = await import('../src/index')
 
 interface ModelFood {
@@ -62,6 +63,7 @@ for (const [name, foods] of scenarios) {
     headers: { 'Content-Type': 'image/jpeg', 'X-MACROS-Install-ID': '00000000-0000-4000-8000-000000000001' },
     body: new Uint8Array([0xff, 0xd8, 0xff]),
   }, env)
+
   spy.mockRestore()
 
   const body: { requestId: string } = await response.json()

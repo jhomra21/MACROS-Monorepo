@@ -112,8 +112,11 @@ struct MealPhotoItemSection: View {
     }
 
     private var servingUnit: String {
-        guard unit == "servings", let serving = item.food?.servingDescription else { return unit }
-        return "servings of \(serving)"
+        guard unit == "servings", let serving = item.food?.servingDescription.trimmingCharacters(in: .whitespacesAndNewlines),
+            !serving.isEmpty, serving != FoodDraft.defaultServingDescription
+        else { return unit }
+        // The description already names the unit ("1 serving (172 g)", "Grande 16 fl oz"), so a prefix would repeat it.
+        return serving
     }
 
     private var note: String? {
