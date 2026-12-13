@@ -388,7 +388,7 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     id: "chipotle-protein",
     dir: "2026-12-19-1100",
     slides: [
-      { kind: "hook", text: "How do you build a high-protein Chipotle bowl?", size: 128, brand: CHIPOTLE_LOGO },
+      { kind: "hook", text: "Order with me at Chipotle for 32g of protein", size: 128, brand: CHIPOTLE_LOGO },
       { kind: "item", kicker: "The problem", title: "Chips", brand: CHIPOTLE_LOGO, photo: { image: "cmg-chips.png" }, stat: "540 calories", statSize: 124, accent: "carbs", note: "One regular bag." },
       { kind: "app", text: "Log your bowl one scoop at a time", screenshot: "chipotle-sheet.png" },
       { kind: "item", title: "Chicken", brand: CHIPOTLE_LOGO, photo: { image: "cmg-chicken.png" }, stat: "32 g protein", accent: "protein", note: "One scoop. Most protein of any meat." },
@@ -414,8 +414,8 @@ export const DEC11_CAROUSELS: readonly Carousel[] = [
     notes: [
       "Values are from Chipotle's US Nutrition Facts PDF (the nutrition table on its reverse side), fetched 2026-12-02. \"The most protein of any meat\" compares the 4 oz meats in that table (chicken 32 g, barbacoa 24, carnitas 23, steak 21, sofritas 8). \"Fewest calories of these three\" compares chicken 180, barbacoa 170 and steak 150. Photos are Chipotle's own images from its chipotle.com order page (listed under Images). Slide 3 is a real frame of MACROS showing Chipotle's Chicken (4 oz, 180 kcal, 32 g protein) before logging. Slide 3 stays a search frame: Meal Photo on Chipotle's own chicken, black beans and burrito bowl images returned generic USDA foods (diced chicken breast, black beans), never Chipotle's entries; restaurant items have no barcode or label (camera paths checked 2026-12-12 on main c179cb7f, production meal photo and food search).",
       hookCandidates([
-        "How do you build a high-protein Chipotle bowl? (chosen: the viewer's question in their words, 8 words, payoff on every slide)",
-        "H1: Order with me at Chipotle for 32g of protein",
+        "H1: Order with me at Chipotle for 32g of protein (chosen: the restaurant format our best posts use, 9 words, one number; 2-second test: audience is anyone eating Chipotle for protein, tension is the open loop of which order reaches 32g, promise is a specific 32g, mechanism M5 open loop, payoff lands on slide 4 with chicken at 32 g protein)",
+        "How do you build a high-protein Chipotle bowl? (dropped 2026-12-13: a topic question with no tension, fails the 2-second test)",
         "H4: Build my high-protein Chipotle bowl",
         "H11: The lazy way to eat high protein at Chipotle",
         "H3: Chipotle bowl redo: same place, more protein",
