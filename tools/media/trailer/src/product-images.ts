@@ -87,6 +87,7 @@ export const IMAGES = {
   "off-0034000122486.jpg": off("0034000122486", "front_en.19"),
   "off-0853762002894.jpg": off("0853762002894", "front_en.22"),
   "off-0070920476568.jpg": off("0070920476568", "front_en.22"),
+  "off-0041220103959.jpg": off("0041220103959", "front_en.3"),
   "off-0193968901394.jpg": off("0193968901394", "front_en.4"),
   "off-0078783000418.jpg": off("0078783000418", "front_en.35"),
   // Wikimedia Commons
@@ -130,6 +131,10 @@ export const IMAGES = {
   "wm-almonds.jpg": commons("Almonds 1.jpg", "https://upload.wikimedia.org/wikipedia/commons/0/06/Almonds_1.jpg", "David R. Tribble", "CC BY-SA 3.0", "cover"),
   "wm-fried-chicken-leg.jpg": commons("Fried-Chicken-Set.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Fried-Chicken-Set.jpg", "Evan-Amos", "CC0", "contain", "2215:1440:320:2120"),
   "wm-glazed-donut.jpg": commons("Pastry-Donut-Cake-Glazed.jpg", "https://upload.wikimedia.org/wikipedia/commons/4/41/Pastry-Donut-Cake-Glazed.jpg", "Evan-Amos", "Public domain"),
+  "wm-panda-orange-chicken.jpg": commons("Panda Express side of Orange Chicken (27627715120).jpg", "https://upload.wikimedia.org/wikipedia/commons/6/68/Panda_Express_side_of_Orange_Chicken_%2827627715120%29.jpg", "Willis Lam", "CC BY-SA 2.0", "cover"),
+  "wm-panda-broccoli-beef.jpg": commons("Panda Express (5332488770).jpg", "https://upload.wikimedia.org/wikipedia/commons/9/9c/Panda_Express_%285332488770%29.jpg", "Michael Ocampo", "CC BY 2.0", "cover", "1400:1150:430:420"),
+  "wm-fudge-squares.jpg": commons("Quick fudge - six squares.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/c5/Quick_fudge_-_six_squares.jpg", "Simon Cousins", "CC BY 2.0", "cover"),
+  "wm-roasted-sweet-potato.jpg": commons("Roasted sweet potato.jpg", "https://upload.wikimedia.org/wikipedia/commons/7/78/Roasted_sweet_potato.jpg", "Silentpilot", "CC0", "cover"),
   "wm-pecan-pie-slice.jpg": commons("Pecan pie slice (cropped).jpg", "https://upload.wikimedia.org/wikipedia/commons/4/48/Pecan_pie_slice_%28cropped%29.jpg", "Stu Spivack", "CC BY-SA 2.0"),
   "wm-banana.jpg": commons("Banana-Single.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg", "Evan-Amos", "CC BY-SA 3.0"),
   "wm-apple.jpg": commons("Apple (1).jpg", "https://upload.wikimedia.org/wikipedia/commons/b/b1/Apple_%281%29.jpg", "Renee Comet", "Public domain"),
