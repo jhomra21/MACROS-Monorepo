@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-12 Widget guide sheet layout
+
+The widget guide sheet (Settings row and one-time Today prompt) now uses one detent model, `presentationDetents([.medium, .large], selection:)`, and opens at medium. Medium shows a compact preview and the four steps without scrolling on iPhone 17e at default text size; large adds a bigger preview and the "Tap the widget to log food" section, which fades and slides in (opacity only with Reduce Motion). At accessibility text sizes medium scrolls. The onboarding page uses the expanded layout and clears the Continue bar. Copy is unchanged. WidgetRoutingUITests drag the sheet medium to large and back.
+
 ## 2026-12-12 Version 1.4 build 72: owner feedback merged
 
 Build 72 merges the three feedback branches. Today has no suggestion pills or widget tip. The Home Screen widget guide moved to a skippable last onboarding page plus a one-time sheet for existing users. Icon buttons follow the HIG (the Camera button lost its white circle and uses the plain "camera" symbol). Add Food search rows and pills were redesigned: one shared row layout, no inline "+", and Log Again as a leading swipe action or long-press menu. Search-row follow-ups: the name and brand block is vertically centered in the equal-height row, names stored in ALL CAPS display in title case (display only; USDA, BBQ and PB&J stay), calories group as "1,234 kcal" in search and Today rows, and the largest text size scrolls the last row clear of the Camera button. Unit suite 499/499 (StoreKit intro-eligibility flake passes alone); UI tests ran on iPhone 17 with the slim profile plus Siri enabled; `ControlCenterUITests` fail only on the slim profile and pass 2/2 on a stock device.

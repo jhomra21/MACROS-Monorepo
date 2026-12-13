@@ -533,14 +533,16 @@ private struct OnboardingHomeScreenGuideScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: OnboardingLayout.headerSpacing) {
+                // Tighter than the other pages so the whole guide clears the pinned Continue bar on an iPhone 17e.
+                VStack(alignment: .leading, spacing: 20) {
                     OnboardingHeader(
-                        symbol: "apps.iphone.badge.plus", title: "Add MACROS to your Home Screen",
-                        subtitle: "Your rings at a glance, and one tap to log.")
-                    HomeScreenGuideContent()
+                        symbol: "apps.iphone.badge.plus", title: "Add the MACROS Widget",
+                        subtitle: "See today's rings without opening the app.")
+                    HomeScreenGuideContent(isExpanded: true)
                 }
                 .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
+                .padding(.top, 8)
+                .padding(.bottom, OnboardingLayout.verticalPadding)
             }
             .scrollBounceBehavior(.basedOnSize)
 

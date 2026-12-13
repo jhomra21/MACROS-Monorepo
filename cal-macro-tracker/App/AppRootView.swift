@@ -175,7 +175,7 @@ struct AppRootView: View {
             .presentationDetents([.large])
         }
         .sheet(isPresented: $isHomeScreenGuidePresented) {
-            AddWidgetGuideSheet(detents: [.medium, .large])
+            AddWidgetGuideSheet()
         }
         .onChange(of: pendingOpenRequest) { _, newValue in
             applyPendingOpenRequest(newValue)

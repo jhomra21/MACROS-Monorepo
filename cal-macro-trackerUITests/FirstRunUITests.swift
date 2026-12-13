@@ -26,8 +26,8 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "3-reminders")
         app.buttons["Not now"].tap()
 
-        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Tap the widget to log"].exists, "Guide content missing")
+        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Tap the widget to log food"].exists, "Guide content missing")
         attach(app, "3b-home-screen-guide")
         app.buttons["Continue"].tap()
 
@@ -100,7 +100,7 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "sounds-on")
         app.buttons["Continue"].tap()
         app.buttons["Not now"].tap()
-        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
         app.buttons["Not now"].tap()
 
         let skip = app.buttons["tutorial.skip.button"]
@@ -114,7 +114,7 @@ final class FirstRunUITests: XCTestCase {
     func testOnboardingHasNoStreakOrProScreens() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
-        let titles = ["Your rings are ready", "Celebration sounds", "Stay on track", "Add MACROS to your Home Screen"]
+        let titles = ["Your rings are ready", "Celebration sounds", "Stay on track", "Add the MACROS Widget"]
         for title in titles {
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), title)
             XCTAssertFalse(app.staticTexts["Build a streak"].exists)
@@ -142,7 +142,7 @@ final class FirstRunUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Stay on track"].waitForExistence(timeout: 5))
             attach(app, "reminders-\(name)")
             app.buttons["Not now"].tap()
-            XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
             attach(app, "home-screen-guide-\(name)")
             app.buttons["Continue"].tap()
             XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15))
@@ -165,7 +165,7 @@ final class FirstRunUITests: XCTestCase {
 
     /// The last onboarding page, skipped the same way as the reminders page.
     private func finishHomeScreenPage(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Add MACROS to your Home Screen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
         app.buttons["Continue"].tap()
     }
 
@@ -188,7 +188,7 @@ final class FirstRunUITests: XCTestCase {
     }
 
     private func tipIsVisible(_ app: XCUIApplication) -> Bool {
-        ["Tap the rings", "Focus on a macro", "Put MACROS on your Home Screen", "Tap the widget to log"].contains {
+        ["Tap the rings", "Focus on a macro", "Put MACROS on your Home Screen", "Tap the widget to log food"].contains {
             app.staticTexts[$0].exists
         }
     }
