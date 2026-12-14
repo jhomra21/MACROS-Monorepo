@@ -33,8 +33,9 @@ struct LoggingStreakReader<Content: View>: View {
                 let earnedDays = StreakBadge.earned(best: best, highestEarnedDays: highestBadgeDays).last?.days ?? 0
                 if earnedDays > highestBadgeDays { highestBadgeDays = earnedDays }
             }
-            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
-                saveCount &+= 1
+            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { notification in
+                guard LogHistoryChange.touchesLogEntries(notification) else { return }
+                LogHistoryChange.onMain { saveCount &+= 1 }
             }
     }
 
