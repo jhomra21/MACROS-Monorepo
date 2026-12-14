@@ -3,9 +3,11 @@ import Observation
 import SwiftUI
 
 enum OnboardingHeroPalette {
-    static let base = Color(red: 0.02, green: 0.02, blue: 0.04)
-    /// Supporting text on the dark mesh. White at 72 percent keeps well above 4.5:1 over the brightest mesh color.
-    static let secondaryText = Color.white.opacity(0.72)
+    /// The same background the question pages use, so a push between them does not change color.
+    static var base: Color { PlatformColors.groupedBackground }
+    /// The primary label at 70 percent. The system secondary label is only about 3.3:1 on the light background, so it
+    /// would miss 4.5:1; this stays above it in both appearances over the mesh.
+    static let secondaryText = Color.primary.opacity(0.7)
 }
 
 enum OnboardingHeroMetrics {
@@ -49,30 +51,31 @@ extension View {
 }
 
 extension View {
-    /// Dark hero look for the welcome, reveal and finish pages, whatever the system appearance is.
+    /// Hero look for the welcome, reveal and finish pages. It follows the system appearance.
     func onboardingHeroStyle() -> some View {
         background { OnboardingHeroBackground() }
-            .environment(\.colorScheme, .dark)
-            .preferredColorScheme(.dark)
-            .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 
-/// A slowly drifting mesh of the macro colors at low opacity on near-black.
+/// A slowly drifting soft wash of the macro colors on the grouped background. The center, where the text sits, is
+/// calmer than the edges.
 struct OnboardingHeroBackground: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
-    private static let colors: [Color] = {
+    private var colors: [Color] {
         let base = OnboardingHeroPalette.base
         let protein = MacroMetric.protein.accentColor
         let carbs = MacroMetric.carbs.accentColor
         let fat = MacroMetric.fat.accentColor
+        let edge = colorScheme == .dark ? 0.15 : 0.11
+        let center = colorScheme == .dark ? 0.07 : 0.05
         return [
-            base, protein.opacity(0.30), base,
-            carbs.opacity(0.24), fat.opacity(0.30), protein.opacity(0.20),
-            base, carbs.opacity(0.22), fat.opacity(0.24)
+            base, protein.opacity(edge), base,
+            carbs.opacity(edge), fat.opacity(center), protein.opacity(edge),
+            base, carbs.opacity(edge), fat.opacity(edge)
         ]
-    }()
+    }
 
     var body: some View {
         ZStack {
@@ -84,7 +87,7 @@ struct OnboardingHeroBackground: View {
                     width: 3,
                     height: 3,
                     points: Self.points(at: timeline.date.timeIntervalSinceReferenceDate),
-                    colors: Self.colors
+                    colors: colors
                 )
             }
         }
@@ -176,6 +179,7 @@ private struct OnboardingTiltEffect: ViewModifier {
 private struct OnboardingRingGlow: View {
     let tilt: OnboardingTiltModel
     let diameter: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Circle()
@@ -186,7 +190,7 @@ private struct OnboardingRingGlow: View {
             )
             .frame(width: diameter * 0.9, height: diameter * 0.9)
             .blur(radius: diameter * 0.2)
-            .opacity(0.5)
+            .opacity(colorScheme == .dark ? 0.5 : 0.22)
             .offset(x: -tilt.rollDegrees * 2.5, y: tilt.pitchDegrees * 2.5)
     }
 }
