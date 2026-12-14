@@ -1,35 +1,50 @@
 import SwiftUI
 
-/// Where a question page sits in its path, for the progress dots.
-struct OnboardingProgress {
+/// Where a page sits in its path. The bar above the flow fills as the path advances.
+struct OnboardingProgress: Equatable {
     let index: Int
     let total: Int
+
+    var fraction: CGFloat { CGFloat(index + 1) / CGFloat(max(total, 1)) }
+    var label: String { "Step \(index + 1) of \(total)" }
 }
 
-struct OnboardingProgressDots: View {
-    let progress: OnboardingProgress
+/// One bar for the whole flow. It sits above the navigation stack, so it animates from page to page instead of being
+/// replaced by a fresh copy on every pushed page, and it stays out of the page layout.
+struct OnboardingProgressBar: View {
+    let progress: OnboardingProgress?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let width: CGFloat = 96
+    private let height: CGFloat = 6
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<progress.total, id: \.self) { index in
-                Capsule()
-                    .fill(index <= progress.index ? Color.accentColor : Color.secondary.opacity(0.3))
-                    .frame(width: index == progress.index ? 24 : 8, height: 8)
+        let fraction = progress?.fraction ?? 0
+        Capsule()
+            .fill(Color.secondary.opacity(0.25))
+            .frame(width: width, height: height)
+            .overlay(alignment: .leading) {
+                Capsule().fill(Color.accentColor).frame(width: width * fraction)
             }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(progress.index + 1) of \(progress.total)")
+            .opacity(progress == nil ? 0 : 1)
+            .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.35), value: fraction)
+            .animation(.easeOut(duration: 0.2), value: progress == nil)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(progress?.label ?? "")
+            .accessibilityHidden(progress == nil)
     }
 }
 
-/// A tappable choice card. The accent border and the selected trait show the current pick.
+/// A tappable choice card. The accent border and checkmark, and the selected trait, show the current pick.
 struct OnboardingOptionCard: View {
     let title: String
     var subtitle: String?
-    var trailing: String?
     let isSelected: Bool
     let identifier: String
     let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -41,42 +56,57 @@ struct OnboardingOptionCard: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if let trailing {
-                    Text(trailing).font(.subheadline).foregroundStyle(.secondary)
-                }
+                // Always laid out so a pick never changes the card's text width.
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .opacity(isSelected ? 1 : 0)
+                    .scaleEffect(isSelected || reduceMotion ? 1 : 0.6)
+                    .accessibilityHidden(true)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .appCardBackground(cornerRadius: 20)
             .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(Color.accentColor, lineWidth: 2)
-                }
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .opacity(isSelected ? 1 : 0)
             }
+            .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(duration: 0.3, bounce: 0.15), value: isSelected)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(OnboardingPressStyle())
+        .sensoryFeedback(.selection, trigger: isSelected) { _, picked in picked }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }
 }
 
-/// One question: dots, a title, an optional line, the controls, and the pinned Continue bar.
-struct OnboardingQuestionPage<Content: View>: View {
+/// Our own cards give a small press response on touch-down; system controls keep what iOS gives them.
+private struct OnboardingPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// One page of the flow: a leading title block and its controls as one group at a fixed position, then the pinned bar.
+struct OnboardingPage<Content: View>: View {
     let title: String
     var subtitle: String?
-    let progress: OnboardingProgress
+    var continueTitle = "Continue"
     var isContinueDisabled = false
+    var isContinueLoading = false
     let onContinue: () -> Void
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: OnboardingLayout.headerSpacing) {
-                    OnboardingProgressDots(progress: progress)
-                    VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: OnboardingLayout.sectionSpacing) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(title)
                             .font(.title.bold())
                             .accessibilityAddTraits(.isHeader)
@@ -84,20 +114,22 @@ struct OnboardingQuestionPage<Content: View>: View {
                             Text(subtitle).font(.body).foregroundStyle(.secondary)
                         }
                     }
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     content
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
+                .padding(.top, OnboardingLayout.pageTopPadding)
+                .padding(.bottom, OnboardingLayout.verticalPadding)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
 
             BottomPinnedActionBar(
-                title: "Continue", systemImage: nil, isDisabled: isContinueDisabled,
+                title: continueTitle, systemImage: nil, isDisabled: isContinueDisabled, isLoading: isContinueLoading,
                 edgeFadeColor: PlatformColors.groupedBackground, action: onContinue
             )
+            .animation(.easeOut(duration: 0.2), value: isContinueDisabled)
             .accessibilityIdentifier("onboarding.continue")
         }
         .background(PlatformColors.groupedBackground)
@@ -108,7 +140,6 @@ struct OnboardingQuestionPage<Content: View>: View {
 
 struct OnboardingGoalScreen: View {
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
     let onKnowNumbers: () -> Void
     @State private var hasChosen = false
@@ -118,8 +149,8 @@ struct OnboardingGoalScreen: View {
     ]
 
     var body: some View {
-        OnboardingQuestionPage(
-            title: "What's your goal?", progress: progress, isContinueDisabled: !hasChosen, onContinue: onContinue
+        OnboardingPage(
+            title: "What's your goal?", isContinueDisabled: !hasChosen, onContinue: onContinue
         ) {
             VStack(spacing: OnboardingLayout.cardSpacing) {
                 ForEach(Array(Self.options.enumerated()), id: \.offset) { _, option in
@@ -134,6 +165,7 @@ struct OnboardingGoalScreen: View {
                 }
             }
             Button("I know my numbers", action: onKnowNumbers)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityIdentifier("onboarding.knowNumbers")
         }
     }
@@ -142,18 +174,17 @@ struct OnboardingGoalScreen: View {
 struct OnboardingPaceScreen: View {
     @AppStorage(AppStorageKeys.weightUnit) private var weightUnit = WeightUnit.initial(profileUnitSystem: nil)
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     private static let titles = ["Steady", "Recommended", "Faster"]
 
     var body: some View {
-        OnboardingQuestionPage(title: "How fast?", progress: progress, onContinue: onContinue) {
+        OnboardingPage(title: "How fast?", onContinue: onContinue) {
             VStack(spacing: OnboardingLayout.cardSpacing) {
                 ForEach(Array(profile.goalDirection.weeklyRates.enumerated()), id: \.offset) { index, rate in
                     OnboardingOptionCard(
                         title: Self.titles[index],
-                        trailing: BodyProfileFormScreen.rateLabel(rate, unit: weightUnit),
+                        subtitle: BodyProfileFormScreen.rateLabel(rate, unit: weightUnit),
                         isSelected: profile.weeklyRate == rate,
                         identifier: "onboarding.pace.\(index)"
                     ) {
@@ -167,7 +198,6 @@ struct OnboardingPaceScreen: View {
 
 struct OnboardingAboutYouScreen: View {
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     private var ageBinding: Binding<Int> {
@@ -178,8 +208,8 @@ struct OnboardingAboutYouScreen: View {
     }
 
     var body: some View {
-        OnboardingQuestionPage(
-            title: "About you", subtitle: "For your calorie estimate", progress: progress, onContinue: onContinue
+        OnboardingPage(
+            title: "About you", subtitle: "For your calorie estimate", onContinue: onContinue
         ) {
             Picker("Sex", selection: $profile.sex) {
                 Text("Female").tag(GoalSex.female)
@@ -205,7 +235,6 @@ struct OnboardingAboutYouScreen: View {
 
 struct OnboardingHeightScreen: View {
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     private static let defaultCm = 170.0
@@ -236,7 +265,7 @@ struct OnboardingHeightScreen: View {
     }
 
     var body: some View {
-        OnboardingQuestionPage(title: "How tall are you?", progress: progress, onContinue: onContinue) {
+        OnboardingPage(title: "How tall are you?", onContinue: onContinue) {
             Picker(
                 "Height units",
                 selection: Binding(
@@ -296,7 +325,6 @@ struct OnboardingHeightScreen: View {
 struct OnboardingWeightScreen: View {
     @AppStorage(AppStorageKeys.weightUnit) private var weightUnit = WeightUnit.initial(profileUnitSystem: nil)
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     private var defaultKg: Double { weightUnit == .kilograms ? 70 : weightUnit.fromDisplay(155) }
@@ -314,7 +342,7 @@ struct OnboardingWeightScreen: View {
     }
 
     var body: some View {
-        OnboardingQuestionPage(title: "How much do you weigh?", progress: progress, onContinue: onContinue) {
+        OnboardingPage(title: "How much do you weigh?", onContinue: onContinue) {
             Picker("Weight units", selection: $weightUnit) {
                 Text("kg").tag(WeightUnit.kilograms)
                 Text("lb").tag(WeightUnit.pounds)
@@ -343,7 +371,6 @@ struct OnboardingWeightScreen: View {
 
 struct OnboardingActivityScreen: View {
     @Binding var profile: BodyProfileDraft
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     private static let options: [(level: GoalActivityLevel, title: String, detail: String?)] = [
@@ -355,7 +382,7 @@ struct OnboardingActivityScreen: View {
     ]
 
     var body: some View {
-        OnboardingQuestionPage(title: "How active are you?", progress: progress, onContinue: onContinue) {
+        OnboardingPage(title: "How active are you?", onContinue: onContinue) {
             VStack(spacing: OnboardingLayout.cardSpacing) {
                 ForEach(Array(Self.options.enumerated()), id: \.offset) { _, option in
                     OnboardingOptionCard(

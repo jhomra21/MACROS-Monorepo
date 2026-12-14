@@ -43,8 +43,11 @@ extension OnboardingHeader where Hero == OnboardingHeaderSymbol {
 
 /// Spacing shared by every onboarding step.
 enum OnboardingLayout {
-    static let horizontalInset: CGFloat = 16
+    /// Matches the pinned action bar's inset so card edges and button edges line up.
+    static let horizontalInset: CGFloat = 20
     static let verticalPadding: CGFloat = 24
+    static let pageTopPadding: CGFloat = 20
+    static let sectionSpacing: CGFloat = 28
     static let headerSpacing: CGFloat = 28
     static let cardSpacing: CGFloat = 14
 }

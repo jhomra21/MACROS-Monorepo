@@ -17,6 +17,10 @@ struct OnboardingFlow: View {
                 destination(for: step)
             }
         }
+        // 19 pt centers the 6 pt bar in the 44 pt inline navigation bar.
+        .overlay(alignment: .top) {
+            OnboardingProgressBar(progress: currentProgress).padding(.top, 19)
+        }
     }
 
     @ViewBuilder
@@ -24,27 +28,27 @@ struct OnboardingFlow: View {
         switch step {
         case .goal:
             OnboardingGoalScreen(
-                profile: $profile, progress: progress(for: .goal),
+                profile: $profile,
                 onContinue: { path.append(profile.goalDirection == .maintain ? .aboutYou : .pace) },
                 onKnowNumbers: { path.append(.manualCalories) })
         case .pace:
-            OnboardingPaceScreen(profile: $profile, progress: progress(for: .pace)) { path.append(.aboutYou) }
+            OnboardingPaceScreen(profile: $profile) { path.append(.aboutYou) }
         case .aboutYou:
-            OnboardingAboutYouScreen(profile: $profile, progress: progress(for: .aboutYou)) { path.append(.height) }
+            OnboardingAboutYouScreen(profile: $profile) { path.append(.height) }
         case .height:
-            OnboardingHeightScreen(profile: $profile, progress: progress(for: .height)) { path.append(.weight) }
+            OnboardingHeightScreen(profile: $profile) { path.append(.weight) }
         case .weight:
-            OnboardingWeightScreen(profile: $profile, progress: progress(for: .weight)) { path.append(.activity) }
+            OnboardingWeightScreen(profile: $profile) { path.append(.activity) }
         case .activity:
-            OnboardingActivityScreen(profile: $profile, progress: progress(for: .activity)) { path.append(.reveal) }
+            OnboardingActivityScreen(profile: $profile) { path.append(.reveal) }
         case .reveal:
             OnboardingRevealScreen(profile: $profile) { path.append(.sounds) }
         case .manualCalories:
-            OnboardingManualCaloriesScreen(manual: $manual, progress: progress(for: .manualCalories)) {
+            OnboardingManualCaloriesScreen(manual: $manual) {
                 path.append(.manualMacros)
             }
         case .manualMacros:
-            OnboardingManualMacrosScreen(manual: $manual, progress: progress(for: .manualMacros)) {
+            OnboardingManualMacrosScreen(manual: $manual) {
                 path.append(.sounds)
             }
         case .sounds:
@@ -58,16 +62,18 @@ struct OnboardingFlow: View {
         }
     }
 
-    /// The question pages of the path the step belongs to. Pace is skipped when the goal is to stay where you are.
-    private func progress(for step: OnboardingStep) -> OnboardingProgress {
-        let steps: [OnboardingStep] =
-            switch step {
-            case .manualCalories, .manualMacros:
-                [.manualCalories, .manualMacros]
-            default:
-                [.goal] + (profile.goalDirection == .maintain ? [] : [.pace]) + [.aboutYou, .height, .weight, .activity]
-            }
-        return OnboardingProgress(index: steps.firstIndex(of: step) ?? 0, total: steps.count)
+    /// The pages that count toward the bar. The hero pages (welcome, reveal, finish) show none. Pace is skipped when the
+    /// goal is to stay where you are.
+    private var currentProgress: OnboardingProgress? {
+        guard let step = path.last, let index = pathSteps.firstIndex(of: step) else { return nil }
+        return OnboardingProgress(index: index, total: pathSteps.count)
+    }
+
+    private var pathSteps: [OnboardingStep] {
+        let closing: [OnboardingStep] = [.sounds, .reminders, .homeScreen]
+        if path.contains(.manualCalories) { return [.goal, .manualCalories, .manualMacros] + closing }
+        return [.goal] + (profile.goalDirection == .maintain ? [] : [.pace])
+            + [.aboutYou, .height, .weight, .activity] + closing
     }
 }
 

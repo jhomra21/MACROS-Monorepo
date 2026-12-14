@@ -226,7 +226,7 @@ final class FirstRunUITests: XCTestCase {
         tapContinue(app)
 
         XCTAssertTrue(app.staticTexts["How fast?"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["Step 2 of 6"].exists, "Progress dots missing")
+        XCTAssertTrue(app.descendants(matching: .any)["Step 2 of 9"].exists, "Progress bar missing")
         tapContinue(app)
 
         for title in ["About you", "How tall are you?", "How much do you weigh?", "How active are you?"] {

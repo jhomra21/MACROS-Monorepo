@@ -12,7 +12,6 @@ struct OnboardingManualGoals {
 struct OnboardingManualCaloriesScreen: View {
     @Query private var goals: [DailyGoals]
     @Binding var manual: OnboardingManualGoals
-    let progress: OnboardingProgress
     let onContinue: () -> Void
 
     @FocusState private var focusedField: DailyGoalsField?
@@ -32,8 +31,8 @@ struct OnboardingManualCaloriesScreen: View {
     }
 
     var body: some View {
-        OnboardingQuestionPage(
-            title: "Daily calories", progress: progress, isContinueDisabled: !isValid,
+        OnboardingPage(
+            title: "Daily calories", isContinueDisabled: !isValid,
             onContinue: {
                 dismissKeyboard($focusedField)
                 onContinue()
@@ -68,7 +67,6 @@ struct OnboardingManualMacrosScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var goals: [DailyGoals]
     @Binding var manual: OnboardingManualGoals
-    let progress: OnboardingProgress
     let onComplete: () -> Void
 
     @FocusState private var focusedField: DailyGoalsField?
@@ -80,8 +78,8 @@ struct OnboardingManualMacrosScreen: View {
     ]
 
     var body: some View {
-        OnboardingQuestionPage(
-            title: "Your macros", progress: progress, isContinueDisabled: manual.numericText.finalizedDraft == nil,
+        OnboardingPage(
+            title: "Your macros", isContinueDisabled: manual.numericText.finalizedDraft == nil,
             onContinue: save
         ) {
             VStack(spacing: OnboardingLayout.cardSpacing) {
