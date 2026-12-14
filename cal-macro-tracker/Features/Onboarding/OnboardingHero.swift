@@ -123,7 +123,8 @@ private struct OnboardingTiltEffect: ViewModifier {
         let roll = Self.restingRoll + tilt.rollDegrees
         let magnitude = hypot(pitch, roll)
         let angle = min(magnitude, OnboardingTiltModel.maxDegrees)
-        let axis = magnitude > 0 ? (x: pitch / magnitude, y: roll / magnitude, z: 0.0) : (x: 1.0, y: 0.0, z: 0.0)
+        let axis: (x: CGFloat, y: CGFloat, z: CGFloat) =
+            magnitude > 0 ? (x: pitch / magnitude, y: roll / magnitude, z: 0) : (x: 1, y: 0, z: 0)
         content
             .rotation3DEffect(.degrees(angle), axis: axis, perspective: 0.6)
     }

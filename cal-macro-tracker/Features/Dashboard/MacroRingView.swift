@@ -197,13 +197,15 @@ private struct FirstLogRingPulse: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content
+        let glowColor = MacroMetric.protein.accentColor
+        return
+            content
             .keyframeAnimator(initialValue: Values(), trigger: token) { view, values in
                 view
                     .scaleEffect(values.scale)
                     .overlay {
                         Circle()
-                            .stroke(MacroMetric.protein.accentColor, lineWidth: 3)
+                            .stroke(glowColor, lineWidth: 3)
                             .frame(width: ringDiameter, height: ringDiameter)
                             .scaleEffect(values.glowScale)
                             .opacity(values.glowOpacity)
