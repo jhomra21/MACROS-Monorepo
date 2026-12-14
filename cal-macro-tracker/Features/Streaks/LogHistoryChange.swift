@@ -8,16 +8,6 @@ import SwiftData
 nonisolated enum LogHistoryChange {
     private static let entityName = String(describing: LogEntry.self)
 
-    /// True when the save inserted or deleted a log entry, or says nothing about what it changed. Updates are
-    /// ignored: `dateLogged` and `createdAt` are never reassigned after a row is created.
-    static func touchesLogEntries(_ notification: Notification) -> Bool {
-        guard let info = notification.userInfo else { return true }
-        let keys: [ModelContext.NotificationKey] = [.insertedIdentifiers, .deletedIdentifiers]
-        return keys.contains { key in
-            (info[key.rawValue] as? [PersistentIdentifier])?.contains { $0.entityName == entityName } ?? false
-        }
-    }
-
     /// The log entries a save inserted and deleted. `nil` when it touched none. `isUnknown` is set when the
     /// notification does not say what changed, so a caller must not trust an incremental update.
     struct Identifiers: Sendable {

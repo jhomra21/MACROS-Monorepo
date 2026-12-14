@@ -12,7 +12,7 @@ struct LoggingStreakReader<Content: View>: View {
     @AppStorage(AppStorageKeys.streakFlexDays) private var flexDays = ""
     @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
     @State private var cache = Cache()
-    /// Bumped after every save, so history that changed without changing today or the flex marks is noticed.
+    /// Bumped after every save that inserted or deleted a log entry, once the store has recorded it.
     @State private var saveCount = 0
 
     let today: CalendarDay
@@ -22,6 +22,7 @@ struct LoggingStreakReader<Content: View>: View {
         today: CalendarDay,
         @ViewBuilder content: @escaping (LoggingStreakSummary, [StreakBadge]) -> Content
     ) {
+        StreakSummaryStore.start()
         self.today = today
         self.content = content
     }
@@ -33,9 +34,8 @@ struct LoggingStreakReader<Content: View>: View {
                 let earnedDays = StreakBadge.earned(best: best, highestEarnedDays: highestBadgeDays).last?.days ?? 0
                 if earnedDays > highestBadgeDays { highestBadgeDays = earnedDays }
             }
-            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { notification in
-                guard LogHistoryChange.touchesLogEntries(notification) else { return }
-                LogHistoryChange.onMain { saveCount &+= 1 }
+            .onReceive(NotificationCenter.default.publisher(for: StreakSummaryStore.didChange)) { _ in
+                saveCount &+= 1
             }
     }
 

@@ -143,6 +143,61 @@ final class StreakSummaryStoreTests: XCTestCase {
         try check("time zone change back rebuilds", rebuilds: true)
     }
 
+    /// A Replace import saves from a background model actor and can keep the row count while moving every date. The
+    /// listener of `StreakSummaryStore.didChange` asks for a summary at once, as the streak card does; it must already
+    /// see the import, or the card would cache the old streak.
+    func testReplaceImportWithSameCountAndDifferentDatesIsSeenByTheFirstListener() async throws {
+        let other = try AppModelContainerFactory.makePreviewContainer()
+        let seedContext = other.mainContext
+        for day in 0..<10 { seedContext.insert(entry(daysAgo: day)) }
+        try seedContext.save()
+        let suite = "StreakSummaryStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let settings = BackupSettings.current(standardDefaults: defaults, ringDefaults: defaults)
+        var backup = try BackupExporter.makeBackup(from: seedContext, settings: settings)
+        XCTAssertEqual(backup.logEntries.count, 10)
+        // Same rows (and count), every one moved back 20 days: today's streak ends, and the old days are a new run.
+        backup.logEntries = backup.logEntries.map {
+            var moved = $0
+            moved.dateLogged = calendar.date(byAdding: .day, value: -20, to: $0.dateLogged)!
+            moved.createdAt = moved.dateLogged
+            return moved
+        }
+        let before = StreakSummaryStore.summary(in: seedContext, today: today, flexDays: "")
+        XCTAssertEqual(before.current, 10)
+
+        let listenerSawIt = expectation(description: "listener asked for a summary after the import")
+        listenerSawIt.assertForOverFulfill = false
+        nonisolated(unsafe) var seen: LoggingStreakSummary?
+        let observer = NotificationCenter.default.addObserver(
+            forName: StreakSummaryStore.didChange, object: nil, queue: nil
+        ) { _ in
+            MainActor.assumeIsolated {
+                let summary = StreakSummaryStore.summary(in: seedContext, today: self.today, flexDays: "")
+                if summary != before {
+                    seen = summary
+                    listenerSawIt.fulfill()
+                }
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        try await BackupImporter.apply(
+            backup, to: other, mode: .replace, standardDefaults: defaults, ringDefaults: defaults)
+        await fulfillment(of: [listenerSawIt], timeout: 10)
+
+        var descriptor = FetchDescriptor<LogEntry>()
+        descriptor.propertiesToFetch = [\LogEntry.dateLogged, \LogEntry.createdAt]
+        let expected = LoggingStreakSummary.make(
+            entries: try ModelContext(other).fetch(descriptor).map {
+                LoggingStreakEntry(dateLogged: $0.dateLogged, createdAt: $0.createdAt)
+            }, today: today, flexDays: [])
+        XCTAssertEqual(seen, expected)
+        XCTAssertEqual(expected.current, 0)
+        XCTAssertEqual(StreakSummaryStore.summary(in: seedContext, today: today, flexDays: ""), expected)
+    }
+
     func testAnotherContainerNeverReusesTheIndex() throws {
         try check("first container", rebuilds: true)
         let other = try AppModelContainerFactory.makePreviewContainer()

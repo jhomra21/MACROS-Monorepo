@@ -79,7 +79,15 @@ enum StreakSummaryStore {
         }
     }
 
+    /// Posted on the main actor after a save that inserted or deleted log entries has been recorded, so a listener that
+    /// asks for a summary then always sees that save. Views listen to this, never to `ModelContext.didSave`: with two
+    /// observers of the same save, the view could ask before the index heard about it and cache a stale streak.
+    static let didChange = Notification.Name("StreakSummaryStore.didChange")
+
     private static let pending = OSAllocatedUnfairLock(initialState: [ObjectIdentifier: Pending]())
+
+    /// The one observer of `ModelContext.didSave`. It runs on the thread that saved, which is not the main thread when
+    /// a background model actor saves (the backup importer): it records first, then announces on the main actor.
     private static let observer: NSObjectProtocol = NotificationCenter.default.addObserver(
         forName: ModelContext.didSave, object: nil, queue: nil
     ) { notification in
@@ -93,7 +101,11 @@ enum StreakSummaryStore {
                 for key in all.keys { all[key]?.record(LogHistoryChange.Identifiers(isUnknown: true)) }
             }
         }
+        LogHistoryChange.onMain { NotificationCenter.default.post(name: didChange, object: nil) }
     }
+
+    /// Installs the observer. Called by the first view that reads summaries, before any summary is asked for.
+    static func start() { _ = observer }
 
     private static var indexes: [ObjectIdentifier: Index] = [:]
     private static var rebuilds: [ObjectIdentifier: Int] = [:]
@@ -104,7 +116,7 @@ enum StreakSummaryStore {
     static func rebuildCount(for container: ModelContainer) -> Int { rebuilds[ObjectIdentifier(container)] ?? 0 }
 
     static func summary(in context: ModelContext, today: CalendarDay, flexDays: String) -> LoggingStreakSummary {
-        _ = observer
+        start()
         let calendar = today.resolvedCalendar
         let key = ObjectIdentifier(context.container)
         let changes = pending.withLock { all in
@@ -168,7 +180,10 @@ enum StreakSummaryStore {
         for entry in entries {
             rebuilt.add(entry.persistentModelID, dateLogged: entry.dateLogged, createdAt: entry.createdAt)
         }
+        tick += 1
+        rebuilt.lastUsed = tick
         indexes[key] = rebuilt
+        // The one just built is the most recently used, so it is never the one dropped.
         if indexes.count > maxIndexes, let oldest = indexes.min(by: { $0.value.lastUsed < $1.value.lastUsed })?.key {
             indexes[oldest] = nil
             pending.withLock { $0[oldest] = nil }

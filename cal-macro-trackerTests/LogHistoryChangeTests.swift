@@ -18,7 +18,7 @@ final class LogHistoryChangeTests: XCTestCase {
             try context.save()
         }
         XCTAssertFalse(notifications.isEmpty)
-        XCTAssertTrue(notifications.allSatisfy { LogHistoryChange.touchesLogEntries($0) == false })
+        XCTAssertTrue(notifications.allSatisfy { LogHistoryChange.identifiers(in: $0) == nil })
     }
 
     func testInsertingAndDeletingALogEntryAreLogHistoryChanges() throws {
@@ -28,12 +28,12 @@ final class LogHistoryChangeTests: XCTestCase {
             context.insert(entry)
             try context.save()
         }
-        XCTAssertTrue(inserted.contains { LogHistoryChange.touchesLogEntries($0) })
+        XCTAssertTrue(inserted.contains { LogHistoryChange.identifiers(in: $0)?.inserted.count == 1 })
         let deleted = try LogEntryTestSupport.savedNotifications {
             context.delete(entry)
             try context.save()
         }
-        XCTAssertTrue(deleted.contains { LogHistoryChange.touchesLogEntries($0) })
+        XCTAssertTrue(deleted.contains { LogHistoryChange.identifiers(in: $0)?.deleted.count == 1 })
     }
 
     func testUpdatingALogEntryIsNotALogHistoryChange() throws {
@@ -46,11 +46,11 @@ final class LogHistoryChangeTests: XCTestCase {
             try context.save()
         }
         XCTAssertFalse(notifications.isEmpty)
-        XCTAssertTrue(notifications.allSatisfy { LogHistoryChange.touchesLogEntries($0) == false })
+        XCTAssertTrue(notifications.allSatisfy { LogHistoryChange.identifiers(in: $0) == nil })
     }
 
     func testNotificationWithoutIdentifiersCountsAsAChange() {
-        XCTAssertTrue(LogHistoryChange.touchesLogEntries(Notification(name: ModelContext.didSave)))
+        XCTAssertEqual(LogHistoryChange.identifiers(in: Notification(name: ModelContext.didSave))?.isUnknown, true)
     }
 
     /// The real case: a model actor saves on its own executor, as the backup importer does.
@@ -58,7 +58,7 @@ final class LogHistoryChangeTests: XCTestCase {
         let container = try XCTUnwrap(container)
         let handled = expectation(description: "handled on main")
         let observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: nil) { notification in
-            guard LogHistoryChange.touchesLogEntries(notification) else { return }
+            guard LogHistoryChange.identifiers(in: notification) != nil else { return }
             let postedOffMain = Thread.isMainThread == false
             LogHistoryChange.onMain {
                 XCTAssertTrue(postedOffMain, "the test needs a save that is posted off the main thread")
