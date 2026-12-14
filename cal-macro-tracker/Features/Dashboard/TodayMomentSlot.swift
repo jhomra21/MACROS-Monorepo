@@ -8,8 +8,12 @@ extension EnvironmentValues {
     @Entry var canShowTodayMoments = false
 }
 
-/// The streak line and the single moment slot below the rings. One streak query feeds both.
+/// The streak line, plus the logic that decides which moment is due. The moment itself is published through
+/// `moment` and drawn by the dashboard as its own list row (`TodayMomentRow`): inside the ring row, its height change
+/// made the collection view resize the cell at once while the content inside it animated, so the rings jumped down.
+/// One streak query feeds both.
 struct TodayStreakSection: View {
+    @Binding var moment: TodayMoment?
     let today: CalendarDay
     let isViewingToday: Bool
     let goals: MacroGoalsSnapshot
@@ -25,6 +29,7 @@ struct TodayStreakSection: View {
                 LoggingStreakLine(summary: summary, earnedBadges: earnedBadges, onOpenInsights: onOpenInsights)
                 LogEntryDaySnapshotReader(day: today) { snapshot in
                     TodayMomentSlot(
+                        moment: $moment,
                         today: today,
                         isViewingToday: isViewingToday,
                         totals: snapshot.totals,
@@ -39,7 +44,31 @@ struct TodayStreakSection: View {
     }
 }
 
+/// The moment card as its own dashboard list row, so inserting or dismissing it moves only the rows below.
+struct TodayMomentRow: View {
+    let moment: TodayMoment
+    @Binding var current: TodayMoment?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showsHowStreaksWork = false
+
+    /// One transaction for the card and the rows below it, so they glide together instead of the list jumping.
+    static func animation(reduceMotion: Bool) -> Animation {
+        reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.4)
+    }
+
+    var body: some View {
+        TodayMomentCard(
+            moment: moment,
+            onDismiss: { withAnimation(Self.animation(reduceMotion: reduceMotion)) { current = nil } },
+            onShowHowStreaksWork: { showsHowStreaksWork = true }
+        )
+        .sheet(isPresented: $showsHowStreaksWork) { HowStreaksWorkSheet() }
+    }
+}
+
+/// Draws nothing. It owns when a moment becomes due and publishes it through the binding.
 private struct TodayMomentSlot: View {
+    @Binding var moment: TodayMoment?
     let today: CalendarDay
     let isViewingToday: Bool
     let totals: NutritionSnapshot
@@ -54,9 +83,7 @@ private struct TodayMomentSlot: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppStorageKeys.todayMomentsSeen) private var seenStored = ""
     @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenHomeScreenGuide = false
-    @State private var moment: TodayMoment?
     @State private var didBaselineGoals = false
-    @State private var showsHowStreaksWork = false
 
     /// Everything that can make a new moment due. The slot re-checks when any of it changes.
     private struct Trigger: Equatable {
@@ -80,26 +107,17 @@ private struct TodayMomentSlot: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            if isViewingToday, let moment {
-                TodayMomentCard(
-                    moment: moment,
-                    onDismiss: dismiss,
-                    onShowHowStreaksWork: { showsHowStreaksWork = true }
-                )
-                .padding(.top, 12)
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+        Color.clear
+            .frame(height: 0)
+            .accessibilityHidden(true)
+            .onAppear(perform: baselineGoalMoments)
+            .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
+                TodayTipGate.isMomentShowing = isShowing
             }
-        }
-        .onAppear(perform: baselineGoalMoments)
-        .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
-            TodayTipGate.isMomentShowing = isShowing
-        }
-        .onChange(of: today) { _, _ in moment = nil }
-        .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
-            await presentWhenDue()
-        }
-        .sheet(isPresented: $showsHowStreaksWork) { HowStreaksWorkSheet() }
+            .onChange(of: today) { _, _ in moment = nil }
+            .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
+                await presentWhenDue()
+            }
     }
 
     /// A goal already met when Today first opens was not reached just now, so it is remembered without a card.
@@ -126,7 +144,7 @@ private struct TodayMomentSlot: View {
         seenStored =
             TodayMomentSeen(stored: seenStored)
             .inserting(TodayMomentPlanner.keysToMarkSeen(next, in: context)).stored
-        withAnimation(insertionAnimation) { moment = next }
+        withAnimation(TodayMomentRow.animation(reduceMotion: reduceMotion)) { moment = next }
         announce(next)
         switch next {
         case .balancedDay, .proteinGoal:
@@ -136,15 +154,6 @@ private struct TodayMomentSlot: View {
         default:
             break
         }
-    }
-
-    /// One transaction for the card and the rows below it, so they glide together instead of the list jumping.
-    private var insertionAnimation: Animation {
-        reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.4)
-    }
-
-    private func dismiss() {
-        withAnimation(insertionAnimation) { moment = nil }
     }
 
     /// Existing users get the guide once, after three logged days. Marked seen first so it can never repeat.

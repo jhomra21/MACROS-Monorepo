@@ -136,8 +136,7 @@ final class TodayMomentsUITests: XCTestCase {
         attach(app, "first-food-dark")
         app.terminate()
         app = launch(extra: ["MACROS_FIXTURE_STREAK_DAYS": "1"], contentSize: Self.accessibilityXXXL)
-        XCTAssertTrue(app.staticTexts["Your first food is in."].waitForExistence(timeout: 10))
-        scrollUp(app)
+        XCTAssertTrue(scrollUntilExists(app.staticTexts["Your first food is in."], in: app))
         attach(app, "first-food-ax5")
     }
 
@@ -178,8 +177,7 @@ final class TodayMomentsUITests: XCTestCase {
         attach(app, "weekly-recap-dark")
         app.terminate()
         app = launch(extra: ["MACROS_FIXTURE_MONDAY_RECAP": "1"], contentSize: Self.accessibilityXXXL)
-        XCTAssertTrue(app.staticTexts["Last week"].waitForExistence(timeout: 10))
-        scrollUp(app)
+        XCTAssertTrue(scrollUntilExists(app.staticTexts["Last week"], in: app))
         attach(app, "weekly-recap-ax5")
     }
 
@@ -252,6 +250,15 @@ final class TodayMomentsUITests: XCTestCase {
     private func scrollUp(_ app: XCUIApplication) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.7))
         start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.25)))
+    }
+
+    /// The card is its own list row, so at the largest text size it is not built until it scrolls near the screen.
+    private func scrollUntilExists(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        for _ in 0..<5 {
+            if element.waitForExistence(timeout: 3) { return true }
+            scrollUp(app)
+        }
+        return false
     }
 
     /// A flick keeps decelerating after the gesture returns, so read the frame only once it stops moving.
