@@ -351,7 +351,8 @@ final class AppPerformanceUITests: XCTestCase {
         if cancel.exists, cancel.isHittable { cancel.tap() }
         if !app.buttons["Add Food"].waitForExistence(timeout: 3) {
             let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08))
-            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)), withVelocity: .fast, thenHoldForDuration: 0)
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
         }
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 10), "Add Food sheet did not close")
         Thread.sleep(forTimeInterval: 1.5)
