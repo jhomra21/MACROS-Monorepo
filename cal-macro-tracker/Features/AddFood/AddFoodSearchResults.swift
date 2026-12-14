@@ -91,13 +91,11 @@ struct SearchFoodListView: View {
     let onEnterManually: (String) -> Void
     let onScanInstead: () -> Void
 
-    @State private var localResults: [LocalAddFoodSearchResult] = []
-    @State private var isLocalSearchLoading = false
+    @State private var localSearch = LocalSearchState<LocalAddFoodSearchResult>()
     @State private var selectedLocalFoodDraft: FoodDraft?
     @State private var selectedMeal: Meal?
     @State private var selectedRemoteResult: RemoteSearchResult?
     @State private var selectedSuggestion: FoodSuggestion?
-    @State private var localSearchRevision = 0
 
     var body: some View {
         List {
@@ -157,17 +155,17 @@ struct SearchFoodListView: View {
         .listSectionSpacing(.compact)
         .oneTapRepeat(loggingDay: loggingDay)
         .savedFoodDeletion { id in
-            localResults.removeAll { $0.id == id }
+            localSearch.invalidate(removing: id, visibleFor: trimmedQuery)
         } onRestored: { _ in
-            localSearchRevision += 1
+            localSearch.invalidate(visibleFor: trimmedQuery)
         }
         .onScrollGeometryChange(for: CGFloat.self) { scrollGeometry in
             max(0, scrollGeometry.contentOffset.y)
         } action: { _, newOffset in
             onScrollOffsetChange(newOffset)
         }
-        .task(id: FoodSearchRequest(query: searchText, revision: localSearchRevision)) {
-            await updateLocalFoods(for: searchText)
+        .task(id: FoodSearchRequest(query: searchText, revision: localSearch.revision)) {
+            await updateLocalFoods(for: trimmedQuery, revision: localSearch.revision)
         }
         .task(id: FoodSearchRequest(query: searchText, revision: remoteSearch.revision)) {
             await remoteSearch.load(query: searchText)
@@ -269,6 +267,13 @@ struct SearchFoodListView: View {
         }
     }
 
+    private var trimmedQuery: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var localResults: [LocalAddFoodSearchResult] { localSearch.results(forQuery: trimmedQuery) ?? [] }
+
+    /// True until a search for what is typed now has finished, so rows for an earlier query never show.
+    private var isLocalSearchLoading: Bool { localSearch.results(forQuery: trimmedQuery) == nil }
+
     private var localEmptyMessage: String {
         if searchText.isEmpty {
             return "No saved foods or meals available on device yet."
@@ -285,10 +290,7 @@ struct SearchFoodListView: View {
         return localResults.isEmpty ? nil : "\(localResults.count) on-device matches shown"
     }
 
-    private func updateLocalFoods(for query: String) async {
-        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        isLocalSearchLoading = true
+    private func updateLocalFoods(for trimmedQuery: String, revision: Int) async {
         // The context is made inside the detached task so every model object stays on that task's thread. Only
         // value results come back.
         let container = modelContext.container
@@ -303,8 +305,7 @@ struct SearchFoodListView: View {
         }
 
         guard !Task.isCancelled else { return }
-        localResults = results
-        isLocalSearchLoading = false
+        localSearch.accept(results, forQuery: trimmedQuery, revision: revision)
     }
 
     private func localFoodDraft(for id: UUID) -> FoodDraft? {
