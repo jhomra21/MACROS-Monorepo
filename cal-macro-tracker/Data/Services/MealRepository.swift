@@ -7,7 +7,7 @@ struct MealComponentInput: Hashable {
     let quantityAmount: Double
 }
 
-struct MealComponentSummary: Identifiable {
+nonisolated struct MealComponentSummary: Identifiable {
     let id: UUID
     let componentID: UUID
     let food: FoodItem
@@ -29,7 +29,7 @@ struct MealComponentSummary: Identifiable {
     }
 }
 
-struct MealNutritionSummary {
+nonisolated struct MealNutritionSummary {
     let components: [MealComponentSummary]
     let nutrients: LoggedFoodNutrients
 }
@@ -60,8 +60,8 @@ struct MealRepository {
 
     func nutritionSummary(for meal: Meal) throws -> MealNutritionSummary {
         let components = try components(for: meal.id)
-        let foodsByID = try foodsByID(for: components.map(\.foodItemID), in: modelContext)
-        let summaries = componentSummaries(for: components, foodsByID: foodsByID)
+        let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: modelContext)
+        let summaries = Self.componentSummaries(for: components, foodsByID: foodsByID)
         return MealNutritionSummary(
             components: summaries,
             nutrients: NutritionMath.summedNutrients(summaries.map(\.nutrients))
@@ -69,14 +69,21 @@ struct MealRepository {
     }
 
     func nutritionSummaries(for meals: [Meal], in context: ModelContext? = nil) throws -> [UUID: MealNutritionSummary] {
-        let context = context ?? modelContext
+        try Self.nutritionSummaries(for: meals, in: context ?? modelContext)
+    }
+
+    /// Context-explicit and nonisolated so a background search can summarize meals on its own context.
+    nonisolated static func nutritionSummaries(
+        for meals: [Meal],
+        in context: ModelContext
+    ) throws -> [UUID: MealNutritionSummary] {
         let mealIDs = Set(meals.map(\.id))
         guard mealIDs.isEmpty == false else { return [:] }
 
-        let components = try components(for: mealIDs, in: context)
-        let foodsByID = try foodsByID(for: components.map(\.foodItemID), in: context)
+        let components = try Self.components(for: mealIDs, in: context)
+        let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: context)
         let summariesByMealID = Dictionary(grouping: components, by: \.mealID).mapValues { mealComponents in
-            componentSummaries(for: mealComponents, foodsByID: foodsByID)
+            Self.componentSummaries(for: mealComponents, foodsByID: foodsByID)
         }
 
         return Dictionary(
@@ -118,7 +125,7 @@ struct MealRepository {
         }
 
         let mealID = try PersistenceReporter.persist(in: modelContext.container, operation: operation) { isolatedContext in
-            let foodsByID = try foodsByID(for: components.map(\.foodItemID), in: isolatedContext)
+            let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: isolatedContext)
             try validateComponents(components, foodsByID: foodsByID)
 
             let meal: Meal
@@ -182,8 +189,8 @@ struct MealRepository {
         guard mealIDs.isEmpty == false else { return }
 
         let meals = try meals(for: mealIDs, in: context)
-        let componentsByMealID = Dictionary(grouping: try components(for: mealIDs, in: context), by: \.mealID)
-        let foodsByID = try foodsByID(for: componentsByMealID.values.flatMap { $0.map(\.foodItemID) }, in: context)
+        let componentsByMealID = Dictionary(grouping: try Self.components(for: mealIDs, in: context), by: \.mealID)
+        let foodsByID = try Self.foodsByID(for: componentsByMealID.values.flatMap { $0.map(\.foodItemID) }, in: context)
 
         for meal in meals {
             let components = componentsByMealID[meal.id] ?? []
@@ -221,7 +228,7 @@ struct MealRepository {
         return try context.fetch(descriptor)
     }
 
-    private func components(for mealIDs: Set<UUID>, in context: ModelContext) throws -> [MealComponent] {
+    nonisolated private static func components(for mealIDs: Set<UUID>, in context: ModelContext) throws -> [MealComponent] {
         guard mealIDs.isEmpty == false else { return [] }
         let descriptor = FetchDescriptor<MealComponent>(
             predicate: #Predicate { component in
@@ -231,7 +238,7 @@ struct MealRepository {
         return try context.fetch(descriptor)
     }
 
-    private func foodsByID(for ids: [UUID], in context: ModelContext) throws -> [UUID: FoodItem] {
+    nonisolated private static func foodsByID(for ids: [UUID], in context: ModelContext) throws -> [UUID: FoodItem] {
         let ids = Set(ids)
         guard ids.isEmpty == false else { return [:] }
 
@@ -290,7 +297,7 @@ struct MealRepository {
         }
     }
 
-    private func componentSummaries(
+    nonisolated private static func componentSummaries(
         for components: [MealComponent],
         foodsByID: [UUID: FoodItem]
     ) -> [MealComponentSummary] {

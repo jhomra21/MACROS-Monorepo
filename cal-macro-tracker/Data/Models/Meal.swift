@@ -48,7 +48,7 @@ final class Meal {
     }
 }
 
-struct MealSearchQuery: Hashable {
+nonisolated struct MealSearchQuery: Hashable {
     let normalizedText: String
     let tokens: Set<String>
 
@@ -59,7 +59,7 @@ struct MealSearchQuery: Hashable {
     }
 }
 
-enum MealLocalSearch {
+nonisolated enum MealLocalSearch {
     static func rank(for meal: Meal, matching query: MealSearchQuery) -> Int? {
         let name = meal.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 

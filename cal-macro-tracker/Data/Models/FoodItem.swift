@@ -152,7 +152,7 @@ final class FoodItem {
     }
 }
 
-struct FoodItemSearchQuery: Hashable {
+nonisolated struct FoodItemSearchQuery: Hashable {
     let normalizedText: String
     let tokens: Set<String>
 
@@ -192,7 +192,7 @@ struct FoodItemSearchQuery: Hashable {
     }
 }
 
-enum FoodItemLocalSearch {
+nonisolated enum FoodItemLocalSearch {
     static let searchableValueSeparator = "\n"
     nonisolated static let searchableIndexSeparator = "\u{001F}"
 

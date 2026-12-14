@@ -1,6 +1,6 @@
 import Foundation
 
-struct PerServingNutritionValues: Hashable {
+nonisolated struct PerServingNutritionValues: Hashable {
     let calories: Double
     let protein: Double
     let fat: Double
@@ -26,7 +26,7 @@ struct PerServingNutritionValues: Hashable {
     )
 }
 
-protocol PerServingNutritionValueConvertible {
+nonisolated protocol PerServingNutritionValueConvertible {
     var caloriesPerServing: Double { get }
     var proteinPerServing: Double { get }
     var fatPerServing: Double { get }
@@ -39,7 +39,7 @@ protocol PerServingNutritionValueConvertible {
     var cholesterolPerServing: Double? { get }
 }
 
-extension PerServingNutritionValueConvertible {
+nonisolated extension PerServingNutritionValueConvertible {
     var perServingNutritionValues: PerServingNutritionValues {
         PerServingNutritionValues(
             calories: caloriesPerServing,
@@ -58,5 +58,5 @@ extension PerServingNutritionValueConvertible {
 
 extension FoodDraft: PerServingNutritionValueConvertible {}
 extension FoodDraftImportedData: PerServingNutritionValueConvertible {}
-extension FoodItem: PerServingNutritionValueConvertible {}
+extension FoodItem: nonisolated PerServingNutritionValueConvertible {}
 extension LogEntry: PerServingNutritionValueConvertible {}
