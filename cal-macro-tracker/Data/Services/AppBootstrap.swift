@@ -26,9 +26,11 @@ enum AppBootstrap {
 
             if UserDefaults.standard.string(forKey: AppStorageKeys.commonFoodSeedVersion) != manifest.version {
                 let commonFoodRecords = try await CommonFoodSeedLoader.commonFoodSeedRecords()
-                // Reconciling thousands of seed rows runs on its own context so it never blocks the main actor.
-                let seeder = await Task.detached { CommonFoodSeedActor(modelContainer: container) }.value
-                try await seeder.reconcile(records: commonFoodRecords)
+                // Reconciling thousands of seed rows runs on its own context off the main actor. A plain context in a
+                // detached task is used because a @ModelActor was observed to execute on the main thread here.
+                try await Task.detached(priority: .userInitiated) {
+                    try CommonFoodSeedLoader.reconcile(modelContext: ModelContext(container), records: commonFoodRecords)
+                }.value
                 UserDefaults.standard.set(manifest.version, forKey: AppStorageKeys.commonFoodSeedVersion)
             }
         } catch {
@@ -99,12 +101,5 @@ enum AppBootstrap {
         try PersistenceReporter.persist(modelContext: modelContext, operation: "Normalize daily goals") {
             try DailyGoalsRepository.normalizeGoalsRecordsIfNeeded(modelContext: modelContext)
         }
-    }
-}
-
-@ModelActor
-actor CommonFoodSeedActor {
-    func reconcile(records: [CommonFoodSeedRecord]) throws {
-        try CommonFoodSeedLoader.reconcile(modelContext: modelContext, records: records)
     }
 }
