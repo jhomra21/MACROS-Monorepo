@@ -51,7 +51,7 @@ struct OnboardingRevealScreen: View {
                         ContentUnavailableView("Check your details", systemImage: "exclamationmark.circle")
                     }
                 }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
+                .padding(.horizontal, OnboardingLayout.pageInset)
                 .padding(.vertical, OnboardingLayout.verticalPadding)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -139,6 +139,8 @@ struct OnboardingRevealScreen: View {
                     Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
                 }
             }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
             .accessibilityLabel("Macro balance, \(macroPreset.title)")
             .accessibilityIdentifier("onboarding.reveal.preset")
 

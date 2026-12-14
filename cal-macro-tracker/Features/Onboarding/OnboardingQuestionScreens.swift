@@ -50,7 +50,7 @@ struct OnboardingOptionCard: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline)
+                    Text(title).font(.title3.weight(.semibold))
                     if let subtitle {
                         Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                     }
@@ -65,8 +65,8 @@ struct OnboardingOptionCard: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
             .appCardBackground(cornerRadius: 20)
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -118,7 +118,7 @@ struct OnboardingPage<Content: View>: View {
                     content
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
+                .padding(.horizontal, OnboardingLayout.pageInset)
                 .padding(.top, OnboardingLayout.pageTopPadding)
                 .padding(.bottom, OnboardingLayout.verticalPadding)
             }
