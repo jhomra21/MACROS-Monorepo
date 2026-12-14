@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { ThreeCanvas } from "@remotion/three";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, Freeze, Img, staticFile } from "remotion";
 import { BezelFrame } from "./bezel-clip";
 import { withLogo } from "./brand-logo";
 import type { BrandMark } from "./brand-logos";
@@ -9,6 +9,7 @@ import { CAROUSELS, type CarouselSlideData, type PairSide } from "./carousel-dat
 import { fontFamily } from "./font";
 import { TABLE_CAMERA, onTable } from "./stage";
 import { FaceCard, type CardBox } from "./photo-card";
+import { LessonEndCard } from "./lesson-end-card";
 import type { CardFace } from "./product-images";
 import { MEAL_BACKGROUND, MealSlide } from "./meal-slide";
 import { INK } from "./styles";
@@ -118,6 +119,16 @@ const HookSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "hook" }> 
   {slide.sub && <Text top={1300} height={170} size={58} weight={500} color={muted}>{slide.sub}</Text>}
 </>;
 
+/** A real app screenshot in the bezel under its line, with an optional question and credit below. */
+const AppSlide: React.FC<{ slide: Extract<CarouselSlideData, { kind: "app" }> }> = ({ slide }) => <>
+  <Text top={SAFE.top + 10} height={170} size={78}>{slide.text}</Text>
+  <BezelFrame top={390} height={880}>
+    <Img src={staticFile(`carousel/${slide.screenshot}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+  </BezelFrame>
+  {slide.question && <Text top={1290} height={130} size={66}>{slide.question}</Text>}
+  {slide.credit && <Text top={1420} height={50} size={28} weight={500} color={muted}>{slide.credit}</Text>}
+</>;
+
 const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
   switch (slide.kind) {
     case "hook":
@@ -149,18 +160,20 @@ const Slide: React.FC<{ slide: CarouselSlideData }> = ({ slide }) => {
     }
 
     case "app":
-      return <>
-        <Text top={SAFE.top + 10} height={170} size={78}>{slide.text}</Text>
-        <BezelFrame top={390} height={880}>
-          <Img src={staticFile(`carousel/${slide.screenshot}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        </BezelFrame>
-        {slide.question && <Text top={1290} height={130} size={66}>{slide.question}</Text>}
-        {slide.credit && <Text top={1420} height={50} size={28} weight={500} color={muted}>{slide.credit}</Text>}
-      </>;
+      return <AppSlide slide={slide} />;
     case "meal":
       return <MealSlide meal={slide.meal} />;
+    case "end":
+      // The card reveals over its first second; a still shows it settled.
+      return <AbsoluteFill style={{ background: END_CARD_BACKGROUND }}><Freeze frame={END_CARD_SETTLED_FRAME}><LessonEndCard cta={slide.cta} /></Freeze></AbsoluteFill>;
   }
 };
+
+/** The videos' end card colour. */
+const END_CARD_BACKGROUND = "#FF9F0A";
+
+/** Remotion clamps every frame (frozen ones too) to the composition's length, so Root gives CarouselSlide this frame plus one. */
+export const END_CARD_SETTLED_FRAME = 60;
 
 export const CarouselSlide: React.FC<CarouselSlideProps> = ({ post, index }) => {
   const slide = CAROUSELS.find((item) => item.id === post)?.slides[index - 1];

@@ -40,6 +40,18 @@ const LABEL_SETUP = { from: 2.5, to: 5.2 } as const;
 
 const LABEL_APP_FROM = 5.35;
 
+/**
+ * Dec 20 and later label videos: the hook over the product photo, then the phone rises (2.3-2.8 s) so the app is up by 2.8 s.
+ * Two caption beats over the compact phone (the label's serving, then the pour), the payoff line over the product, then the end card.
+ */
+const LABEL_SCAN_APP = { from: 2.8, to: 8.8 } as const;
+
+const LABEL_SCAN_STEP = 5.3;
+
+const LABEL_SCAN_ANSWER = { from: 9.0, to: 12.4 } as const;
+
+const END_CTA = "MACROS is free on the App Store";
+
 /** Guess videos: the question over two foods, "comment your guess", the phone, then the answer held to the end. */
 const GUESS_HOOK = { from: 0, to: 2.2, instant: true } as const;
 
@@ -307,25 +319,90 @@ export const TIKTOK_VIDEOS: readonly FeatureVideo[] = [
     ].join("\n"),
   },
   {
-    id: "spray-label",
-    composition: "TikTokSprayLabel",
+    id: "olive-oil-pour",
+    composition: "TikTokOliveOilPour",
     dir: "2026-12-20-1830",
     durationSeconds: LENGTH,
+    cta: END_CTA,
     caption: caption(
-      "is cooking spray zero calories",
-      "The label says zero because one serving is a quarter-second spray. A real pour of oil is not zero. Log the oil you use.",
-      "#NutritionLabel #CookingSpray #CalorieCounting #LabelMyths #MACROSapp",
-      "Did you know this one?",
+      "Counting calories? You're eating 2 servings in a 2-tbsp pour",
+      "Bertolli Extra Virgin Olive Oil: one serving is 1 tablespoon (15 mL), 120 calories. Pour 2 tablespoons and that is 2 servings, 240 calories. Numbers are from the bottle's Nutrition Facts label.",
+      "#OliveOil #ServingSize #CalorieCounting #NutritionLabel #MACROSapp",
+      "How much oil goes in your pan?",
     ),
-    hook: { ...LABEL_HOOK, text: "Is cooking spray really zero calories?", size: 104, photo: "carousel/off-0064144030941.jpg" },
-    setup: { ...LABEL_SETUP, text: "One serving is a quarter-second spray.", size: 100, photo: "carousel/label-0064144030941.jpg" },
-    app: { from: LABEL_APP_FROM, to: LABEL_APP_FROM + 6, clip: "screens/tiktok-dec/oil-scan.mp4" },
-    answer: { from: LABEL_APP_FROM + 6.2, to: 12.8, text: "Oil still counts. Log what you pour.", size: 108 },
-    sources: [
-      { item: "PAM Original No-Stick Cooking Spray: serving size", value: "1/4 second spray (0.25 g), 0 calories, from the label photo", url: `${OFF}/0064144030941` },
-      { item: "Olive oil, 1 tablespoon (14 g), the app's generic entry (FNDDS 82104000)", value: "126 kcal, shown in the app frames only", url: `${FDC}/2710177/nutrients` },
+    // F7: the bottle on frame 1, the phone by 2.8 s reading its barcode (one serving, then 2), the total held for the payoff line.
+    hook: { from: 0, to: 2.3, instant: true, text: "Counting calories? You're eating 2 servings in a 2-tbsp pour", size: 92, photo: "carousel/off-0041790002256.jpg" },
+    app: { from: LABEL_SCAN_APP.from, to: LABEL_SCAN_APP.to, clip: "screens/tiktok-dec/olive-pour-scan.mp4", compact: true },
+    captions: [
+      { from: LABEL_SCAN_APP.from, to: LABEL_SCAN_STEP, lines: ["The label's serving: one tablespoon", "120 calories", ""] },
+      { from: LABEL_SCAN_STEP, to: LABEL_SCAN_APP.to, lines: ["Pour 2 tablespoons?", "2 servings", ""] },
     ],
-    notes: `${OFF_NOTE} On screen: "a quarter-second spray" only. Labels may round a serving under 5 calories down to zero, which is why a tiny serving can read 0. The app frames show MACROS Meal Photo on a photo of a bottle of olive oil (margenauer from Pixabay, CC0, Wikimedia Commons "Bottle of olive oil.jpg"): it finds olive oil matched to FNDDS Olive oil (900 kcal per 100 g) and, as for any pour, asks for the amount; 14 g (one tablespoon, the weight the app uses for a tablespoon of oil) is entered, 126 kcal, Log Meal, and Today goes from 1310 to 1436. The photo picker, the estimate wait and the hidden-fat question (answered No) are cut; nothing is sped up. ${CAMERA_TAKE}`,
+    answer: { ...LABEL_SCAN_ANSWER, text: "That pour is 240 calories.", size: 104, images: [{ image: "off-0041790002256.jpg" }] },
+    sources: [
+      { item: "Bertolli Extra Virgin Olive Oil (barcode 0041790002256): serving size, from the label photo", value: "1 Tbsp (15 mL), 120 calories, 14 g fat (shown in the app frames)", url: `${OFF}/0041790002256` },
+      { item: "Same, 2 tablespoons (2 servings, the app's servings stepper at 2)", value: "2 x 120 = 240 cal (shown in the app frames)", url: `${OFF}/0041790002256` },
+    ],
+    notes: [
+      `${OFF_NOTE} Remade 2026-12-14 into formats.md F7 (serving size vs what you eat), replacing "Is cooking spray really zero calories?", which named no audience, used no hooks.md pattern and ended on an olive oil number with no cooking-spray number. The cooking spray is dropped: the promise is about the olive oil pour. Every number is on the Bertolli label (Open Food Facts product 0041790002256, label photo image 1, https://images.openfoodfacts.org/images/products/004/179/000/2256/1.jpg, and nutrition_en.31): serving size 1 Tbsp (15 mL), calories 120, total fat 14 g. A pour is not sourced as a fixed amount, so the hook names the 2-tablespoon pour rather than claiming every free pour is 2 tablespoons; 2 tablespoons is 2 servings by the label's own serving, 2 x 120 = 240.`,
+      "",
+      `The app frames show real MACROS (origin/main 02637561 Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only through PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE, status bar 9:41) on the media iPhone 18 Pro Max simulator, recorded 2026-12-14 by a temporary, uncommitted UI test: Today at 1310, then the camera's Choose a Photo reading the barcode on that Open Food Facts photo of the bottle's label (the Debug MACROS_FIXTURE_CAMERA_IMAGE hook hands the button the file, because the simulator's Photos picker cannot be scripted). The card reads Extra Virgin Olive Oil, Bertolli, 120 kcal for 1 serving (1 portion, 15 mL, the label's 1 Tbsp); four taps of the servings stepper (0.25 each) take it to 2 servings, 240 kcal; Log, then Logged. The camera opening, the lookup wait and idle holds are cut; nothing is sped up. The card's last 0.4 s at 1 serving (no taps, no motion) plays twice so the 120 stays readable under its caption. Label OCR on the same label photos misread the calories (25.5 kcal on the Colavita panel, nothing on Bertolli's and Great Value's single-line labels), so the barcode path is used; it returns the label's own values.`,
+      "",
+      "## Hook candidates (hooks.md)",
+      "",
+      "1. H15: Counting calories? You're eating 2 servings in a 2-tbsp pour (chosen: M3 loss aversion, counting one serving when you poured two. 2-second test: audience, people counting calories, first two words; tension, a pour that is double what you think; specific promise, 2 servings; payoff, the app reads 120 a serving, steps to 2, and the last line says 240)",
+      "2. H15: You're eating 2 servings if you free-pour olive oil (the brief's line; dropped because no source fixes a free pour at 2 tablespoons)",
+      "3. H17: Counting calories? Nobody told me this about olive oil",
+      "4. H6: I don't care how healthy it is, measure the olive oil",
+      "5. H19: Don't make this mistake when you cook with olive oil",
+      "6. H21: There's one reason your home-cooked meals run high: the oil",
+      "7. H5: If your pan gets a splash of olive oil, watch this",
+      "8. H13: My trainer showed me how to read an olive oil label",
+      "9. H20: If you're on a deficit and cook with oil, read this",
+      "10. H16: One tablespoon or your pour: which has more calories?",
+    ].join("\n"),
+  },
+  {
+    id: "cheerios-serving",
+    composition: "TikTokCheeriosServing",
+    dir: "2026-12-27-1830",
+    durationSeconds: LENGTH,
+    cta: END_CTA,
+    caption: caption(
+      "Counting calories? You're eating 2 servings in a 2-cup bowl",
+      "Honey Nut Cheerios: one serving is 1 cup (37 g), 140 calories. A 2-cup bowl is 2 servings, 280 calories, before milk. Numbers are from the box's Nutrition Facts label.",
+      "#Cereal #ServingSize #CalorieCounting #NutritionLabel #MACROSapp",
+      "How many cups does your bowl hold?",
+    ),
+    // F7: the box on frame 1, the phone by 2.8 s reading its barcode (one serving, then 2), the total held for the payoff line.
+    hook: { from: 0, to: 2.3, instant: true, text: "Counting calories? You're eating 2 servings in a 2-cup bowl", size: 92, photo: "carousel/off-0016000124950.jpg" },
+    app: { from: LABEL_SCAN_APP.from, to: LABEL_SCAN_APP.to, clip: "screens/tiktok-dec/cheerios-scan.mp4", compact: true },
+    captions: [
+      { from: LABEL_SCAN_APP.from, to: LABEL_SCAN_STEP, lines: ["The label's serving: one cup", "140 calories", ""] },
+      { from: LABEL_SCAN_STEP, to: LABEL_SCAN_APP.to, lines: ["Pour 2 cups?", "2 servings", ""] },
+    ],
+    answer: { ...LABEL_SCAN_ANSWER, text: "That bowl is 280 calories.", size: 104, images: [{ image: "off-0016000124950.jpg" }] },
+    sources: [
+      { item: "Honey Nut Cheerios, 27.2 oz box (barcode 0016000124950): serving size, from the label photo", value: "1 cup (37 g), 140 calories (shown in the app frames)", url: `${OFF}/0016000124950` },
+      { item: "Same, 2 cups (2 servings, the app's servings stepper at 2)", value: "2 x 140 = 280 cal, cereal only (shown in the app frames)", url: `${OFF}/0016000124950` },
+    ],
+    notes: [
+      `${OFF_NOTE} formats.md F7 (serving size vs what you eat), the label-truth format of the 535-view chip-bag video. Every number is on the General Mills Honey Nut Cheerios label (Open Food Facts product 0016000124950, nutrition_en.46, https://images.openfoodfacts.org/images/products/001/600/012/4950/nutrition_en.46.full.jpg): about 21 servings per container, serving size 1 cup (37 g), 140 calories (210 with 3/4 cup skim milk, not used). A normal bowl is not sourced as a fixed amount, so the hook names the 2-cup bowl; 2 cups is 2 servings by the label's serving, 2 x 140 = 280, cereal only. The brand is named only in the caption, so no logo is shown; the box in the photo carries it.`,
+      "",
+      `The app frames show real MACROS (origin/main 02637561 Debug, MACROS_UI_FIXTURE=1 demo data, MACROS_FIXTURE_PRO=1, production food search read-only through PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE, status bar 9:41) on the media iPhone 18 Pro Max simulator, recorded 2026-12-14 by a temporary, uncommitted UI test: Today at 1310, then the camera's Choose a Photo reading the barcode on an Open Food Facts photo of the same box (image 5, https://images.openfoodfacts.org/images/products/001/600/012/4950/5.jpg, Open Food Facts contributors, CC BY-SA 4.0; the Debug MACROS_FIXTURE_CAMERA_IMAGE hook hands the button the file). The card reads Honey Nut Cheerios, 140 kcal, 1 cup (37 g) each; four taps of the servings stepper take it to 2 servings, 74 g, 280 kcal; Log, then Logged (2 servings, 280 kcal). The camera opening, the lookup wait and idle holds are cut; nothing is sped up. The card's last 0.4 s at 1 serving (no taps, no motion) plays twice so the 140 stays readable under its caption. The payoff line holds the 280 to the end; the app frames show it as the logged total, as the format asks.`,
+      "",
+      "## Hook candidates (hooks.md)",
+      "",
+      "1. H15: Counting calories? You're eating 2 servings in a 2-cup bowl (chosen: M3 loss aversion, logging one serving for a bowl of two. 2-second test: audience, people counting calories, first two words; tension, a bowl that is double the label; specific promise, 2 servings; payoff, the app reads 140 a cup, steps to 2, and the last line says 280)",
+      "2. H17: Counting calories? Nobody told me this about a cereal bowl",
+      "3. H6: I don't care how healthy the box looks, measure the cereal",
+      "4. H19: Don't make this mistake when you pour cereal",
+      "5. H21: There's one reason your breakfast runs over: the bowl",
+      "6. H13: My trainer showed me how to read a cereal serving",
+      "7. H5: If cereal is your quick breakfast, watch this",
+      "8. H20: If you're on a deficit and eat cereal, read this",
+      "9. H16: One cup or your bowl: which has more calories?",
+      "10. H12: Years of pouring cereal and I just checked the serving",
+    ].join("\n"),
   },
   {
     id: "holiday-finds",

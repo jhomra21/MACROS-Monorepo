@@ -239,12 +239,20 @@ const CaptionBlock: React.FC<{ caption: Caption; t: number }> = ({ caption: { fr
     textAlign: "center", textWrap: "balance", color: "#fff", fontFamily, fontWeight: 700, opacity: 1 - exit, lineHeight: 1.02 }}>
     <div style={{ fontSize: 64, letterSpacing: "-0.03em" }}>{name}</div>
     <div style={{ fontSize: 108, letterSpacing: "-0.045em", marginTop: 8 }}>{calories}</div>
-    <div style={{ fontSize: 64, letterSpacing: "-0.03em", color: "#64B5FF", marginTop: 4 }}>{protein}</div>
+    {protein && <div style={{ fontSize: 64, letterSpacing: "-0.03em", color: "#64B5FF", marginTop: 4 }}>{protein}</div>}
   </div>;
 };
 
 const CaptionBlocks: React.FC<{ captions?: readonly Caption[]; t: number }> = ({ captions = [], t }) =>
   <>{captions.map((caption) => <CaptionBlock key={caption.from} caption={caption} t={t} />)}</>;
+
+/** The orange end card over the last 2.5 s, fading in over the answer. */
+const VideoEndCard: React.FC<{ video: FeatureVideo; t: number; endFrom: number }> = ({ video, t, endFrom }) =>
+  <Sequence from={Math.round(endFrom * FPS_3D)} durationInFrames={Math.round((video.durationSeconds - endFrom) * FPS_3D)} layout="none">
+    <AbsoluteFill style={{ background: "#FF9F0A", opacity: progress(t, endFrom, endFrom + TEXT_EXIT, exitEase) }}>
+      <LessonEndCard cta={video.cta ?? CTA} />
+    </AbsoluteFill>
+  </Sequence>;
 
 const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => {
   const frame = useCurrentFrame();
@@ -273,11 +281,7 @@ const FeatureVideoComposition: React.FC<{ video: string }> = ({ video: id }) => 
       {video.app2 && <FeatureAppShot app={video.app2} t={t} />}
       {video.answer && <BeatCards beat={video.answer} t={t} />}
       {video.answer && <TextBeat beat={video.answer} t={t} atTop={video.answer.images !== undefined} />}
-      <Sequence from={Math.round(endFrom * FPS_3D)} durationInFrames={Math.round((video.durationSeconds - endFrom) * FPS_3D)} layout="none">
-        <AbsoluteFill style={{ background: "#FF9F0A", opacity: progress(t, endFrom, endFrom + TEXT_EXIT, exitEase) }}>
-          <LessonEndCard cta={CTA} />
-        </AbsoluteFill>
-      </Sequence>
+      <VideoEndCard video={video} t={t} endFrom={endFrom} />
     </AbsoluteFill>
   );
 };

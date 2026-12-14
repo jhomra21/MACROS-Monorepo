@@ -125,6 +125,14 @@ const CUTS = {
   // Today at 1310, Camera, the olive oil photo picked, Meal Photo finds olive oil and asks for an amount, 14 g (one tablespoon)
   // entered (126 kcal), Log Meal, then Today at 1436. The photo picker, the estimate wait and the hidden-fat question are cut.
   "oil-scan": { seconds: 6, segments: [[2.2, 3.3], [14.0, 14.7], [17.2, 18.0], [19.8, 21.4], [22.6, 23.4], [28.3, 29.1]] },
+  // Dec 20 and Dec 27 label videos, recorded 2026-12-14 on the media iPhone 18 Pro Max (1320 x 2868): Today at 1310, the camera's
+  // Choose a Photo reading the barcode on an Open Food Facts photo, the card at 1 serving, each tap of the servings stepper to 2,
+  // then Logged. The camera opening, the lookup wait and the idle holds are cut; nothing is sped up. The card's last 0.4 s at
+  // 1 serving (no taps, no motion) plays twice so the label's number stays readable under its caption.
+  // Bertolli Extra Virgin Olive Oil (barcode 0041790002256): 120 kcal a serving, then 240 kcal at 2 servings.
+  "olive-pour-scan": { seconds: 6, segments: [[18.5, 18.9], [29.9, 31.6], [31.2, 31.6], [48.15, 48.55], [49.65, 50.05], [50.9, 51.3], [52.4, 53.4], [56.1, 57.3]] },
+  // Honey Nut Cheerios (barcode 0016000124950): 140 kcal for 1 cup (37 g), then 280 kcal at 2 servings.
+  "cheerios-scan": { seconds: 6, segments: [[21.5, 21.9], [33.5, 35.2], [34.8, 35.2], [48.65, 49.05], [50.15, 50.55], [51.65, 52.05], [52.9, 53.9], [56.85, 58.05]] },
 } satisfies Record<string, { seconds: number; segments: readonly Segment[] }>;
 
 mkdirSync(OUT, { recursive: true });

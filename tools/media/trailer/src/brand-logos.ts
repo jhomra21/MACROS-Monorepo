@@ -149,6 +149,13 @@ export const BRAND_LOGOS = {
     page: "https://commons.wikimedia.org/wiki/File:M%26M%27s_2022.svg",
     url: "https://upload.wikimedia.org/wikipedia/commons/4/45/M%26M%27s_2022.svg",
   },
+  burgerKing: {
+    name: "Burger King",
+    file: "burger-king.svg",
+    source: "Wikimedia Commons (Burger King 2020 logo)",
+    page: "https://commons.wikimedia.org/wiki/File:Burger_King_2020.svg",
+    url: "https://upload.wikimedia.org/wikipedia/commons/c/cc/Burger_King_2020.svg",
+  },
   twizzlers: {
     name: "Twizzlers",
     file: "twizzlers.png",

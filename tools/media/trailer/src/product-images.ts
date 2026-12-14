@@ -90,6 +90,8 @@ export const IMAGES = {
   "off-0041220103959.jpg": off("0041220103959", "front_en.3"),
   "off-0193968901394.jpg": off("0193968901394", "front_en.4"),
   "off-0078783000418.jpg": off("0078783000418", "front_en.35"),
+  "off-0041790002256.jpg": off("0041790002256", "front_en.29"),
+  "off-0016000124950.jpg": off("0016000124950", "front_en.44"),
   // Wikimedia Commons
   "wm-ferrero-rocher-single.jpg": commons("Ferrero Rocher 1pcs 20141224.jpg", "https://upload.wikimedia.org/wikipedia/commons/2/2f/Ferrero_Rocher_1pcs_20141224.jpg", "Solomon203", "CC BY-SA 4.0", "cover"),
   "wm-ferrero-rocher-pair.jpg": commons("HK food 金莎朱古力 Ferrero Rocher chocolate balls January 2024 R12S 01.jpg", "https://upload.wikimedia.org/wikipedia/commons/f/f2/HK_food_%E9%87%91%E8%8E%8E%E6%9C%B1%E5%8F%A4%E5%8A%9B_Ferrero_Rocher_chocolate_balls_January_2024_R12S_01.jpg", "MOK Min WRAKEI", "CC0", "cover"),
@@ -206,6 +208,14 @@ export const IMAGES = {
   "plk-chicken-wrap.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/454338028ecf0cbd4c9eef1e4aa29e7c07d30f98-831x572.png", "https://www.popeyes.com/menu/section/c17aefeb-aabe-4c21-ae57-137eb724f565", "contain", "794:556:14:14"),
   "plk-signature-chicken-2pc.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/54d262c2df954b452eaaa38d7c97ac7fe24454e4-2000x1333.png", "https://www.popeyes.com/menu/section/b6d2ad62-af9c-4dfb-8d6d-5f8b642d8f0e", "contain", "1560:1333:287:0"),
   "plk-mashed-potatoes.png": brand("Popeyes", "https://www.popeyes.com/images/czqk28jt/prod_plk_us/b983b449efae051e4e0ed9a7a3a2938d7a8f6487-2000x1333.png", "https://www.popeyes.com/menu/section/9ffe8588-17fe-471f-88f2-eceba2e6b5a7", "contain", "1300:1100:340:60"),
+  // Taco Bell, Dec 27 redo (tacobell.com product pages, og:image)
+  "tb-crunchy-taco.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22100_crunchy_taco_1400x800.jpg", "https://www.tacobell.com/food/tacos/crunchy-taco", "cover"),
+  "tb-chips-nacho-cheese.jpg": brand("Taco Bell", "https://www.tacobell.com/images/22500_chips_and_nacho_cheese_sauce_1400x800.jpg", "https://www.tacobell.com/food/nachos/chips-and-nacho-cheese-sauce", "cover"),
+  // Burger King (bk.com menu; images from the menu's own image CDN, Sanity project czqk28jt, dataset prod_bk_us)
+  "bk-whopper.png": brand("Burger King", "https://cdn.sanity.io/images/czqk28jt/prod_bk_us/17da7c76013ab0f2fd8ab60cfa711f2a16147526-800x513.png", "https://www.bk.com/menu", "contain"),
+  "bk-bacon-double-cheeseburger.png": brand("Burger King", "https://cdn.sanity.io/images/czqk28jt/prod_bk_us/dc2553f840576714b02902e2d11857006629d141-870x570.png", "https://www.bk.com/menu", "contain"),
+  "bk-6-nuggets.png": brand("Burger King", "https://cdn.sanity.io/images/czqk28jt/prod_bk_us/92c679cc5342667a7e62ee0b41970601472ea44b-870x570.png", "https://www.bk.com/menu", "contain"),
+  "bk-small-fries.png": brand("Burger King", "https://cdn.sanity.io/images/czqk28jt/prod_bk_us/d2837f9c4b1f544219eeba971864e8c99b6eba32-870x570.png", "https://www.bk.com/menu", "contain"),
   // Five Guys (fiveguys.com menu pages)
   "fg-fries.jpg": brand("Five Guys", "https://www.fiveguys.com/wp-content/uploads/2025/06/FG-Web-Regular-Fry-Menu-Item.jpg", "https://www.fiveguys.com/menu/fries/", "cover"),
   "fg-hamburger.jpg": brand("Five Guys", "https://www.fiveguys.com/wp-content/uploads/2024/12/Hamburger.jpg", "https://www.fiveguys.com/menu/burgers/", "cover"),

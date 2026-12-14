@@ -54,6 +54,8 @@ export type FeatureVideo = {
   app2?: AppShot;
   /** F4 videos: one caption per product over the compact app shot. */
   captions?: readonly Caption[];
+  /** The end card's call to action; older videos keep the default. */
+  cta?: string;
 };
 
 /** The hook question is whole on frame 1; it (and any food) leaves over the 0.4 s before `to` while the phone rises (2.6-3.1 s). */
