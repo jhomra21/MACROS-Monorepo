@@ -7,39 +7,19 @@ struct OnboardingSoundsScreen: View {
     @AppStorage(AppStorageKeys.celebrationSoundsEnabled) private var isEnabled = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: OnboardingLayout.headerSpacing) {
-                    OnboardingHeader(
-                        symbol: "speaker.wave.2.fill", title: "Celebration sounds",
-                        subtitle: "A soft sound when you reach a streak or earn a badge. That's the only time.")
-                    VStack(alignment: .leading, spacing: 12) {
-                        Toggle(isOn: $isEnabled) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Play celebration sounds").font(.headline)
-                                Text("Off unless you turn it on.").font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityIdentifier("onboarding.sounds.toggle")
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCardBackground(cornerRadius: 20)
-                    Text("You can change this anytime in Settings.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+        OnboardingPage(
+            title: "Celebration sounds", subtitle: "A soft sound for streaks and badges.", onContinue: onContinue
+        ) {
+            Toggle(isOn: $isEnabled) {
+                HStack(spacing: 12) {
+                    OnboardingIconTile(symbol: "speaker.wave.2.fill")
+                    Text("Play sounds").font(.headline)
                 }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
             }
-            .scrollBounceBehavior(.basedOnSize)
-
-            BottomPinnedActionBar(
-                title: "Continue", systemImage: nil, isDisabled: false,
-                edgeFadeColor: PlatformColors.groupedBackground, action: onContinue)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appCardBackground(cornerRadius: 20)
+            .accessibilityIdentifier("onboarding.sounds.toggle")
         }
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
     }
 }

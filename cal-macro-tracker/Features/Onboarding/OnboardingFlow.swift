@@ -140,7 +140,7 @@ private struct OnboardingWelcomeScreen: View {
                     }
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, OnboardingLayout.horizontalInset)
+                    .padding(.horizontal, OnboardingLayout.pageInset)
                     .padding(.vertical, OnboardingLayout.verticalPadding)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
@@ -190,6 +190,7 @@ private struct OnboardingRemindersScreen: View {
     @Environment(AppEntitlements.self) private var entitlements
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settings = OnboardingReminderSettings()
     @State private var isRequestingPermission = false
     @State private var isShowingPermissionMessage = false
@@ -217,45 +218,21 @@ private struct OnboardingRemindersScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: OnboardingLayout.headerSpacing) {
-                    OnboardingHeader(
-                        symbol: "bell.badge.fill", title: "Stay on track",
-                        subtitle: "A gentle nudge to log your day. Change it anytime in Settings.")
-
-                    if selectedCount > ReminderLimits.maxCount {
-                        Text("Choose no more than three reminders before continuing.")
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                    }
-
-                    reminderCards
-
-                    Text("iOS asks for permission only if a reminder is on.")
+        OnboardingPage(
+            title: "Reminders", subtitle: "A nudge to log your day.",
+            isContinueDisabled: isRequestingPermission || selectedCount > ReminderLimits.maxCount,
+            isContinueLoading: isRequestingPermission, onContinue: continueOnboarding
+        ) {
+            VStack(alignment: .leading, spacing: OnboardingLayout.cardSpacing) {
+                if selectedCount > ReminderLimits.maxCount {
+                    Text("Choose no more than three reminders before continuing.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                        .foregroundStyle(.red)
                 }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
-                .disabled(isRequestingPermission)
+                reminderCards
             }
-
-            BottomPinnedActionBar(
-                title: "Continue",
-                systemImage: nil,
-                isDisabled: isRequestingPermission || selectedCount > ReminderLimits.maxCount,
-                isLoading: isRequestingPermission,
-                edgeFadeColor: PlatformColors.groupedBackground,
-                action: continueOnboarding
-            )
             .disabled(isRequestingPermission)
         }
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
         .navigationBarBackButtonHidden(isRequestingPermission)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -291,18 +268,15 @@ private struct OnboardingRemindersScreen: View {
 
     @ViewBuilder
     private func reminderRow<Trailing: View>(
-        _ title: String, subtitle: String, symbol: String, tint: Color,
+        _ title: String, subtitle: String? = nil, symbol: String, tint: Color,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        let tile = Image(systemName: symbol)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 30, height: 30)
-            .background(tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .accessibilityHidden(true)
+        let tile = OnboardingIconTile(symbol: symbol, tint: tint)
         let texts = VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.headline)
-            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            if let subtitle {
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            }
         }
 
         // At accessibility sizes the tile and control share a line above the text so the text keeps the full width.
@@ -327,16 +301,18 @@ private struct OnboardingRemindersScreen: View {
 
     private var dailyReminderCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            reminderRow("Daily reminder", subtitle: "Remind me to log food", symbol: "bell.fill", tint: .accentColor) {
+            reminderRow("Daily reminder", symbol: "bell.fill", tint: .accentColor) {
                 Toggle("Daily reminder", isOn: $settings.dailyEnabled).labelsHidden()
             }
 
             if settings.dailyEnabled {
-                Divider().padding(.leading, rowTextInset)
+                Divider().padding(.leading, rowTextInset).transition(.opacity)
                 timePicker("Daily reminder time", hour: $settings.dailyHour, minute: $settings.dailyMinute)
                     .padding(.leading, rowTextInset)
+                    .transition(.opacity)
             }
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: settings.dailyEnabled)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCardBackground(cornerRadius: 20)
@@ -360,7 +336,7 @@ private struct OnboardingRemindersScreen: View {
     private var additionalReminderCardContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             reminderRow(
-                "More reminders", subtitle: "Breakfast, lunch, dinner, evening check-in", symbol: "clock.badge.fill",
+                "More reminders", subtitle: "Breakfast, lunch, dinner, evening", symbol: "clock.badge.fill",
                 tint: .orange
             ) {
                 if !includesProChoices {
@@ -378,7 +354,7 @@ private struct OnboardingRemindersScreen: View {
             }
 
             if includesProChoices {
-                Text("Up to three reminders total, including your daily reminder.")
+                Text("Up to three in total.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
@@ -523,28 +499,11 @@ private struct OnboardingHomeScreenGuideScreen: View {
     @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenGuide = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                // Tighter than the other pages so the whole guide clears the pinned Continue bar on an iPhone 17e.
-                VStack(alignment: .leading, spacing: 20) {
-                    OnboardingHeader(
-                        symbol: "apps.iphone.badge.plus", title: "Add the MACROS Widget",
-                        subtitle: "See today's rings without opening the app.")
-                    HomeScreenGuideContent(isExpanded: true)
-                }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.top, 8)
-                .padding(.bottom, OnboardingLayout.verticalPadding)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-
-            BottomPinnedActionBar(
-                title: "Continue", systemImage: nil, isDisabled: false,
-                edgeFadeColor: PlatformColors.groupedBackground, action: onComplete)
+        OnboardingPage(
+            title: "Add the widget", subtitle: "Today's rings on your Home Screen.", onContinue: onComplete
+        ) {
+            OnboardingWidgetGuide()
         }
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Not now", action: onComplete)

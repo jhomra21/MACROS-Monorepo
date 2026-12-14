@@ -47,7 +47,7 @@ struct OnboardingFinishScreen: View {
                         }
                         .multilineTextAlignment(.center)
                     }
-                    .padding(.horizontal, OnboardingLayout.horizontalInset)
+                    .padding(.horizontal, OnboardingLayout.pageInset)
                     .padding(.vertical, OnboardingLayout.verticalPadding)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
