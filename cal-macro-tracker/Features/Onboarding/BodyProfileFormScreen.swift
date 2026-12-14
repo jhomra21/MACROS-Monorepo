@@ -14,13 +14,17 @@ struct BodyProfileDraft {
     private(set) var weightUnit: WeightUnit = .kilograms
     var activity: GoalActivityLevel = .moderate
     var goalDirection = GoalDirection.maintain {
-        didSet {
-            if let highestPace = goalDirection.weeklyRates.last {
-                weeklyRate = min(weeklyRate, highestPace)
-            }
+        didSet { snapWeeklyRate() }
+    }
+    /// Weekly pace in kg. Always one of `goalDirection.weeklyRates(for: weightUnit)`, so the label shown and the offset applied agree.
+    var weeklyRate = 0.5
+
+    private mutating func snapWeeklyRate() {
+        let options = (goalDirection == .maintain ? GoalDirection.lose : goalDirection).weeklyRates(for: weightUnit)
+        if let nearest = options.min(by: { abs($0 - weeklyRate) < abs($1 - weeklyRate) }) {
+            weeklyRate = nearest
         }
     }
-    var weeklyRate = 0.5
 
     var offset: Double {
         switch goalDirection {
@@ -69,7 +73,8 @@ struct BodyProfileDraft {
         activity = profile.activityLevel
         let offset = profile.goalCalorieOffset
         goalDirection = offset < 0 ? .lose : offset > 0 ? .gain : .maintain
-        weeklyRate = min(0.75, max(0.25, abs(offset) / 1_000))
+        weeklyRate = abs(offset) / 1_000
+        snapWeeklyRate()
     }
 
     func makeProfile(preset: GoalMacroPreset) -> BodyProfile {
@@ -95,6 +100,7 @@ struct BodyProfileDraft {
         guard newUnit != weightUnit else { return }
         weightUnit = newUnit
         refreshDisplayText()
+        snapWeeklyRate()
     }
 
     mutating func setHeightText(_ text: String) {
@@ -157,13 +163,18 @@ enum GoalDirection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Weekly paces in kg. Gain stops at 0.5 kg/week because +750 kcal/day is above the +500 offset ceiling.
-    var weeklyRates: [Double] {
-        switch self {
-        case .lose: [0.25, 0.5, 0.75]
-        case .maintain: []
-        case .gain: [0.25, 0.5]
+    /// Weekly paces in kg, rounded in the display unit: 0.25/0.5/0.75 kg or 0.5/1/1.5 lb.
+    /// Gain stops at the second pace because +750 kcal/day is above the +500 offset ceiling.
+    func weeklyRates(for unit: WeightUnit) -> [Double] {
+        let displayPaces: [Double]
+        switch (self, unit) {
+        case (.maintain, _): return []
+        case (.lose, .kilograms): displayPaces = [0.25, 0.5, 0.75]
+        case (.gain, .kilograms): displayPaces = [0.25, 0.5]
+        case (.lose, .pounds): displayPaces = [0.5, 1, 1.5]
+        case (.gain, .pounds): displayPaces = [0.5, 1]
         }
+        return displayPaces.map(unit.fromDisplay)
     }
 }
 
@@ -268,7 +279,7 @@ struct BodyProfileFormScreen: View {
                     .accessibilityLabel("Goal")
                     if profile.goalDirection != .maintain {
                         Picker("Weekly pace", selection: $profile.weeklyRate) {
-                            ForEach(profile.goalDirection.weeklyRates, id: \.self) { rate in
+                            ForEach(profile.goalDirection.weeklyRates(for: profile.weightUnit), id: \.self) { rate in
                                 Text(Self.rateLabel(rate, unit: profile.weightUnit)).tag(rate)
                             }
                         }

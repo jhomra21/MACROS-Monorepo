@@ -182,7 +182,7 @@ struct OnboardingPaceScreen: View {
     var body: some View {
         OnboardingPage(title: "How fast?", onContinue: onContinue) {
             VStack(spacing: OnboardingLayout.cardSpacing) {
-                ForEach(Array(profile.goalDirection.weeklyRates.enumerated()), id: \.offset) { index, rate in
+                ForEach(Array(profile.goalDirection.weeklyRates(for: weightUnit).enumerated()), id: \.offset) { index, rate in
                     OnboardingOptionCard(
                         title: Self.titles[index],
                         subtitle: BodyProfileFormScreen.rateLabel(rate, unit: weightUnit),
@@ -194,6 +194,7 @@ struct OnboardingPaceScreen: View {
                 }
             }
         }
+        .onAppear { profile.changeWeightUnit(to: weightUnit) }
     }
 }
 

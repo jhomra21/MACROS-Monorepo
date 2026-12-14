@@ -93,6 +93,22 @@ final class FirstRunUITests: XCTestCase {
         try saveEvidence(app, "e2e-3-card-dismissed")
     }
 
+    func testPoundUsersSeeRoundedPounds() throws {
+        let app = launchFresh(extraArguments: ["-weightUnit", "pounds"])
+        startOnboarding(app)
+        app.buttons["onboarding.goal.lose"].tap()
+        tapContinue(app)
+
+        XCTAssertTrue(app.staticTexts["How fast?"].waitForExistence(timeout: 5))
+        for (index, label) in ["0.5 lb/week", "1 lb/week", "1.5 lb/week"].enumerated() {
+            let card = app.buttons["onboarding.pace.\(index)"]
+            XCTAssertTrue(card.waitForExistence(timeout: 5))
+            XCTAssertTrue(card.label.contains(label), "\(card.label) should contain \(label)")
+        }
+        XCTAssertTrue(app.buttons["onboarding.pace.1"].isSelected, "1 lb/week is the recommended default")
+        try saveEvidence(app, "pace-lb")
+    }
+
     func testSoundsOptInAndSkippingTheTutorial() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
@@ -258,7 +274,8 @@ final class FirstRunUITests: XCTestCase {
     }
 
     private func launchFresh(
-        colorScheme: String? = nil, contentSize: String? = nil, allowsTips: Bool = false
+        colorScheme: String? = nil, contentSize: String? = nil, allowsTips: Bool = false,
+        extraArguments: [String] = []
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
@@ -269,6 +286,7 @@ final class FirstRunUITests: XCTestCase {
         }
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
+        app.launchArguments += extraArguments
         app.launch()
         return app
     }
