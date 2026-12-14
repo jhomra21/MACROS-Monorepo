@@ -201,6 +201,41 @@ final class AppPerformanceUITests: XCTestCase {
         }
     }
 
+    /// Not a timing test: records the visible on-device row order for several queries, so the order can be diffed between builds.
+    /// Writes to the file named by `ORDER_OUT` (pass it as `TEST_RUNNER_ORDER_OUT`).
+    func testLocalSearchRowOrder() throws {
+        let out = try XCTUnwrap(ProcessInfo.processInfo.environment["ORDER_OUT"], "ORDER_OUT not set")
+        let app = configuredApp()
+        app.launch()
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30))
+        app.buttons["Add Food"].tap()
+        let field = app.searchFields["Search foods"]
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        var lines: [String] = []
+        func rows() -> String {
+            let predicate = NSPredicate(format: "identifier BEGINSWITH 'food-row-'")
+            return app.buttons.matching(predicate).allElementsBoundByIndex
+                .filter { $0.frame.height > 0 }
+                .sorted { $0.frame.minY < $1.frame.minY }
+                .map { $0.identifier }
+                .joined(separator: " | ")
+        }
+        XCTAssertTrue(app.buttons["food-row-Almonds"].waitForExistence(timeout: 20))
+        lines.append("<recent> => " + rows())
+        field.tap()
+        var typed = ""
+        for query in ["c", "ch", "chicken", "chicken r", "a", "ri", "salm", "pasta", "zzzz"] {
+            // Clear and type the whole query so each search starts from the same state.
+            let clear = app.buttons["Clear text"]
+            if clear.exists { clear.tap() }
+            field.typeText(query)
+            typed = query
+            Thread.sleep(forTimeInterval: 2.0)
+            lines.append("\(typed) => " + rows())
+        }
+        try lines.joined(separator: "\n").write(toFile: out, atomically: true, encoding: .utf8)
+    }
+
     // MARK: 6. Log from search
 
     func testLogFoodFromSearch() {
