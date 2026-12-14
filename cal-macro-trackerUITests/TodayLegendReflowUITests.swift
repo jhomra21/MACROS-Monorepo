@@ -72,7 +72,6 @@ final class TodayLegendReflowUITests: XCTestCase {
             XCTAssertLessThan(frames[1].minX, frames[2].minX)
         }
 
-
         carbs.tap()
         XCTAssertTrue(
             app.descendants(matching: .any).matching(
