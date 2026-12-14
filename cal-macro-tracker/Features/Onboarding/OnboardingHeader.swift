@@ -4,14 +4,13 @@ import SwiftUI
 struct OnboardingHeader<Hero: View>: View {
     let title: String
     let subtitle: String?
-    var isWelcome = false
     @ViewBuilder let hero: () -> Hero
 
     var body: some View {
         VStack(spacing: 0) {
             hero().accessibilityHidden(true)
             Text(title)
-                .font(isWelcome ? .largeTitle.bold() : .title.bold())
+                .font(.title.bold())
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
             if let subtitle {

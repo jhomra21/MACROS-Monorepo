@@ -5,62 +5,94 @@ import UserNotifications
 struct OnboardingFlow: View {
     let onComplete: () -> Void
     @State private var profile = BodyProfileDraft()
+    @State private var manual = OnboardingManualGoals()
     @State private var path: [OnboardingStep] = []
 
     var body: some View {
         NavigationStack(path: $path) {
             OnboardingWelcomeScreen {
-                path.append(.choice)
+                path.append(.goal)
             }
             .navigationDestination(for: OnboardingStep.self) { step in
-                switch step {
-                case .choice:
-                    OnboardingChoiceScreen(onComplete: completeGoalSetup)
-                case .aboutYou:
-                    BodyProfileFormScreen(profile: $profile) {
-                        path.append(.targets)
-                    }
-                case .targets:
-                    TargetReviewScreen(profile: $profile, onComplete: completeGoalSetup)
-                case .preview:
-                    OnboardingGoalPreviewScreen {
-                        path.append(.sounds)
-                    }
-                case .sounds:
-                    OnboardingSoundsScreen {
-                        path.append(.reminders)
-                    }
-                case .reminders:
-                    OnboardingRemindersScreen {
-                        path.append(.homeScreen)
-                    }
-                case .homeScreen:
-                    OnboardingHomeScreenGuideScreen(onComplete: onComplete)
-                }
+                destination(for: step)
             }
         }
     }
 
-    private func completeGoalSetup() {
-        path.append(.preview)
+    @ViewBuilder
+    private func destination(for step: OnboardingStep) -> some View {
+        switch step {
+        case .goal:
+            OnboardingGoalScreen(
+                profile: $profile, progress: progress(for: .goal),
+                onContinue: { path.append(profile.goalDirection == .maintain ? .aboutYou : .pace) },
+                onKnowNumbers: { path.append(.manualCalories) })
+        case .pace:
+            OnboardingPaceScreen(profile: $profile, progress: progress(for: .pace)) { path.append(.aboutYou) }
+        case .aboutYou:
+            OnboardingAboutYouScreen(profile: $profile, progress: progress(for: .aboutYou)) { path.append(.height) }
+        case .height:
+            OnboardingHeightScreen(profile: $profile, progress: progress(for: .height)) { path.append(.weight) }
+        case .weight:
+            OnboardingWeightScreen(profile: $profile, progress: progress(for: .weight)) { path.append(.activity) }
+        case .activity:
+            OnboardingActivityScreen(profile: $profile, progress: progress(for: .activity)) { path.append(.reveal) }
+        case .reveal:
+            OnboardingRevealScreen(profile: $profile) { path.append(.sounds) }
+        case .manualCalories:
+            OnboardingManualCaloriesScreen(manual: $manual, progress: progress(for: .manualCalories)) {
+                path.append(.manualMacros)
+            }
+        case .manualMacros:
+            OnboardingManualMacrosScreen(manual: $manual, progress: progress(for: .manualMacros)) {
+                path.append(.sounds)
+            }
+        case .sounds:
+            OnboardingSoundsScreen { path.append(.reminders) }
+        case .reminders:
+            OnboardingRemindersScreen { path.append(.homeScreen) }
+        case .homeScreen:
+            OnboardingHomeScreenGuideScreen { path.append(.finish) }
+        case .finish:
+            OnboardingFinishScreen(onComplete: onComplete)
+        }
+    }
+
+    /// The question pages of the path the step belongs to. Pace is skipped when the goal is to stay where you are.
+    private func progress(for step: OnboardingStep) -> OnboardingProgress {
+        let steps: [OnboardingStep] =
+            switch step {
+            case .manualCalories, .manualMacros:
+                [.manualCalories, .manualMacros]
+            default:
+                [.goal] + (profile.goalDirection == .maintain ? [] : [.pace]) + [.aboutYou, .height, .weight, .activity]
+            }
+        return OnboardingProgress(index: steps.firstIndex(of: step) ?? 0, total: steps.count)
     }
 }
 
 enum OnboardingStep: Hashable {
-    case choice
+    case goal
+    case pace
     case aboutYou
-    case targets
-    case preview
+    case height
+    case weight
+    case activity
+    case reveal
+    case manualCalories
+    case manualMacros
     case sounds
     case reminders
     case homeScreen
+    case finish
 }
 
 private struct OnboardingWelcomeScreen: View {
     let onContinue: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var heroRingDiameter: CGFloat = 150
+    @ScaledMetric(relativeTo: .largeTitle) private var heroRingDiameter: CGFloat = 190
     @State private var heroTotals = NutritionSnapshot.zero
+    @State private var heroProgress: CGFloat = 0
     @State private var didAnimateHero = false
 
     private static let heroGoals = MacroGoalsSnapshot(
@@ -75,26 +107,24 @@ private struct OnboardingWelcomeScreen: View {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: OnboardingLayout.headerSpacing) {
-                        OnboardingHeader(title: AppBrand.displayName, subtitle: nil, isWelcome: true) {
-                            MacroRingSetView(
-                                totals: heroTotals,
-                                goals: Self.heroGoals,
-                                ringDiameter: min(heroRingDiameter, 180),
-                                centerValueFontSize: nil,
-                                minimumLineWidth: 10,
-                                showsGoalSubtitle: false
-                            )
+                        OnboardingHeroRings(
+                            totals: heroTotals,
+                            goals: Self.heroGoals,
+                            diameter: min(heroRingDiameter, 220),
+                            progress: heroProgress
+                        )
+                        VStack(spacing: 8) {
+                            Text(AppBrand.displayName)
+                                .font(.largeTitle.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Text("Hit your macros. Every day.").font(.title3).foregroundStyle(.secondary)
                         }
-                        VStack(spacing: 12) {
-                            Label("No account needed", systemImage: "person.crop.circle.badge.checkmark")
-                            Label("Scan or add any food", systemImage: "barcode.viewfinder")
-                            Label("Your data stays on your phone", systemImage: "iphone")
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                        Text("No account. Your data stays on your phone.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, OnboardingLayout.horizontalInset)
                     .padding(.vertical, OnboardingLayout.verticalPadding)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
@@ -103,20 +133,20 @@ private struct OnboardingWelcomeScreen: View {
             }
             BottomPinnedActionBar(
                 title: "Get Started", systemImage: nil, isDisabled: false,
-                edgeFadeColor: PlatformColors.groupedBackground, action: onContinue)
+                edgeFadeColor: OnboardingHeroPalette.base, action: onContinue)
         }
-        .background(PlatformColors.groupedBackground)
+        .onboardingHeroStyle()
         .navigationBarBackButtonHidden()
         .onAppear {
             guard !didAnimateHero else { return }
             didAnimateHero = true
             var generator = SystemRandomNumberGenerator()
-            let totals = Self.randomHeroTotals(goals: Self.heroGoals, using: &generator)
+            heroTotals = Self.randomHeroTotals(goals: Self.heroGoals, using: &generator)
             if reduceMotion {
-                heroTotals = totals
+                heroProgress = 1
             } else {
                 withAnimation(.smooth(duration: 1.1).delay(0.15)) {
-                    heroTotals = totals
+                    heroProgress = 1
                 }
             }
         }
@@ -135,62 +165,6 @@ private struct OnboardingWelcomeScreen: View {
             fat: fat,
             carbs: carbs
         )
-    }
-}
-
-struct OnboardingChoiceScreen: View {
-    let onComplete: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: OnboardingLayout.headerSpacing) {
-                OnboardingHeader(
-                    symbol: "slider.horizontal.3", title: "Set your goals",
-                    subtitle: "How would you like to set your targets?")
-                choiceRows
-            }
-            .padding(.horizontal, OnboardingLayout.horizontalInset)
-            .padding(.vertical, OnboardingLayout.verticalPadding)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
-    }
-
-    private var choiceRows: some View {
-        VStack(spacing: OnboardingLayout.cardSpacing) {
-            NavigationLink(value: OnboardingStep.aboutYou) {
-                choiceRow("Calculate my targets", subtitle: "Get a starting point based on your routine", symbol: "sparkles")
-            }
-            NavigationLink {
-                GoalSetupScreen(onComplete: onComplete)
-            } label: {
-                choiceRow("I already know my numbers", subtitle: "Enter your daily goals directly", symbol: "slider.horizontal.3")
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func choiceRow(_ title: String, subtitle: String, symbol: String) -> some View {
-        HStack(spacing: 16) {
-            Image(systemName: symbol)
-                .font(.title2)
-                .foregroundStyle(.tint)
-                .frame(width: 30)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCardBackground(cornerRadius: 20)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -524,7 +498,7 @@ private struct OnboardingRemindersScreen: View {
     }
 }
 
-/// Last step. Continue and Not now both finish onboarding; the page counts as seen as soon as it appears, so Today never
+/// Continue and Not now both lead to the finish page; the page counts as seen as soon as it appears, so Today never
 /// offers the guide again.
 private struct OnboardingHomeScreenGuideScreen: View {
     let onComplete: () -> Void

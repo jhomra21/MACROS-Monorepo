@@ -13,27 +13,12 @@ struct TargetReviewScreen: View {
     @State private var completionFeedbackToken = 0
     @ScaledMetric(relativeTo: .largeTitle) private var calorieFontSize: CGFloat = 48
 
-    private var ageYears: Int {
-        profile.age ?? 30
-    }
-
     private var calculatedTarget: GoalCalorieTarget? {
-        guard let heightCm = profile.heightCm, let weightKg = profile.weightKg else { return nil }
-        guard
-            let bmr = try? GoalCalculator.bmr(
-                sex: profile.sex,
-                ageYears: ageYears,
-                heightCm: heightCm,
-                weightKg: weightKg
-            ),
-            let tdee = try? GoalCalculator.tdee(bmr: bmr, activity: profile.activity)
-        else { return nil }
-        return try? GoalCalculator.targetCalories(tdee: tdee, offset: profile.offset, sex: profile.sex)
+        profile.calculatedTarget
     }
 
     private var calculatedGoals: DailyGoalsDraft? {
-        guard let calories = calculatedTarget?.calories else { return nil }
-        return try? GoalCalculator.macroGrams(calories: calories, preset: macroPreset)
+        profile.calculatedGoals(preset: macroPreset)
     }
 
     var body: some View {
@@ -164,11 +149,13 @@ struct TargetReviewScreen: View {
             errorMessage = "Unable to save your targets. Please try again."
             return
         }
-        let bodyProfile = profile.makeProfile(preset: macroPreset)
         do {
-            try BodyProfileRepository(modelContext: modelContext).save(bodyProfile, operation: "Save body profile")
-            try DailyGoalsRepository(modelContext: modelContext)
-                .saveGoals(from: draft, to: activeGoals, operation: "Save calculated goals")
+            try GoalSetupPersistence.save(
+                bodyProfile: profile.makeProfile(preset: macroPreset),
+                goals: draft,
+                to: activeGoals,
+                in: modelContext,
+                operation: "Save calculated goals")
             errorMessage = nil
             completionFeedbackToken += 1
             onComplete()

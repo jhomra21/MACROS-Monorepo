@@ -127,6 +127,7 @@ struct MacroDashboardRingPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DashboardTutorial.self) private var tutorial
     @Environment(\.todayTipGroup) private var tipGroup
+    @State private var firstLogPulseToken = 0
 
     private var ringDiameter: CGFloat { isExpanded ? 321 : 269 }
 
@@ -151,6 +152,7 @@ struct MacroDashboardRingPanel: View {
             )
             .tutorialTarget(.ringPanel, in: tutorial)
             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
+            .modifier(FirstLogRingPulse(token: firstLogPulseToken, ringDiameter: ringDiameter))
             .padding(outerStrokeWidth / 2)
             .contentShape(Circle())
             .frame(maxWidth: .infinity)
@@ -162,6 +164,10 @@ struct MacroDashboardRingPanel: View {
         )
         .accessibilityAction(named: Text("Open Sharing"), onOpenSharing)
         .accessibilityAction(named: Text("Show yesterday"), onShowYesterday)
+        // Set only when a food was logged while the tutorial was showing, never when it is skipped.
+        .onChange(of: tutorial.didLogFirstFood) { _, didLog in
+            if didLog && !reduceMotion { firstLogPulseToken += 1 }
+        }
     }
 
     /// The ring's center switches between calories eaten and calories left. It sits above the expand button, so a
@@ -178,6 +184,48 @@ struct MacroDashboardRingPanel: View {
         .accessibilityIdentifier("ring-center-toggle")
         .allowsHitTesting(!tutorial.isRunning)
         .accessibilityHidden(tutorial.isRunning)
+    }
+}
+
+/// One pulse on the rings, with a single glow ring spreading out, when the first food lands. It runs once per token.
+private struct FirstLogRingPulse: ViewModifier {
+    let token: Int
+    let ringDiameter: CGFloat
+
+    private struct Values {
+        var scale = 1.0
+        var glowScale = 1.0
+        var glowOpacity = 0.0
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: Values(), trigger: token) { view, values in
+                view
+                    .scaleEffect(values.scale)
+                    .overlay {
+                        Circle()
+                            .stroke(MacroMetric.protein.accentColor, lineWidth: 3)
+                            .frame(width: ringDiameter, height: ringDiameter)
+                            .scaleEffect(values.glowScale)
+                            .opacity(values.glowOpacity)
+                            .blur(radius: 1.5)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(1.06, duration: 0.35)
+                    CubicKeyframe(1.0, duration: 0.45)
+                }
+                KeyframeTrack(\.glowScale) {
+                    CubicKeyframe(1.25, duration: 0.8)
+                }
+                KeyframeTrack(\.glowOpacity) {
+                    LinearKeyframe(0.6, duration: 0.1)
+                    CubicKeyframe(0, duration: 0.7)
+                }
+            }
     }
 }
 

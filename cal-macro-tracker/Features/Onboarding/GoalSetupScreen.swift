@@ -41,10 +41,6 @@ struct GoalSetupScreen: View {
         DailyGoals.activeRecord(from: goals)
     }
 
-    private var goalsRepository: DailyGoalsRepository {
-        DailyGoalsRepository(modelContext: modelContext)
-    }
-
     private var canContinue: Bool {
         numericText.finalizedDraft != nil
     }
@@ -152,9 +148,12 @@ struct GoalSetupScreen: View {
         dismissKeyboard($focusedField)
 
         do {
-            try BodyProfileRepository(modelContext: modelContext)
-                .save(bodyProfile ?? BodyProfile(), operation: "Save body profile")
-            try goalsRepository.saveGoals(from: finalizedDraft, to: activeGoals, operation: "Complete goal setup")
+            try GoalSetupPersistence.save(
+                bodyProfile: bodyProfile ?? BodyProfile(),
+                goals: finalizedDraft,
+                to: activeGoals,
+                in: modelContext,
+                operation: "Complete goal setup")
             errorMessage = nil
             continueFeedbackToken += 1
             onComplete()

@@ -112,6 +112,18 @@ struct BodyProfileDraft {
         weightKg = measuredWeightKg
     }
 
+    /// Sets the canonical height directly, for pickers, and refreshes the text buffers the form edits.
+    mutating func setHeight(cm: Double) {
+        heightCm = cm
+        refreshDisplayText()
+    }
+
+    /// Sets the canonical weight directly, for pickers, and refreshes the text buffers the form edits.
+    mutating func setWeight(kg: Double) {
+        weightKg = kg
+        refreshDisplayText()
+    }
+
     /// Rebuilds editable text from the canonical metric values. Rounding happens here, for display only.
     private mutating func refreshDisplayText() {
         if let heightCm {
