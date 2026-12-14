@@ -239,8 +239,8 @@ struct LogEntryListSection: View {
                     }
                 }
             }
-            .swipeActions(edge: .leading, allowsFullSwipe: onLogAgain != nil && entry.isMealLog == false) {
-                if let onLogAgain, entry.isMealLog == false {
+            .swipeActions(edge: .leading, allowsFullSwipe: canLogAgain(entry)) {
+                if let onLogAgain, canLogAgain(entry) {
                     Button("Log Again", systemImage: "arrow.clockwise") {
                         onLogAgain(entry)
                     }
@@ -254,5 +254,10 @@ struct LogEntryListSection: View {
                     .tint(.gray)
                 }
             }
+    }
+
+    /// Matches Search: an entry without a confirmed amount cannot be repeated, so it keeps Edit only.
+    private func canLogAgain(_ entry: LogEntry) -> Bool {
+        onLogAgain != nil && entry.isMealLog == false && entry.repeatableAmount != nil
     }
 }
