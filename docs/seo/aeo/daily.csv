@@ -48,3 +48,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-13,claude,p22,0,0,1,Swift Calories,attempt p22-2; not in brand.json
 2026-12-13,claude,p23,0,0,1,MyFitnessPal,listed common choices without a single pick
 2026-12-13,claude,p24,0,0,0,,code listing; attempt p24-2
+2026-12-14,chatgpt,p01,0,0,1,MacroFactor,MacrosFirst (a different app) listed second; source links not captured
+2026-12-14,chatgpt,p02,0,0,1,Cronometer,source links not captured
+2026-12-14,chatgpt,p03,0,0,1,MyNetDiary,source links not captured
+2026-12-14,chatgpt,p04,0,0,1,Caloriator,not in brand.json (backlog item 8); source links not captured
+2026-12-14,claude,p01,0,0,1,MacroFactor,
+2026-12-14,claude,p02,0,0,1,MyFitnessPal,attempt p02-6 in a new tab; named MyFitnessPal or Lose It! for most people
+2026-12-14,claude,p03,0,0,1,Cronometer,attempt p03-6 in a new tab
+2026-12-14,claude,p04,0,0,1,OpenNutriTracker,attempt p04-6 in a new tab

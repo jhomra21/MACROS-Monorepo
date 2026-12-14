@@ -1,0 +1,34 @@
+# Carousel style (owner, 2026-12-14)
+
+This page overrides any older rule in README.md, playbook.md, formats.md or hooks.md that conflicts with it.
+
+## Why
+
+All 43 posts from Nov 13 to Dec 14 stalled at 47 to 589 views with 0 or 1 saves. The topics were proven but the look was not: text-only covers, small product cards, the app on slide 3 after a "The problem" slide, and a question as the ask. The winners we copy (160K to 1.6M views, accounts of 1.3K to 15K followers) all share the rules below. Review: `build/evidence/2026-12-14-tiktok-review/report.md`. Reference set: `build/evidence/2026-12-14-tiktok-rebuild/` (posts A to N).
+
+## Formats in use
+
+Photo carousels only, in four structures:
+
+| Structure | formats.md ID | Model posts |
+| --- | --- | --- |
+| Fast-food order cheat sheet: one chain per slide, 2 to 3 exact orders | F5 | @themenuscore, @carly.turpen, @jakes.healthyeats |
+| Swaps: usual order to better order at the same place, 2 to 3 per slide | F3 | @crystal_d |
+| Store finds: one product per slide, large | F4 | @cole.weisz, @marc.trsi |
+| Snacks under X calories: one product per slide | F4 | @whyluciex |
+
+Paused until a carousel version of them beats the account median: guess videos (F2), serving-size explainers (F7), single-food reveals, and all 14 s cut-out videos. "Same calories" pairs (F1) and hidden calories (F6) may run as carousels in the layouts above.
+
+## Every post
+
+1. **Cover:** a real photo filling the frame (food spread, the brand's own product shot, or the store) with a 3 to 7 word headline naming a number or limit. Never text on a flat background. No other brand visible.
+2. **Items:** photos fill most of the slide. Every item shows calories and protein, large and in the same format (`460 cal | 38 g protein`). The photo must match the text (2 tacos means 2 tacos; per-unit numbers need a single-unit photo).
+3. **Density:** slides worth saving. Cheat sheets carry 2 to 3 orders or swaps per slide. Swaps must be like for like, and any "save up to N" on the cover comes from a fair swap.
+4. **App slide last:** one slide, a real MACROS screenshot in Apple's unmodified bezel and a 3 to 6 word outcome line. Rotate features and match the post: Meal Photo for restaurant posts, barcode or label scan for store finds and snacks, Today rings for swaps, Log Again for breakfast and habit posts, widgets for staying on track, Insights or History for weekly posts, goal setup once in a while. Never the same feature on back-to-back posts. Never manual search. Real captures live in `origin/transfer/delight-1.4-shots:captures/`.
+5. **Caption:** line 1 is the search title, then 1 to 2 plain sentences, 4 to 5 hashtags including #MACROSapp, and the last line "Save this for your next <trip/order>." No question as the ask, no cute subtitles, no em dashes.
+6. **Sources:** every number from the chain's nutrition page or PDF or the product's Nutrition Facts (retailer page), recorded in sources.md with its basis. Images: the brand's or retailer's own pages first, then delivery apps or Google Images (owner-approved 2026-12-14). Never another TikTok creator's photos.
+7. 1080 x 1920 PNG, text inside x 120 to 940, y 200 to 1480.
+
+## Cadence
+
+Three carousels a day at 08:00, 12:00 and 18:30 CT. No videos until a carousel post clears 1,000 views at 72 h.
