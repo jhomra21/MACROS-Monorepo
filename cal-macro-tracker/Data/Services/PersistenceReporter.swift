@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import SwiftData
 
-enum PersistenceReporter {
+nonisolated enum PersistenceReporter {
     private static let logger = Logger(subsystem: "juan-test.cal-macro-tracker", category: "Persistence")
 
     static func persist<Result>(

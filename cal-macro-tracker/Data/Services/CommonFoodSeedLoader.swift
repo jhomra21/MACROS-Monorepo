@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-struct CommonFoodSeedRecord: Decodable, Sendable {
+nonisolated struct CommonFoodSeedRecord: Decodable, Sendable {
     let sourceIdentifier: String
     let name: String
     let aliases: [String]
@@ -28,7 +28,7 @@ nonisolated struct CommonFoodSeedManifest: Decodable, Sendable {
     let staples: [String]?
 }
 
-enum CommonFoodSeedLoader {
+nonisolated enum CommonFoodSeedLoader {
     static let staplePriorities: [String: Int] = {
         guard
             let manifestURL = try? commonFoodSeedManifestURL(),
@@ -203,7 +203,7 @@ enum CommonFoodSeedLoader {
         FoodItem(importedData: record.importedData, aliases: record.aliases, sourceIdentifier: record.sourceIdentifier)
     }
 
-    static func makeFoodDraft(from record: CommonFoodSeedRecord) -> FoodDraft {
+    @MainActor static func makeFoodDraft(from record: CommonFoodSeedRecord) -> FoodDraft {
         FoodDraft(importedData: record.importedData, saveAsCustomFood: false)
     }
 
@@ -251,6 +251,6 @@ enum CommonFoodSeedLoader {
     }
 }
 
-extension CommonFoodSeedRecord: FoodDraftImportedDataConvertible {
+nonisolated extension CommonFoodSeedRecord: FoodDraftImportedDataConvertible {
     var source: FoodSource { .common }
 }

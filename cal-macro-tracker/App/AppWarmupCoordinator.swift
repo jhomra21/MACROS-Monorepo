@@ -5,17 +5,21 @@ import UIKit
 
 @MainActor
 enum AppWarmupCoordinator {
-    private static let firstRenderDelay: Duration = .milliseconds(350)
     private static var hasStarted = false
 
-    static func warmUpAfterFirstRender() async {
+    /// Lets the sheet finish presenting before the warm-up renders, so it does not land inside the animation.
+    private static let presentationDelay: Duration = .milliseconds(350)
+
+    /// Called the first time the share sheet opens, not at launch: the render and the share controller are only needed
+    /// once someone shares, and at launch they landed inside the first second of use.
+    static func warmUpShareExport() async {
         #if os(iOS)
         guard hasStarted == false else { return }
-        hasStarted = true
 
         await Task.yield()
-        try? await Task.sleep(for: firstRenderDelay)
-        guard Task.isCancelled == false else { return }
+        try? await Task.sleep(for: presentationDelay)
+        guard Task.isCancelled == false, hasStarted == false else { return }
+        hasStarted = true
 
         DailyShareImageExporter.warmUpRenderingPipeline(colorScheme: .light)
         warmUpShareController()
