@@ -127,7 +127,6 @@ struct MacroDashboardRingPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DashboardTutorial.self) private var tutorial
     @Environment(\.todayTipGroup) private var tipGroup
-    @State private var firstLogPulseToken = 0
 
     private var ringDiameter: CGFloat { isExpanded ? 321 : 269 }
 
@@ -152,7 +151,7 @@ struct MacroDashboardRingPanel: View {
             )
             .tutorialTarget(.ringPanel, in: tutorial)
             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
-            .modifier(FirstLogRingPulse(token: firstLogPulseToken, ringDiameter: ringDiameter))
+            .modifier(FirstLogRingPulse(token: tutorial.pulseToken, ringDiameter: ringDiameter))
             .padding(outerStrokeWidth / 2)
             .contentShape(Circle())
             .frame(maxWidth: .infinity)
@@ -164,10 +163,6 @@ struct MacroDashboardRingPanel: View {
         )
         .accessibilityAction(named: Text("Open Sharing"), onOpenSharing)
         .accessibilityAction(named: Text("Show yesterday"), onShowYesterday)
-        // Set only when a food was logged while the tutorial was showing, never when it is skipped.
-        .onChange(of: tutorial.didLogFirstFood) { _, didLog in
-            if didLog && !reduceMotion { firstLogPulseToken += 1 }
-        }
     }
 
     /// The ring's center switches between calories eaten and calories left. It sits above the expand button, so a
@@ -187,10 +182,13 @@ struct MacroDashboardRingPanel: View {
     }
 }
 
-/// One pulse on the rings, with a single glow ring spreading out, when the first food lands. It runs once per token.
+/// One pulse on the rings, with a single glow ring spreading out, once the first food's fill has settled (the tutorial
+/// bumps the token; a skip never does). With Reduce Motion the rings do not scale and the glow only fades in and out.
 private struct FirstLogRingPulse: ViewModifier {
     let token: Int
     let ringDiameter: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Values {
         var scale = 1.0
@@ -215,11 +213,11 @@ private struct FirstLogRingPulse: ViewModifier {
                     }
             } keyframes: { _ in
                 KeyframeTrack(\.scale) {
-                    CubicKeyframe(1.06, duration: 0.35)
+                    CubicKeyframe(reduceMotion ? 1.0 : 1.06, duration: 0.35)
                     CubicKeyframe(1.0, duration: 0.45)
                 }
                 KeyframeTrack(\.glowScale) {
-                    CubicKeyframe(1.25, duration: 0.8)
+                    CubicKeyframe(reduceMotion ? 1.0 : 1.25, duration: 0.8)
                 }
                 KeyframeTrack(\.glowOpacity) {
                     LinearKeyframe(0.6, duration: 0.1)

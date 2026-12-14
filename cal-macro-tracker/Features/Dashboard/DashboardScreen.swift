@@ -89,7 +89,7 @@ struct DashboardScreen: View {
                 }
 
                 if showsCompactSummary {
-                    pinnedCompactSummaryView(totals: snapshot.totals, customRingPalette: customRingPalette)
+                    pinnedCompactSummaryView(totals: shownTotals(of: snapshot), customRingPalette: customRingPalette)
                         .transition(.opacity)
                         .zIndex(1)
                 }
@@ -163,6 +163,11 @@ struct DashboardScreen: View {
         if let fixture = UITestFixture.current, !fixture.showsDashboardTips { return false }
         #endif
         return hasCompletedDashboardTutorial && !tutorial.isRunning && !tutorial.didLogFirstFood && entryCount > 0
+    }
+
+    /// After the first log the rings and legend stay empty until Today is uncovered, so the fill is seen.
+    private func shownTotals(of snapshot: LogEntryDaySnapshot) -> NutritionSnapshot {
+        tutorial.holdsTotalsForReveal ? .zero : snapshot.totals
     }
 
     private var logEntryRepository: LogEntryRepository {
@@ -255,6 +260,7 @@ struct DashboardScreen: View {
                 onShowHomeScreenGuide: onShowHomeScreenGuide
             )
             .disabled(tutorial.isRunning)
+            .animation(.easeOut(duration: 0.2), value: tutorial.isRunning)
 
             RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
                 SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)
@@ -275,7 +281,7 @@ struct DashboardScreen: View {
         customRingPalette: MacroRingPalette?
     ) -> some View {
         MacroDashboardRingPanel(
-            totals: snapshot.totals,
+            totals: shownTotals(of: snapshot),
             goals: currentGoals,
             selectedMacro: selectedMacro,
             isExpanded: isMacroRingExpanded,
@@ -291,7 +297,7 @@ struct DashboardScreen: View {
 
     private func macroLegend(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         MacroLegendView(
-            totals: snapshot.totals,
+            totals: shownTotals(of: snapshot),
             goals: currentGoals,
             selectedMacro: $selectedMacro,
             palette: customRingPalette,

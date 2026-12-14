@@ -50,67 +50,120 @@ struct DashboardTutorialOverlay: View {
     let origin: CGPoint
     let size: CGSize
     let safeAreaInsets: EdgeInsets
+    /// False while a sheet or pushed screen covers Today. The overlay stays alive and fades, so coming back shows the
+    /// spotlight already in place instead of replaying the intro.
+    let isPresented: Bool
     var onSkip: () -> Void
 
     @State private var isVisible = false
+    @State private var isLanded = false
+    @State private var isCaptionRaised = false
+    @State private var showsHand = false
     @State private var isDismissing = false
+    @State private var didPlayIntro = false
 
     private var targetRect: CGRect? {
         tutorial.frames[step.target]?.offsetBy(dx: -origin.x, dy: -origin.y)
     }
 
-    /// Collapsed until the step's own target has a rect.
-    private var spotlight: Spotlight {
+    /// Where the spotlight settles. Collapsed until the step's own target has a rect.
+    private var targetSpotlight: Spotlight {
         guard let rect = targetRect, !rect.isEmpty else {
             return .collapsed(at: CGPoint(x: size.width / 2, y: size.height / 2))
         }
         return Spotlight(rect: rect.insetBy(dx: 8, dy: 0), radius: 32)
     }
 
+    /// What is drawn: a point at the target's center before the intro lands, then the target itself.
+    private var shownSpotlight: Spotlight {
+        let target = targetSpotlight
+        guard !isLanded, !target.rect.isEmpty else { return target }
+        return .collapsed(at: CGPoint(x: target.rect.midX, y: target.rect.midY))
+    }
+
+    private var isShowing: Bool { isVisible && isPresented && !isDismissing }
+
     private var scrimOpacity: Double { colorScheme == .dark ? 0.78 : 0.8 }
 
     /// Space the caption may use above the spotlight.
     private var panelMaximumHeight: CGFloat {
-        let spotlightTop = spotlight.rect.isEmpty ? size.height : spotlight.rect.minY
+        let spotlightRect = targetSpotlight.rect
+        let spotlightTop = spotlightRect.isEmpty ? size.height : spotlightRect.minY
         return max(120, spotlightTop - safeAreaInsets.top - 28)
     }
 
     var body: some View {
-        let spotlight = spotlight
+        let target = targetSpotlight
 
         ZStack {
             Group {
                 Rectangle()
                     .fill(.black.opacity(scrimOpacity))
                     .mask {
-                        SpotlightShape(spotlight: spotlight, isInverted: true)
+                        SpotlightShape(spotlight: shownSpotlight, isInverted: true)
                             .fill(style: FillStyle(eoFill: true))
                             .blur(radius: 3)
                     }
-                    .contentShape(SpotlightShape(spotlight: spotlight, isInverted: true), eoFill: true)
+                    .contentShape(SpotlightShape(spotlight: target, isInverted: true), eoFill: true)
                     .gesture(DragGesture(minimumDistance: 0))
 
-                if !spotlight.rect.isEmpty {
-                    SpotlightShape(spotlight: spotlight)
-                        .stroke(.white.opacity(0.9), lineWidth: 2)
+                if !target.rect.isEmpty {
+                    SpotlightShape(spotlight: shownSpotlight)
+                        .stroke(.white.opacity(isLanded ? 0.9 : 0), lineWidth: 2)
                         .allowsHitTesting(false)
                 }
             }
             .accessibilityHidden(true)
 
-            if !spotlight.rect.isEmpty {
+            if showsHand, isPresented, !target.rect.isEmpty {
                 TutorialHand(reduceMotion: reduceMotion || dynamicTypeSize.isAccessibilitySize)
-                    .position(x: spotlight.rect.maxX - spotlight.rect.width / 4, y: spotlight.rect.midY - 6)
+                    .position(x: target.rect.maxX - target.rect.width / 4, y: target.rect.midY - 6)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+                    .transition(.opacity)
             }
 
-            captionPanel(above: spotlight.rect)
+            captionPanel(above: target.rect)
+                .offset(y: isCaptionRaised || reduceMotion ? 0 : 12)
         }
-        .opacity(isDismissing || !isVisible ? 0 : 1)
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { isVisible = true }
+        .opacity(isShowing ? 1 : 0)
+        // One fade for every cover and uncover (sheet up, sheet down, pushed screen), so the sheet is the only thing moving.
+        .animation(.easeOut(duration: 0.2), value: isPresented)
+        .allowsHitTesting(isShowing)
+        .accessibilityHidden(!isShowing)
+        .onAppear(perform: playIntro)
+    }
+
+    /// Scrim fades in, the spotlight grows from the bottom bar's center and the caption rises 12 pt, all in one animation;
+    /// the hand appears only once that has landed. With Reduce Motion nothing grows or moves: everything fades.
+    private func playIntro() {
+        guard !didPlayIntro else { return }
+        didPlayIntro = true
+        if reduceMotion {
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) {
+                isLanded = true
+                isCaptionRaised = true
+            }
+            withAnimation(.easeOut(duration: 0.25), completionCriteria: .logicallyComplete) {
+                isVisible = true
+            } completion: {
+                showHand()
+            }
+        } else {
+            withAnimation(.smooth(duration: 0.45), completionCriteria: .logicallyComplete) {
+                isVisible = true
+                isLanded = true
+                isCaptionRaised = true
+            } completion: {
+                showHand()
+            }
         }
+    }
+
+    private func showHand() {
+        withAnimation(.easeOut(duration: 0.2)) { showsHand = true }
     }
 
     private func captionPanel(above spotlightRect: CGRect) -> some View {
@@ -166,7 +219,7 @@ struct DashboardTutorialOverlay: View {
     }
 
     private func dismiss() {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
+        withAnimation(.easeOut(duration: 0.25)) {
             isDismissing = true
         } completion: {
             onSkip()

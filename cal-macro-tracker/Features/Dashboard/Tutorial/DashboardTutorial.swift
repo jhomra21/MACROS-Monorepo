@@ -40,6 +40,18 @@ final class DashboardTutorial {
     private(set) var step: Step?
     /// True once a food was logged during this run, so later tips do not appear on top of the first-log moment.
     private(set) var didLogFirstFood = false
+    /// What Today shows after the first log, one thing at a time: the sheet leaves, the rings fill, the rings pulse,
+    /// and only then may a Today moment appear.
+    enum FirstLogReveal: Equatable {
+        case idle
+        case waitingForToday
+        case ringsFilling
+        case pulsing
+        case done
+    }
+    private(set) var firstLogReveal = FirstLogReveal.idle
+    /// Bumped once when the pulse should play.
+    private(set) var pulseToken = 0
     private(set) var frames: [TutorialTarget: CGRect] = [:]
     /// Stored, so views that only need readiness are not invalidated by every frame write.
     private(set) var isDashboardReady = false
@@ -63,10 +75,35 @@ final class DashboardTutorial {
         step = nil
     }
 
-    /// The first food landed while the step was showing. The tutorial just ends; the rings animate on their own.
+    /// The first food landed while the step was showing. The tutorial ends and Today plays the first-log reveal.
     func didLogFood() {
         guard step == .logFirstFood else { return }
         didLogFirstFood = true
+        firstLogReveal = .waitingForToday
         finish()
+    }
+
+    /// The rings show their empty state until Today is back in view, so the fill is seen.
+    var holdsTotalsForReveal: Bool { firstLogReveal == .waitingForToday }
+
+    /// Today moments wait while the reveal is under way.
+    var isRevealingFirstLog: Bool { firstLogReveal != .idle && firstLogReveal != .done }
+
+    /// Runs once Today is uncovered after the first log. The pauses wait for animations that report no completion (the
+    /// sheet's dismissal, the ring fill and the pulse), so they are fixed delays; the task is cancelled with its view, and
+    /// a cancelled run starts over the next time Today is uncovered.
+    func playFirstLogReveal() async {
+        guard firstLogReveal == .waitingForToday else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(600))
+            firstLogReveal = .ringsFilling
+            try await Task.sleep(for: .milliseconds(800))
+            firstLogReveal = .pulsing
+            pulseToken += 1
+            try await Task.sleep(for: .milliseconds(900))
+            firstLogReveal = .done
+        } catch {
+            firstLogReveal = .waitingForToday
+        }
     }
 }

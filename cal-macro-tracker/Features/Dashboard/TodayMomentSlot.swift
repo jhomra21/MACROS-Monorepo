@@ -91,7 +91,6 @@ private struct TodayMomentSlot: View {
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             }
         }
-        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: moment)
         .onAppear(perform: baselineGoalMoments)
         .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
             TodayTipGate.isMomentShowing = isShowing
@@ -127,7 +126,7 @@ private struct TodayMomentSlot: View {
         seenStored =
             TodayMomentSeen(stored: seenStored)
             .inserting(TodayMomentPlanner.keysToMarkSeen(next, in: context)).stored
-        moment = next
+        withAnimation(insertionAnimation) { moment = next }
         announce(next)
         switch next {
         case .balancedDay, .proteinGoal:
@@ -139,8 +138,13 @@ private struct TodayMomentSlot: View {
         }
     }
 
+    /// One transaction for the card and the rows below it, so they glide together instead of the list jumping.
+    private var insertionAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.4)
+    }
+
     private func dismiss() {
-        moment = nil
+        withAnimation(insertionAnimation) { moment = nil }
     }
 
     /// Existing users get the guide once, after three logged days. Marked seen first so it can never repeat.
