@@ -234,22 +234,22 @@ struct LogEntryListSection: View {
             .buttonStyle(.plain)
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let onDeleteEntry {
-                    Button("Delete", role: .destructive) {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
                         onDeleteEntry(entry)
                     }
                 }
             }
-            .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                if let onEditEntry {
-                    Button("Edit") {
-                        onEditEntry(entry)
+            .swipeActions(edge: .leading, allowsFullSwipe: onLogAgain != nil && entry.isMealLog == false) {
+                if let onLogAgain, entry.isMealLog == false {
+                    Button("Log Again", systemImage: "arrow.clockwise") {
+                        onLogAgain(entry)
                     }
                     .tint(.accentColor)
                 }
 
-                if let onLogAgain, entry.isMealLog == false {
-                    Button("Log Again") {
-                        onLogAgain(entry)
+                if let onEditEntry {
+                    Button("Edit", systemImage: "pencil") {
+                        onEditEntry(entry)
                     }
                     .tint(.gray)
                 }

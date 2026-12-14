@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MacroSummaryColumnView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     enum TitleStyle {
         case full
         case short
@@ -102,7 +104,7 @@ struct MacroSummaryColumnView: View {
             Text(title)
                 .font(style.titleFont)
                 .foregroundStyle(style.titleColor)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
         }
         .frame(maxWidth: .infinity, alignment: .center)
     }
