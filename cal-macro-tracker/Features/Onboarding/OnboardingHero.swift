@@ -109,7 +109,8 @@ final class OnboardingTiltModel {
     }
 }
 
-/// Tilts its content in 3D around a fixed slight angle. Reads the model here so only this modifier re-renders at 30 Hz.
+/// Tilts its content in 3D as one flat object, with a single rotation around a fixed slight angle plus the phone's tilt.
+/// Reads the model here so only this modifier re-renders at 30 Hz.
 private struct OnboardingTiltEffect: ViewModifier {
     let tilt: OnboardingTiltModel
 
@@ -117,12 +118,14 @@ private struct OnboardingTiltEffect: ViewModifier {
     private static let restingRoll = -7.0
 
     func body(content: Content) -> some View {
-        let limit = OnboardingTiltModel.maxDegrees
-        let pitch = min(max(Self.restingPitch + tilt.pitchDegrees, -limit), limit)
-        let roll = min(max(Self.restingRoll + tilt.rollDegrees, -limit), limit)
+        // Pitch turns about the x axis and roll about the y axis; together they are one rotation about their combined axis.
+        let pitch = Self.restingPitch + tilt.pitchDegrees
+        let roll = Self.restingRoll + tilt.rollDegrees
+        let magnitude = hypot(pitch, roll)
+        let angle = min(magnitude, OnboardingTiltModel.maxDegrees)
+        let axis = magnitude > 0 ? (x: pitch / magnitude, y: roll / magnitude, z: 0.0) : (x: 1.0, y: 0.0, z: 0.0)
         content
-            .rotation3DEffect(.degrees(pitch), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
-            .rotation3DEffect(.degrees(roll), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
+            .rotation3DEffect(.degrees(angle), axis: axis, perspective: 0.6)
     }
 }
 
@@ -158,7 +161,7 @@ struct OnboardingHeroRings: View {
     var body: some View {
         ZStack {
             OnboardingRingGlow(tilt: tilt, diameter: diameter)
-            // Flat strokes rather than glass, so the 3D transform renders the same on every device.
+            // The app's own ring set, unchanged, tilted as a single unit.
             MacroRingSetView(
                 totals: totals,
                 goals: goals,
@@ -166,8 +169,7 @@ struct OnboardingHeroRings: View {
                 ringProgress: progress,
                 centerValueFontSize: nil,
                 minimumLineWidth: 10,
-                showsGoalSubtitle: false,
-                usesGlassEffect: false
+                showsGoalSubtitle: false
             )
             .modifier(OnboardingTiltEffect(tilt: tilt))
         }
