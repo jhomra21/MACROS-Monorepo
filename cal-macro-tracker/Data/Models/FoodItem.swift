@@ -225,6 +225,8 @@ nonisolated enum FoodItemLocalSearch {
         append(try context.fetch(prefixDescriptor))
 
         for token in searchQuery.foldedSearchTokens {
+            // Each fetch can scan a large table, so a search that was replaced stops before the next one.
+            try Task.checkCancellation()
             var tokenDescriptor = FetchDescriptor<FoodItem>(
                 predicate: #Predicate { food in
                     food.searchableText.localizedStandardContains(token)

@@ -343,6 +343,7 @@ nonisolated enum LocalAddFoodSearch {
         do {
             guard trimmedQuery.isEmpty == false else {
                 let recentMeals = try recentLocalMeals(in: context)
+                try Task.checkCancellation()
                 let summariesByMealID = try MealRepository.nutritionSummaries(for: recentMeals, in: context)
                 let foods = try recentLocalFoods(in: context).map { food in
                     RecentLocalAddFoodSearchResult(
@@ -362,6 +363,7 @@ nonisolated enum LocalAddFoodSearch {
             }
 
             let foods = try FoodItemLocalSearch.fetchedCandidates(in: context, matching: trimmedQuery)
+            try Task.checkCancellation()
             let searchTerm = FoodItemSearchQuery(trimmedQuery).searchTerm
             let mealCandidates = try localMealCandidates(
                 in: context,
@@ -369,12 +371,13 @@ nonisolated enum LocalAddFoodSearch {
                 fieldPrefixQuery: fieldPrefixQuery,
                 searchTerm: searchTerm
             )
-            guard Task.isCancelled == false else { return [] }
+            try Task.checkCancellation()
 
             let summariesByMealID = try MealRepository.nutritionSummaries(for: mealCandidates, in: context)
             let foodQuery = FoodItemSearchQuery(trimmedQuery)
             let mealQuery = MealSearchQuery(trimmedQuery)
-            let foodResults = foods.compactMap { food -> RankedLocalAddFoodSearchResult? in
+            let foodResults = try foods.compactMap { food -> RankedLocalAddFoodSearchResult? in
+                try Task.checkCancellation()
                 guard
                     let rank = FoodItemLocalSearch.rank(for: food, matching: foodQuery)
                 else { return nil }
@@ -387,7 +390,8 @@ nonisolated enum LocalAddFoodSearch {
                     nameLength: food.name.count
                 )
             }
-            let mealResults = mealCandidates.compactMap { meal -> RankedLocalAddFoodSearchResult? in
+            let mealResults = try mealCandidates.compactMap { meal -> RankedLocalAddFoodSearchResult? in
+                try Task.checkCancellation()
                 guard let rank = MealLocalSearch.rank(for: meal, matching: mealQuery) else { return nil }
                 return RankedLocalAddFoodSearchResult(
                     result: .meal(LocalMealSearchResult(meal: meal, summary: summariesByMealID[meal.id]!)),
@@ -507,6 +511,7 @@ nonisolated private func localMealCandidates(
     )
     prefixDescriptor.fetchLimit = 60
     append(try context.fetch(prefixDescriptor))
+    try Task.checkCancellation()
 
     var fallbackDescriptor = FetchDescriptor<Meal>(
         predicate: #Predicate { meal in
