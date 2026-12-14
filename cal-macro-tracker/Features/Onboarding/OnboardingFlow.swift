@@ -263,8 +263,9 @@ private struct OnboardingRemindersScreen: View {
         }
     }
 
-    /// Text column starts after the 30 pt tile and its 12 pt gap.
-    private let rowTextInset: CGFloat = 42
+    /// Text column starts after the 30 pt tile and its 12 pt gap. At accessibility sizes the text uses the full width, so
+    /// the time picker keeps room for its label.
+    private var rowTextInset: CGFloat { dynamicTypeSize.isAccessibilitySize ? 0 : 42 }
 
     @ViewBuilder
     private func reminderRow<Trailing: View>(
@@ -398,6 +399,8 @@ private struct OnboardingRemindersScreen: View {
             ),
             displayedComponents: .hourAndMinute
         )
+        // Capped so the "Time" label stays on one line next to the value.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(title)
     }
 

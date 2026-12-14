@@ -50,7 +50,8 @@ struct OnboardingOptionCard: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.title3.weight(.semibold))
+                    // Capped so a long word such as "Recommended" fits the card next to the checkmark instead of breaking mid-word at AX5.
+                    Text(title).font(.title3.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     if let subtitle {
                         Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                     }
