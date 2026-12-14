@@ -18,6 +18,23 @@ nonisolated enum LogHistoryChange {
         }
     }
 
+    /// The log entries a save inserted and deleted. `nil` when it touched none. `isUnknown` is set when the
+    /// notification does not say what changed, so a caller must not trust an incremental update.
+    struct Identifiers: Sendable {
+        var inserted: Set<PersistentIdentifier> = []
+        var deleted: Set<PersistentIdentifier> = []
+        var isUnknown = false
+    }
+
+    static func identifiers(in notification: Notification) -> Identifiers? {
+        guard let info = notification.userInfo else { return Identifiers(isUnknown: true) }
+        func logEntries(_ key: ModelContext.NotificationKey) -> Set<PersistentIdentifier> {
+            Set((info[key.rawValue] as? [PersistentIdentifier] ?? []).filter { $0.entityName == entityName })
+        }
+        let found = Identifiers(inserted: logEntries(.insertedIdentifiers), deleted: logEntries(.deletedIdentifiers))
+        return found.inserted.isEmpty && found.deleted.isEmpty ? nil : found
+    }
+
     /// Runs `work` on the main actor, at once when already on the main thread so a save from the main context
     /// still updates in the same turn.
     static func onMain(_ work: @escaping @MainActor () -> Void) {
