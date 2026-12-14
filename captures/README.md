@@ -8,8 +8,10 @@ full-resolution marketing assets.
 ## Available
 
 - `meal-photo.png`: Real plated meal photo with the estimate sheet open,
-  showing 497 kcal and protein, carbs, and fat. The photo is from
-  [Unsplash](https://images.unsplash.com/photo-1546069901-ba9599a7e63c).
+  showing 497 kcal and protein, carbs, and fat. Photo: “Pan roasted salmon on
+  a bed of succotash, brown rice mix, and cherry San Marzano tomatoes” by
+  naotakem, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+  [source photo](https://www.flickr.com/photos/12832970@N00/26628010493/).
 - `today-left.png`: Light-mode Today screen with 890 kcal left and the macro
   rings in their remaining view.
 - `log-again.png`: The `Log Again` swipe action is visible on a food row in the
