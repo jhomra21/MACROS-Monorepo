@@ -393,7 +393,7 @@ struct MacroLegendView: View {
                     color: palette?.color(for: metric),
                     canCustomizeColors: canCustomizeColors,
                     showsRemaining: showsRemaining,
-                    verticalPadding: isStacked ? 8 : 12,
+                    isStacked: isStacked,
                     onChangeColor: onChangeColor
                 )
                 .id(metric)
@@ -410,12 +410,12 @@ private struct MacroLegendColumn: View {
     let color: Color?
     let canCustomizeColors: Bool
     let showsRemaining: Bool
-    let verticalPadding: CGFloat
+    let isStacked: Bool
     let onChangeColor: (MacroMetric) -> Void
 
     @ViewBuilder
     var body: some View {
-        let column = MacroSummaryColumnView(
+        let summary = MacroSummaryColumnView(
             metric: metric,
             totals: totals,
             goals: goals,
@@ -424,12 +424,13 @@ private struct MacroLegendColumn: View {
             accentColor: color,
             showsRemaining: showsRemaining
         )
-        .padding(.vertical, verticalPadding)
-        .frame(maxWidth: .infinity)
-        .opacity(selectedMacro == nil || selectedMacro == metric ? 1 : 0.48)
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(selectedMacro == metric ? "Selected" : "")
+        let column = content(summary)
+            .padding(.vertical, isStacked ? 8 : 12)
+            .frame(maxWidth: .infinity)
+            .opacity(selectedMacro == nil || selectedMacro == metric ? 1 : 0.48)
+            .contentShape(Rectangle())
+            .accessibilityAddTraits(.isButton)
+            .accessibilityValue(selectedMacro == metric ? "Selected" : "")
 
         if canCustomizeColors {
             #if os(iOS)
@@ -458,9 +459,86 @@ private struct MacroLegendColumn: View {
         }
     }
 
+    @ViewBuilder
+    private func content(_ summary: MacroSummaryColumnView) -> some View {
+        if isStacked {
+            MacroLegendRow(
+                metric: metric, totals: totals, goals: goals, accentColor: color,
+                showsRemaining: showsRemaining, accessibilityText: summary.accessibilitySummary)
+        } else {
+            summary
+        }
+    }
+
     private func toggleSelection() {
         withAnimation(.easeOut(duration: 0.18)) {
             selectedMacro = selectedMacro == metric ? nil : metric
+        }
+    }
+}
+
+/// One macro per row for accessibility text sizes: label and value share a line, the goal reads full width below.
+private struct MacroLegendRow: View {
+    let metric: MacroMetric
+    let totals: NutritionSnapshot
+    let goals: MacroGoalsSnapshot
+    let accentColor: Color?
+    let showsRemaining: Bool
+    let accessibilityText: String
+
+    private let style = MacroSummaryColumnView.Style.dashboardCard
+
+    private var presentation: MacroGoalValuePresentation {
+        metric.goalValuePresentation(totals: totals, goals: goals)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: style.titleSpacing) {
+                Circle()
+                    .fill(accentColor ?? metric.accentColor)
+                    .frame(width: style.titleDotDiameter, height: style.titleDotDiameter)
+
+                Text(metric.title)
+                    .font(style.titleFont)
+                    .foregroundStyle(style.titleColor)
+
+                Spacer(minLength: 8)
+
+                Text(showsRemaining ? presentation.remainingValueText : presentation.currentValueText)
+                    .font(style.valueFont)
+                    .foregroundStyle(style.valueColor)
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(style.valueMinimumScaleFactor)
+            }
+
+            detail
+                .font(style.baselineFont)
+                .foregroundStyle(style.baselineColor)
+                .monospacedDigit()
+                .padding(.leading, style.titleDotDiameter + style.titleSpacing)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if showsRemaining {
+            Text(presentation.isOverGoal ? "over goal" : "left of \(presentation.goalValueText) g")
+        } else {
+            HStack(spacing: style.goalSpacing) {
+                Text("of \(presentation.goalValueText) g")
+
+                if let overGoalValueText = presentation.overGoalValueText {
+                    Text(overGoalValueText)
+                        .fontWeight(style.deltaWeight)
+                        .foregroundStyle(metric.overGoalHighlightColor)
+                }
+            }
         }
     }
 }
