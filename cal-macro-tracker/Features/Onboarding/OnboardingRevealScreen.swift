@@ -30,18 +30,21 @@ struct OnboardingRevealScreen: View {
     @State private var shownCalories = 0.0
     @State private var hasStarted = false
     @State private var didLand = false
+    @State private var arrived = false
     @State private var errorMessage: String?
-    @ScaledMetric(relativeTo: .largeTitle) private var ringDiameter: CGFloat = 220
     @ScaledMetric(relativeTo: .largeTitle) private var calorieFontSize: CGFloat = 64
 
     private var calculatedGoals: DailyGoalsDraft? {
         profile.calculatedGoals(preset: macroPreset)
     }
 
+    /// When the macros and controls arrive: after the rings and the count are mostly done.
+    private static let supportDelay = 0.35
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: OnboardingLayout.headerSpacing) {
                     if let target = profile.calculatedTarget, let draft = calculatedGoals {
                         targetContent(target: target, draft: draft)
                     } else {
@@ -57,11 +60,28 @@ struct OnboardingRevealScreen: View {
                 title: "Looks good", systemImage: nil, isDisabled: calculatedGoals == nil,
                 edgeFadeColor: OnboardingHeroPalette.base, action: save
             )
+            .onboardingArrival(arrived, delay: Self.supportDelay + 0.1)
             .accessibilityIdentifier("onboarding.reveal.continue")
         }
         .onboardingHeroStyle()
         .navigationTitle("")
         .inlineNavigationTitle()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let draft = calculatedGoals {
+                    NavigationLink {
+                        GoalSetupScreen(
+                            initialDraft: draft,
+                            bodyProfile: profile.makeProfile(preset: macroPreset),
+                            onComplete: onComplete
+                        )
+                    } label: {
+                        Text("Adjust")
+                    }
+                    .accessibilityIdentifier("onboarding.reveal.adjust")
+                }
+            }
+        }
         .errorBanner(message: $errorMessage)
         .sensoryFeedback(.success, trigger: didLand)
         .onAppear(perform: startReveal)
@@ -87,60 +107,54 @@ struct OnboardingRevealScreen: View {
                 carbs: snapshot.carbGoalGrams
             ),
             goals: snapshot,
-            diameter: min(ringDiameter, 260),
+            diameter: OnboardingHeroMetrics.ringDiameter(regular: 220, for: dynamicTypeSize),
             progress: ringProgress
         )
 
         VStack(spacing: 2) {
-            Text("Your daily target").font(.subheadline).foregroundStyle(.secondary)
+            Text("Your daily target").font(.subheadline).foregroundStyle(OnboardingHeroPalette.secondaryText)
             CountingNumberText(value: shownCalories)
                 .font(.system(size: calorieFontSize, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("kcal").font(.headline).foregroundStyle(.secondary)
+            Text("kcal").font(.headline).foregroundStyle(OnboardingHeroPalette.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Your daily target, \(Int(draft.calorieGoal.rounded())) kilocalories")
         .accessibilityIdentifier("onboarding.reveal.calories")
 
         macroRow(snapshot)
+            .onboardingArrival(arrived, delay: Self.supportDelay)
 
-        Menu {
-            Picker("Macro balance", selection: $macroPreset) {
-                ForEach([GoalMacroPreset.balanced, .highProtein, .higherFat], id: \.self) { preset in
-                    Text(preset.title).tag(preset)
+        VStack(spacing: 16) {
+            Menu {
+                Picker("Macro balance", selection: $macroPreset) {
+                    ForEach([GoalMacroPreset.balanced, .highProtein, .higherFat], id: \.self) { preset in
+                        Text(preset.title).tag(preset)
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(macroPreset.title)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
                 }
             }
-        } label: {
-            Text("\(macroPreset.title) · Change")
-        }
-        .accessibilityIdentifier("onboarding.reveal.preset")
+            .accessibilityLabel("Macro balance, \(macroPreset.title)")
+            .accessibilityIdentifier("onboarding.reveal.preset")
 
-        NavigationLink {
-            GoalSetupScreen(
-                initialDraft: draft,
-                bodyProfile: profile.makeProfile(preset: macroPreset),
-                onComplete: onComplete
-            )
-        } label: {
-            Text("Adjust")
-        }
-        .accessibilityIdentifier("onboarding.reveal.adjust")
+            if target.isBelowSafeMinimum {
+                Label(
+                    "This estimate was raised to a safe minimum of \(Int(target.calories)) kcal.",
+                    systemImage: "info.circle"
+                )
+            }
 
-        if target.isBelowSafeMinimum {
-            Label(
-                "This estimate was raised to a safe minimum of \(Int(target.calories)) kcal.",
-                systemImage: "info.circle"
-            )
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
+            Text("An estimate, not medical advice.")
         }
-
-        Text("An estimate, not medical advice.")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
+        .font(.footnote)
+        .foregroundStyle(OnboardingHeroPalette.secondaryText)
+        .multilineTextAlignment(.center)
+        .onboardingArrival(arrived, delay: Self.supportDelay + 0.1)
     }
 
     private func macroRow(_ snapshot: MacroGoalsSnapshot) -> some View {
@@ -152,12 +166,12 @@ struct OnboardingRevealScreen: View {
             ForEach(MacroMetric.allCases) { metric in
                 VStack(spacing: 4) {
                     Text("\(metric.goal(from: snapshot).roundedForDisplay) g")
-                        .font(.title3.weight(.bold))
+                        .font(.title2.weight(.bold))
                         .fontDesign(.rounded)
                         .monospacedDigit()
                     HStack(spacing: 6) {
                         Circle().fill(metric.accentColor).frame(width: 8, height: 8)
-                        Text(metric.title).font(.subheadline).foregroundStyle(.secondary)
+                        Text(metric.title).font(.subheadline).foregroundStyle(OnboardingHeroPalette.secondaryText)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -169,13 +183,14 @@ struct OnboardingRevealScreen: View {
     private func startReveal() {
         guard !hasStarted, let calories = calculatedGoals?.calorieGoal else { return }
         hasStarted = true
+        arrived = true
         if reduceMotion {
             ringProgress = 1
             shownCalories = calories
             didLand = true
             return
         }
-        withAnimation(.smooth(duration: 1.6), completionCriteria: .logicallyComplete) {
+        withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.7).delay(0.1), completionCriteria: .logicallyComplete) {
             ringProgress = 1
             shownCalories = calories
         } completion: {

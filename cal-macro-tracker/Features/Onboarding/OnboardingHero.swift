@@ -4,6 +4,48 @@ import SwiftUI
 
 enum OnboardingHeroPalette {
     static let base = Color(red: 0.02, green: 0.02, blue: 0.04)
+    /// Supporting text on the dark mesh. White at 72 percent keeps well above 4.5:1 over the brightest mesh color.
+    static let secondaryText = Color.white.opacity(0.72)
+}
+
+enum OnboardingHeroMetrics {
+    /// The rings are artwork, not text: they stay put as text grows and shrink at accessibility sizes so the title and
+    /// the first lines of text keep their room.
+    static func ringDiameter(regular: CGFloat, for size: DynamicTypeSize) -> CGFloat {
+        size.isAccessibilitySize ? regular * 0.65 : regular
+    }
+}
+
+/// Start times for the hero entrance, in seconds after the rings begin to fill. Each piece takes 0.28 s, so the whole
+/// sequence ends about 0.6 s after it starts.
+enum OnboardingArrivalDelay {
+    static let title = 0.18
+    static let subtitle = 0.26
+    static let footer = 0.34
+}
+
+private struct OnboardingArrival: ViewModifier {
+    let arrived: Bool
+    let delay: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(arrived ? 1 : 0)
+            .offset(y: arrived || reduceMotion ? 0 : 10)
+            .animation(
+                reduceMotion
+                    ? .easeOut(duration: 0.2) : .timingCurve(0.23, 1, 0.32, 1, duration: 0.28).delay(delay),
+                value: arrived)
+    }
+}
+
+extension View {
+    /// Fades in with a short rise at `delay` once `arrived` turns true. Under Reduce Motion it is a short fade with no
+    /// rise and no delay.
+    func onboardingArrival(_ arrived: Bool, delay: Double) -> some View {
+        modifier(OnboardingArrival(arrived: arrived, delay: delay))
+    }
 }
 
 extension View {

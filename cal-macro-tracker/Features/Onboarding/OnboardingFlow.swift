@@ -96,10 +96,12 @@ enum OnboardingStep: Hashable {
 private struct OnboardingWelcomeScreen: View {
     let onContinue: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var heroRingDiameter: CGFloat = 190
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkSize: CGFloat = 52
     @State private var heroTotals = NutritionSnapshot.zero
     @State private var heroProgress: CGFloat = 0
     @State private var didAnimateHero = false
+    @State private var arrived = false
 
     private static let heroGoals = MacroGoalsSnapshot(
         calorieGoal: 2_000,
@@ -116,18 +118,25 @@ private struct OnboardingWelcomeScreen: View {
                         OnboardingHeroRings(
                             totals: heroTotals,
                             goals: Self.heroGoals,
-                            diameter: min(heroRingDiameter, 220),
+                            diameter: OnboardingHeroMetrics.ringDiameter(regular: 240, for: dynamicTypeSize),
                             progress: heroProgress
                         )
-                        VStack(spacing: 8) {
+                        VStack(spacing: 10) {
                             Text(AppBrand.displayName)
-                                .font(.largeTitle.bold())
+                                .font(.system(size: wordmarkSize, weight: .heavy, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
                                 .accessibilityAddTraits(.isHeader)
-                            Text("Hit your macros. Every day.").font(.title3).foregroundStyle(.secondary)
+                                .onboardingArrival(arrived, delay: OnboardingArrivalDelay.title)
+                            Text("Hit your macros. Every day.")
+                                .font(.title3)
+                                .foregroundStyle(OnboardingHeroPalette.secondaryText)
+                                .onboardingArrival(arrived, delay: OnboardingArrivalDelay.subtitle)
                         }
-                        Text("No account. Your data stays on your phone.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        Text("Private. No account needed.")
+                            .font(.subheadline)
+                            .foregroundStyle(OnboardingHeroPalette.secondaryText)
+                            .onboardingArrival(arrived, delay: OnboardingArrivalDelay.footer)
                     }
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +148,9 @@ private struct OnboardingWelcomeScreen: View {
             }
             BottomPinnedActionBar(
                 title: "Get Started", systemImage: nil, isDisabled: false,
-                edgeFadeColor: OnboardingHeroPalette.base, action: onContinue)
+                edgeFadeColor: OnboardingHeroPalette.base, action: onContinue
+            )
+            .onboardingArrival(arrived, delay: OnboardingArrivalDelay.footer)
         }
         .onboardingHeroStyle()
         .navigationBarBackButtonHidden()
@@ -148,10 +159,11 @@ private struct OnboardingWelcomeScreen: View {
             didAnimateHero = true
             var generator = SystemRandomNumberGenerator()
             heroTotals = Self.randomHeroTotals(goals: Self.heroGoals, using: &generator)
+            arrived = true
             if reduceMotion {
                 heroProgress = 1
             } else {
-                withAnimation(.smooth(duration: 1.1).delay(0.15)) {
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.45).delay(0.05)) {
                     heroProgress = 1
                 }
             }
