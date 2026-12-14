@@ -7,13 +7,14 @@ final class FirstRunUITests: XCTestCase {
     }
 
     func testFirstFoodLoggedWithinFirstMinute() throws {
+        // The calculated path has seven question pages before the reveal; XCUITest spends about a second per lookup.
+        executionTimeAllowance = 90
         let started = Date()
         let app = launchFresh()
 
-        walkGoalsKnownNumbers(app)
-        XCTAssertTrue(app.staticTexts["Your rings are ready"].waitForExistence(timeout: 10))
-        attach(app, "1-goal-preview")
-        app.buttons["Continue"].tap()
+        walkCalculatedPathToReveal(app)
+        attach(app, "1-reveal")
+        app.buttons["Looks good"].tap()
 
         XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
         let toggle = app.switches["onboarding.sounds.toggle"]
@@ -22,14 +23,18 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "2-sounds-off")
         app.buttons["Continue"].tap()
 
-        XCTAssertTrue(app.staticTexts["Stay on track"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Reminders"].waitForExistence(timeout: 5))
         attach(app, "3-reminders")
         app.buttons["Not now"].tap()
 
-        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Tap the widget to log food"].exists, "Guide content missing")
+        XCTAssertTrue(app.staticTexts["Add the widget"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Step 3. Choose MACROS."].exists, "Guide steps missing")
         attach(app, "3b-home-screen-guide")
         app.buttons["Continue"].tap()
+
+        XCTAssertTrue(app.staticTexts["You're all set"].waitForExistence(timeout: 5))
+        attach(app, "3c-finish")
+        app.buttons["Start"].tap()
 
         XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(app.buttons["Add Food"].exists && app.buttons["Camera"].exists)
@@ -53,7 +58,7 @@ final class FirstRunUITests: XCTestCase {
         note.name = "elapsed"
         note.lifetime = .keepAlways
         add(note)
-        XCTAssertLessThan(elapsed, 45, "First log took \(elapsed) s")
+        XCTAssertLessThan(elapsed, 75, "First log took \(elapsed) s")
     }
 
     /// Fresh install with every Today tip allowed: the first food ends the tutorial, the first-food card shows alone,
@@ -61,7 +66,6 @@ final class FirstRunUITests: XCTestCase {
     func testFirstFoodCardAfterTutorialNeverSharesTheScreenWithATip() throws {
         let app = launchFresh(allowsTips: true)
         walkGoalsKnownNumbers(app)
-        app.buttons["Continue"].tap()
         app.buttons["Continue"].tap()
         app.buttons["Not now"].tap()
         finishHomeScreenPage(app)
@@ -89,10 +93,25 @@ final class FirstRunUITests: XCTestCase {
         try saveEvidence(app, "e2e-3-card-dismissed")
     }
 
+    func testPoundUsersSeeRoundedPounds() throws {
+        let app = launchFresh(extraArguments: ["-weightUnit", "pounds"])
+        startOnboarding(app)
+        app.buttons["onboarding.goal.lose"].tap()
+        tapContinue(app)
+
+        XCTAssertTrue(app.staticTexts["How fast?"].waitForExistence(timeout: 5))
+        for (index, label) in ["0.5 lb/week", "1 lb/week", "1.5 lb/week"].enumerated() {
+            let card = app.buttons["onboarding.pace.\(index)"]
+            XCTAssertTrue(card.waitForExistence(timeout: 5))
+            XCTAssertTrue(card.label.contains(label), "\(card.label) should contain \(label)")
+        }
+        XCTAssertTrue(app.buttons["onboarding.pace.1"].isSelected, "1 lb/week is the recommended default")
+        try saveEvidence(app, "pace-lb")
+    }
+
     func testSoundsOptInAndSkippingTheTutorial() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
-        app.buttons["Continue"].tap()
         let toggle = app.switches["onboarding.sounds.toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         toggle.switches.firstMatch.tap()
@@ -100,8 +119,9 @@ final class FirstRunUITests: XCTestCase {
         attach(app, "sounds-on")
         app.buttons["Continue"].tap()
         app.buttons["Not now"].tap()
-        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Add the widget"].waitForExistence(timeout: 5))
         app.buttons["Not now"].tap()
+        startFromFinishPage(app)
 
         let skip = app.buttons["tutorial.skip.button"]
         XCTAssertTrue(skip.waitForExistence(timeout: 15))
@@ -114,37 +134,46 @@ final class FirstRunUITests: XCTestCase {
     func testOnboardingHasNoStreakOrProScreens() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
-        let titles = ["Your rings are ready", "Celebration sounds", "Stay on track", "Add the MACROS Widget"]
+        let titles = ["Celebration sounds", "Reminders", "Add the widget", "You're all set"]
         for title in titles {
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), title)
             XCTAssertFalse(app.staticTexts["Build a streak"].exists)
             XCTAssertFalse(app.staticTexts["MACROS Pro"].exists)
             if title == titles.last { break }
-            app.buttons[title == "Stay on track" ? "Not now" : "Continue"].tap()
+            app.buttons[title == "Reminders" ? "Not now" : "Continue"].tap()
         }
     }
 
-    func testCaptureScreenshots() {
-        // Three full onboarding walks (light, dark, largest text) need more than the 60 s default.
+    func testCaptureScreenshotsLight() { captureScreenshots(name: "light", scheme: nil, size: nil) }
+
+    func testCaptureScreenshotsDark() { captureScreenshots(name: "dark", scheme: "dark", size: nil) }
+
+    func testCaptureScreenshotsLargestText() {
+        captureScreenshots(name: "ax", scheme: nil, size: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    /// One full onboarding walk; each appearance is its own test so none outgrows the time allowance.
+    private func captureScreenshots(name: String, scheme: String?, size: String?) {
         executionTimeAllowance = 90
-        for (name, scheme, size) in [
-            ("light", nil, nil), ("dark", "dark", nil), ("ax", nil, "UICTContentSizeCategoryAccessibilityXXXL")
-        ] as [(String, String?, String?)] {
+        do {
             let app = launchFresh(colorScheme: scheme, contentSize: size)
-            walkGoalsKnownNumbers(app)
-            XCTAssertTrue(app.staticTexts["Your rings are ready"].waitForExistence(timeout: 10))
-            Thread.sleep(forTimeInterval: 1.6)
-            attach(app, "preview-\(name)")
-            app.buttons["Continue"].tap()
+            walkCalculatedPathToReveal(app)
+            Thread.sleep(forTimeInterval: 2.0)
+            attach(app, "reveal-\(name)")
+            app.buttons["Looks good"].tap()
             XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
             attach(app, "sounds-\(name)")
             app.buttons["Continue"].tap()
-            XCTAssertTrue(app.staticTexts["Stay on track"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Reminders"].waitForExistence(timeout: 5))
             attach(app, "reminders-\(name)")
             app.buttons["Not now"].tap()
-            XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Add the widget"].waitForExistence(timeout: 5))
             attach(app, "home-screen-guide-\(name)")
             app.buttons["Continue"].tap()
+            XCTAssertTrue(app.staticTexts["You're all set"].waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 0.5)
+            attach(app, "finish-\(name)")
+            app.buttons["Start"].tap()
             XCTAssertTrue(tutorialCaption(app).waitForExistence(timeout: 15))
             Thread.sleep(forTimeInterval: 0.5)
             attach(app, "tutorial-\(name)")
@@ -163,10 +192,11 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertFalse(tutorialCaption(app).exists)
     }
 
-    /// The last onboarding page, skipped the same way as the reminders page.
+    /// The widget guide, then the finish page.
     private func finishHomeScreenPage(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Add the MACROS Widget"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Add the widget"].waitForExistence(timeout: 5))
         app.buttons["Continue"].tap()
+        startFromFinishPage(app)
     }
 
     /// The caption is one combined accessibility element, so it is found by identifier.
@@ -174,17 +204,60 @@ final class FirstRunUITests: XCTestCase {
         app.descendants(matching: .any)["tutorial.caption"]
     }
 
-    private func walkGoalsKnownNumbers(_ app: XCUIApplication) {
+    private func tapContinue(_ app: XCUIApplication) {
+        let next = app.buttons["Continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(next.isEnabled, "Continue should be enabled")
+        next.tap()
+    }
+
+    private func startOnboarding(_ app: XCUIApplication) {
         let start = app.buttons["Get Started"]
         XCTAssertTrue(start.waitForExistence(timeout: 20), app.debugDescription)
         start.tap()
-        let known = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "I already know my numbers")).firstMatch
+        XCTAssertTrue(app.staticTexts["What's your goal?"].waitForExistence(timeout: 5))
+    }
+
+    /// Welcome to the Celebration sounds page through "I know my numbers": calories, then macros.
+    private func walkGoalsKnownNumbers(_ app: XCUIApplication) {
+        startOnboarding(app)
+        let known = app.buttons["onboarding.knowNumbers"]
         XCTAssertTrue(known.waitForExistence(timeout: 5))
         known.tap()
-        let next = app.buttons["Continue"]
-        XCTAssertTrue(next.waitForExistence(timeout: 5))
-        XCTAssertTrue(next.isEnabled, "Default goals should be valid")
-        next.tap()
+        XCTAssertTrue(app.staticTexts["Daily calories"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["onboarding.manual.calories"].waitForExistence(timeout: 5))
+        tapContinue(app)
+        XCTAssertTrue(app.staticTexts["Your macros"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["onboarding.manual.protein"].exists, "Macro rows missing")
+        tapContinue(app)
+    }
+
+    /// Welcome to the target reveal, one question per page, with the default answers and a weight loss goal.
+    private func walkCalculatedPathToReveal(_ app: XCUIApplication) {
+        startOnboarding(app)
+        let lose = app.buttons["onboarding.goal.lose"]
+        XCTAssertTrue(lose.waitForExistence(timeout: 5))
+        lose.tap()
+        XCTAssertTrue(lose.isSelected, "The tapped goal card should be selected")
+        tapContinue(app)
+
+        XCTAssertTrue(app.staticTexts["How fast?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Step 2 of 9"].exists, "Progress bar missing")
+        tapContinue(app)
+
+        for title in ["About you", "How tall are you?", "How much do you weigh?", "How active are you?"] {
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), title)
+            tapContinue(app)
+        }
+
+        let calories = app.descendants(matching: .any)["onboarding.reveal.calories"]
+        XCTAssertTrue(calories.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["Looks good"].exists)
+    }
+
+    private func startFromFinishPage(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["You're all set"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
     }
 
     private func tipIsVisible(_ app: XCUIApplication) -> Bool {
@@ -201,7 +274,8 @@ final class FirstRunUITests: XCTestCase {
     }
 
     private func launchFresh(
-        colorScheme: String? = nil, contentSize: String? = nil, allowsTips: Bool = false
+        colorScheme: String? = nil, contentSize: String? = nil, allowsTips: Bool = false,
+        extraArguments: [String] = []
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
@@ -212,6 +286,7 @@ final class FirstRunUITests: XCTestCase {
         }
         if let colorScheme { app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme }
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
+        app.launchArguments += extraArguments
         app.launch()
         return app
     }

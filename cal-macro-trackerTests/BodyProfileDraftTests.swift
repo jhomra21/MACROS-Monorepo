@@ -28,16 +28,45 @@ final class BodyProfileDraftTests: XCTestCase {
         }
     }
 
-    func testWeeklyPaceLabelsShowTrueValuesInKilogramsAndPounds() {
-        let paces = [0.25, 0.5, 0.75]
-        XCTAssertEqual(
-            paces.map { BodyProfileFormScreen.rateLabel($0, unit: .kilograms) },
-            ["0.25 kg/week", "0.5 kg/week", "0.75 kg/week"]
-        )
-        XCTAssertEqual(
-            paces.map { BodyProfileFormScreen.rateLabel($0, unit: .pounds) },
-            ["0.55 lb/week", "1.1 lb/week", "1.65 lb/week"]
-        )
+    func testWeeklyPaceLabelsAreRoundedInKilogramsAndPounds() {
+        func labels(_ direction: GoalDirection, _ unit: WeightUnit) -> [String] {
+            direction.weeklyRates(for: unit).map { BodyProfileFormScreen.rateLabel($0, unit: unit) }
+        }
+        XCTAssertEqual(labels(.lose, .kilograms), ["0.25 kg/week", "0.5 kg/week", "0.75 kg/week"])
+        XCTAssertEqual(labels(.lose, .pounds), ["0.5 lb/week", "1 lb/week", "1.5 lb/week"])
+        XCTAssertEqual(labels(.gain, .pounds), ["0.5 lb/week", "1 lb/week"])
+    }
+
+    func testPoundPaceOffsetMatchesTheRoundedPoundLabel() {
+        var draft = BodyProfileDraft(weightUnit: .pounds)
+        draft.goalDirection = .lose
+        draft.weeklyRate = GoalDirection.lose.weeklyRates(for: .pounds)[1]
+        XCTAssertEqual(draft.weeklyRate, 0.453_592, accuracy: 0.000_001)
+        XCTAssertEqual(draft.offset, -453.6, accuracy: 0.01)
+    }
+
+    func testPoundPacesRoundTripThroughSavedOffsetAndStayCapped() {
+        for direction in [GoalDirection.lose, .gain] {
+            for pace in direction.weeklyRates(for: .pounds) {
+                var draft = BodyProfileDraft(weightUnit: .pounds)
+                draft.goalDirection = direction
+                draft.weeklyRate = pace
+                XCTAssertLessThanOrEqual(abs(draft.offset), direction == .gain ? 500 : 750)
+
+                let restored = BodyProfileDraft(profile: draft.makeProfile(preset: .balanced), weightUnit: .pounds)
+                XCTAssertEqual(restored.weeklyRate, pace)
+                XCTAssertEqual(restored.offset, draft.offset)
+            }
+        }
+    }
+
+    func testSwitchingToPoundsSnapsRecommendedPaceToOnePound() {
+        var draft = BodyProfileDraft()
+        draft.goalDirection = .lose
+        draft.changeWeightUnit(to: .pounds)
+        XCTAssertEqual(draft.weeklyRate, WeightUnit.pounds.fromDisplay(1))
+        draft.changeWeightUnit(to: .kilograms)
+        XCTAssertEqual(draft.weeklyRate, 0.5)
     }
 
     func testSavedLoseProfileRestoresDirectionPaceAndOffset() {
@@ -54,13 +83,9 @@ final class BodyProfileDraftTests: XCTestCase {
 
     func testEveryLosePaceAndSupportedGainPaceIsAcceptedByCalculator() throws {
         var draft = BodyProfileDraft()
-        let pacesByDirection: [(GoalDirection, [Double])] = [
-            (.lose, [0.25, 0.5, 0.75]),
-            (.gain, [0.25, 0.5])
-        ]
-        for (direction, paces) in pacesByDirection {
+        for direction in [GoalDirection.lose, .gain] {
             draft.goalDirection = direction
-            for pace in paces {
+            for pace in WeightUnit.allCases.flatMap({ direction.weeklyRates(for: $0) }) {
                 draft.weeklyRate = pace
                 XCTAssertNoThrow(try GoalCalculator.targetCalories(tdee: 2_000, offset: draft.offset, sex: .female))
             }

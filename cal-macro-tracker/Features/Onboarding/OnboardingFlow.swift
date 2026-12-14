@@ -5,63 +5,103 @@ import UserNotifications
 struct OnboardingFlow: View {
     let onComplete: () -> Void
     @State private var profile = BodyProfileDraft()
+    @State private var manual = OnboardingManualGoals()
     @State private var path: [OnboardingStep] = []
 
     var body: some View {
         NavigationStack(path: $path) {
             OnboardingWelcomeScreen {
-                path.append(.choice)
+                path.append(.goal)
             }
             .navigationDestination(for: OnboardingStep.self) { step in
-                switch step {
-                case .choice:
-                    OnboardingChoiceScreen(onComplete: completeGoalSetup)
-                case .aboutYou:
-                    BodyProfileFormScreen(profile: $profile) {
-                        path.append(.targets)
-                    }
-                case .targets:
-                    TargetReviewScreen(profile: $profile, onComplete: completeGoalSetup)
-                case .preview:
-                    OnboardingGoalPreviewScreen {
-                        path.append(.sounds)
-                    }
-                case .sounds:
-                    OnboardingSoundsScreen {
-                        path.append(.reminders)
-                    }
-                case .reminders:
-                    OnboardingRemindersScreen {
-                        path.append(.homeScreen)
-                    }
-                case .homeScreen:
-                    OnboardingHomeScreenGuideScreen(onComplete: onComplete)
-                }
+                destination(for: step)
             }
+        }
+        // 19 pt centers the 6 pt bar in the 44 pt inline navigation bar.
+        .overlay(alignment: .top) {
+            OnboardingProgressBar(progress: currentProgress).padding(.top, 19)
         }
     }
 
-    private func completeGoalSetup() {
-        path.append(.preview)
+    @ViewBuilder
+    private func destination(for step: OnboardingStep) -> some View {
+        switch step {
+        case .goal:
+            OnboardingGoalScreen(
+                profile: $profile,
+                onContinue: { path.append(profile.goalDirection == .maintain ? .aboutYou : .pace) },
+                onKnowNumbers: { path.append(.manualCalories) })
+        case .pace:
+            OnboardingPaceScreen(profile: $profile) { path.append(.aboutYou) }
+        case .aboutYou:
+            OnboardingAboutYouScreen(profile: $profile) { path.append(.height) }
+        case .height:
+            OnboardingHeightScreen(profile: $profile) { path.append(.weight) }
+        case .weight:
+            OnboardingWeightScreen(profile: $profile) { path.append(.activity) }
+        case .activity:
+            OnboardingActivityScreen(profile: $profile) { path.append(.reveal) }
+        case .reveal:
+            OnboardingRevealScreen(profile: $profile) { path.append(.sounds) }
+        case .manualCalories:
+            OnboardingManualCaloriesScreen(manual: $manual) {
+                path.append(.manualMacros)
+            }
+        case .manualMacros:
+            OnboardingManualMacrosScreen(manual: $manual) {
+                path.append(.sounds)
+            }
+        case .sounds:
+            OnboardingSoundsScreen { path.append(.reminders) }
+        case .reminders:
+            OnboardingRemindersScreen { path.append(.homeScreen) }
+        case .homeScreen:
+            OnboardingHomeScreenGuideScreen { path.append(.finish) }
+        case .finish:
+            OnboardingFinishScreen(onComplete: onComplete)
+        }
+    }
+
+    /// The pages that count toward the bar. The hero pages (welcome, reveal, finish) show none. Pace is skipped when the
+    /// goal is to stay where you are.
+    private var currentProgress: OnboardingProgress? {
+        guard let step = path.last, let index = pathSteps.firstIndex(of: step) else { return nil }
+        return OnboardingProgress(index: index, total: pathSteps.count)
+    }
+
+    private var pathSteps: [OnboardingStep] {
+        let closing: [OnboardingStep] = [.sounds, .reminders, .homeScreen]
+        if path.contains(.manualCalories) { return [.goal, .manualCalories, .manualMacros] + closing }
+        return [.goal] + (profile.goalDirection == .maintain ? [] : [.pace])
+            + [.aboutYou, .height, .weight, .activity] + closing
     }
 }
 
 enum OnboardingStep: Hashable {
-    case choice
+    case goal
+    case pace
     case aboutYou
-    case targets
-    case preview
+    case height
+    case weight
+    case activity
+    case reveal
+    case manualCalories
+    case manualMacros
     case sounds
     case reminders
     case homeScreen
+    case finish
 }
 
 private struct OnboardingWelcomeScreen: View {
     let onContinue: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var heroRingDiameter: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkSize: CGFloat = 52
     @State private var heroTotals = NutritionSnapshot.zero
+    @State private var heroProgress: CGFloat = 0
     @State private var didAnimateHero = false
+    @State private var arrived = false
 
     private static let heroGoals = MacroGoalsSnapshot(
         calorieGoal: 2_000,
@@ -75,27 +115,32 @@ private struct OnboardingWelcomeScreen: View {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: OnboardingLayout.headerSpacing) {
-                        OnboardingHeader(title: AppBrand.displayName, subtitle: nil, isWelcome: true) {
-                            MacroRingSetView(
-                                totals: heroTotals,
-                                goals: Self.heroGoals,
-                                ringDiameter: min(heroRingDiameter, 180),
-                                centerValueFontSize: nil,
-                                minimumLineWidth: 10,
-                                showsGoalSubtitle: false
-                            )
+                        OnboardingHeroRings(
+                            totals: heroTotals,
+                            goals: Self.heroGoals,
+                            diameter: OnboardingHeroMetrics.ringDiameter(regular: 240, for: dynamicTypeSize),
+                            progress: heroProgress
+                        )
+                        VStack(spacing: 10) {
+                            Text(AppBrand.displayName)
+                                .font(.system(size: wordmarkSize, weight: .heavy, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .accessibilityAddTraits(.isHeader)
+                                .onboardingArrival(arrived, delay: OnboardingArrivalDelay.title)
+                            Text("Hit your macros. Every day.")
+                                .font(.title3)
+                                .foregroundStyle(OnboardingHeroPalette.secondaryText)
+                                .onboardingArrival(arrived, delay: OnboardingArrivalDelay.subtitle)
                         }
-                        VStack(spacing: 12) {
-                            Label("No account needed", systemImage: "person.crop.circle.badge.checkmark")
-                            Label("Scan or add any food", systemImage: "barcode.viewfinder")
-                            Label("Your data stays on your phone", systemImage: "iphone")
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                        Text("Private. No account needed.")
+                            .font(.subheadline)
+                            .foregroundStyle(OnboardingHeroPalette.secondaryText)
+                            .onboardingArrival(arrived, delay: OnboardingArrivalDelay.footer)
                     }
-                    .padding(.horizontal, OnboardingLayout.horizontalInset)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, OnboardingLayout.pageInset)
                     .padding(.vertical, OnboardingLayout.verticalPadding)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
@@ -103,20 +148,23 @@ private struct OnboardingWelcomeScreen: View {
             }
             BottomPinnedActionBar(
                 title: "Get Started", systemImage: nil, isDisabled: false,
-                edgeFadeColor: PlatformColors.groupedBackground, action: onContinue)
+                edgeFadeColor: OnboardingHeroPalette.base, action: onContinue
+            )
+            .onboardingArrival(arrived, delay: OnboardingArrivalDelay.footer)
         }
-        .background(PlatformColors.groupedBackground)
+        .onboardingHeroStyle()
         .navigationBarBackButtonHidden()
         .onAppear {
             guard !didAnimateHero else { return }
             didAnimateHero = true
             var generator = SystemRandomNumberGenerator()
-            let totals = Self.randomHeroTotals(goals: Self.heroGoals, using: &generator)
+            heroTotals = Self.randomHeroTotals(goals: Self.heroGoals, using: &generator)
+            arrived = true
             if reduceMotion {
-                heroTotals = totals
+                heroProgress = 1
             } else {
-                withAnimation(.smooth(duration: 1.1).delay(0.15)) {
-                    heroTotals = totals
+                withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.45).delay(0.05)) {
+                    heroProgress = 1
                 }
             }
         }
@@ -138,66 +186,11 @@ private struct OnboardingWelcomeScreen: View {
     }
 }
 
-struct OnboardingChoiceScreen: View {
-    let onComplete: () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: OnboardingLayout.headerSpacing) {
-                OnboardingHeader(
-                    symbol: "slider.horizontal.3", title: "Set your goals",
-                    subtitle: "How would you like to set your targets?")
-                choiceRows
-            }
-            .padding(.horizontal, OnboardingLayout.horizontalInset)
-            .padding(.vertical, OnboardingLayout.verticalPadding)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
-    }
-
-    private var choiceRows: some View {
-        VStack(spacing: OnboardingLayout.cardSpacing) {
-            NavigationLink(value: OnboardingStep.aboutYou) {
-                choiceRow("Calculate my targets", subtitle: "Get a starting point based on your routine", symbol: "sparkles")
-            }
-            NavigationLink {
-                GoalSetupScreen(onComplete: onComplete)
-            } label: {
-                choiceRow("I already know my numbers", subtitle: "Enter your daily goals directly", symbol: "slider.horizontal.3")
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func choiceRow(_ title: String, subtitle: String, symbol: String) -> some View {
-        HStack(spacing: 16) {
-            Image(systemName: symbol)
-                .font(.title2)
-                .foregroundStyle(.tint)
-                .frame(width: 30)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCardBackground(cornerRadius: 20)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct OnboardingRemindersScreen: View {
     @Environment(AppEntitlements.self) private var entitlements
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var settings = OnboardingReminderSettings()
     @State private var isRequestingPermission = false
     @State private var isShowingPermissionMessage = false
@@ -225,45 +218,21 @@ private struct OnboardingRemindersScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: OnboardingLayout.headerSpacing) {
-                    OnboardingHeader(
-                        symbol: "bell.badge.fill", title: "Stay on track",
-                        subtitle: "A gentle nudge to log your day. Change it anytime in Settings.")
-
-                    if selectedCount > ReminderLimits.maxCount {
-                        Text("Choose no more than three reminders before continuing.")
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                    }
-
-                    reminderCards
-
-                    Text("iOS asks for permission only if a reminder is on.")
+        OnboardingPage(
+            title: "Reminders", subtitle: "A nudge to log your day.",
+            isContinueDisabled: isRequestingPermission || selectedCount > ReminderLimits.maxCount,
+            isContinueLoading: isRequestingPermission, onContinue: continueOnboarding
+        ) {
+            VStack(alignment: .leading, spacing: OnboardingLayout.cardSpacing) {
+                if selectedCount > ReminderLimits.maxCount {
+                    Text("Choose no more than three reminders before continuing.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                        .foregroundStyle(.red)
                 }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
-                .disabled(isRequestingPermission)
+                reminderCards
             }
-
-            BottomPinnedActionBar(
-                title: "Continue",
-                systemImage: nil,
-                isDisabled: isRequestingPermission || selectedCount > ReminderLimits.maxCount,
-                isLoading: isRequestingPermission,
-                edgeFadeColor: PlatformColors.groupedBackground,
-                action: continueOnboarding
-            )
             .disabled(isRequestingPermission)
         }
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
         .navigationBarBackButtonHidden(isRequestingPermission)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -294,23 +263,21 @@ private struct OnboardingRemindersScreen: View {
         }
     }
 
-    /// Text column starts after the 30 pt tile and its 12 pt gap.
-    private let rowTextInset: CGFloat = 42
+    /// Text column starts after the 30 pt tile and its 12 pt gap. At accessibility sizes the text uses the full width, so
+    /// the time picker keeps room for its label.
+    private var rowTextInset: CGFloat { dynamicTypeSize.isAccessibilitySize ? 0 : 42 }
 
     @ViewBuilder
     private func reminderRow<Trailing: View>(
-        _ title: String, subtitle: String, symbol: String, tint: Color,
+        _ title: String, subtitle: String? = nil, symbol: String, tint: Color,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        let tile = Image(systemName: symbol)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 30, height: 30)
-            .background(tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .accessibilityHidden(true)
+        let tile = OnboardingIconTile(symbol: symbol, tint: tint)
         let texts = VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.headline)
-            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            if let subtitle {
+                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            }
         }
 
         // At accessibility sizes the tile and control share a line above the text so the text keeps the full width.
@@ -335,16 +302,18 @@ private struct OnboardingRemindersScreen: View {
 
     private var dailyReminderCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            reminderRow("Daily reminder", subtitle: "Remind me to log food", symbol: "bell.fill", tint: .accentColor) {
+            reminderRow("Daily reminder", symbol: "bell.fill", tint: .accentColor) {
                 Toggle("Daily reminder", isOn: $settings.dailyEnabled).labelsHidden()
             }
 
             if settings.dailyEnabled {
-                Divider().padding(.leading, rowTextInset)
+                Divider().padding(.leading, rowTextInset).transition(.opacity)
                 timePicker("Daily reminder time", hour: $settings.dailyHour, minute: $settings.dailyMinute)
                     .padding(.leading, rowTextInset)
+                    .transition(.opacity)
             }
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: settings.dailyEnabled)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCardBackground(cornerRadius: 20)
@@ -368,7 +337,7 @@ private struct OnboardingRemindersScreen: View {
     private var additionalReminderCardContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             reminderRow(
-                "More reminders", subtitle: "Breakfast, lunch, dinner, evening check-in", symbol: "clock.badge.fill",
+                "More reminders", subtitle: "Breakfast, lunch, dinner, evening", symbol: "clock.badge.fill",
                 tint: .orange
             ) {
                 if !includesProChoices {
@@ -386,7 +355,7 @@ private struct OnboardingRemindersScreen: View {
             }
 
             if includesProChoices {
-                Text("Up to three reminders total, including your daily reminder.")
+                Text("Up to three in total.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
@@ -430,6 +399,8 @@ private struct OnboardingRemindersScreen: View {
             ),
             displayedComponents: .hourAndMinute
         )
+        // Capped so the "Time" label stays on one line next to the value.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(title)
     }
 
@@ -524,35 +495,18 @@ private struct OnboardingRemindersScreen: View {
     }
 }
 
-/// Last step. Continue and Not now both finish onboarding; the page counts as seen as soon as it appears, so Today never
+/// Continue and Not now both lead to the finish page; the page counts as seen as soon as it appears, so Today never
 /// offers the guide again.
 private struct OnboardingHomeScreenGuideScreen: View {
     let onComplete: () -> Void
     @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenGuide = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                // Tighter than the other pages so the whole guide clears the pinned Continue bar on an iPhone 17e.
-                VStack(alignment: .leading, spacing: 20) {
-                    OnboardingHeader(
-                        symbol: "apps.iphone.badge.plus", title: "Add the MACROS Widget",
-                        subtitle: "See today's rings without opening the app.")
-                    HomeScreenGuideContent(isExpanded: true)
-                }
-                .padding(.horizontal, OnboardingLayout.horizontalInset)
-                .padding(.top, 8)
-                .padding(.bottom, OnboardingLayout.verticalPadding)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-
-            BottomPinnedActionBar(
-                title: "Continue", systemImage: nil, isDisabled: false,
-                edgeFadeColor: PlatformColors.groupedBackground, action: onComplete)
+        OnboardingPage(
+            title: "Add the widget", subtitle: "Today's rings on your Home Screen.", onContinue: onComplete
+        ) {
+            OnboardingWidgetGuide()
         }
-        .background(PlatformColors.groupedBackground)
-        .navigationTitle("")
-        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Not now", action: onComplete)

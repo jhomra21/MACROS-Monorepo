@@ -126,10 +126,8 @@ struct AppRootView: View {
             }
         }
         .overlay {
-            if let step = tutorial.step,
-                path.isEmpty,
-                sheetDestination == nil
-            {
+            // Stays in the tree for the whole run and fades when something covers Today, so nothing pops in or out.
+            if let step = tutorial.step {
                 GeometryReader { safeAreaProxy in
                     GeometryReader { proxy in
                         DashboardTutorialOverlay(
@@ -137,6 +135,7 @@ struct AppRootView: View {
                             origin: proxy.frame(in: .global).origin,
                             size: proxy.size,
                             safeAreaInsets: safeAreaProxy.safeAreaInsets,
+                            isPresented: path.isEmpty && sheetDestination == nil,
                             onSkip: { tutorial.finish() }
                         )
                     }
@@ -146,6 +145,10 @@ struct AppRootView: View {
         }
         .environment(tutorial)
         .environment(\.canShowTodayMoments, canShowTodayMoments)
+        .task(id: isTodayUncoveredAfterFirstLog) {
+            guard isTodayUncoveredAfterFirstLog else { return }
+            await tutorial.playFirstLogReveal()
+        }
         .onChange(of: canStartTutorial, initial: true) { _, canStart in
             if canStart { tutorial.start() }
         }
@@ -223,8 +226,12 @@ struct AppRootView: View {
         path.isEmpty && sheetDestination == nil && tutorial.step == nil && !isDashboardShareUIUp
     }
 
+    private var isTodayUncoveredAfterFirstLog: Bool {
+        tutorial.didLogFirstFood && path.isEmpty && sheetDestination == nil
+    }
+
     private var canShowTodayMoments: Bool {
-        isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
+        isTodayIdle && !tutorial.isRevealingFirstLog && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
             && !isHomeScreenGuidePresented
     }
 

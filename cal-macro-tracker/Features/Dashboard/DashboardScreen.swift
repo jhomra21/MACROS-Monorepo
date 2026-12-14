@@ -47,6 +47,7 @@ struct DashboardScreen: View {
     @State private var isAddFoodButtonCompact = false
     @State private var selectedMacro: MacroMetric?
     @State private var isMacroRingExpanded = false
+    @State private var todayMoment: TodayMoment?
     @State private var goalFeedbackToken = 0
     @State private var proteinShineToken = 0
     #if os(iOS)
@@ -89,7 +90,7 @@ struct DashboardScreen: View {
                 }
 
                 if showsCompactSummary {
-                    pinnedCompactSummaryView(totals: snapshot.totals, customRingPalette: customRingPalette)
+                    pinnedCompactSummaryView(totals: shownTotals(of: snapshot), customRingPalette: customRingPalette)
                         .transition(.opacity)
                         .zIndex(1)
                 }
@@ -165,6 +166,11 @@ struct DashboardScreen: View {
         return hasCompletedDashboardTutorial && !tutorial.isRunning && !tutorial.didLogFirstFood && entryCount > 0
     }
 
+    /// After the first log the rings and legend stay empty until Today is uncovered, so the fill is seen.
+    private func shownTotals(of snapshot: LogEntryDaySnapshot) -> NutritionSnapshot {
+        tutorial.holdsTotalsForReveal ? .zero : snapshot.totals
+    }
+
     private var logEntryRepository: LogEntryRepository {
         LogEntryRepository(modelContext: modelContext, onDailyTotalsChanged: sharingSyncService.syncAfterDailyTotalsChange)
     }
@@ -223,6 +229,11 @@ struct DashboardScreen: View {
     private func dashboardContent(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         macroRows(snapshot: snapshot, customRingPalette: customRingPalette)
 
+        if let todayMoment, daySelection.selectedDay == dayContext.today {
+            TodayMomentRow(moment: todayMoment, current: $todayMoment)
+                .dashboardListRow(bottom: 12)
+        }
+
         LogEntryListSection(
             title: "Food",
             emptyTitle: "No food logged yet",
@@ -247,6 +258,7 @@ struct DashboardScreen: View {
             macroLegend(snapshot: snapshot, customRingPalette: customRingPalette)
 
             TodayStreakSection(
+                moment: $todayMoment,
                 today: dayContext.today,
                 isViewingToday: daySelection.selectedDay == dayContext.today,
                 goals: currentGoals,
@@ -255,6 +267,7 @@ struct DashboardScreen: View {
                 onShowHomeScreenGuide: onShowHomeScreenGuide
             )
             .disabled(tutorial.isRunning)
+            .animation(.easeOut(duration: 0.2), value: tutorial.isRunning)
 
             RevealLayout(progress: isMacroRingExpanded ? 1 : 0) {
                 SecondaryNutritionDetailsView(snapshot: snapshot.secondaryTotals)
@@ -275,7 +288,7 @@ struct DashboardScreen: View {
         customRingPalette: MacroRingPalette?
     ) -> some View {
         MacroDashboardRingPanel(
-            totals: snapshot.totals,
+            totals: shownTotals(of: snapshot),
             goals: currentGoals,
             selectedMacro: selectedMacro,
             isExpanded: isMacroRingExpanded,
@@ -291,7 +304,7 @@ struct DashboardScreen: View {
 
     private func macroLegend(snapshot: LogEntryDaySnapshot, customRingPalette: MacroRingPalette?) -> some View {
         MacroLegendView(
-            totals: snapshot.totals,
+            totals: shownTotals(of: snapshot),
             goals: currentGoals,
             selectedMacro: $selectedMacro,
             palette: customRingPalette,

@@ -114,7 +114,7 @@ struct HomeScreenGuideContent: View {
 
 /// A drawn stand-in for the medium widget. It uses the shared ring view with sample numbers, not the user's data.
 /// The compact size keeps the sheet's medium detent free of scrolling; the ring diameter animates between the two.
-private struct AddWidgetPreview: View {
+struct AddWidgetPreview: View {
     let isCompact: Bool
 
     private let totals = NutritionSnapshot(calories: 1_240, protein: 96, fat: 38, carbs: 128)

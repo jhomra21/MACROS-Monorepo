@@ -151,6 +151,7 @@ struct MacroDashboardRingPanel: View {
             )
             .tutorialTarget(.ringPanel, in: tutorial)
             .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: totals)
+            .modifier(FirstLogRingPulse(token: tutorial.pulseToken, ringDiameter: ringDiameter))
             .padding(outerStrokeWidth / 2)
             .contentShape(Circle())
             .frame(maxWidth: .infinity)
@@ -178,6 +179,53 @@ struct MacroDashboardRingPanel: View {
         .accessibilityIdentifier("ring-center-toggle")
         .allowsHitTesting(!tutorial.isRunning)
         .accessibilityHidden(tutorial.isRunning)
+    }
+}
+
+/// One pulse on the rings, with a single glow ring spreading out, once the first food's fill has settled (the tutorial
+/// bumps the token; a skip never does). With Reduce Motion the rings do not scale and the glow only fades in and out.
+private struct FirstLogRingPulse: ViewModifier {
+    let token: Int
+    let ringDiameter: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Values {
+        var scale = 1.0
+        var glowScale = 1.0
+        var glowOpacity = 0.0
+    }
+
+    func body(content: Content) -> some View {
+        let glowColor = MacroMetric.protein.accentColor
+        return
+            content
+            .keyframeAnimator(initialValue: Values(), trigger: token) { view, values in
+                view
+                    .scaleEffect(values.scale)
+                    .overlay {
+                        Circle()
+                            .stroke(glowColor, lineWidth: 3)
+                            .frame(width: ringDiameter, height: ringDiameter)
+                            .scaleEffect(values.glowScale)
+                            .opacity(values.glowOpacity)
+                            .blur(radius: 1.5)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    CubicKeyframe(reduceMotion ? 1.0 : 1.06, duration: 0.35)
+                    CubicKeyframe(1.0, duration: 0.45)
+                }
+                KeyframeTrack(\.glowScale) {
+                    CubicKeyframe(reduceMotion ? 1.0 : 1.25, duration: 0.8)
+                }
+                KeyframeTrack(\.glowOpacity) {
+                    LinearKeyframe(0.6, duration: 0.1)
+                    CubicKeyframe(0, duration: 0.7)
+                }
+            }
     }
 }
 
