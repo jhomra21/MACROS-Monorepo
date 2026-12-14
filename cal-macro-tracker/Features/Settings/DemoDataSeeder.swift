@@ -89,8 +89,15 @@ enum DemoDataSeeder {
         }
     }
 
+    /// Performance runs only: `MACROS_FIXTURE_HISTORY_DAYS` replaces the 89-day demo history with this many days of six entries each.
+    private static var largeHistoryDays: Int? {
+        guard UITestFixture.current != nil else { return nil }
+        return ProcessInfo.processInfo.environment["MACROS_FIXTURE_HISTORY_DAYS"].flatMap(Int.init).flatMap { $0 > 0 ? $0 : nil }
+    }
+
     /// Days before today that have food. The fixture can shorten the demo history to a streak, a broken streak or nothing.
     private static var historyDaysAgo: [Int] {
+        if let largeHistoryDays { return Array(1...largeHistoryDays) }
         guard let fixture = UITestFixture.current else { return Array(1...89) }
         if fixture.firstLogEver { return [] }
         if let streakDays = fixture.streakDays { return streakDays > 1 ? Array(1..<streakDays) : [] }
@@ -100,7 +107,10 @@ enum DemoDataSeeder {
 
     private static func pastEntries(now: Date) -> [BackupLogEntry] {
         historyDaysAgo.flatMap { daysAgo -> [BackupLogEntry] in
-            let portions = lightDays.contains(daysAgo) ? DemoDays.light : DemoDays.rotation[daysAgo % DemoDays.rotation.count]
+            var portions = lightDays.contains(daysAgo) ? DemoDays.light : DemoDays.rotation[daysAgo % DemoDays.rotation.count]
+            if largeHistoryDays != nil {
+                portions = Array((portions + [(DemoFoods.apple, 1), (DemoFoods.riceCakes, 1), (DemoFoods.banana, 1)]).prefix(6))
+            }
             return portions.enumerated().map { index, portion in
                 let slot = slotTimes[index]
                 let at = date(daysAgo: daysAgo, hour: slot.hour, minute: slot.minute, now: now)
@@ -132,7 +142,7 @@ enum DemoDataSeeder {
     }
 
     private static let lightDays: Set<Int> = [9, 31, 58]
-    private static let slotTimes: [(hour: Int, minute: Int)] = [(7, 30), (10, 0), (12, 45), (15, 30), (19, 0)]
+    private static let slotTimes: [(hour: Int, minute: Int)] = [(7, 30), (10, 0), (12, 45), (15, 30), (19, 0), (21, 0)]
 
     private static func logEntry(_ food: DemoFood, servings: Double, at date: Date) -> BackupLogEntry {
         BackupLogEntry(

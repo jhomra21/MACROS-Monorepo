@@ -52,6 +52,42 @@ final class AppPerformanceUITests: XCTestCase {
         }
     }
 
+    // MARK: Large history (3 years, 6 entries a day, about 6,500 rows)
+
+    func testLaunchToTodayPopulatedLargeHistory() {
+        let app = configuredApp(historyDays: Self.largeHistoryDays)
+        measure(metrics: [XCTClockMetric()], options: fiveIterations) {
+            app.launch()
+            XCTAssertTrue(app.buttons["ring-center-toggle"].waitForExistence(timeout: 90), "Rings missing")
+            XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 90), "Home missing")
+        }
+    }
+
+    func testTodayScrollFullDayLargeHistory() {
+        let app = launchWithFullDay(historyDays: Self.largeHistoryDays)
+        let list = scrollTarget(app)
+        measure(
+            metrics: [
+                XCTOSSignpostMetric.scrollDecelerationMetric, XCTOSSignpostMetric.scrollDraggingMetric,
+                XCTHitchMetric(application: app)
+            ], options: fiveIterations
+        ) {
+            list.swipeUp(velocity: .fast)
+            list.swipeUp(velocity: .fast)
+            list.swipeDown(velocity: .fast)
+            list.swipeDown(velocity: .fast)
+        }
+    }
+
+    func testLogFoodFromSearchLargeHistory() {
+        let app = launchWithFullDay(historyDays: Self.largeHistoryDays)
+        logFoodFromSearchMeasurement(app)
+    }
+
+    func testSearchSavedFoodLastKeystrokeLargeHistory() {
+        searchSavedFoodMeasurement(historyDays: Self.largeHistoryDays)
+    }
+
     // MARK: 3. Today scroll
 
     func testTodayScrollFullDay() {
@@ -120,8 +156,12 @@ final class AppPerformanceUITests: XCTestCase {
 
     /// Time from the last keystroke until a row that did not match the query has left the list. The 400 ms typing pause is part of it.
     func testSearchSavedFoodLastKeystroke() {
+        searchSavedFoodMeasurement(historyDays: nil)
+    }
+
+    private func searchSavedFoodMeasurement(historyDays: Int?) {
         // A fresh launch per iteration: the sheet's search state does not reset cleanly between repeated opens.
-        let app = configuredApp()
+        let app = configuredApp(historyDays: historyDays)
         measure(metrics: [XCTClockMetric()], options: manualIterations) {
             app.launch()
             XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
@@ -164,7 +204,10 @@ final class AppPerformanceUITests: XCTestCase {
     // MARK: 6. Log from search
 
     func testLogFoodFromSearch() {
-        let app = launchWithFullDay()
+        logFoodFromSearchMeasurement(launchWithFullDay())
+    }
+
+    private func logFoodFromSearchMeasurement(_ app: XCUIApplication) {
         measure(metrics: [XCTClockMetric(), XCTHitchMetric(application: app)], options: manualIterations) {
             let before = todayItemCount(in: app)
             app.buttons["Add Food"].tap()
@@ -220,8 +263,11 @@ final class AppPerformanceUITests: XCTestCase {
 
     private enum Direction { case previous, next }
 
-    private func configuredApp(searchRoute: URL? = nil) -> XCUIApplication {
+    private static let largeHistoryDays = 1_095
+
+    private func configuredApp(searchRoute: URL? = nil, historyDays: Int? = nil) -> XCUIApplication {
         let app = XCUIApplication()
+        if let historyDays { app.launchEnvironment["MACROS_FIXTURE_HISTORY_DAYS"] = String(historyDays) }
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_SHARING"] = "off"
@@ -237,10 +283,10 @@ final class AppPerformanceUITests: XCTestCase {
 
     /// Demo history is 89 days of 4 to 5 entries. Today gets six more repeats through the row's Log Again swipe action, so the
     /// day list has 10 rows.
-    private func launchWithFullDay(searchRoute: URL? = nil) -> XCUIApplication {
-        let app = configuredApp(searchRoute: searchRoute)
+    private func launchWithFullDay(searchRoute: URL? = nil, historyDays: Int? = nil) -> XCUIApplication {
+        let app = configuredApp(searchRoute: searchRoute, historyDays: historyDays)
         app.launch()
-        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: historyDays == nil ? 30 : 120), "Home did not load")
         let before = todayItemCount(in: app)
         for index in 1...6 {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Food, '")).firstMatch
