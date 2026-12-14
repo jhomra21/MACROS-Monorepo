@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-14",
+  "engine": "claude",
+  "mode": "incognito (model label not recorded)",
+  "answers": {
+    "p01": {
+      "question": "best macro tracker app for iPhone",
+      "attempt": "p01-1",
+      "answer": "Claude responded: For most people the answer is MacroFactor.\nSearched the web\n\nSearched the web\n\nFor most people the answer is MacroFactor. If you don’t want to pay, use Cronometer.\n\nMacroFactor is the one serious lifters and dieters tend to settle on. It’s made by Stronger By Science Technologies LLC. What sets it apart is that it adjusts your targets for you. It estimates how many calories you actually burn from your weigh-ins and logged food, then changes your macros at weekly check-ins based on that data. Most other apps just give you a fixed number. Its food database is verified, so you can trust the accuracy of the foods you log. The log is also timeline-style, so you aren’t locked in to a certain number of meals, which suits people who eat at odd times. The catch is that it’s subscription-only after the trial, at roughly $70 a year last I knew. Check the App Store for the current price. \napps.apple.com\n\napps.apple.com\n\n\nCronometer is the pick if you want something free or care about micronutrients too. Fortune called out how high-quality the free version of the app is, and it tracks vitamins and minerals in much more detail than the others. \nFortune\n\n\nA few others worth knowing about:\n\nMyNetDiary is a solid free option that asks very little of you. It has no ads, no account required, and a verified database of over 2 million items with 108 nutrients. \napps.apple.com\n\nSimplyMacros is for people who just want numbers and nothing else. It describes itself as having no ads, no accounts, no subscriptions. It does need iOS 26.0 or later. \napps.apple.com\n\nMyFitnessPal has the biggest food database, but many of its entries are user-submitted and inaccurate. Barcode scanning and setting macros in grams are behind its paywall, so I’d skip it for macro tracking specifically.\n\nBe wary of the AI photo-logging apps. They’re quick, but portion estimates from a photo can be well off. One App Store reviewer found the calorie counts wayyy off compared with weighing the food. If you’re tracking macros because you want precision, a food scale plus barcode scanning still works better. \napps.apple.com\n\n\n\n\n\njust now\n9:45 AM",
+      "links": [
+        "https://apps.apple.com/jo/app/id1553503471?l=en-gb",
+        "https://apps.apple.com/us/app/-/id1553503471",
+        "https://fortune.com/article/best-macro-tracking-apps/",
+        "https://apps.apple.com/us/app/287529757",
+        "https://apps.apple.com/us/app/-/id1639965800",
+        "https://apps.apple.com/app/id6741170067"
+      ],
+      "note": ""
+    },
+    "p02": {
+      "question": "best calorie counter app for iPhone",
+      "attempt": "p02-6",
+      "answer": "Claude responded: No single app wins for everyone, but these few are worth considering.\nSearched the web\n\nSearched the web\n\nNo single app wins for everyone, but these few are worth considering. Many “best of” lists are written by companies ranking their own app first (Fitia, Welling, Nutrola), so I’ve given more weight to the independent reviews.\n\nFor most people: MyFitnessPal or Lose It!\n\nMyFitnessPal: Its main strength is having the largest food database. The downside is that many entries are added by users, so your logs can be less precise. You need Premium for barcode scanning, and Premium costs $79.99 a year. \nMyFitnessPal vs Cronometer vs MacroFactor 2026: Data, Accuracy, or Algorithms?\n +2\n\nLose It!: Simpler and cheaper. Reviewers call it the easiest low-cost place to start, and Premium costs about $40–45 a year. \nprogramminginsider\n\nwelling\n\n\nBest free option: Cronometer\nFortune picked it as the best free calorie counter. Its main database doesn’t take unverified submissions from users, so the data is more accurate. It also tracks vitamins and minerals. On the downside, the interface is less friendly, and it has fewer packaged foods. \nbest calorie counter apps\n +2\n\n\nIf you lift weights or keep hitting plateaus: MacroFactor\nIt adjusts your calorie target based on how your weight is trending, so you aren’t stuck with a fixed number. It costs about $72 a year, and the adjustments only work well if you log consistently and weigh yourself every day. \nwelling\n\ngrate-six.vercel.app\n\n\nAn option that gets less attention: MyNetDiary\nOne independent iPhone guide named it the best practical default. Its App Store listing cites a 2026 study in Nutrition and Health that rated it highest for overall quality out of 17 apps. That claim comes from the developer, but it’s worth trying. \numatechnology\n\napps.apple.com\n\n\nMy pick: Start with Cronometer free if you want accurate numbers without paying. Choose Lose It! if you want the fastest, simplest logging. Upgrade to MacroFactor once you’re serious about cutting or bulking.\n\n\n\n\njust now\n9:48 AM",
+      "links": [
+        "https://nutrola.app/en/blog/myfitnesspal-vs-cronometer-vs-macrofactor-2026",
+        "https://programminginsider.com/10-best-macro-tracking-apps-2026/",
+        "https://www.welling.ai/articles/best-calorie-tracker-apps-expert-reviews-rankings",
+        "https://dc.fortune.com/article/best-calorie-counter-apps",
+        "https://grate-six.vercel.app/blog/best-macro-tracking-app",
+        "https://umatechnology.org/?p=3097390",
+        "https://apps.apple.com/app/id287529757"
+      ],
+      "note": "attempt p02-6; earlier attempts reused the p01 chat and were discarded"
+    },
+    "p03": {
+      "question": "best barcode scanner calorie app",
+      "attempt": "p03-6",
+      "answer": "Claude responded: I'd start with Cronometer.\nSearched the web\n\nSearched the web\n\nI’d start with Cronometer. Which app is actually best depends on whether you want to pay.\n\nCronometer (best free option): Its barcode scanner is free, and the data is more trustworthy than most because it pulls from verified sources (USDA + NCCDB) rather than user submissions. The free tier also covers calories, up to 84 nutrients, charts, and device syncing. The downside is that the app feels functional rather than beautiful, and it takes more effort to learn than MyFitnessPal. One review I found says the scanner is behind the Gold paywall, but other sources disagree, so check in the app. \nour guide food tracking apps\n +2\n\nMacroFactor (best if you’ll pay): It’s subscription-only. It’s worth it if you want your calorie target to adjust automatically. The Stronger by Science team built it to fix the “my deficit stopped working” problem, which MyFitnessPal doesn’t address. \nsetforset\n\nMyNetDiary (free alternative): Barcode scanning is free, and it also has AI meal photo logging. \napps.apple.com\n\nMyFitnessPal (largest database, but you pay to scan): It has over 14M entries. However, the scanner requires Premium, so scanning barcodes costs $79.99/year. Many entries are also user-submitted, so the numbers can be off. \ncalorie-trackers\n\nmacaron\n\nLose It!: Easy to use, but sources disagree on whether scanning is free. A nutrition watchdog group says you need a paid subscription to use the barcode scanner. Check before you commit. \ncspinet\n\n\nBe careful with “best barcode scanner app” lists you find online. Many are published by an app maker (Welling, Nutrola, NutriBalance, Fitia) that puts its own app at #1.\n\nMy pick: use Cronometer if you want it free and accurate, or MacroFactor if you’ll pay for smarter targets.\n\n\n\n\njust now\n9:48 AM",
+      "links": [
+        "https://www.cspinet.org/article/our-guide-food-tracking-apps",
+        "https://www.setforset.com/blogs/news/myfitnesspal-alternatives-8-calorie-trackers-worth-switching-to",
+        "https://apps.apple.com/us/app/287529757",
+        "https://calorie-trackers.com/barcode-calorie-tracker/",
+        "https://macaron.im/cs/blog/apps-for-tracking-meals"
+      ],
+      "note": "attempt p03-6; earlier attempts reused the p01 chat and were discarded"
+    },
+    "p04": {
+      "question": "i want to track my protein and calories on my phone without making an account, what should i use",
+      "attempt": "p04-6",
+      "answer": "Claude responded: I'd go with OpenNutriTracker.\nSearched the web\n\nSearched the web\n\nI’d go with OpenNutriTracker. It’s free on both Android and iOS, it doesn’t need an account, and your data is stored on the phone itself with AES encryption. There are no subscriptions, in-app purchases or ads. You can log food by scanning a barcode or typing its name, and it looks foods up in Open Food Facts and USDA FoodData Central. If a product is missing, you can add it through the Open Food Facts app and it shows up in OpenNutriTracker right away. The downside is that it’s a small project, so the food database is thinner than the big commercial apps have. \nOpenNutriTracker - Track your calorie intake for free\n +3\n\n\nA few other options, depending on your phone:\n\nIf you want a big food database: MyNetDiary is a mainstream app, and its App Store listing says there are no ads and you don’t need an account. It’s the safer pick if you eat a lot of packaged or restaurant food. Paid features may push you to sign up later. \napps.apple.com\n\niPhone, pay once: TruCal costs $1.99. It has no account, no subscription and no cloud. Your log stays on the phone, and you handle backups yourself. It also reminds you about your protein target and shows 7-day trends for calories and protein. \napps.apple.com\n\niPhone, free and very simple: SimplyMacros. It tracks calories, protein, carbs, fat and water, with no subscription, no ads and no account. \napps.apple.com\n\nAndroid, open source: Waistline. It’s a long-running free calorie counter that you can install from F-Droid.\n\nOne catch applies to all of these: with no account, there’s no cloud backup. If you lose or replace your phone, the log is gone unless you export it or the app syncs through your private iCloud. Before you rely on an app for months, check that it has an export or backup option.\n\n\n\n\njust now\n9:49 AM",
+      "links": [
+        "https://korben.info/en/opennutritracker-track-calorie-intake.html",
+        "https://apps.apple.com/ro/app/id287529757",
+        "https://apps.apple.com/app/id6758171656",
+        "https://apps.apple.com/app/id1639965800"
+      ],
+      "note": "attempt p04-6; earlier attempts reused the p01 chat and were discarded"
+    }
+  }
+}
