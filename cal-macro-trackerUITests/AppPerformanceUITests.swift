@@ -267,7 +267,11 @@ final class AppPerformanceUITests: XCTestCase {
 
     private func configuredApp(searchRoute: URL? = nil, historyDays: Int? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        if let historyDays { app.launchEnvironment["MACROS_FIXTURE_HISTORY_DAYS"] = String(historyDays) }
+        if let historyDays {
+            app.launchEnvironment["MACROS_FIXTURE_HISTORY_DAYS"] = String(historyDays)
+            // A long streak would otherwise raise the badge celebration over Today and block the gestures.
+            app.launchEnvironment["MACROS_FIXTURE_BADGE_DAYS"] = "365"
+        }
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_SHARING"] = "off"
