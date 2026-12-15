@@ -204,7 +204,9 @@ final class AppPerformanceUITests: XCTestCase {
     /// Not a timing test: records the visible on-device row order for several queries, so the order can be diffed between builds.
     /// Writes to the file named by `ORDER_OUT` (pass it as `TEST_RUNNER_ORDER_OUT`).
     func testLocalSearchRowOrder() throws {
-        let out = try XCTUnwrap(ProcessInfo.processInfo.environment["ORDER_OUT"], "ORDER_OUT not set")
+        guard let out = ProcessInfo.processInfo.environment["ORDER_OUT"] else {
+            throw XCTSkip("Set TEST_RUNNER_ORDER_OUT to record the row order")
+        }
         let app = configuredApp()
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30))
