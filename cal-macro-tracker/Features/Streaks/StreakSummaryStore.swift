@@ -116,12 +116,15 @@ enum StreakSummaryStore {
     static func start() { _ = observer }
 
     private static var indexes: [ObjectIdentifier: Index] = [:]
-    private static var rebuilds: [ObjectIdentifier: Int] = [:]
     private static var tick = 0
+
+    #if DEBUG
+    private static var rebuilds: [ObjectIdentifier: Int] = [:]
 
     /// Full reads of a container's history so far. Visible to tests, which assert that a delete or a new day does not
     /// read it again.
     static func rebuildCount(for container: ModelContainer) -> Int { rebuilds[ObjectIdentifier(container)] ?? 0 }
+    #endif
 
     static func summary(in context: ModelContext, today: CalendarDay, flexDays: String) -> LoggingStreakSummary {
         start()
@@ -175,7 +178,9 @@ enum StreakSummaryStore {
     }
 
     private static func rebuild(key: ObjectIdentifier, in context: ModelContext, calendar: Calendar) {
+        #if DEBUG
         rebuilds[key, default: 0] += 1
+        #endif
         // Saves from here on are recorded for this container, and applying one the fetch below already saw is harmless.
         pending.withLock { $0[key] = Pending() }
         var descriptor = FetchDescriptor<LogEntry>()

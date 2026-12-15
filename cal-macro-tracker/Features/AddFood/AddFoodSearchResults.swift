@@ -463,9 +463,11 @@ nonisolated private extension Array where Element == RecentLocalAddFoodSearchRes
     }
 }
 
+#if DEBUG
 func localFoodCandidates(in context: ModelContext, matching query: String) throws -> [FoodItem] {
     try FoodItemLocalSearch.fetchedCandidates(in: context, matching: query)
 }
+#endif
 
 nonisolated private func recentLocalFoods(in context: ModelContext) throws -> [FoodItem] {
     var descriptor = FetchDescriptor<FoodItem>(
