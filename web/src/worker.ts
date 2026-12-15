@@ -7,7 +7,6 @@ import {
 import { redirectHosts, siteOrigin } from './data/origin';
 import {
 	appStoreCampaignLink,
-	appStoreLink,
 	appStoreProviderToken,
 	isAppStoreCampaignSource,
 } from './data/app-store';
@@ -300,7 +299,7 @@ export function appLinkResponse(
 		<img class="icon" src="/apple-touch-icon.png" width="76" height="76" alt="">
 		<h1>MACROS</h1>
 		${instructions}
-		<a class="badge" href="${campaignSource == null ? appStoreLink : `/app?src=${encodeURIComponent(campaignSource)}`}"><img src="/download-on-the-app-store.svg" width="180" height="60" alt="Download on the App Store"></a>
+		<a class="badge" href="${storeLink.replaceAll('&', '&amp;')}"><img src="/download-on-the-app-store.svg" width="180" height="60" alt="Download on the App Store"></a>
 	</main>
 </body>
 </html>`;

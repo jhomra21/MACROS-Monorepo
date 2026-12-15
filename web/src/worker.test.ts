@@ -359,7 +359,7 @@ describe('app smart link', () => {
 		expect(page).toContain('Open in Safari to download MACROS');
 		expect(page).toContain('Tap •••, then Open in browser');
 		expect(page).toContain('Download on the App Store');
-		expect(page).toContain('href="/app?src=tiktok"');
+		expect(page).toContain('href="https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&amp;ct=tiktok&amp;mt=8"');
 		expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
 	});
 
