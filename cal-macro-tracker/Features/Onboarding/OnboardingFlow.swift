@@ -128,55 +128,24 @@ private struct OnboardingProTrialScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Try Pro free for 7 days")
-                            .font(.largeTitle.weight(.bold))
-                            .accessibilityAddTraits(.isHeader)
-                        Text("Get more from your progress.")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 18) {
-                        ProTrialBenefitRow(title: "Unlimited meal photo scans", symbol: "camera")
-                        ProTrialBenefitRow(
-                            title: "Insights beyond 7 days and weight trends",
-                            symbol: "chart.xyaxis.line"
-                        )
-                        ProTrialBenefitRow(
-                            title: "Custom ring colors and widget backgrounds",
-                            symbol: "paintpalette"
-                        )
-                    }
-                }
-                .frame(maxWidth: 560, alignment: .leading)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.horizontal, OnboardingLayout.pageInset)
-                .padding(.vertical, OnboardingLayout.verticalPadding)
+        OnboardingPage(
+            title: "Try Pro free for 7 days",
+            subtitle: "Get more from your progress.",
+            continueTitle: "See Pro plans",
+            onContinue: { isPresentingPro = true }
+        ) {
+            VStack(alignment: .leading, spacing: OnboardingLayout.cardSpacing) {
+                ProTrialBenefitRow(title: "Unlimited meal photo scans", symbol: "camera")
+                ProTrialBenefitRow(title: "Insights beyond 7 days and weight trends", symbol: "chart.xyaxis.line")
+                ProTrialBenefitRow(title: "Custom ring colors and widget backgrounds", symbol: "paintpalette")
             }
-            .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 8) {
-                if hasSevenDayTrial {
-                    AppAccentActionButton(
-                        title: "See Pro plans",
-                        systemImage: "sparkles",
-                        isCompact: false,
-                        isDisabled: false
-                    ) {
-                        isPresentingPro = true
-                    }
-                }
-                Button("Not now", action: onContinue)
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Not now", action: onContinueIfNeeded)
                     .accessibilityIdentifier("onboarding.proTrial.notNow")
             }
-            .padding(.horizontal, OnboardingLayout.pageInset)
-            .padding(.bottom, OnboardingLayout.verticalPadding)
         }
-        .background(PlatformColors.groupedBackground)
         .navigationBarBackButtonHidden()
         .sheet(isPresented: $isPresentingPro, onDismiss: continueIfPro) {
             ProPaywallSheet(context: .general)
@@ -208,10 +177,13 @@ private struct ProTrialBenefitRow: View {
     let symbol: String
 
     var body: some View {
-        Label(title, systemImage: symbol)
-            .font(.body)
-            .labelStyle(.titleAndIcon)
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 12) {
+            OnboardingIconTile(symbol: symbol)
+            Text(title)
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
