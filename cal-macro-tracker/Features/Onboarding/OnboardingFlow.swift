@@ -1,9 +1,11 @@
 import SwiftData
+import StoreKit
 import SwiftUI
 import UserNotifications
 
 struct OnboardingFlow: View {
     let onComplete: () -> Void
+    @Environment(AppEntitlements.self) private var entitlements
     @State private var profile = BodyProfileDraft()
     @State private var manual = OnboardingManualGoals()
     @State private var path: [OnboardingStep] = []
@@ -42,7 +44,11 @@ struct OnboardingFlow: View {
         case .activity:
             OnboardingActivityScreen(profile: $profile) { path.append(.reveal) }
         case .reveal:
-            OnboardingRevealScreen(profile: $profile) { path.append(.sounds) }
+            OnboardingRevealScreen(profile: $profile) {
+                path.append(entitlements.hasPro ? .sounds : .proTrial)
+            }
+        case .proTrial:
+            OnboardingProTrialScreen { path.append(.sounds) }
         case .manualCalories:
             OnboardingManualCaloriesScreen(manual: $manual) {
                 path.append(.manualMacros)
@@ -85,12 +91,100 @@ enum OnboardingStep: Hashable {
     case weight
     case activity
     case reveal
+    case proTrial
     case manualCalories
     case manualMacros
     case sounds
     case reminders
     case homeScreen
     case finish
+}
+
+private struct OnboardingProTrialScreen: View {
+    @Environment(PurchaseStore.self) private var store
+    @State private var isPresentingPro = false
+    @State private var didContinue = false
+
+    let onContinue: () -> Void
+
+    private var hasSevenDayTrial: Bool {
+        guard store.isEligibleForIntroOffer,
+            let offer = store.products[.yearly]?.subscription?.introductoryOffer,
+            offer.paymentMode == .freeTrial
+        else { return false }
+        return offer.period.unit == .week && offer.period.value == 1
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Try Pro free for 7 days")
+                            .font(.largeTitle.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Get more from your progress.")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 18) {
+                        ProTrialBenefitRow(title: "See nutrition insights", symbol: "chart.xyaxis.line")
+                        ProTrialBenefitRow(title: "Export and import backups", symbol: "externaldrive")
+                        ProTrialBenefitRow(title: "Make your macro rings yours", symbol: "circle.lefthalf.filled")
+                    }
+                }
+                .frame(maxWidth: 560, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, OnboardingLayout.pageInset)
+                .padding(.vertical, OnboardingLayout.verticalPadding)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 8) {
+                if hasSevenDayTrial {
+                    AppAccentActionButton(
+                        title: "See Pro plans",
+                        systemImage: "sparkles",
+                        isCompact: false,
+                        isDisabled: false
+                    ) {
+                        isPresentingPro = true
+                    }
+                }
+                Button("Not now", action: onContinue)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("onboarding.proTrial.notNow")
+            }
+            .padding(.horizontal, OnboardingLayout.pageInset)
+            .padding(.bottom, OnboardingLayout.verticalPadding)
+        }
+        .background(PlatformColors.groupedBackground)
+        .navigationBarBackButtonHidden()
+        .sheet(isPresented: $isPresentingPro, onDismiss: continueIfPro) {
+            ProPaywallSheet(context: .general)
+        }
+        .task { await store.loadProducts() }
+        .onAppear { continueIfPro() }
+        .onChange(of: store.hasPro) { _, _ in continueIfPro() }
+    }
+
+    private func continueIfPro() {
+        guard store.hasPro, !didContinue else { return }
+        didContinue = true
+        onContinue()
+    }
+}
+
+private struct ProTrialBenefitRow: View {
+    let title: String
+    let symbol: String
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.body)
+            .labelStyle(.titleAndIcon)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 }
 
 private struct OnboardingWelcomeScreen: View {

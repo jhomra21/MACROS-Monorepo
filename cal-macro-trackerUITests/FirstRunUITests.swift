@@ -15,6 +15,8 @@ final class FirstRunUITests: XCTestCase {
         walkCalculatedPathToReveal(app)
         attach(app, "1-reveal")
         app.buttons["Looks good"].tap()
+        XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
 
         XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
         let toggle = app.switches["onboarding.sounds.toggle"]
@@ -109,6 +111,18 @@ final class FirstRunUITests: XCTestCase {
         try saveEvidence(app, "pace-lb")
     }
 
+    func testProTrialCanBeSkippedAfterGoalReveal() {
+        let app = launchFresh()
+        walkCalculatedPathToReveal(app)
+        app.buttons["Looks good"].tap()
+
+        XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
+        let notNow = app.buttons["onboarding.proTrial.notNow"]
+        XCTAssertTrue(notNow.exists)
+        notNow.tap()
+        XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
+    }
+
     func testSoundsOptInAndSkippingTheTutorial() {
         let app = launchFresh()
         walkGoalsKnownNumbers(app)
@@ -161,6 +175,9 @@ final class FirstRunUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 2.0)
             attach(app, "reveal-\(name)")
             app.buttons["Looks good"].tap()
+            XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
+            try? saveEvidence(app, "pro-trial-\(name)")
+            app.buttons["Not now"].tap()
             XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
             attach(app, "sounds-\(name)")
             app.buttons["Continue"].tap()
@@ -230,6 +247,8 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your macros"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["onboarding.manual.protein"].exists, "Macro rows missing")
         tapContinue(app)
+        XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
     }
 
     /// Welcome to the target reveal, one question per page, with the default answers and a weight loss goal.
