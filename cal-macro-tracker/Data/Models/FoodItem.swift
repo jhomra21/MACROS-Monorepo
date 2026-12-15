@@ -152,7 +152,7 @@ final class FoodItem {
     }
 }
 
-struct FoodItemSearchQuery: Hashable {
+nonisolated struct FoodItemSearchQuery: Hashable {
     let normalizedText: String
     let tokens: Set<String>
 
@@ -192,7 +192,7 @@ struct FoodItemSearchQuery: Hashable {
     }
 }
 
-enum FoodItemLocalSearch {
+nonisolated enum FoodItemLocalSearch {
     static let searchableValueSeparator = "\n"
     nonisolated static let searchableIndexSeparator = "\u{001F}"
 
@@ -225,6 +225,8 @@ enum FoodItemLocalSearch {
         append(try context.fetch(prefixDescriptor))
 
         for token in searchQuery.foldedSearchTokens {
+            // Each fetch can scan a large table, so a search that was replaced stops before the next one.
+            try Task.checkCancellation()
             var tokenDescriptor = FetchDescriptor<FoodItem>(
                 predicate: #Predicate { food in
                     food.searchableText.localizedStandardContains(token)

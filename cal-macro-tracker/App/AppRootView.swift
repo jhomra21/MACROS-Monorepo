@@ -185,7 +185,6 @@ struct AppRootView: View {
         }
         .task {
             applyPendingOpenRequest(pendingOpenRequest)
-            await AppWarmupCoordinator.warmUpAfterFirstRender()
         }
         .modifier(StreakCelebrationModifier(isTodayIdle: isTodayIdle, celebration: $streakCelebration))
         // The review prompt waits while the milestone sheet is up, so the two never stack.

@@ -1,6 +1,6 @@
 import Foundation
 
-struct FoodDraftImportedData: Hashable {
+nonisolated struct FoodDraftImportedData: Hashable {
     var name: String
     var brand: String? = nil
     var source: FoodSource
@@ -109,7 +109,7 @@ struct FoodDraftImportedData: Hashable {
     }
 }
 
-protocol FoodDraftImportedDataConvertible {
+nonisolated protocol FoodDraftImportedDataConvertible {
     var name: String { get }
     var brand: String? { get }
     var source: FoodSource { get }
@@ -133,7 +133,7 @@ protocol FoodDraftImportedDataConvertible {
     var cholesterolPerServing: Double? { get }
 }
 
-extension FoodDraftImportedDataConvertible {
+nonisolated extension FoodDraftImportedDataConvertible {
     var brand: String? { nil }
     var secondaryNutrientBackfillState: SecondaryNutrientBackfillState? { .current }
     var barcode: String? { nil }
@@ -147,7 +147,7 @@ extension FoodDraftImportedDataConvertible {
     }
 }
 
-extension FoodDraftImportedData {
+nonisolated extension FoodDraftImportedData {
     init(convertible: FoodDraftImportedDataConvertible) {
         self.init(
             name: convertible.name,

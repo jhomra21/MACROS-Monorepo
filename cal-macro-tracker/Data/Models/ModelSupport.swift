@@ -30,7 +30,7 @@ enum SecondaryNutrientBackfillState: String, Codable {
     case notRepairable
 }
 
-enum TextNormalization {
+nonisolated enum TextNormalization {
     static func trimmedNonEmpty(_ value: String?) -> String? {
         guard let trimmedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmedValue.isEmpty else {
             return nil

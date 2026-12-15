@@ -191,8 +191,7 @@ struct cal_macro_trackerApp: App {
                         case let .ready(container) = launchState.phase,
                         let id = notification.object as? String,
                         let uuid = UUID(uuidString: id),
-                        let entries = try? container.mainContext.fetch(FetchDescriptor<LogEntry>()),
-                        let entry = entries.first(where: { $0.id == uuid })
+                        let entry = Self.logEntry(id: uuid, in: container.mainContext)
                     {
                         await healthKitService.writeNutrition(for: entry)
                     }
@@ -259,6 +258,12 @@ struct cal_macro_trackerApp: App {
             canImportHealthWeight: entitlements.canUse(.healthWeightImport),
             canUseMultipleReminders: entitlements.canUse(.multipleReminders)
         )
+    }
+
+    private static func logEntry(id: UUID, in context: ModelContext) -> LogEntry? {
+        var descriptor = FetchDescriptor<LogEntry>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 
     private func completeGoalSetup() {

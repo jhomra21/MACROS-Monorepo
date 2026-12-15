@@ -1,15 +1,19 @@
+import OSLog
 import SwiftData
 import SwiftUI
 
-/// Reads every log entry's two dates once, builds the streak summary and records earned badges.
+/// Builds the streak summary from the log entries' two dates and records earned badges.
 ///
-/// The summary is memoized on a cheap fingerprint of the inputs, so parent re-renders (scrolling Today, for
-/// example) do not repeat the calendar work. Only `dateLogged` and `createdAt` are fetched.
+/// The history is not held in a live query. `StreakSummaryStore` keeps a per-day index of it and updates that index
+/// from the saves that changed log entries, so a parent re-render, a screen change, a new log, a delete or a new day
+/// does not read the history again.
 struct LoggingStreakReader<Content: View>: View {
-    @Query private var entries: [LogEntry]
+    @Environment(\.modelContext) private var modelContext
     @AppStorage(AppStorageKeys.streakFlexDays) private var flexDays = ""
     @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
     @State private var cache = Cache()
+    /// Bumped after every save that inserted or deleted a log entry, once the store has recorded it.
+    @State private var saveCount = 0
 
     let today: CalendarDay
     @ViewBuilder let content: (LoggingStreakSummary, [StreakBadge]) -> Content
@@ -18,11 +22,9 @@ struct LoggingStreakReader<Content: View>: View {
         today: CalendarDay,
         @ViewBuilder content: @escaping (LoggingStreakSummary, [StreakBadge]) -> Content
     ) {
+        StreakSummaryStore.start()
         self.today = today
         self.content = content
-        var descriptor = LogEntryQuery.descriptor(start: .distantPast, end: today.dayInterval.end, order: .forward)
-        descriptor.propertiesToFetch = [\LogEntry.dateLogged, \LogEntry.createdAt]
-        _entries = Query(descriptor)
     }
 
     var body: some View {
@@ -32,39 +34,29 @@ struct LoggingStreakReader<Content: View>: View {
                 let earnedDays = StreakBadge.earned(best: best, highestEarnedDays: highestBadgeDays).last?.days ?? 0
                 if earnedDays > highestBadgeDays { highestBadgeDays = earnedDays }
             }
+            .onReceive(NotificationCenter.default.publisher(for: StreakSummaryStore.didChange)) { _ in
+                saveCount &+= 1
+            }
     }
 
     private var summary: LoggingStreakSummary {
-        let key = Fingerprint(
-            today: today,
-            flexDays: flexDays,
-            count: entries.count,
-            checksum: entries.reduce(0) { sum, entry in
-                sum &+ entry.dateLogged.timeIntervalSinceReferenceDate.bitPattern &* 31
-                    &+ entry.createdAt.timeIntervalSinceReferenceDate.bitPattern
-            }
-        )
-        if let summary = cache.summary, cache.key == key { return summary }
-        let summary = LoggingStreakSummary.make(
-            entries: entries.map { LoggingStreakEntry(dateLogged: $0.dateLogged, createdAt: $0.createdAt) },
-            today: today,
-            flexDays: FlexDayMarks.days(from: flexDays, calendar: today.resolvedCalendar)
-        )
-        cache.key = key
+        let request = Request(today: today, flexDays: flexDays, saveCount: saveCount)
+        if let summary = cache.summary, cache.request == request { return summary }
+        let summary = StreakSummaryStore.summary(in: modelContext, today: today, flexDays: flexDays)
+        cache.request = request
         cache.summary = summary
         return summary
     }
 
-    private struct Fingerprint: Equatable {
+    private struct Request: Equatable {
         let today: CalendarDay
         let flexDays: String
-        let count: Int
-        let checksum: UInt64
+        let saveCount: Int
     }
 
     /// Memoization only. It is written while the body runs and is never read by SwiftUI, so it needs no observation.
     private final class Cache {
-        var key: Fingerprint?
+        var request: Request?
         var summary: LoggingStreakSummary?
     }
 }

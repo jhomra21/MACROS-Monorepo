@@ -256,4 +256,28 @@ final class LoggingStreakSummaryTests: XCTestCase {
         )
         XCTAssertTrue(FlexDayMarks.days(from: "", calendar: calendar).isEmpty)
     }
+
+    /// Santiago skips midnight on 6 September 2026: that day starts at 01:00, and the next day starts at 00:00, 23 hours
+    /// later. An entry on the next day (a future date) must not be read as an entry for today.
+    func testFutureDayAfterASkippedMidnightIsNotToday() throws {
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = TimeZone(identifier: "America/Santiago")!
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            santiago.date(from: DateComponents(year: 2026, month: 9, day: day, hour: hour, minute: minute))!
+        }
+        let today = CalendarDay(date: at(6, 12), calendar: santiago)
+        XCTAssertEqual(santiago.component(.hour, from: today.startDate), 1, "the day really starts at 01:00")
+
+        let yesterday = LoggingStreakEntry(dateLogged: at(5, 12), createdAt: at(5, 12))
+        let tomorrowSmallHours = LoggingStreakEntry(dateLogged: at(7, 0, 30), createdAt: at(6, 12))
+        let withFuture = LoggingStreakSummary.make(entries: [yesterday, tomorrowSmallHours], today: today, flexDays: [])
+        let without = LoggingStreakSummary.make(entries: [yesterday], today: today, flexDays: [])
+        XCTAssertEqual(withFuture, without)
+        XCTAssertEqual(withFuture.totalLoggedDays, 1)
+
+        // The store reduces entries to day starts first; the same must hold for 00:00 on the next day.
+        let nextDayStart = LoggingStreakEntry(dateLogged: santiago.startOfDay(for: at(7, 12)), createdAt: at(6, 12))
+        XCTAssertEqual(
+            LoggingStreakSummary.make(entries: [yesterday, nextDayStart], today: today, flexDays: []), without)
+    }
 }

@@ -19,7 +19,7 @@ extension FoodSuggestion: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
-struct LocalFoodSearchResult: Identifiable {
+nonisolated struct LocalFoodSearchResult: Identifiable, Sendable {
     let id: UUID
     let name: String
     let brand: String?
@@ -43,7 +43,7 @@ struct LocalFoodSearchResult: Identifiable {
     }
 }
 
-enum LocalAddFoodSearchResult: Identifiable {
+nonisolated enum LocalAddFoodSearchResult: Identifiable, Sendable {
     case food(LocalFoodSearchResult)
     case meal(LocalMealSearchResult)
 
@@ -57,7 +57,7 @@ enum LocalAddFoodSearchResult: Identifiable {
     }
 }
 
-struct LocalMealSearchResult: Identifiable {
+nonisolated struct LocalMealSearchResult: Identifiable, Sendable {
     let id: UUID
     let name: String
     let componentPreview: String
@@ -91,13 +91,11 @@ struct SearchFoodListView: View {
     let onEnterManually: (String) -> Void
     let onScanInstead: () -> Void
 
-    @State private var localResults: [LocalAddFoodSearchResult] = []
-    @State private var isLocalSearchLoading = false
+    @State private var localSearch = LocalSearchState<LocalAddFoodSearchResult>()
     @State private var selectedLocalFoodDraft: FoodDraft?
     @State private var selectedMeal: Meal?
     @State private var selectedRemoteResult: RemoteSearchResult?
     @State private var selectedSuggestion: FoodSuggestion?
-    @State private var localSearchRevision = 0
 
     var body: some View {
         List {
@@ -157,17 +155,17 @@ struct SearchFoodListView: View {
         .listSectionSpacing(.compact)
         .oneTapRepeat(loggingDay: loggingDay)
         .savedFoodDeletion { id in
-            localResults.removeAll { $0.id == id }
+            localSearch.invalidate(removing: id, visibleFor: trimmedQuery)
         } onRestored: { _ in
-            localSearchRevision += 1
+            localSearch.invalidate(visibleFor: trimmedQuery)
         }
         .onScrollGeometryChange(for: CGFloat.self) { scrollGeometry in
             max(0, scrollGeometry.contentOffset.y)
         } action: { _, newOffset in
             onScrollOffsetChange(newOffset)
         }
-        .task(id: FoodSearchRequest(query: searchText, revision: localSearchRevision)) {
-            await updateLocalFoods(for: searchText)
+        .task(id: FoodSearchRequest(query: searchText, revision: localSearch.revision)) {
+            await updateLocalFoods(for: trimmedQuery, revision: localSearch.revision)
         }
         .task(id: FoodSearchRequest(query: searchText, revision: remoteSearch.revision)) {
             await remoteSearch.load(query: searchText)
@@ -269,6 +267,13 @@ struct SearchFoodListView: View {
         }
     }
 
+    private var trimmedQuery: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var localResults: [LocalAddFoodSearchResult] { localSearch.results(forQuery: trimmedQuery) ?? [] }
+
+    /// True until a search for what is typed now has finished, so rows for an earlier query never show.
+    private var isLocalSearchLoading: Bool { localSearch.results(forQuery: trimmedQuery) == nil }
+
     private var localEmptyMessage: String {
         if searchText.isEmpty {
             return "No saved foods or meals available on device yet."
@@ -285,86 +290,12 @@ struct SearchFoodListView: View {
         return localResults.isEmpty ? nil : "\(localResults.count) on-device matches shown"
     }
 
-    private func updateLocalFoods(for query: String) async {
-        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        isLocalSearchLoading = true
-        let searchTask = Task<[LocalAddFoodSearchResult], Never>(priority: .userInitiated) { @MainActor in
-            guard Task.isCancelled == false else { return [] }
-
-            let normalizedQuery = FoodItemSearchQuery(trimmedQuery).normalizedText
-            let fieldPrefixQuery = " \(normalizedQuery)"
-
-            do {
-                guard trimmedQuery.isEmpty == false else {
-                    let recentMeals = try recentLocalMeals(in: modelContext)
-                    let summariesByMealID = try MealRepository(modelContext: modelContext).nutritionSummaries(for: recentMeals)
-                    let foods = try recentLocalFoods(in: modelContext).map { food in
-                        RecentLocalAddFoodSearchResult(
-                            result: .food(LocalFoodSearchResult(food: food)),
-                            updatedAt: food.updatedAt,
-                            name: food.name
-                        )
-                    }
-                    let meals = recentMeals.map { meal in
-                        RecentLocalAddFoodSearchResult(
-                            result: localMealResult(
-                                for: meal,
-                                summary: summariesByMealID[meal.id]!
-                            ),
-                            updatedAt: meal.updatedAt,
-                            name: meal.name
-                        )
-                    }
-                    return Array((foods + meals).sortedForRecentResults().prefix(60).map(\.result))
-                }
-
-                let foods = try localFoodCandidates(
-                    in: modelContext,
-                    matching: trimmedQuery
-                )
-                let searchTerm = FoodItemSearchQuery(trimmedQuery).searchTerm
-                let mealCandidates = try localMealCandidates(
-                    in: modelContext,
-                    normalizedQuery: normalizedQuery,
-                    fieldPrefixQuery: fieldPrefixQuery,
-                    searchTerm: searchTerm
-                )
-                guard Task.isCancelled == false else { return [] }
-
-                let summariesByMealID = try MealRepository(modelContext: modelContext).nutritionSummaries(for: mealCandidates)
-                let foodQuery = FoodItemSearchQuery(trimmedQuery)
-                let mealQuery = MealSearchQuery(trimmedQuery)
-                let foodResults = foods.compactMap { food -> RankedLocalAddFoodSearchResult? in
-                    guard
-                        let rank = FoodItemLocalSearch.rank(for: food, matching: foodQuery)
-                    else { return nil }
-                    return RankedLocalAddFoodSearchResult(
-                        result: .food(LocalFoodSearchResult(food: food)),
-                        rank: rank,
-                        name: food.name,
-                        searchPriority: CommonFoodSeedLoader.staplePriorities[food.name],
-                        nameSegmentCount: food.name.split(separator: ",").count,
-                        nameLength: food.name.count
-                    )
-                }
-                let mealResults = mealCandidates.compactMap { meal -> RankedLocalAddFoodSearchResult? in
-                    guard let rank = MealLocalSearch.rank(for: meal, matching: mealQuery) else { return nil }
-                    let result = localMealResult(for: meal, summary: summariesByMealID[meal.id]!)
-                    return RankedLocalAddFoodSearchResult(
-                        result: result,
-                        rank: rank,
-                        name: meal.name,
-                        searchPriority: nil,
-                        nameSegmentCount: meal.name.split(separator: ",").count,
-                        nameLength: meal.name.count
-                    )
-                }
-
-                return Array((foodResults + mealResults).sortedForSearchResults().prefix(60).map(\.result))
-            } catch {
-                return []
-            }
+    private func updateLocalFoods(for trimmedQuery: String, revision: Int) async {
+        // The context is made inside the detached task so every model object stays on that task's thread. Only
+        // value results come back.
+        let container = modelContext.container
+        let searchTask = Task.detached(priority: .userInitiated) {
+            LocalAddFoodSearch.results(matching: trimmedQuery, in: ModelContext(container))
         }
 
         let results = await withTaskCancellationHandler {
@@ -374,8 +305,7 @@ struct SearchFoodListView: View {
         }
 
         guard !Task.isCancelled else { return }
-        localResults = results
-        isLocalSearchLoading = false
+        localSearch.accept(results, forQuery: trimmedQuery, revision: revision)
     }
 
     private func localFoodDraft(for id: UUID) -> FoodDraft? {
@@ -399,13 +329,90 @@ struct SearchFoodListView: View {
         descriptor.fetchLimit = 1
         return try? modelContext.fetch(descriptor).first
     }
+}
 
-    private func localMealResult(for meal: Meal, summary: MealNutritionSummary) -> LocalAddFoodSearchResult {
-        return .meal(LocalMealSearchResult(meal: meal, summary: summary))
+/// The on-device search behind Add Food, free of the main actor. It reads the store on the context it is given and
+/// returns value types only, so no SwiftData object leaves the caller's thread.
+nonisolated enum LocalAddFoodSearch {
+    static func results(matching trimmedQuery: String, in context: ModelContext) -> [LocalAddFoodSearchResult] {
+        guard Task.isCancelled == false else { return [] }
+
+        let normalizedQuery = FoodItemSearchQuery(trimmedQuery).normalizedText
+        let fieldPrefixQuery = " \(normalizedQuery)"
+
+        do {
+            guard trimmedQuery.isEmpty == false else {
+                let recentMeals = try recentLocalMeals(in: context)
+                try Task.checkCancellation()
+                let summariesByMealID = try MealRepository.nutritionSummaries(for: recentMeals, in: context)
+                try Task.checkCancellation()
+                let foods = try recentLocalFoods(in: context).map { food in
+                    RecentLocalAddFoodSearchResult(
+                        result: .food(LocalFoodSearchResult(food: food)),
+                        updatedAt: food.updatedAt,
+                        name: food.name
+                    )
+                }
+                let meals = recentMeals.map { meal in
+                    RecentLocalAddFoodSearchResult(
+                        result: .meal(LocalMealSearchResult(meal: meal, summary: summariesByMealID[meal.id]!)),
+                        updatedAt: meal.updatedAt,
+                        name: meal.name
+                    )
+                }
+                return Array((foods + meals).sortedForRecentResults().prefix(60).map(\.result))
+            }
+
+            let foods = try FoodItemLocalSearch.fetchedCandidates(in: context, matching: trimmedQuery)
+            try Task.checkCancellation()
+            let searchTerm = FoodItemSearchQuery(trimmedQuery).searchTerm
+            let mealCandidates = try localMealCandidates(
+                in: context,
+                normalizedQuery: normalizedQuery,
+                fieldPrefixQuery: fieldPrefixQuery,
+                searchTerm: searchTerm
+            )
+            try Task.checkCancellation()
+
+            let summariesByMealID = try MealRepository.nutritionSummaries(for: mealCandidates, in: context)
+            try Task.checkCancellation()
+            let foodQuery = FoodItemSearchQuery(trimmedQuery)
+            let mealQuery = MealSearchQuery(trimmedQuery)
+            let foodResults = try foods.compactMap { food -> RankedLocalAddFoodSearchResult? in
+                try Task.checkCancellation()
+                guard
+                    let rank = FoodItemLocalSearch.rank(for: food, matching: foodQuery)
+                else { return nil }
+                return RankedLocalAddFoodSearchResult(
+                    result: .food(LocalFoodSearchResult(food: food)),
+                    rank: rank,
+                    name: food.name,
+                    searchPriority: CommonFoodSeedLoader.staplePriorities[food.name],
+                    nameSegmentCount: food.name.split(separator: ",").count,
+                    nameLength: food.name.count
+                )
+            }
+            let mealResults = try mealCandidates.compactMap { meal -> RankedLocalAddFoodSearchResult? in
+                try Task.checkCancellation()
+                guard let rank = MealLocalSearch.rank(for: meal, matching: mealQuery) else { return nil }
+                return RankedLocalAddFoodSearchResult(
+                    result: .meal(LocalMealSearchResult(meal: meal, summary: summariesByMealID[meal.id]!)),
+                    rank: rank,
+                    name: meal.name,
+                    searchPriority: nil,
+                    nameSegmentCount: meal.name.split(separator: ",").count,
+                    nameLength: meal.name.count
+                )
+            }
+
+            return Array((foodResults + mealResults).sortedForSearchResults().prefix(60).map(\.result))
+        } catch {
+            return []
+        }
     }
 }
 
-private struct RankedLocalAddFoodSearchResult {
+nonisolated private struct RankedLocalAddFoodSearchResult {
     let result: LocalAddFoodSearchResult
     let rank: Int
     let name: String
@@ -414,13 +421,13 @@ private struct RankedLocalAddFoodSearchResult {
     let nameLength: Int
 }
 
-private struct RecentLocalAddFoodSearchResult {
+nonisolated private struct RecentLocalAddFoodSearchResult {
     let result: LocalAddFoodSearchResult
     let updatedAt: Date
     let name: String
 }
 
-private extension Array where Element == RankedLocalAddFoodSearchResult {
+nonisolated private extension Array where Element == RankedLocalAddFoodSearchResult {
     func sortedForSearchResults() -> [RankedLocalAddFoodSearchResult] {
         sorted { lhs, rhs in
             if lhs.rank != rhs.rank { return lhs.rank < rhs.rank }
@@ -447,7 +454,7 @@ private extension Array where Element == RankedLocalAddFoodSearchResult {
     }
 }
 
-private extension Array where Element == RecentLocalAddFoodSearchResult {
+nonisolated private extension Array where Element == RecentLocalAddFoodSearchResult {
     func sortedForRecentResults() -> [RecentLocalAddFoodSearchResult] {
         sorted { lhs, rhs in
             if lhs.updatedAt != rhs.updatedAt { return lhs.updatedAt > rhs.updatedAt }
@@ -455,6 +462,12 @@ private extension Array where Element == RecentLocalAddFoodSearchResult {
         }
     }
 }
+
+#if DEBUG
+func localFoodCandidates(in context: ModelContext, matching query: String) throws -> [FoodItem] {
+    try FoodItemLocalSearch.fetchedCandidates(in: context, matching: query)
+}
+#endif
 
 nonisolated private func recentLocalFoods(in context: ModelContext) throws -> [FoodItem] {
     var descriptor = FetchDescriptor<FoodItem>(
@@ -467,11 +480,7 @@ nonisolated private func recentLocalFoods(in context: ModelContext) throws -> [F
     return try context.fetch(descriptor)
 }
 
-func localFoodCandidates(in context: ModelContext, matching query: String) throws -> [FoodItem] {
-    try FoodItemLocalSearch.fetchedCandidates(in: context, matching: query)
-}
-
-private func recentLocalMeals(in context: ModelContext) throws -> [Meal] {
+nonisolated private func recentLocalMeals(in context: ModelContext) throws -> [Meal] {
     var descriptor = FetchDescriptor<Meal>(
         sortBy: [
             SortDescriptor(\.updatedAt, order: .reverse),
@@ -482,7 +491,7 @@ private func recentLocalMeals(in context: ModelContext) throws -> [Meal] {
     return try context.fetch(descriptor)
 }
 
-private func localMealCandidates(
+nonisolated private func localMealCandidates(
     in context: ModelContext,
     normalizedQuery: String,
     fieldPrefixQuery: String,
@@ -506,6 +515,7 @@ private func localMealCandidates(
     )
     prefixDescriptor.fetchLimit = 60
     append(try context.fetch(prefixDescriptor))
+    try Task.checkCancellation()
 
     var fallbackDescriptor = FetchDescriptor<Meal>(
         predicate: #Predicate { meal in

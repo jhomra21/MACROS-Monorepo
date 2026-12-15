@@ -1,6 +1,6 @@
 import Foundation
 
-struct LoggedFoodNutrients {
+nonisolated struct LoggedFoodNutrients {
     var calories: Double
     var protein: Double
     var fat: Double
@@ -27,7 +27,7 @@ struct LoggedFoodNutrients {
 
 }
 
-struct NutritionMath {
+nonisolated struct NutritionMath {
     static func quantityMultiplier(mode: QuantityMode, amount: Double, gramsPerServing: Double?) -> Double? {
         guard amount.isFinite, amount > 0 else { return nil }
 
@@ -40,7 +40,7 @@ struct NutritionMath {
         }
     }
 
-    static func consumedNutrients(for food: FoodDraft, mode: QuantityMode, amount: Double) -> LoggedFoodNutrients {
+    @MainActor static func consumedNutrients(for food: FoodDraft, mode: QuantityMode, amount: Double) -> LoggedFoodNutrients {
         guard let multiplier = quantityMultiplier(mode: mode, amount: amount, gramsPerServing: food.gramsPerServing) else {
             return .zero
         }

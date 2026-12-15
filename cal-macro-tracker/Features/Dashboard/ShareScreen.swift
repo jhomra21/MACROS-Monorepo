@@ -58,6 +58,7 @@ struct ShareScreen: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { shareButton }
+            .task { await AppWarmupCoordinator.warmUpShareExport() }
             .onChange(of: caption) { captionWasCopied = false }
             .sensoryFeedback(.success, trigger: copyCount)
             .sheet(item: $activityPayload) { payload in
