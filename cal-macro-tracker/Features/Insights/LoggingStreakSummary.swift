@@ -55,6 +55,9 @@ private struct Timeline {
     let today: CalendarDay
     private let calendar: Calendar
     private let origin: Date
+    /// The real start of the next local day. It is not `origin` plus a day count: when a time zone skips midnight, the
+    /// next day starts 23 hours after today does, and a day-count difference would call it today.
+    private let nextDayStart: Date
     private let mondayOffsetOfToday: Int
     private var dayIndexes: [Date: Int] = [:]
     private var logged: Set<Int> = []
@@ -66,10 +69,12 @@ private struct Timeline {
         self.today = today
         calendar = today.resolvedCalendar
         origin = today.startDate
+        nextDayStart = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: origin) ?? origin)
         mondayOffsetOfToday = (calendar.component(.weekday, from: origin) + 5) % 7
     }
 
     mutating func add(_ entry: LoggingStreakEntry) {
+        guard entry.dateLogged < nextDayStart else { return }
         let index = index(ofDayStart: calendar.startOfDay(for: entry.dateLogged))
         guard index <= 0 else { return }
         logged.insert(index)
