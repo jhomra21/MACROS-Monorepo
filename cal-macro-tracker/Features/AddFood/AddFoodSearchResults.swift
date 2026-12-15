@@ -345,6 +345,7 @@ nonisolated enum LocalAddFoodSearch {
                 let recentMeals = try recentLocalMeals(in: context)
                 try Task.checkCancellation()
                 let summariesByMealID = try MealRepository.nutritionSummaries(for: recentMeals, in: context)
+                try Task.checkCancellation()
                 let foods = try recentLocalFoods(in: context).map { food in
                     RecentLocalAddFoodSearchResult(
                         result: .food(LocalFoodSearchResult(food: food)),
@@ -374,6 +375,7 @@ nonisolated enum LocalAddFoodSearch {
             try Task.checkCancellation()
 
             let summariesByMealID = try MealRepository.nutritionSummaries(for: mealCandidates, in: context)
+            try Task.checkCancellation()
             let foodQuery = FoodItemSearchQuery(trimmedQuery)
             let mealQuery = MealSearchQuery(trimmedQuery)
             let foodResults = try foods.compactMap { food -> RankedLocalAddFoodSearchResult? in

@@ -81,6 +81,7 @@ struct MealRepository {
         guard mealIDs.isEmpty == false else { return [:] }
 
         let components = try Self.components(for: mealIDs, in: context)
+        try Task.checkCancellation()
         let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: context)
         let summariesByMealID = Dictionary(grouping: components, by: \.mealID).mapValues { mealComponents in
             Self.componentSummaries(for: mealComponents, foodsByID: foodsByID)

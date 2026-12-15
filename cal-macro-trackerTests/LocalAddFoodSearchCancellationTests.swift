@@ -43,6 +43,40 @@ final class LocalAddFoodSearchCancellationTests: XCTestCase {
         XCTAssertEqual(outcome.results, 0)
     }
 
+    @MainActor
+    func testACancelledEmptyQueryAndMealSearchReturnNothingAndStopBetweenMealFetches() async throws {
+        let container = try XCTUnwrap(container)
+        let context = container.mainContext
+        let food = FoodItem(
+            name: "Rice", source: .custom, servingDescription: "1 cup", caloriesPerServing: 200, proteinPerServing: 4,
+            fatPerServing: 1, carbsPerServing: 44)
+        let meal = Meal(name: "Rice bowl")
+        context.insert(food)
+        context.insert(meal)
+        context.insert(MealComponent(mealID: meal.id, foodItemID: food.id, quantityMode: .servings, quantityAmount: 1))
+        try context.save()
+        let outcome = await Task.detached { () -> (live: [Int], cancelled: [Int], summaryThrew: Bool) in
+            let live = ["", "rice"].map {
+                LocalAddFoodSearch.results(matching: $0, in: ModelContext(container)).count
+            }
+            let meals = (try? ModelContext(container).fetch(FetchDescriptor<Meal>())) ?? []
+            withUnsafeCurrentTask { $0?.cancel() }
+            let cancelled = ["", "rice"].map {
+                LocalAddFoodSearch.results(matching: $0, in: ModelContext(container)).count
+            }
+            var threw = false
+            do {
+                _ = try MealRepository.nutritionSummaries(for: meals, in: ModelContext(container))
+            } catch is CancellationError {
+                threw = true
+            } catch {}
+            return (live, cancelled, threw)
+        }.value
+        XCTAssertTrue(outcome.live.allSatisfy { $0 > 0 }, "an uncancelled search finds foods and the meal")
+        XCTAssertEqual(outcome.cancelled, [0, 0])
+        XCTAssertTrue(outcome.summaryThrew, "meal summaries stop between their two fetches")
+    }
+
     /// Cancelling while the work runs ends it early: the search finishes far sooner than the same search left alone.
     func testCancellingARunningSearchEndsItEarly() async throws {
         let container = try XCTUnwrap(container)
