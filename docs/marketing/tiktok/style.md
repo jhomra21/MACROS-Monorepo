@@ -4,7 +4,7 @@ This page overrides any older rule in README.md, playbook.md, formats.md or hook
 
 ## Why
 
-All 43 posts from Nov 13 to Dec 14 stalled at 47 to 589 views with 0 or 1 saves. The topics were proven but the look was not: text-only covers, small product cards, the app on slide 3 after a "The problem" slide, and a question as the ask. The winners we copy (160K to 1.6M views, accounts of 1.3K to 15K followers) all share the rules below. Review: `build/evidence/2026-12-14-tiktok-review/report.md`. Reference set: `build/evidence/2026-12-14-tiktok-rebuild/` (posts A to N).
+All 43 posts from Nov 13 to Dec 14 stalled at 47 to 589 views with 0 or 1 saves. The topics were proven but the look was not: text-only covers, small product cards, thin one-item slides, and a question as the ask. The winners we copy (160K to 1.6M views, accounts of 1.3K to 15K followers) all share the rules below. Review: `build/evidence/2026-12-14-tiktok-review/report.md`. Reference set: `build/evidence/2026-12-14-tiktok-rebuild/` (posts A to N).
 
 ## Formats in use
 
@@ -24,7 +24,11 @@ Paused until a carousel version of them beats the account median: guess videos (
 1. **Cover:** a real photo filling the frame (food spread, the brand's own product shot, or the store) with a 3 to 7 word headline naming a number or limit. Never text on a flat background. No other brand visible.
 2. **Items:** photos fill most of the slide. Every item shows calories and protein, large and in the same format (`460 cal | 38 g protein`). The photo must match the text (2 tacos means 2 tacos; per-unit numbers need a single-unit photo).
 3. **Density:** slides worth saving. Cheat sheets carry 2 to 3 orders or swaps per slide. Swaps must be like for like, and any "save up to N" on the cover comes from a fair swap.
-4. **App slide last:** one slide, a real MACROS screenshot in Apple's unmodified bezel and a 3 to 6 word outcome line. Rotate features and match the post: Meal Photo for restaurant posts, barcode or label scan for store finds and snacks, Today rings for swaps, Log Again for breakfast and habit posts, widgets for staying on track, Insights or History for weekly posts, goal setup once in a while. Never the same feature on back-to-back posts. Never manual search. Real captures live in `origin/transfer/delight-1.4-shots:captures/`.
+4. **Slide order (owner, 2026-12-14 evening):** cover, problem, app, value slides, recap. This follows the bookmarked @julscales slideshow rules (people drop off after slide 3, so the app goes there) and the 1,633-video app study (bring the app in as the fix someone showed you, ask only at the end).
+   - **Slide 2, problem:** a real photo and one line of 10 words or less with a true number from the post's own items (for example "A Pop-Tart breakfast is 370 calories and 4 g protein").
+   - **Slide 3, app:** one real MACROS screenshot in Apple's unmodified bezel and a first-person discovery line of 10 words or less ("I found an app that reads my plate from a photo"). No app name, no download ask.
+   - **Last slide, recap:** every item with its numbers on one slide, then "Save this for your next <trip/order>." No hard sell.
+   - **App feature:** rotate features and match the post: Meal Photo for restaurant posts, barcode or label scan for store finds and snacks, Today rings for swaps, Log Again for breakfast and habit posts, widgets for staying on track, Insights or History for weekly posts, goal setup once in a while. Never the same feature on back-to-back posts. Never manual search. Real captures live in `origin/transfer/delight-1.4-shots:captures/`.
 5. **Caption:** line 1 is the search title, then 1 to 2 plain sentences, 4 to 5 hashtags including #MACROSapp, and the last line "Save this for your next <trip/order>." No question as the ask, no cute subtitles, no em dashes.
 6. **Sources:** every number from the chain's nutrition page or PDF or the product's Nutrition Facts (retailer page), recorded in sources.md with its basis. Images: the brand's or retailer's own pages first, then delivery apps or Google Images (owner-approved 2026-12-14). Never another TikTok creator's photos.
 7. 1080 x 1920 PNG, text inside x 120 to 940, y 200 to 1480.
