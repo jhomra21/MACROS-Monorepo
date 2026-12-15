@@ -140,9 +140,15 @@ private struct OnboardingProTrialScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 18) {
-                        ProTrialBenefitRow(title: "See nutrition insights", symbol: "chart.xyaxis.line")
-                        ProTrialBenefitRow(title: "Export and import backups", symbol: "externaldrive")
-                        ProTrialBenefitRow(title: "Make your macro rings yours", symbol: "circle.lefthalf.filled")
+                        ProTrialBenefitRow(title: "Unlimited meal photo scans", symbol: "camera")
+                        ProTrialBenefitRow(
+                            title: "Insights beyond 7 days and weight trends",
+                            symbol: "chart.xyaxis.line"
+                        )
+                        ProTrialBenefitRow(
+                            title: "Custom ring colors and widget backgrounds",
+                            symbol: "paintpalette"
+                        )
                     }
                 }
                 .frame(maxWidth: 560, alignment: .leading)
