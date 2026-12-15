@@ -46,6 +46,9 @@ enum StreakSummaryStore {
         var memo: (today: CalendarDay, flexDays: String, summary: LoggingStreakSummary)?
         private(set) var createdByDay: [Date: [PersistentIdentifier: Date]] = [:]
         private(set) var dayByID: [PersistentIdentifier: Date] = [:]
+        /// The earliest `createdAt` of each logged day, kept up to date by `add` and `remove` so building a summary
+        /// reads one value per day instead of every entry.
+        private(set) var earliestByDay: [Date: Date] = [:]
 
         init(container: ModelContainer, calendar: Calendar) {
             self.container = container
@@ -59,6 +62,7 @@ enum StreakSummaryStore {
             let day = calendar.startOfDay(for: dateLogged)
             createdByDay[day, default: [:]][id] = createdAt
             dayByID[id] = day
+            earliestByDay[day] = Swift.min(earliestByDay[day] ?? createdAt, createdAt)
             return true
         }
 
@@ -66,16 +70,20 @@ enum StreakSummaryStore {
         mutating func remove(_ id: PersistentIdentifier) -> Bool {
             guard let day = dayByID.removeValue(forKey: id) else { return false }
             memo = nil
-            createdByDay[day]?[id] = nil
-            if createdByDay[day]?.isEmpty == true { createdByDay[day] = nil }
+            let removedCreatedAt = createdByDay[day]?.removeValue(forKey: id)
+            guard let remaining = createdByDay[day]?.values, remaining.isEmpty == false else {
+                createdByDay[day] = nil
+                earliestByDay[day] = nil
+                return true
+            }
+            // Only deleting the earliest entry of a day can move that day's value, and it costs that day's entries.
+            if removedCreatedAt == earliestByDay[day] { earliestByDay[day] = remaining.min() }
             return true
         }
 
         /// One entry per logged day, created when the earliest entry of that day was.
         var entries: [LoggingStreakEntry] {
-            createdByDay.compactMap { day, created in
-                created.values.min().map { LoggingStreakEntry(dateLogged: day, createdAt: $0) }
-            }
+            earliestByDay.map { LoggingStreakEntry(dateLogged: $0.key, createdAt: $0.value) }
         }
     }
 

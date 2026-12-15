@@ -198,6 +198,32 @@ final class StreakSummaryStoreTests: XCTestCase {
         XCTAssertEqual(StreakSummaryStore.summary(in: seedContext, today: today, flexDays: ""), expected)
     }
 
+    /// The earliest createdAt of a day is cached, so only deleting that entry may move it. Three entries on one old day:
+    /// the earliest was made in time (the day counts), the other two were made late. Delete the earliest and the day
+    /// stops counting; delete a late one and nothing changes.
+    func testDeletingTheEarliestEntryOfADayMovesTheCachedValueAndOthersDoNot() throws {
+        for row in try context.fetch(FetchDescriptor<LogEntry>()) { context.delete(row) }
+        let late: TimeInterval = 5 * 86_400
+        let early = entry(daysAgo: 10, hour: 8)
+        context.insert(early)
+        let lateA = entry(daysAgo: 10, hour: 9, createdOffset: late)
+        let lateB = entry(daysAgo: 10, hour: 10, createdOffset: late + 60)
+        context.insert(lateA)
+        context.insert(lateB)
+        try context.save()
+        let counted = try check("three entries on one day", rebuilds: true)
+        XCTAssertEqual(counted.lastCountedDay, today.advanced(byDays: -10))
+
+        context.delete(lateA); try context.save()
+        XCTAssertEqual(try check("delete a late entry", rebuilds: false).lastCountedDay, today.advanced(byDays: -10))
+        context.delete(early); try context.save()
+        let moved = try check("delete the earliest entry", rebuilds: false)
+        XCTAssertNil(moved.lastCountedDay, "the one left was created too late to count")
+        XCTAssertEqual(moved.totalLoggedDays, 1)
+        context.delete(lateB); try context.save()
+        XCTAssertEqual(try check("delete the last entry of the day", rebuilds: false).totalLoggedDays, 0)
+    }
+
     func testAnotherContainerNeverReusesTheIndex() throws {
         try check("first container", rebuilds: true)
         let other = try AppModelContainerFactory.makePreviewContainer()
