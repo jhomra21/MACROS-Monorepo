@@ -14,7 +14,7 @@ performed.
 | 2 | See what's left today | Today dashboard with remaining macro rings | Synthetic daily totals and food log |
 | 3 | Scan any label | Nutrition-label scan review with filled food name, serving, and full label in the camera area | Synthetic nutrition label drawn for this shot (Oat Crunch Cereal, 190 kcal); synthetic food name set by the DEBUG fixture |
 | 4 | Log your usual in one swipe | Today food row swiped to reveal Log Again | Synthetic Today log |
-| 5 | Build a daily streak | Streak view: 90-day count, earned 7/30/90-day badges, and next badges | Synthetic 90-day streak fixture |
+| 5 | Build a daily streak | Insights screen, Logging streak card: 90-day current, best and logged counts, five badges, and this week | Synthetic 90-day streak fixture on the real Insights screen |
 | 6 | Your plan in a minute | Onboarding calorie-goal reveal | Synthetic onboarding answers and calculated goal |
 | 7 | No account needed | On-device Add Food list | Synthetic on-device food catalog |
 
