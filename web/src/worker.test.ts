@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { describe, expect, it, spyOn } from 'bun:test';
-import worker from './worker';
+import worker, { appLinkResponse } from './worker';
 import type { WorkerEnv } from './worker';
 
 // Retention failure list: exact-boundary rows must remain, newer rows must remain,
@@ -311,14 +311,45 @@ describe('app smart link', () => {
 		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/id6767565938');
 	});
 
+	it('does not add campaign parameters when src is present and the provider token is empty', async () => {
+		const response = await appRequest('/app?src=tiktok', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/id6767565938');
+	});
+
+	it('adds Apple campaign parameters when the provider token is injected', async () => {
+		const response = appLinkResponse(
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+			'tiktok',
+			'provider-token',
+		);
+
+		const location = new URL(response.headers.get('location') ?? '');
+
+		expect(response.status).toBe(302);
+		expect(location.origin + location.pathname).toBe('https://apps.apple.com/app/id6767565938');
+		expect(location.searchParams.get('pt')).toBe('provider-token');
+		expect(location.searchParams.get('ct')).toBe('tiktok');
+		expect(location.searchParams.get('mt')).toBe('8');
+	});
+
+	it('ignores unknown campaign sources', async () => {
+		const response = await appRequest('/app?src=unknown', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/id6767565938');
+	});
+
 	it('shows Open in browser instructions in TikTok in-app browser', async () => {
-		const response = await appRequest('/app/', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 TikTok 38.0.0');
+		const response = await appRequest('/app/?src=tiktok', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 TikTok 38.0.0');
 		const page = await response.text();
 
 		expect(response.status).toBe(200);
 		expect(page).toContain('Open in Safari to download MACROS');
 		expect(page).toContain('Tap •••, then Open in browser');
 		expect(page).toContain('Download on the App Store');
+		expect(page).toContain('href="/app?src=tiktok"');
 		expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
 	});
 

@@ -5,7 +5,12 @@ import {
 	validateSupportRequest,
 } from './lib/support';
 import { redirectHosts, siteOrigin } from './data/origin';
-import { appStoreLink } from './data/app-store';
+import {
+	appStoreCampaignLink,
+	appStoreLink,
+	appStoreProviderToken,
+	isAppStoreCampaignSource,
+} from './data/app-store';
 import { withByteRange } from './lib/byte-range';
 import { isJsonRequest, jsonResponse, parseRequest } from './lib/request';
 import {
@@ -233,7 +238,12 @@ function canonicalRedirect(request: Request): Response | null {
 	});
 }
 
-function appLinkResponse(userAgent: string): Response {
+export function appLinkResponse(
+	userAgent: string,
+	campaignSource: string | null = null,
+	providerToken = appStoreProviderToken,
+): Response {
+	const storeLink = appStoreCampaignLink(campaignSource, providerToken);
 	const lowerCaseAgent = userAgent.toLowerCase();
 	const inAppBrowser = /tiktok|musical_ly|bytedancewebview|instagram|fban|fbav/.test(lowerCaseAgent);
 	const isTikTok = /tiktok|musical_ly|bytedancewebview/.test(lowerCaseAgent);
@@ -256,7 +266,7 @@ function appLinkResponse(userAgent: string): Response {
 	if (source === 'ios') {
 		return new Response(null, {
 			status: 302,
-			headers: { Location: appStoreLink, 'Cache-Control': 'no-store' },
+			headers: { Location: storeLink, 'Cache-Control': 'no-store' },
 		});
 	}
 
@@ -290,7 +300,7 @@ function appLinkResponse(userAgent: string): Response {
 		<img class="icon" src="/apple-touch-icon.png" width="76" height="76" alt="">
 		<h1>MACROS</h1>
 		${instructions}
-		<a class="badge" href="${appStoreLink}"><img src="/download-on-the-app-store.svg" width="180" height="60" alt="Download on the App Store"></a>
+		<a class="badge" href="${campaignSource == null ? appStoreLink : `/app?src=${encodeURIComponent(campaignSource)}`}"><img src="/download-on-the-app-store.svg" width="180" height="60" alt="Download on the App Store"></a>
 	</main>
 </body>
 </html>`;
@@ -325,7 +335,13 @@ export default {
 		const url = new URL(request.url);
 
 		if ((url.pathname === '/app' || url.pathname === '/app/') && (request.method === 'GET' || request.method === 'HEAD')) {
-			return appLinkResponse(request.headers.get('user-agent') ?? '');
+			const source = url.searchParams.get('src');
+
+			const allowedSource = source != null && isAppStoreCampaignSource(source)
+				? source
+				: null;
+
+			return appLinkResponse(request.headers.get('user-agent') ?? '', allowedSource);
 		}
 
 		if (request.method === 'POST' && url.pathname === '/api/support') {
