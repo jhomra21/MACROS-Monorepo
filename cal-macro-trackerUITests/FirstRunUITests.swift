@@ -158,16 +158,16 @@ final class FirstRunUITests: XCTestCase {
         }
     }
 
-    func testCaptureScreenshotsLight() { captureScreenshots(name: "light", scheme: nil, size: nil) }
+    func testCaptureScreenshotsLight() throws { try captureScreenshots(name: "light", scheme: nil, size: nil) }
 
-    func testCaptureScreenshotsDark() { captureScreenshots(name: "dark", scheme: "dark", size: nil) }
+    func testCaptureScreenshotsDark() throws { try captureScreenshots(name: "dark", scheme: "dark", size: nil) }
 
-    func testCaptureScreenshotsLargestText() {
-        captureScreenshots(name: "ax", scheme: nil, size: "UICTContentSizeCategoryAccessibilityXXXL")
+    func testCaptureScreenshotsLargestText() throws {
+        try captureScreenshots(name: "ax", scheme: nil, size: "UICTContentSizeCategoryAccessibilityXXXL")
     }
 
     /// One full onboarding walk; each appearance is its own test so none outgrows the time allowance.
-    private func captureScreenshots(name: String, scheme: String?, size: String?) {
+    private func captureScreenshots(name: String, scheme: String?, size: String?) throws {
         executionTimeAllowance = 90
         do {
             let app = launchFresh(colorScheme: scheme, contentSize: size)
@@ -176,7 +176,7 @@ final class FirstRunUITests: XCTestCase {
             attach(app, "reveal-\(name)")
             app.buttons["Looks good"].tap()
             XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
-            try? saveEvidence(app, "pro-trial-\(name)")
+            try saveEvidence(app, "pro-trial-\(name)")
             app.buttons["Not now"].tap()
             XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
             attach(app, "sounds-\(name)")
@@ -247,8 +247,6 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your macros"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["onboarding.manual.protein"].exists, "Macro rows missing")
         tapContinue(app)
-        XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
-        app.buttons["Not now"].tap()
     }
 
     /// Welcome to the target reveal, one question per page, with the default answers and a weight loss goal.
@@ -287,7 +285,9 @@ final class FirstRunUITests: XCTestCase {
 
     private func saveEvidence(_ app: XCUIApplication, _ name: String) throws {
         attach(app, name)
-        guard let root = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"] else { return }
+        guard let root = ProcessInfo.processInfo.environment["TEST_RUNNER_MACROS_EVIDENCE_DIR"]
+            ?? ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"]
+        else { return }
         try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
         try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: root).appendingPathComponent("\(name).png"))
     }

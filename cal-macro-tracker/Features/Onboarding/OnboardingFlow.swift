@@ -6,6 +6,7 @@ import UserNotifications
 struct OnboardingFlow: View {
     let onComplete: () -> Void
     @Environment(AppEntitlements.self) private var entitlements
+    @Environment(PurchaseStore.self) private var purchaseStore
     @State private var profile = BodyProfileDraft()
     @State private var manual = OnboardingManualGoals()
     @State private var path: [OnboardingStep] = []
@@ -23,6 +24,7 @@ struct OnboardingFlow: View {
         .overlay(alignment: .top) {
             OnboardingProgressBar(progress: currentProgress).padding(.top, 19)
         }
+        .task { await purchaseStore.loadProducts() }
     }
 
     @ViewBuilder
@@ -45,7 +47,7 @@ struct OnboardingFlow: View {
             OnboardingActivityScreen(profile: $profile) { path.append(.reveal) }
         case .reveal:
             OnboardingRevealScreen(profile: $profile) {
-                path.append(entitlements.hasPro ? .sounds : .proTrial)
+                path.append(shouldOfferProTrial ? .proTrial : .sounds)
             }
         case .proTrial:
             OnboardingProTrialScreen { path.append(.sounds) }
@@ -80,6 +82,16 @@ struct OnboardingFlow: View {
         if path.contains(.manualCalories) { return [.goal, .manualCalories, .manualMacros] + closing }
         return [.goal] + (profile.goalDirection == .maintain ? [] : [.pace])
             + [.aboutYou, .height, .weight, .activity] + closing
+    }
+
+    private var shouldOfferProTrial: Bool {
+        guard !entitlements.hasPro,
+            purchaseStore.products[.yearly] != nil,
+            purchaseStore.isEligibleForIntroOffer,
+            let offer = purchaseStore.products[.yearly]?.subscription?.introductoryOffer,
+            offer.paymentMode == .freeTrial
+        else { return false }
+        return offer.period.unit == .week && offer.period.value == 1
     }
 }
 
@@ -164,12 +176,22 @@ private struct OnboardingProTrialScreen: View {
             ProPaywallSheet(context: .general)
         }
         .task { await store.loadProducts() }
-        .onAppear { continueIfPro() }
+        .onAppear {
+            if store.hasPro || !hasSevenDayTrial { onContinueIfNeeded() }
+        }
         .onChange(of: store.hasPro) { _, _ in continueIfPro() }
+        .onChange(of: hasSevenDayTrial) { _, hasTrial in
+            if !hasTrial { onContinueIfNeeded() }
+        }
     }
 
     private func continueIfPro() {
-        guard store.hasPro, !didContinue else { return }
+        guard store.hasPro else { return }
+        onContinueIfNeeded()
+    }
+
+    private func onContinueIfNeeded() {
+        guard !didContinue else { return }
         didContinue = true
         onContinue()
     }
