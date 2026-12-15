@@ -311,10 +311,20 @@ describe('app smart link', () => {
 		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/id6767565938');
 	});
 
-	it('does not add campaign parameters when src is present and the provider token is empty', async () => {
+	it('uses the configured provider token for valid sources', async () => {
 		const response = await appRequest('/app?src=tiktok', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
 
 		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&ct=tiktok&mt=8');
+	});
+
+	it('leaves the App Store URL unchanged when an empty provider token is injected', () => {
+		const response = appLinkResponse(
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+			'tiktok',
+			'',
+		);
+
 		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/id6767565938');
 	});
 
@@ -328,7 +338,7 @@ describe('app smart link', () => {
 		const location = new URL(response.headers.get('location') ?? '');
 
 		expect(response.status).toBe(302);
-		expect(location.origin + location.pathname).toBe('https://apps.apple.com/app/id6767565938');
+		expect(location.origin + location.pathname).toBe('https://apps.apple.com/app/apple-store/id6767565938');
 		expect(location.searchParams.get('pt')).toBe('provider-token');
 		expect(location.searchParams.get('ct')).toBe('tiktok');
 		expect(location.searchParams.get('mt')).toBe('8');
