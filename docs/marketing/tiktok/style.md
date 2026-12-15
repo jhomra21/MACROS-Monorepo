@@ -6,6 +6,14 @@ This page overrides any older rule in README.md, playbook.md, formats.md or hook
 
 All 43 posts from Nov 13 to Dec 14 stalled at 47 to 589 views with 0 or 1 saves. The topics were proven but the look was not: text-only covers, small product cards, thin one-item slides, and a question as the ask. The winners we copy (160K to 1.6M views, accounts of 1.3K to 15K followers) all share the rules below. Review: `build/evidence/2026-12-14-tiktok-review/report.md`. Reference set: `build/evidence/2026-12-14-tiktok-rebuild/` (posts A to N).
 
+## Owner rules that always apply
+
+These came from the owner at different times. Never drop one when this page is rewritten.
+
+- **Brand logos (Dec 6, restated Dec 15):** wherever a slide names a store, restaurant chain or packaged-food brand (cover, problem slide, item cards, swap labels, recap rows), show that brand's logo with it. If the logo is the brand name written out (a wordmark such as SUBWAY or Popeyes), show only the logo in place of the word. If it is a symbol (Target bullseye, Starbucks siren, McDonald's arches), put it right next to the name at text height. Current official logo, unmodified, from the brand's own site or its Wikimedia Commons file, recorded in sources.md under "Logos". Generic foods get no logo.
+- **App on slide 3** and every cover passes the 2-second test in [hooks.md](hooks.md).
+- Real photos, never 3D renders. No Free, Pro, price or upsell UI. No em dashes. No competitor app names.
+
 ## Formats in use
 
 Photo carousels only, in four structures:
