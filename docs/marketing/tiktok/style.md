@@ -1,6 +1,6 @@
 # Carousel style (owner, 2026-12-14)
 
-This page overrides any older rule in README.md, playbook.md, formats.md or hooks.md that conflicts with it.
+This page overrides any older rule in README.md, playbook.md, formats.md or hooks.md that conflicts with it. The hook rules in hooks.md (2-second test, M1 to M5, app on slide 3) still apply in full.
 
 ## Why
 
@@ -21,7 +21,7 @@ Paused until a carousel version of them beats the account median: guess videos (
 
 ## Every post
 
-1. **Cover:** a real photo filling the frame (food spread, the brand's own product shot, or the store) with a 3 to 7 word headline naming a number or limit. Never text on a flat background. No other brand visible.
+1. **Cover:** a real photo filling the frame (food spread, the brand's own product shot, or the store) with a headline of 10 words or less that passes the 2-second test in [hooks.md](hooks.md) (audience + tension + specific promise, one mechanism M1 to M5) and names a number or limit. Never text on a flat background. No other brand visible.
 2. **Items:** photos fill most of the slide. Every item shows calories and protein, large and in the same format (`460 cal | 38 g protein`). The photo must match the text (2 tacos means 2 tacos; per-unit numbers need a single-unit photo).
 3. **Density:** slides worth saving. Cheat sheets carry 2 to 3 orders or swaps per slide. Swaps must be like for like, and any "save up to N" on the cover comes from a fair swap.
 4. **Slide order (owner, 2026-12-14 evening):** cover, problem, app, value slides, recap. This follows the bookmarked @julscales slideshow rules (people drop off after slide 3, so the app goes there) and the 1,633-video app study (bring the app in as the fix someone showed you, ask only at the end).
