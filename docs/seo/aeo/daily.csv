@@ -64,3 +64,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-15,claude,p06,0,0,1,OpenNutriTracker,attempt p06-2
 2026-12-15,claude,p07,0,0,1,Cronometer,attempt p07-2
 2026-12-15,claude,p08,0,0,0,,in-chat counter and no app; attempt p08-2; ChatGPT named SnapCalorie so p08 is not no-app on both engines (second run)
+2026-12-16,chatgpt,p09,0,0,1,MyNetDiary,source links not captured
+2026-12-16,chatgpt,p10,0,0,1,SnapCalorie,source links not captured
+2026-12-16,chatgpt,p11,0,0,1,Cronometer,source links not captured
+2026-12-16,chatgpt,p12,0,0,1,OpenNutriTracker,source links not captured
+2026-12-16,claude,p09,0,0,1,MyNetDiary,attempt p09-2
+2026-12-16,claude,p10,0,0,1,SnapCalorie,attempt p10-2
+2026-12-16,claude,p11,0,0,1,Cronometer,attempt p11-2; picks depend on why you are leaving MyFitnessPal
+2026-12-16,claude,p12,0,0,1,OpenNutriTracker,attempt p12-2

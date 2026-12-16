@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-16",
+  "engine": "claude",
+  "mode": "incognito (model label not recorded); one new tab per question; first attempts (-1) left the address id in the composer and were not sent; -2 attempts recorded",
+  "answers": {
+    "p09": {
+      "question": "best free calorie counter, no ads and no paywall for basic logging",
+      "attempt": "p09-2",
+      "answer": "Claude responded: For most people I'd pick MyNetDiary and fall back to OpenNutriTracker if you want open source.\nSearched the web, read a page\n\n\nFor most people I’d pick MyNetDiary and fall back to OpenNutriTracker if you want open source.\n\nMyNetDiary is the best mainstream choice. Its free tier includes barcode scanning, macro tracking, a food diary, a calorie calculator, and progress charts, and it shows no ads and doesn’t require an account. It uses a verified database of over 2 million foods, so entries tend to be more accurate than in crowdsourced apps. Keep in mind that these claims come from MyNetDiary’s own App Store listing. An independent comparison from late November 2026 puts MyNetDiary in its no-ads group along with CalTrak, OpenNutriTracker and MacroFactor. There’s a paid upgrade, but you don’t need it for basic logging. \nCalorie Counter - MyNetDiary\n +2\n\n\nOpenNutriTracker is the option to choose if you want nothing to sell you at all. It has no subscription, no in-app purchases and no ads, and it runs on Android and iOS under the GPL-3.0 license. It stores your data on your phone with AES encryption, and food data comes from Open Food Facts and Food Data Central. The downside is a smaller, community-built database, so you’ll add missing items more often. \napps.apple.com\n +3\n\n\nTwo other apps are worth a look:\n\nWaistline is a solid open-source app if you’re on Android. It pulls food data from Open Food Facts and the USDA database, and it has no ads or in-app purchases. \ngithub\n\nCalTrak is iPhone only. It says it has no in-app purchases, ads or paid features and includes barcode scanning. It’s newer and less proven. \napps.apple.com\n\n\nCronometer has a very good free tier and a free barcode scanner, but it fails your no-ads requirement. The free version shows banner ads, though no full-screen ones interrupt logging. MyFitnessPal and Lose It! also show ads until you pay, and MyFitnessPal moved barcode scanning behind its paywall in 2022-2023. \nnutrola\n\n\n\n\n\njust now\n9:40 AM",
+      "links": [
+        "https://apps.apple.com/us/app/-/id287529757",
+        "https://apps.apple.com/ca/app/id6451490901",
+        "https://github.com/davidhealey/waistline/",
+        "https://apps.apple.com/us/app/id6764352979",
+        "https://nutrola.app/en/blog/is-cronometer-free-2026"
+      ]
+    },
+    "p10": {
+      "question": "AI photo calorie counter app for iPhone",
+      "attempt": "p10-2",
+      "answer": "Claude responded: I'm reading this as \"which app should I use.\nSearched the web\n\n\nI’m reading this as “which app should I use.” If you meant you want to build one, say so and I’ll switch to that.\n\nBefore you pick: every one of these apps undercounts. An NIH study this year ran meal photos through four popular apps. Appediet came in 252 kcal low on average, MyFitnessPal 327 low, Lose It! 333 low, and Cal AI 345 low. All four also missed about 30 g of fat. Oils, butter and sauces don’t show up in a photo, which is why the misses are biggest on restaurant meals. Use the number from a photo as a starting point, then correct the portion sizes yourself. \nhealio\n\n\nBest for photo accuracy: SnapCalorie. It’s the one app that uses the iPhone’s hardware to help. On Pro models it reads the LiDAR depth sensor to measure how much food is on the plate. The developer’s own testing puts the average error on a 500-calorie dish at about ±80 calories on an iPhone Pro and ±130 on a regular iPhone. One independent reviewer also found it much more accurate than BitePal, partly because it asks for a short text description of the food along with the photo. The free tier gives you 3 AI photo logs a day, and manual and barcode entry are unlimited. One benchmark disagrees: it gave SnapCalorie an overall error of ±19.8%, the worst of the top apps it tested. Treat the accuracy claims as unsettled. \nSnapCalorie AI Calorie Counter\n +4\n\n\nBest for long-term tracking: MacroFactor. It logs food by AI photo, barcode, and nutrition-label scan. Its food database uses only verified entries, nothing crowdsourced. It also adjusts your calorie targets each week based on your actual results. There’s no free tier, but if you’ll be tracking for months, this is the one I’d choose. \nmacrofactor\n\nmacaron\n\n\nSimplest and most popular: Cal AI. It’s fast and the most hands-off, but it scored worst of the four in the NIH study.\n\nCheap and private: CalVue AI. You don’t need an account, and your data stays on your phone. Pro costs $6.99 a month or $49.99 a year. It’s new, and I couldn’t find any independent accuracy testing. \napps.apple.com\n\n\nMy pick: On an iPhone Pro, start with SnapCalorie’s free tier. If you get serious about tracking, move to MacroFactor. Use the barcode scanner for anything packaged, because that’s far more accurate than a photo.\n\n\n\n\njust now\n9:41 AM",
+      "links": [
+        "https://www.healio.com/news/primary-care/20260804/ai-photobased-calorietracking-tools-underestimate-them-by-33",
+        "https://apps.apple.com/dm/app/id1574239307",
+        "https://macrofactor.com/macrofactor-vs-cal-ai/",
+        "https://macaron.im/es/blog/best-ai-calorie-counter-apps",
+        "https://apps.apple.com/us/app/id6760278143"
+      ]
+    },
+    "p11": {
+      "question": "alternatives to MyFitnessPal",
+      "attempt": "p11-2",
+      "answer": "Claude responded: Which one fits depends mostly on why you're leaving MyFitnessPal.\nSummarizing pricing differences across sources by use case\nSearched the web\n\n\nWhich one fits depends mostly on why you’re leaving MyFitnessPal.\n\nCronometer: if you want accurate numbers. Its database is built on vetted sources (USDA and NCCDB). It labels which entries are verified and which came from users, and you can filter so only verified ones show up. It also tracks micronutrients in more detail than the others. It suits people on restrictive diets like vegan, low-FODMAP or keto, people watching a specific deficiency such as iron, B12 or vitamin D, and athletes. The free tier is usable but shows ads. The downside is that casual users may find it overwhelming. \nsetforset\n\nfitia\n\nMacroFactor: if you want the app to set your targets. It recalculates your calorie and macro targets from your actual weight trend, so you don’t have to keep a fixed number up to date yourself. There’s no free tier. After the 7-day trial it costs $11.99 a month, $47.99 for six months or $71.99 a year. \nmacaron\n\nnutriscan\n\nLose It!: if you want something that works like MyFitnessPal but is simpler. It’s the closest match in feel, with a large database and photo and voice logging. Its premium price is unclear right now: some 2026 sources list $39.99 a year, and another says it rose to $79.99 a year. Check the App Store before you pay. \nnutriscan\n\nYazio: if price is what matters most. Several 2026 roundups put it at $29.99 a year, the cheapest annual premium plan. \nnutrola\n\nOpenNutriTracker: if you want free and open source. On AlternativeTo it’s one of the most popular MyFitnessPal alternatives. It’s more basic than the paid apps. \nalternativeto\n\n\nTwo things to know before you switch. First, Cronometer, MacroFactor, Lose It and Lifesum generally can’t import your MyFitnessPal history directly, so export your data before you cancel. Second, most of the comparison articles I found were written by companies that sell their own tracker, so prices and rankings vary between them. Your phone’s app store has the current price. \nwelling\n\n\nMy picks: Cronometer for accuracy on a free tier, or MacroFactor if you’ll pay for targets that adjust themselves.\n\n\n\n\njust now\n9:41 AM",
+      "links": [
+        "https://www.setforset.com/blogs/news/myfitnesspal-alternatives-8-calorie-trackers-worth-switching-to",
+        "https://fitia.app/en/learn/article/best-food-tracking-app-us-2026-comparison/",
+        "https://macaron.im/blog/apps-for-tracking-meals",
+        "https://nutriscan.app/blog/posts/best-macrofactor-alternatives-2026-8496c272f2",
+        "https://nutriscan.app/blog/posts/best-myfitnesspal-alternatives-2026-b2ce9c1546",
+        "https://nutrola.app/en/blog/nutrition-app-pricing-breakdown-2026-free-vs-premium",
+        "https://alternativeto.net/software/myfitnesspal/?p=29",
+        "https://www.welling.ai/articles/best-myfitnesspal-alternatives-2026"
+      ]
+    },
+    "p12": {
+      "question": "MyFitnessPal alternatives that dont need an account",
+      "attempt": "p12-2",
+      "answer": "Claude responded: Several solid options skip sign-up entirely.\nWeighing\nSearched the web\n\n\nSeveral solid options skip sign-up entirely. These are the strongest:\n\nOpenNutriTracker (iOS + Android, free, open source). This is the closest no-account replacement for MyFitnessPal’s core features. Your records stay on your device, and food lookups pull from Open Food Facts, USDA FoodData Central, and German nutrition references. You can add foods by search, barcode scan, or quick calorie entry, and it works out calorie and macro targets from your body measurements and activity level. You also get a weight trend curve, a water tracker, and an activity catalogue that offsets calories burned. No ads and no paywall. \nsourceforge\n\nkorben\n\n\nMyNetDiary (iOS + Android). It’s a mainstream app, but you don’t need an account to use it. The free tier covers barcode scanning, full macro tracking, 108 nutrients, and water tracking, with no ads and no account required. A 2026 study in Nutrition and Health found its calorie totals came within 5 calories of reference records, and it scored highest for overall quality among 17 apps. Choose this if database quality matters most to you. \napps.apple.com\n\napps.apple.com\n\n\nOmNom Notes (iPhone only). It’s free to use with no signup or login, searches an online database of over 3 million products, and lets you build your own food database fully offline, including custom foods and recipes. Premium adds an unlimited offline food database, activity logging, and net carb tracking. \napps.apple.com\n\napps.apple.com\n\n\nBiteDiary (Android). This one is strict about privacy. Nothing goes to the cloud, uninstalling the app deletes your data, and it works fully offline. A bundled offline food index answers barcode scans and searches, and Open Food Facts fills in gaps when you’re online. \nplay.google.com\n\n\nCalree (iPhone). It’s for people who find food databases tedious. You set up buttons for foods you eat often and tap one when you eat. There’s no required subscription, no account, and no food database to search. \napps.apple.com\n\n\nMy picks: Start with OpenNutriTracker if you want something free with no strings. Go with MyNetDiary if you want the most polished app and the best food database. One caveat: without an account, your data lives only on your phone. Before you switch phones, check whether the app has an export or backup feature.\n\n\n\n\njust now\n9:42 AM",
+      "links": [
+        "https://sourceforge.net/mirror/opennutritracker/",
+        "https://korben.info/en/opennutritracker-track-calorie-intake.html",
+        "https://apps.apple.com/app/id287529757",
+        "https://apps.apple.com/app/287529757",
+        "https://apps.apple.com/us/app/id1505867777",
+        "https://apps.apple.com/ca/app/omnom-notes/id1505867777",
+        "https://play.google.com/store/apps/details?id=com.bitediary.app",
+        "https://apps.apple.com/us/app/id6758261333"
+      ]
+    }
+  }
+}
