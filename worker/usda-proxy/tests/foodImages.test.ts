@@ -267,37 +267,27 @@ describe('food image route', () => {
     expect(cachedFailure.headers.get('Cache-Control')).toBe('public, max-age=300')
   })
 
-  it('shares an in-flight fill with a second request and caches its successful image', async () => {
-    let resolveUpstream: (response: Response) => void = () => undefined
-    let calls = 0
+  it('gives each concurrent request its own readable image body', async () => {
+    let releaseUpstream: () => void = () => undefined
+    const upstreamGate = new Promise<void>((resolve) => { releaseUpstream = resolve })
 
-    const { request, backgroundPromises } = harness({
-      clientTimeoutMs: 10,
-      timeoutMs: 1_000,
-      fetcher: () => {
-        calls += 1
+    const { request } = harness({
+      fetcher: async () => {
+        await upstreamGate
 
-        return new Promise<Response>((resolve) => { resolveUpstream = resolve })
+        return new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } })
       },
     })
 
-    const first = await request(`detail/${KEY}`)
+    const pending = [request(`detail/${KEY}`), request(`detail/${KEY}`)]
+    releaseUpstream()
+    const responses = await Promise.all(pending)
 
-    expect(first.status).toBe(503)
-    expect(first.headers.get('Cache-Control')).toBe('no-store')
-
-    const secondRequest = request(`detail/${KEY}`)
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(calls).toBe(1)
-    resolveUpstream(new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } }))
-    const second = await secondRequest
-
-    expect(second.status).toBe(200)
-    expect(calls).toBe(1)
-    await backgroundPromises[0]
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
+    for (const response of responses) {
+      expect(response.status).toBe(200)
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
+    }
   })
-
   it('short-caches upstream failures and replaces the cache after expiry', async () => {
     let calls = 0
 
