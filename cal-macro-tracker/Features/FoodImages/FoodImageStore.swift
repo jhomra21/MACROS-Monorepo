@@ -104,7 +104,6 @@ actor FoodImageStore {
         return image
     }
 
-
     /// The detail photo alone, so a hero can show it while the cutout is still being made. When the detail photo
     /// cannot be had (offline, or the photo host is down) the stored thumbnail stands in rather than a placeholder.
     func heroPhoto(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
