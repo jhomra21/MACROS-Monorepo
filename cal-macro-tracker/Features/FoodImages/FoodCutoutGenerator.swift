@@ -14,6 +14,15 @@ nonisolated enum FoodCutoutGenerator {
         acceptedCoverage.contains(coverage)
     }
 
+    /// Compressed cutout bytes with alpha: HEIC, or PNG where the device cannot encode HEIC. Nil when encoding fails.
+    static func encodeCutout(_ image: CGImage) -> Data? {
+        nil
+    }
+
+    static func cutoutData(from photo: Data) -> Data? {
+        cutoutPNG(from: photo)
+    }
+
     /// PNG data with alpha cropped to the product, or nil when Vision fails, finds nothing, or the mask fails the gate.
     static func cutoutPNG(from photo: Data) -> Data? {
         guard let cgImage = UIImage(data: photo)?.cgImage else { return nil }

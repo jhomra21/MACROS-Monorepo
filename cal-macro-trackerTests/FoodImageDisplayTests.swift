@@ -237,7 +237,74 @@ final class FoodImageDisplayTests: XCTestCase {
         XCTAssertEqual(client.calls, 2)
     }
 
+    // MARK: Cutout storage (D10-D12)
+    //
+    // Measured 2026-12-17 on 6 real Open Food Facts photos: PNG cutouts averaged 5.9x the 400 px source JPEG
+    // (build/evidence/2026-12-17-food-photo-client/cutout/measure.txt), over the 3x gate, so cutouts are stored as HEIC.
+    // D10. A cutout encodes to something much smaller than its PNG and keeps its transparency.
+    // D11. A new cutout is stored under a .heic name.
+    // D12. A cutout.png or <stem>.png written by an earlier version is still read.
+
+    func testCutoutEncodingKeepsAlphaAndIsSmallerThanPNG() throws {
+        let source = try XCTUnwrap(cutoutArtwork().cgImage)
+
+        let encoded = try XCTUnwrap(FoodCutoutGenerator.encodeCutout(source))
+        let pngSize = try XCTUnwrap(cutoutArtwork().pngData()).count
+
+        XCTAssertLessThan(encoded.count, pngSize)
+        let decoded = try XCTUnwrap(FoodImageDownsampler.downsample(encoded, maxPixelSize: 400))
+        XCTAssertEqual(decoded.width, source.width)
+        XCTAssertEqual(alpha(of: decoded, x: 2, y: 2), 0, "the corner must stay transparent")
+        XCTAssertGreaterThan(alpha(of: decoded, x: decoded.width / 2, y: decoded.height / 2), 250)
+    }
+
+    func testNewCutoutIsStoredWithAHeicName() async throws {
+        let store = makeStore(client: .failing)
+        let cutout = try png(width: 40, height: 40)
+
+        await store.storeCutout(cutout, for: key)
+
+        let folder = directory.appending(path: "cache/cutout")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appending(path: "\(key.fileStem).heic").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appending(path: "\(key.fileStem).png").path))
+    }
+
+    func testCutoutsWrittenAsPNGByAnEarlierVersionAreStillRead() async throws {
+        let legacy = try png(width: 40, height: 40)
+        let folder = directory.appending(path: "cache/cutout")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try legacy.write(to: folder.appending(path: "\(key.fileStem).png"))
+        let store = makeStore(client: .failing)
+
+        let state = await store.cutoutState(for: key)
+
+        XCTAssertEqual(state, .cutout(legacy))
+    }
+
     // MARK: Helpers
+
+    private func cutoutArtwork() -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: CGSize(width: 300, height: 240), format: format).image { context in
+            let colors = [UIColor.systemRed.cgColor, UIColor.systemYellow.cgColor] as CFArray
+            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1])!
+            context.cgContext.addEllipse(in: CGRect(x: 30, y: 20, width: 240, height: 200))
+            context.cgContext.clip()
+            context.cgContext.drawLinearGradient(
+                gradient, start: .zero, end: CGPoint(x: 300, y: 240), options: [])
+        }
+    }
+
+    private func alpha(of image: CGImage, x: Int, y: Int) -> Int {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.draw(image, in: CGRect(x: -x, y: -(image.height - 1 - y), width: image.width, height: image.height))
+        return Int(pixel[3])
+    }
 
     private func makeStore(
         client: FoodImageClient, clock: TestClock = TestClock(),
