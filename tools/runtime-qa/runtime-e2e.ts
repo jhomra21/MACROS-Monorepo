@@ -677,10 +677,13 @@ try {
         ? { hits: [offProduct], products: [offProduct], count: 1, page_count: 1 }
         : { hits: [], products: [], count: 0, page_count: 1 };
 
-      return fixtureResponse(data, "headers", legacy ? 150 : 80);
+      // The legacy fallback is far slower than the deadline, so only an enforced deadline can finish quickly.
+      return fixtureResponse(data, "headers", legacy ? 3000 : 80);
     },
   });
 
+  // Warm the fresh isolate first so cold start does not count against the deadline measurement.
+  assert.equal((await request(shortDeadline.url, "/qa-warmup")).status, 404);
   const shortDeadlineStart = performance.now();
   const shortDeadlineResponse = await request(shortDeadline.url, "/v1/packaged-foods/search?q=QA%20cereal&provider=openFoodFacts");
   const shortDeadlineElapsed = performance.now() - shortDeadlineStart;
@@ -688,7 +691,7 @@ try {
   assert.equal(shortDeadlineResponse.headers.get("Cache-Control"), "no-store");
   assert.equal(shortDeadlineResponse.headers.get("X-MACROS-Degraded"), "request-deadline-expired");
   assert(shortDeadlineAttempts >= 2, `expected cumulative attempts, got ${shortDeadlineAttempts}`);
-  assert(shortDeadlineElapsed < 500, `short total deadline elapsed ${shortDeadlineElapsed}ms`);
+  assert(shortDeadlineElapsed < 1500, `short total deadline elapsed ${shortDeadlineElapsed}ms`);
   shortDeadlineRecovery = true;
   const recoveredShortDeadline = await request(shortDeadline.url, "/v1/packaged-foods/search?q=QA%20cereal&provider=openFoodFacts");
   assert.equal(recoveredShortDeadline.status, 200);
