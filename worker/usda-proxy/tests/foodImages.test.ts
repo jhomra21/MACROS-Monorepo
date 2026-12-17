@@ -223,6 +223,7 @@ describe('food image route', () => {
 
   it('does not cache an upstream timeout', async () => {
     let calls = 0
+
     const { request } = harness({
       clientTimeoutMs: 100,
       timeoutMs: 10,
@@ -243,9 +244,33 @@ describe('food image route', () => {
     expect(calls).toBe(2)
   })
 
+  it('caches a hard failure that arrives after the client deadline', async () => {
+    let resolveUpstream: (response: Response) => void = () => undefined
+
+    const { request, backgroundPromises } = harness({
+      clientTimeoutMs: 10,
+      timeoutMs: 1_000,
+      fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
+    })
+
+    const first = await request(`detail/${KEY}`)
+
+    expect(first.status).toBe(503)
+    expect(first.headers.get('Cache-Control')).toBe('no-store')
+
+    resolveUpstream(new Response('failure', { status: 500 }))
+    await backgroundPromises[0]
+
+    const cachedFailure = await request(`detail/${KEY}`)
+
+    expect(cachedFailure.status).toBe(503)
+    expect(cachedFailure.headers.get('Cache-Control')).toBe('public, max-age=300')
+  })
+
   it('shares an in-flight fill with a second request and caches its successful image', async () => {
     let resolveUpstream: (response: Response) => void = () => undefined
     let calls = 0
+
     const { request, backgroundPromises } = harness({
       clientTimeoutMs: 10,
       timeoutMs: 1_000,
