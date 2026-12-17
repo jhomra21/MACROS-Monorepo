@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        package: [worker/auth, worker/usda-proxy]
+        package: [worker/auth, worker/usda-proxy, worker/support]
     defaults:
       run:
         working-directory: ${{ matrix.package }}
