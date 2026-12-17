@@ -177,11 +177,16 @@ describe('food image route', () => {
 
   it('returns quickly while a slow upstream fills the image cache in the background (W5)', async () => {
     let resolveUpstream: (response: Response) => void = () => undefined
+    let calls = 0
 
     const { request, backgroundPromises } = harness({
       clientTimeoutMs: 10,
       timeoutMs: 1_000,
-      fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
+      fetcher: () => {
+        calls += 1
+
+        return new Promise<Response>((resolve) => { resolveUpstream = resolve })
+      },
     })
 
     const started = Date.now()
@@ -197,6 +202,7 @@ describe('food image route', () => {
     await backgroundPromises[0]
 
     expect((await request(`detail/${KEY}`)).status).toBe(200)
+    expect(calls).toBe(1)
   })
 
   it('passes the background fetch promise to waitUntil', async () => {
@@ -215,17 +221,56 @@ describe('food image route', () => {
     await backgroundPromises[0]
   })
 
-  it('short-caches an upstream timeout', async () => {
+  it('does not cache an upstream timeout', async () => {
+    let calls = 0
     const { request } = harness({
       clientTimeoutMs: 100,
       timeoutMs: 10,
-      fetcher: () => new Promise<Response>(() => undefined),
+      fetcher: () => {
+        calls += 1
+
+        return new Promise<Response>(() => undefined)
+      },
     })
 
     const response = await request(`detail/${KEY}`)
+    const retry = await request(`detail/${KEY}`)
 
     expect(response.status).toBe(503)
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(retry.status).toBe(503)
+    expect(retry.headers.get('Cache-Control')).toBe('no-store')
+    expect(calls).toBe(2)
+  })
+
+  it('shares an in-flight fill with a second request and caches its successful image', async () => {
+    let resolveUpstream: (response: Response) => void = () => undefined
+    let calls = 0
+    const { request, backgroundPromises } = harness({
+      clientTimeoutMs: 10,
+      timeoutMs: 1_000,
+      fetcher: () => {
+        calls += 1
+
+        return new Promise<Response>((resolve) => { resolveUpstream = resolve })
+      },
+    })
+
+    const first = await request(`detail/${KEY}`)
+
+    expect(first.status).toBe(503)
+    expect(first.headers.get('Cache-Control')).toBe('no-store')
+
+    const secondRequest = request(`detail/${KEY}`)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(calls).toBe(1)
+    resolveUpstream(new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } }))
+    const second = await secondRequest
+
+    expect(second.status).toBe(200)
+    expect(calls).toBe(1)
+    await backgroundPromises[0]
+    expect((await request(`detail/${KEY}`)).status).toBe(200)
   })
 
   it('short-caches upstream failures and replaces the cache after expiry', async () => {
