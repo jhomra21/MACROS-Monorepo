@@ -226,6 +226,13 @@ async function handleWaitlistRequest(request: Request, env: WorkerEnv): Promise<
 function canonicalRedirect(request: Request): Response | null {
 	const url = new URL(request.url);
 
+	if ((url.pathname === '/contact' || url.pathname === '/contact/') && (request.method === 'GET' || request.method === 'HEAD')) {
+		return new Response(null, {
+			status: 301,
+			headers: { Location: new URL(`/support/${url.search}`, siteOrigin).href },
+		});
+	}
+
 	if (!redirectHosts.has(url.hostname)) return null;
 
 	// 308 keeps a form POST a POST; 301 is the conventional signal for page moves.

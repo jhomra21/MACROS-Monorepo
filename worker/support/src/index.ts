@@ -64,6 +64,10 @@ export default {
   async fetch(request: Request, env: SupportWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect("https://macrosios.com/support", 301);
+    }
+
     if (url.pathname !== "/v1/requests") return jsonError("Not found.", 404);
 
     if (request.method !== "POST") return jsonError("Method not allowed.", 405);

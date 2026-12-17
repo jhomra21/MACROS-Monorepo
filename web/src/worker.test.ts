@@ -305,8 +305,8 @@ describe('canonical host redirects', () => {
 
 describe('security.txt endpoint', () => {
 	it('publishes the contact, fixed RFC 9116 expiry, languages, and canonical URL as plain text', async () => {
-		const { GET } = await import('./pages/.well-known/security.txt');
-		const response = await GET({} as Parameters<typeof GET>[0]);
+		const { createSecurityTxt } = await import('./lib/security-txt');
+		const response = createSecurityTxt('support@macrosios.com', 'https://macrosios.com/.well-known/security.txt');
 		const body = await response.text();
 
 		expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
