@@ -40,9 +40,13 @@ actor FoodImageStore {
     private let makeCutout: @Sendable (FoodImageKey, Data) -> Data?
     private var downloads: [String: Task<Data?, Never>] = [:]
 
+    nonisolated let memoryCache = FoodImageMemoryCache()
+
     init(
         locations: Locations,
         client: FoodImageClient,
+        retryAfter: TimeInterval = 60,
+        now: @escaping @Sendable () -> Date = { .now },
         makeCutout: @escaping @Sendable (FoodImageKey, Data) -> Data? = { FoodCutoutGenerator.cutoutPNG(from: $1) }
     ) {
         self.locations = locations
@@ -70,6 +74,15 @@ actor FoodImageStore {
         let data = await task.value
         downloads[id] = nil
         return data
+    }
+
+    /// The photo decoded at `maxPixelSize`, ready to draw. Nil when missing, offline or corrupt.
+    func displayImage(for key: FoodImageKey, size: FoodImageClient.Size, maxPixelSize: Int, persist: Bool) async -> CGImage? {
+        nil
+    }
+
+    func heroImages(for key: FoodImageKey, maxPixelSize: Int) async -> (photo: CGImage, cutout: CGImage?)? {
+        nil
     }
 
     func pin(_ key: FoodImageKey) async {
