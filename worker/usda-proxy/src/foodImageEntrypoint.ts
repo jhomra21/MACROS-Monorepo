@@ -15,9 +15,13 @@ app.route('/v2/foods/images', createFoodImageApp(async (c) => ({
   clientKey: clientKey(c.req.raw),
 })))
 
+export function serveFoodImages(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  return Promise.resolve(app.fetch(request, env, ctx))
+}
+
 // Workers Cache is enabled for this entrypoint only (wrangler.jsonc "exports"), so a cache hit never runs this code.
 export class FoodImages extends WorkerEntrypoint<Env> {
   fetch(request: Request): Promise<Response> {
-    return Promise.resolve(app.fetch(request, this.env, this.ctx))
+    return serveFoodImages(request, this.env, this.ctx)
   }
 }
