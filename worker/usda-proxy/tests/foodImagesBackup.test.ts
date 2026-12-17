@@ -72,9 +72,9 @@ type Handler = (call: Call) => Response | Promise<Response>
 
 const hang = (): Promise<Response> => new Promise<Response>(() => undefined)
 
-const jpegResponse = (bytes: Uint8Array = JPEG) => new Response(bytes, { headers: { 'Content-Type': 'image/jpeg' } })
+const jpegResponse = (bytes: Uint8Array = JPEG) => new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'image/jpeg' } })
 
-const productJSON = (images: object) => Response.json({ code: BARCODE, images })
+const productJSON = (images: Record<string, { imgid: number | string; rev: number }>) => Response.json({ code: BARCODE, images })
 
 const frontEn = (rev: number, imgid: number | string = 1) => productJSON({ front_en: { imgid, rev } })
 
@@ -345,7 +345,9 @@ describe('backup storage and upgrade (W21, W22)', () => {
   })
 
   it('does not upgrade CDN objects or objects with another marker (W22)', async () => {
-    for (const customMetadata of [undefined, { source: 'other' }, {}]) {
+    const markers: (Record<string, string> | undefined)[] = [undefined, { source: 'other' }, {}]
+
+    for (const customMetadata of markers) {
       const { request, objects, calls, backgroundPromises } = harness({ cdn: () => jpegResponse(JPEG) })
       objects.set(`off/detail/${KEY}.jpg`, { bytes: OTHER_JPEG, contentType: 'image/jpeg', customMetadata })
 
@@ -470,9 +472,12 @@ describe('budgets (W24)', () => {
 })
 
 describe('logging (W25)', () => {
-  async function logsFor(run: () => Promise<Promise<unknown>[]>): Promise<string[]> {
+  type Requester = (path: string) => Response | Promise<Response>
+
+  async function logsFor(request: Requester, backgroundPromises: Promise<unknown>[], path: string): Promise<string[]> {
     return captureLogs(async () => {
-      await Promise.allSettled(await run())
+      await request(path)
+      await Promise.allSettled(backgroundPromises)
     })
   }
 
@@ -487,7 +492,7 @@ describe('logging (W25)', () => {
 
   it('logs backup-ok for a backup image', async () => {
     const { request, backgroundPromises } = harness({ cdn: hang, ...backupHandlers })
-    const logged = await logsFor(async () => { await request(`detail/${KEY}`); return backgroundPromises })
+    const logged = await logsFor(request, backgroundPromises, `detail/${KEY}`)
 
     expect(outcomes(logged)).toEqual(['backup-ok'])
     expectSafe(logged)
@@ -495,7 +500,7 @@ describe('logging (W25)', () => {
 
   it('logs backup-failed when the backup was tried and nothing came back', async () => {
     const { request, backgroundPromises } = harness({ cdn: serverError, product: () => frontEn(5) })
-    const logged = await logsFor(async () => { await request(`detail/${KEY}`); return backgroundPromises })
+    const logged = await logsFor(request, backgroundPromises, `detail/${KEY}`)
 
     expect(outcomes(logged)).toEqual(['backup-failed'])
     expectSafe(logged)
@@ -505,7 +510,7 @@ describe('logging (W25)', () => {
     const { request, objects, backgroundPromises } = harness({ cdn: serverError, product: () => frontEn(5) })
     objects.set(`off/detail/${KEY}.jpg`, { bytes: OTHER_JPEG, contentType: 'image/jpeg' })
 
-    const logged = await logsFor(async () => { await request(`thumb/${KEY}`); return backgroundPromises })
+    const logged = await logsFor(request, backgroundPromises, `thumb/${KEY}`)
 
     expect(outcomes(logged)).toEqual(['stand-in'])
     expectSafe(logged)
@@ -521,7 +526,7 @@ describe('logging (W25)', () => {
       const { request, objects, backgroundPromises } = harness({ cdn })
       objects.set(`off/detail/${KEY}.jpg`, { bytes: OTHER_JPEG, contentType: 'image/jpeg', customMetadata: BACKUP_MARKER })
 
-      const logged = await logsFor(async () => { await request(`detail/${KEY}`); return backgroundPromises })
+      const logged = await logsFor(request, backgroundPromises, `detail/${KEY}`)
 
       expect(outcomes(logged)).toEqual(['r2-hit', expected])
       expectSafe(logged)

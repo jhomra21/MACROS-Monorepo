@@ -1,16 +1,24 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { awaitWithAbort } from './http'
+import { backupImageId, backupImageURL, backupLocationForKey, backupProductURL } from './foodImageBackup'
+import type { BackupLocation } from './foodImageBackup'
 import { isFoodImageKey, isFoodImageSize, upstreamURLForImageKey } from './foodImageKey'
 import type { FoodImageSize } from './foodImageKey'
 import {
-  IMMUTABLE_CACHE_CONTROL,
+  STAND_IN_CACHE_CONTROL,
+  backupObjectMetadata,
+  failedBeforeHedge,
+  fillOutcome,
+  imageCacheControl,
+  isBackupObject,
   isImageType,
+  otherSize,
   r2ObjectKey,
   responsePolicy,
   sniffImageType,
 } from './foodImagePolicy'
-import type { FoodImageOutcome, ImageType, UpstreamResult } from './foodImagePolicy'
+import type { FoodImageOutcome, ImageSource, ImageType, UpstreamResult } from './foodImagePolicy'
 import { enforceRateLimit } from './rateLimit'
 import type { RateLimiter } from './rateLimit'
 import type { HTTPFetcher } from './types'
@@ -22,9 +30,26 @@ export const FOOD_IMAGE_UPSTREAM_TIMEOUT_MS = 28_000
 
 export const FOOD_IMAGE_CLIENT_TIMEOUT_MS = 8_000
 
+// The backup starts this long after the CDN request if the CDN has not produced an image; two 5 s requests fit the fill budget.
+export const FOOD_IMAGE_BACKUP_DELAY_MS = 2_500
+
+export const FOOD_IMAGE_BACKUP_TIMEOUT_MS = 5_000
+
+export const FOOD_IMAGE_UPGRADE_TIMEOUT_MS = 8_000
+
+const MAX_PRODUCT_JSON_BYTES = 256 * 1024
+
 export interface FoodImageBucket {
-  get(key: string): Promise<{ body: ReadableStream<Uint8Array>; httpMetadata?: { contentType?: string } } | null>
-  put(key: string, value: ArrayBuffer, options: { httpMetadata: { contentType: string } }): Promise<{ key: string }>
+  get(key: string): Promise<{
+    body: ReadableStream<Uint8Array>
+    httpMetadata?: { contentType?: string }
+    customMetadata?: Record<string, string>
+  } | null>
+  put(
+    key: string,
+    value: ArrayBuffer,
+    options: { httpMetadata: { contentType: string }; customMetadata?: Record<string, string> },
+  ): Promise<{ key: string }>
 }
 
 export interface FoodImageDependencies {
@@ -36,14 +61,25 @@ export interface FoodImageDependencies {
   clientKey: string
   timeoutMs?: number
   clientTimeoutMs?: number
+  backupDelayMs?: number
+  backupTimeoutMs?: number
+  upgradeTimeoutMs?: number
 }
 
-type StoredImage = { kind: 'hit'; body: ReadableStream; type: ImageType } | { kind: 'miss'; r2Failed: boolean }
+type StoredImage =
+  | { kind: 'hit'; body: ReadableStream; type: ImageType; backup: boolean }
+  | { kind: 'miss'; r2Failed: boolean }
+
+interface Filled {
+  result: UpstreamResult
+  source: ImageSource
+  backupTried: boolean
+}
 
 class UpstreamImageError extends Error {}
 
 // The key is validated before it reaches R2 or upstream, and it is never logged,
-// so a request can never name a host or path other than a front photo on the image CDN.
+// so a request can never name a host or path other than a front photo on the image CDN or its AWS mirror.
 export function createFoodImageApp(dependencies: (c: Context<{ Bindings: Env }>) => Promise<FoodImageDependencies>) {
   const app = new Hono<{ Bindings: Env }>()
 
@@ -76,14 +112,17 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
   if (stored.kind === 'hit') {
     logOutcome('r2-hit', startedAt)
 
-    return imageResponse(stored.body, stored.type)
+    // A backup copy is served as is; the CDN gets one background attempt per request to replace it.
+    if (stored.backup) deps.waitUntil(upgradeFromCDN(objectKey, upstreamURLForImageKey(key, size), deps))
+
+    return imageResponse(stored.body, stored.type, imageCacheControl(stored.backup ? 'backup' : 'cdn'))
   }
 
   const limited = await enforceRateLimit(deps.limiter, deps.clientKey)
 
   if (limited != null) return limited
 
-  const fill = fillFromUpstream(objectKey, upstreamURLForImageKey(key, size), deps, stored.r2Failed, startedAt)
+  const fill = fillFromUpstream(objectKey, size, key, deps, stored.r2Failed, startedAt)
   deps.waitUntil(fill)
 
   // A separate timeout bounds only this response; the upstream fill remains registered with waitUntil.
@@ -92,7 +131,11 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
   try {
     return await awaitWithAbort(fill, clientSignal)
   } catch {
-    return resultResponse({ kind: 'timeout' })
+    const standIn = await readStandIn(size, key, deps)
+
+    if (standIn != null) logOutcome('stand-in', startedAt)
+
+    return standIn ?? resultResponse({ kind: 'timeout' })
   }
 }
 
@@ -101,30 +144,56 @@ async function readStored(bucket: FoodImageBucket, objectKey: string): Promise<S
     const object = await bucket.get(objectKey)
     const type = object?.httpMetadata?.contentType
 
-    return object != null && isImageType(type) ? { kind: 'hit', body: object.body, type } : { kind: 'miss', r2Failed: false }
+    if (object == null || !isImageType(type)) return { kind: 'miss', r2Failed: false }
+
+    return { kind: 'hit', body: object.body, type, backup: isBackupObject(object.customMetadata) }
   } catch {
     return { kind: 'miss', r2Failed: true }
   }
 }
 
+// The other size of the same photo is a better answer than an error, but it is never copied to the requested key.
+async function readStandIn(size: FoodImageSize, key: string, deps: FoodImageDependencies): Promise<Response | undefined> {
+  const stored = await readStored(deps.bucket, r2ObjectKey(otherSize(size), key))
+
+  return stored.kind === 'hit' ? imageResponse(stored.body, stored.type, STAND_IN_CACHE_CONTROL) : undefined
+}
+
 async function fillFromUpstream(
   objectKey: string,
-  url: string,
+  size: FoodImageSize,
+  key: string,
   deps: FoodImageDependencies,
   r2ReadFailed: boolean,
   startedAt: number,
 ): Promise<Response> {
-  const result = await fetchUpstreamImage(url, deps)
-  const r2Failed = result.kind === 'image' ? !(await storeImage(deps.bucket, objectKey, result)) || r2ReadFailed : r2ReadFailed
+  const filled = await resolveImage(size, key, deps)
+  const { result } = filled
+  const metadata = filled.source === 'backup' ? backupObjectMetadata() : undefined
+  const stored = result.kind === 'image' ? await storeImage(deps.bucket, objectKey, result, metadata) : true
+  const r2Failed = !stored || r2ReadFailed
 
-  logOutcome(r2Failed ? 'r2-error' : responsePolicy(result).outcome, startedAt)
+  const standIn = result.kind === 'failed' || result.kind === 'timeout' ? await readStandIn(size, key, deps) : undefined
 
-  return resultResponse(result)
+  if (standIn != null) {
+    logOutcome(r2Failed ? 'r2-error' : 'stand-in', startedAt)
+
+    return standIn
+  }
+
+  logOutcome(r2Failed ? 'r2-error' : fillOutcome(result, filled.source, filled.backupTried), startedAt)
+
+  return result.kind === 'image' ? imageResponse(result.bytes, result.type, imageCacheControl(filled.source)) : resultResponse(result)
 }
 
-async function storeImage(bucket: FoodImageBucket, objectKey: string, image: { bytes: ArrayBuffer; type: ImageType }) {
+async function storeImage(
+  bucket: FoodImageBucket,
+  objectKey: string,
+  image: { bytes: ArrayBuffer; type: ImageType },
+  customMetadata?: Record<string, string>,
+) {
   try {
-    await bucket.put(objectKey, image.bytes, { httpMetadata: { contentType: image.type } })
+    await bucket.put(objectKey, image.bytes, { httpMetadata: { contentType: image.type }, customMetadata })
 
     return true
   } catch {
@@ -132,17 +201,100 @@ async function storeImage(bucket: FoodImageBucket, objectKey: string, image: { b
   }
 }
 
-async function fetchUpstreamImage(url: string, deps: FoodImageDependencies): Promise<UpstreamResult> {
+// The first valid image wins and the other request is aborted. A CDN 404 is final: the backup never answers for a photo OFF says is gone.
+async function resolveImage(size: FoodImageSize, key: string, deps: FoodImageDependencies): Promise<Filled> {
+  const cdnAbort = new AbortController()
+  const backupAbort = new AbortController()
+  const cdnDeadline = AbortSignal.timeout(deps.timeoutMs ?? FOOD_IMAGE_UPSTREAM_TIMEOUT_MS)
+  const hedgeSignal = AbortSignal.timeout(deps.backupDelayMs ?? FOOD_IMAGE_BACKUP_DELAY_MS)
+  const hedge = new Promise<'hedge'>((resolve) => hedgeSignal.addEventListener('abort', () => resolve('hedge'), { once: true }))
+  const cdn = fetchUpstreamImage(upstreamURLForImageKey(key, size), deps, AbortSignal.any([cdnDeadline, cdnAbort.signal]))
+  const early = await Promise.race([cdn, hedge])
+
+  if (early !== 'hedge' && !failedBeforeHedge(early, cdnDeadline.aborted)) return { result: early, source: 'cdn', backupTried: false }
+
+  const backup = fetchBackupImage(key, deps, backupAbort.signal)
+
+  const first = await Promise.race([
+    cdn.then((result) => ({ source: 'cdn' as const, result })),
+    backup.then((result) => ({ source: 'backup' as const, result })),
+  ])
+
+  if (first.result.kind === 'image' || (first.source === 'cdn' && first.result.kind === 'missing')) {
+    cdnAbort.abort()
+    backupAbort.abort()
+
+    return { ...first, backupTried: true }
+  }
+
+  if (first.source === 'backup') return { result: await cdn, source: 'cdn', backupTried: true }
+
+  const backupResult = await backup
+
+  return backupResult.kind === 'image'
+    ? { result: backupResult, source: 'backup', backupTried: true }
+    : { ...first, backupTried: true }
+}
+
+async function fetchBackupImage(key: string, deps: FoodImageDependencies, signal: AbortSignal): Promise<UpstreamResult> {
+  const location = backupLocationForKey(key)
+
+  if (location == null) return { kind: 'failed' }
+
   try {
-    return await requestUpstreamImage(url, deps)
+    const imgid = await requestBackupImageId(location, deps, signal)
+
+    if (imgid == null) return { kind: 'failed' }
+
+    const result = await requestImage(backupImageURL(location, imgid), deps, backupSignal(deps, signal))
+
+    return result.kind === 'image' ? result : { kind: 'failed' }
+  } catch {
+    return { kind: 'failed' }
+  }
+}
+
+function backupSignal(deps: FoodImageDependencies, external: AbortSignal): AbortSignal {
+  return AbortSignal.any([AbortSignal.timeout(deps.backupTimeoutMs ?? FOOD_IMAGE_BACKUP_TIMEOUT_MS), external])
+}
+
+async function requestBackupImageId(location: BackupLocation, deps: FoodImageDependencies, external: AbortSignal) {
+  const signal = backupSignal(deps, external)
+
+  const response = await awaitWithAbort(
+    deps.fetcher(backupProductURL(location), {
+      headers: { 'User-Agent': deps.userAgent, Accept: 'application/json' },
+      redirect: 'manual',
+      signal,
+    }),
+    signal,
+  )
+
+  if (response.status !== 200) return undefined
+
+  const bytes = await awaitWithAbort(readCapped(response, MAX_PRODUCT_JSON_BYTES), signal)
+
+  return backupImageId(new TextDecoder().decode(bytes), location)
+}
+
+// Upgrades are best effort: a failure only logs, and the next request for the object tries again.
+async function upgradeFromCDN(objectKey: string, url: string, deps: FoodImageDependencies): Promise<void> {
+  const startedAt = Date.now()
+  const result = await fetchUpstreamImage(url, deps, AbortSignal.timeout(deps.upgradeTimeoutMs ?? FOOD_IMAGE_UPGRADE_TIMEOUT_MS))
+  const upgraded = result.kind === 'image' && (await storeImage(deps.bucket, objectKey, result))
+
+  logOutcome(upgraded ? 'upgrade-ok' : 'upgrade-failed', startedAt)
+}
+
+async function fetchUpstreamImage(url: string, deps: FoodImageDependencies, signal: AbortSignal): Promise<UpstreamResult> {
+  try {
+    return await requestImage(url, deps, signal)
   } catch (error) {
     return { kind: error instanceof UpstreamImageError ? 'failed' : 'timeout' }
   }
 }
 
-async function requestUpstreamImage(url: string, deps: FoodImageDependencies): Promise<UpstreamResult> {
-  const signal = AbortSignal.timeout(deps.timeoutMs ?? FOOD_IMAGE_UPSTREAM_TIMEOUT_MS)
-
+async function requestImage(url: string, deps: FoodImageDependencies, signal: AbortSignal): Promise<UpstreamResult> {
   const response = await awaitWithAbort(
     deps.fetcher(url, {
       headers: { 'User-Agent': deps.userAgent, Accept: 'image/jpeg,image/webp' },
@@ -160,7 +312,7 @@ async function requestUpstreamImage(url: string, deps: FoodImageDependencies): P
 
   if (declaredLength > MAX_FOOD_IMAGE_BYTES) throw new UpstreamImageError('Image is too large.')
 
-  const bytes = await awaitWithAbort(readCapped(response), signal)
+  const bytes = await awaitWithAbort(readCapped(response, MAX_FOOD_IMAGE_BYTES), signal)
   const type = sniffImageType(new Uint8Array(bytes))
 
   if (type == null) throw new UpstreamImageError('Upstream body is not an image.')
@@ -168,7 +320,7 @@ async function requestUpstreamImage(url: string, deps: FoodImageDependencies): P
   return { kind: 'image', bytes, type }
 }
 
-async function readCapped(response: Response): Promise<ArrayBuffer> {
+async function readCapped(response: Response, limit: number): Promise<ArrayBuffer> {
   const reader = response.body?.getReader()
 
   if (reader == null) throw new UpstreamImageError('Empty body.')
@@ -183,7 +335,7 @@ async function readCapped(response: Response): Promise<ArrayBuffer> {
 
     total += value.byteLength
 
-    if (total > MAX_FOOD_IMAGE_BYTES) {
+    if (total > limit) {
       await reader.cancel()
       throw new UpstreamImageError('Image is too large.')
     }
@@ -203,28 +355,30 @@ async function readCapped(response: Response): Promise<ArrayBuffer> {
 }
 
 function resultResponse(result: UpstreamResult): Response {
-  if (result.kind === 'image') return imageResponse(result.bytes, result.type)
+  if (result.kind === 'image') return imageResponse(result.bytes, result.type, imageCacheControl('cdn'))
 
   const policy = responsePolicy(result)
 
   return errorResponse(policy.status, policy.message ?? '', policy.cacheControl)
 }
 
-function imageResponse(body: ReadableStream | ArrayBuffer, type: ImageType): Response {
+function imageResponse(body: ReadableStream | ArrayBuffer, type: ImageType, cacheControl: string): Response {
   return new Response(body, {
     headers: {
       'Content-Type': type,
-      'Cache-Control': IMMUTABLE_CACHE_CONTROL,
+      'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
     },
   })
 }
 
+const INFO_OUTCOMES: readonly FoodImageOutcome[] = ['r2-hit', 'upstream-ok', 'upstream-404', 'backup-ok', 'upgrade-ok']
+
 // One line per request that reaches this code; the key and the client are never logged.
 function logOutcome(outcome: FoodImageOutcome, startedAt: number): void {
   const line = JSON.stringify({ phase: 'food-image', outcome, ms: Date.now() - startedAt })
 
-  if (outcome === 'r2-hit' || outcome === 'upstream-ok' || outcome === 'upstream-404') console.info(line)
+  if (INFO_OUTCOMES.includes(outcome)) console.info(line)
   else console.warn(line)
 }
 
