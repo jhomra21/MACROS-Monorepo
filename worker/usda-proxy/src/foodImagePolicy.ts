@@ -30,7 +30,8 @@ const POLICIES: Record<UpstreamResult['kind'], ResponsePolicy> = {
   },
   timeout: {
     status: 503,
-    cacheControl: 'no-store',
+    // Cacheable so Workers Cache collapses waiting requests; shorter than the background fill's lifetime.
+    cacheControl: 'public, max-age=15',
     outcome: 'timeout',
     message: 'Food image is unavailable right now.',
   },
