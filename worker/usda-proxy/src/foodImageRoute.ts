@@ -9,16 +9,18 @@ import type { HTTPFetcher } from './types'
 
 export const MAX_FOOD_IMAGE_BYTES = 2 * 1024 * 1024
 
-// images.openfoodfacts.org has been seen taking 10 s or more to answer; the app falls back to a placeholder meanwhile.
-const UPSTREAM_TIMEOUT_MS = 8_000
+// Keep the same upstream request alive in waitUntil after the client deadline, but bound its background lifetime.
+const UPSTREAM_TIMEOUT_MS = 20_000
 
-const CLIENT_TIMEOUT_MS = 3_000
+const CLIENT_TIMEOUT_MS = 8_000
 
 const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 const MISSING_CACHE_CONTROL = 'public, max-age=3600'
 
 const UNAVAILABLE_CACHE_CONTROL = 'public, max-age=300'
+
+const imageFills = new Map<string, Promise<Response>>()
 
 export interface FoodImageDependencies {
   cache: Pick<Cache, 'match' | 'put'>
@@ -71,8 +73,7 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
 
   if (limited != null) return limited
 
-  const backgroundFill = fillImageCache(cacheRequest, upstreamURLForImageKey(key, size), deps)
-  deps.waitUntil(backgroundFill)
+  const backgroundFill = startImageFill(cacheRequest, upstreamURLForImageKey(key, size), deps)
 
   // A separate timeout bounds only this response; the upstream fill remains registered with waitUntil.
   const clientSignal = AbortSignal.timeout(deps.clientTimeoutMs ?? CLIENT_TIMEOUT_MS)
@@ -82,6 +83,25 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
   } catch {
     return errorResponse(503, 'Food image is unavailable right now.')
   }
+}
+
+function startImageFill(cacheRequest: Request, url: string, deps: FoodImageDependencies): Promise<Response> {
+  const cacheKey = cacheRequest.url
+  const activeFill = imageFills.get(cacheKey)
+
+  if (activeFill != null) return activeFill
+
+  const backgroundFill = fillImageCache(cacheRequest, url, deps)
+  imageFills.set(cacheKey, backgroundFill)
+
+  const removeFill = () => {
+    if (imageFills.get(cacheKey) === backgroundFill) imageFills.delete(cacheKey)
+  }
+
+  void backgroundFill.then(removeFill, removeFill)
+  deps.waitUntil(backgroundFill)
+
+  return backgroundFill
 }
 
 async function fillImageCache(
@@ -110,13 +130,17 @@ async function fillImageCache(
     await deps.cache.put(cacheRequest, response.clone())
 
     return response
-  } catch {
+  } catch (error) {
     console.warn(JSON.stringify({ phase: 'food-image', outcome: 'upstream-unavailable' }))
 
-    const unavailable = errorResponse(503, 'Food image is unavailable right now.', UNAVAILABLE_CACHE_CONTROL)
-    await deps.cache.put(cacheRequest, unavailable.clone())
+    if (error instanceof UpstreamImageError) {
+      const unavailable = errorResponse(503, 'Food image is unavailable right now.', UNAVAILABLE_CACHE_CONTROL)
+      await deps.cache.put(cacheRequest, unavailable.clone())
 
-    return unavailable
+      return unavailable
+    }
+
+    return errorResponse(503, 'Food image is unavailable right now.')
   }
 }
 
