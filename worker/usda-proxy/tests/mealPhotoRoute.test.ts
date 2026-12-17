@@ -7,7 +7,7 @@ type App = (typeof import('../src/index'))['default']
 let app: App
 
 beforeAll(async () => {
-  mock.module('cloudflare:workers', () => ({ DurableObject: class {} }))
+  mock.module('cloudflare:workers', () => ({ DurableObject: class {}, WorkerEntrypoint: class {} }))
   app = (await import('../src/index')).default
 })
 
@@ -23,6 +23,7 @@ const env: Env = {
   USDA_SEARCH_LIMITER: { limit: async () => ({ success: true }) },
   MEAL_PHOTO_LIMITER: { limit: async () => ({ success: true }) },
   FOOD_IMAGE_LIMITER: { limit: async () => ({ success: true }) },
+  FOOD_IMAGES: {} as never,
   MEAL_PHOTO_FEEDBACK: { writeDataPoint: () => undefined },
   USDA_BUDGET_PER_MINUTE: '14',
   USDA_BUDGET_TIMEOUT_MS: '500',

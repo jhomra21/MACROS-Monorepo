@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { Hono } from 'hono'
 import { createFoodImageApp, MAX_FOOD_IMAGE_BYTES } from '../src/foodImageRoute'
-import type { FoodImageDependencies } from '../src/foodImageRoute'
+import type { FoodImageBucket, FoodImageDependencies } from '../src/foodImageRoute'
 import { imageKeyFromOpenFoodFactsURL, upstreamURLForImageKey } from '../src/foodImageKey'
 import { fetchOpenFoodFactsProduct } from '../src/openFoodFacts'
 import { normalizeOpenFoodFactsFood } from '../src/normalizedFood'
@@ -11,29 +11,57 @@ const KEY = '000/000/000/0000/front_en.4'
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])
 
-// Failure list W1-W10 in docs/plans/active/food-images-tracker.md.
-function harness(overrides: Partial<FoodImageDependencies> = {}) {
-  const store = new Map<string, { response: Response; expiresAt: number }>()
-  const upstreamCalls: string[] = []
-  const backgroundPromises: Promise<unknown>[] = []
-  let now = 0
+const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2])
 
-  const cache = {
-    match: async (request: Request | string) => {
-      const entry = store.get(new Request(request).url)
+const DETAIL_OBJECT_KEY = `off/detail/${KEY}.jpg`
 
-      if (entry == null || entry.expiresAt <= now) return undefined
+function fakeBucket(overrides: Partial<FoodImageBucket> = {}) {
+  const objects = new Map<string, { bytes: Uint8Array; contentType?: string }>()
+  const gets: string[] = []
 
-      return entry.response.clone()
+  const bucket: FoodImageBucket = {
+    get: async (key) => {
+      gets.push(key)
+      const stored = objects.get(key)
+
+      if (stored == null) return null
+
+      return { body: new Blob([stored.bytes]).stream(), httpMetadata: { contentType: stored.contentType } }
     },
-    put: async (request: Request | string, response: Response) => {
-      const maxAge = Number(response.headers.get('Cache-Control')?.match(/max-age=(\d+)/)?.[1] ?? 0)
-      store.set(new Request(request).url, { response, expiresAt: now + maxAge * 1_000 })
+    put: async (key, value, options) => {
+      objects.set(key, { bytes: new Uint8Array(value), contentType: options.httpMetadata.contentType })
     },
+    ...overrides,
   }
 
+  return { bucket, objects, gets }
+}
+
+async function captureLogs(run: () => Promise<void>): Promise<string[]> {
+  const logged: string[] = []
+  const originals = { info: console.info, warn: console.warn, log: console.log }
+  const record = (...args: unknown[]) => void logged.push(args.join(' '))
+  console.info = record
+  console.warn = record
+  console.log = record
+
+  try {
+    await run()
+  } finally {
+    Object.assign(console, originals)
+  }
+
+  return logged
+}
+
+// Failure list W1-W18 in docs/plans/active/food-images-tracker.md.
+function harness(overrides: Partial<FoodImageDependencies> = {}, bucketOverrides: Partial<FoodImageBucket> = {}) {
+  const { bucket, objects, gets } = fakeBucket(bucketOverrides)
+  const upstreamCalls: string[] = []
+  const backgroundPromises: Promise<unknown>[] = []
+
   const dependencies: FoodImageDependencies = {
-    cache,
+    bucket,
     fetcher: async (input) => {
       upstreamCalls.push(String(input))
 
@@ -52,10 +80,10 @@ function harness(overrides: Partial<FoodImageDependencies> = {}) {
     request: (path: string) => app.request(`/v2/foods/images/${path}`),
     upstreamCalls,
     backgroundPromises,
-    advanceTime: (milliseconds: number) => { now += milliseconds },
+    objects,
+    gets,
   }
 }
-
 describe('food image keys', () => {
   it('derives a key from the 400 and 200 front photo URLs only', () => {
     const base = 'https://images.openfoodfacts.org/images/products/000/000/000/0000/front_en.4'
@@ -91,9 +119,10 @@ describe('food image keys', () => {
   })
 })
 
+
 describe('food image route', () => {
-  it('serves an image with immutable edge cache headers and caches it (W10)', async () => {
-    const { request, upstreamCalls } = harness()
+  it('serves an image with immutable headers and stores it in R2 (W10)', async () => {
+    const { request, upstreamCalls, objects } = harness()
     const first = await request(`detail/${KEY}`)
 
     expect(first.status).toBe(200)
@@ -101,6 +130,7 @@ describe('food image route', () => {
     expect(first.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable')
     expect(first.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(new Uint8Array(await first.arrayBuffer())).toEqual(JPEG)
+    expect(objects.get(DETAIL_OBJECT_KEY)).toEqual({ bytes: JPEG, contentType: 'image/jpeg' })
 
     const second = await request(`detail/${KEY}`)
 
@@ -110,15 +140,25 @@ describe('food image route', () => {
     ])
   })
 
-  it('uses the 200 pixel photo for thumb', async () => {
-    const { request, upstreamCalls } = harness()
+  it('stores a WebP body with its sniffed content type', async () => {
+    const { request, objects } = harness({ fetcher: async () => new Response(WEBP) })
+    const response = await request(`detail/${KEY}`)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(objects.get(DETAIL_OBJECT_KEY)?.contentType).toBe('image/webp')
+  })
+
+  it('uses the 200 pixel photo and its own R2 object for thumb', async () => {
+    const { request, upstreamCalls, objects } = harness()
     await request(`thumb/${KEY}`)
 
     expect(upstreamCalls[0]).toEndWith('front_en.4.200.jpg')
+    expect([...objects.keys()]).toEqual([`off/thumb/${KEY}.jpg`])
   })
 
-  it('rejects bad keys and sizes with 400 and never fetches (W1, W2, W9)', async () => {
-    const { request, upstreamCalls } = harness()
+  it('rejects bad keys and sizes with 400 and touches neither R2 nor upstream (W1, W2, W9)', async () => {
+    const { request, upstreamCalls, gets } = harness()
 
     const paths = [
       'detail/..%2F..%2Fetc%2Fpasswd',
@@ -134,29 +174,53 @@ describe('food image route', () => {
     for (const path of paths) expect((await request(path)).status).toBe(400)
 
     expect(upstreamCalls).toEqual([])
+    expect(gets).toEqual([])
   })
 
-  it('negative-caches an upstream 404 (W3)', async () => {
-    let calls = 0
-
-    const { request } = harness({
-      fetcher: async () => {
-        calls += 1
-
-        return new Response('missing', { status: 404 })
-      },
+  it('serves an R2 hit without calling OFF or the rate limiter (W13)', async () => {
+    const { request, upstreamCalls, objects, gets } = harness({
+      limiter: { limit: async () => { throw new Error('limiter must not run on an R2 hit') } },
     })
 
-    const first = await request(`thumb/${KEY}`)
-    const second = await request(`thumb/${KEY}`)
+    objects.set(DETAIL_OBJECT_KEY, { bytes: WEBP, contentType: 'image/webp' })
 
-    expect(first.status).toBe(404)
-    expect(first.headers.get('Cache-Control')).toBe('public, max-age=3600')
-    expect(second.status).toBe(404)
-    expect(calls).toBe(1)
+    const response = await request(`detail/${KEY}`)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(WEBP)
+    expect(gets).toEqual([DETAIL_OBJECT_KEY])
+    expect(upstreamCalls).toEqual([])
   })
 
-  it('rejects HTML, oversize and redirect responses with a short unavailable cache (W4)', async () => {
+  it('rate limits misses with Retry-After but still serves R2 hits (W6)', async () => {
+    let allowed = true
+
+    const { request, upstreamCalls } = harness({ limiter: { limit: async () => ({ success: allowed }) } })
+
+    expect((await request(`detail/${KEY}`)).status).toBe(200)
+    allowed = false
+    expect((await request(`detail/${KEY}`)).status).toBe(200)
+
+    const limited = await request('detail/000/000/000/0000/front_fr.1')
+
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('Retry-After')).toBe('60')
+    expect(upstreamCalls).toHaveLength(1)
+  })
+
+  it('returns 404 with a one day cache for an OFF 404 and stores nothing (W16)', async () => {
+    const { request, objects } = harness({ fetcher: async () => new Response('missing', { status: 404 }) })
+    const response = await request(`thumb/${KEY}`)
+
+    expect(response.status).toBe(404)
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400')
+    expect(objects.size).toBe(0)
+  })
+
+  it('returns 503 with a five minute cache for hard OFF failures and stores nothing (W15)', async () => {
     const responses = [
       () => new Response('<html></html>', { headers: { 'Content-Type': 'image/jpeg' } }),
       () => new Response(new Uint8Array(MAX_FOOD_IMAGE_BYTES + 1).fill(0xff), { headers: { 'Content-Type': 'image/jpeg' } }),
@@ -166,20 +230,20 @@ describe('food image route', () => {
     ]
 
     for (const makeResponse of responses) {
-      const { request } = harness({ fetcher: async () => makeResponse() })
+      const { request, objects } = harness({ fetcher: async () => makeResponse() })
+      const response = await request(`detail/${KEY}`)
 
-      const first = await request(`detail/${KEY}`)
-
-      expect(first.status).toBe(503)
-      expect(first.headers.get('Cache-Control')).toBe('public, max-age=300')
+      expect(response.status).toBe(503)
+      expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+      expect(objects.size).toBe(0)
     }
   })
 
-  it('returns quickly while a slow upstream fills the image cache in the background (W5)', async () => {
+  it('answers 503 no-store at the client deadline while the fill finishes and writes R2 (W14)', async () => {
     let resolveUpstream: (response: Response) => void = () => undefined
     let calls = 0
 
-    const { request, backgroundPromises } = harness({
+    const { request, backgroundPromises, objects } = harness({
       clientTimeoutMs: 10,
       timeoutMs: 1_000,
       fetcher: () => {
@@ -190,41 +254,29 @@ describe('food image route', () => {
     })
 
     const started = Date.now()
-
     const response = await request(`detail/${KEY}`)
 
     expect(response.status).toBe(503)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(Date.now() - started).toBeLessThan(1_000)
     expect(backgroundPromises).toHaveLength(1)
+    expect(objects.size).toBe(0)
 
     resolveUpstream(new Response(JPEG, { headers: { 'Content-Type': 'image/jpeg' } }))
     await backgroundPromises[0]
 
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
+    expect(objects.get(DETAIL_OBJECT_KEY)?.bytes).toEqual(JPEG)
+
+    const next = await request(`detail/${KEY}`)
+
+    expect(next.status).toBe(200)
     expect(calls).toBe(1)
   })
 
-  it('passes the background fetch promise to waitUntil', async () => {
-    let resolveUpstream: (response: Response) => void = () => undefined
-
-    const { request, backgroundPromises } = harness({
-      clientTimeoutMs: 10,
-      timeoutMs: 1_000,
-      fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
-    })
-
-    await request(`detail/${KEY}`)
-    expect(backgroundPromises[0]).toBeInstanceOf(Promise)
-
-    resolveUpstream(new Response(JPEG))
-    await backgroundPromises[0]
-  })
-
-  it('does not cache an upstream timeout', async () => {
+  it('does not store or cache an upstream timeout (W14)', async () => {
     let calls = 0
 
-    const { request } = harness({
+    const { request, objects, backgroundPromises } = harness({
       clientTimeoutMs: 100,
       timeoutMs: 10,
       fetcher: () => {
@@ -236,18 +288,20 @@ describe('food image route', () => {
 
     const response = await request(`detail/${KEY}`)
     const retry = await request(`detail/${KEY}`)
+    await Promise.allSettled(backgroundPromises)
 
     expect(response.status).toBe(503)
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(retry.status).toBe(503)
     expect(retry.headers.get('Cache-Control')).toBe('no-store')
     expect(calls).toBe(2)
+    expect(objects.size).toBe(0)
   })
 
-  it('caches a hard failure that arrives after the client deadline', async () => {
+  it('stores nothing when a hard failure arrives after the client deadline (W15)', async () => {
     let resolveUpstream: (response: Response) => void = () => undefined
 
-    const { request, backgroundPromises } = harness({
+    const { request, backgroundPromises, objects } = harness({
       clientTimeoutMs: 10,
       timeoutMs: 1_000,
       fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
@@ -261,10 +315,23 @@ describe('food image route', () => {
     resolveUpstream(new Response('failure', { status: 500 }))
     await backgroundPromises[0]
 
-    const cachedFailure = await request(`detail/${KEY}`)
+    expect(objects.size).toBe(0)
+  })
 
-    expect(cachedFailure.status).toBe(503)
-    expect(cachedFailure.headers.get('Cache-Control')).toBe('public, max-age=300')
+  it('passes the background fill promise to waitUntil', async () => {
+    let resolveUpstream: (response: Response) => void = () => undefined
+
+    const { request, backgroundPromises } = harness({
+      clientTimeoutMs: 10,
+      timeoutMs: 1_000,
+      fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
+    })
+
+    await request(`detail/${KEY}`)
+    expect(backgroundPromises[0]).toBeInstanceOf(Promise)
+
+    resolveUpstream(new Response(JPEG))
+    await backgroundPromises[0]
   })
 
   it('gives each concurrent request its own readable image body', async () => {
@@ -288,64 +355,73 @@ describe('food image route', () => {
       expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
     }
   })
-  it('short-caches upstream failures and replaces the cache after expiry', async () => {
-    let calls = 0
 
-    const { request, advanceTime } = harness({
-      fetcher: async () => {
-        calls += 1
+  it('serves from OFF and logs r2-error when the R2 read throws (W17)', async () => {
+    const { request, upstreamCalls } = harness({}, { get: async () => { throw new Error('r2 down') } })
+    let status = 0
 
-        return calls === 1 ? new Response('failed', { status: 500 }) : new Response(JPEG)
-      },
+    const logged = await captureLogs(async () => {
+      const response = await request(`detail/${KEY}`)
+      status = response.status
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
     })
 
-    const failed = await request(`detail/${KEY}`)
-    const cachedFailure = await request(`detail/${KEY}`)
-
-    expect(failed.status).toBe(503)
-    expect(failed.headers.get('Cache-Control')).toBe('public, max-age=300')
-    expect(cachedFailure.status).toBe(503)
-    expect(calls).toBe(1)
-
-    advanceTime(300_001)
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
-    expect(calls).toBe(2)
+    expect(status).toBe(200)
+    expect(upstreamCalls).toHaveLength(1)
+    expect(logged).toHaveLength(1)
+    expect(JSON.parse(logged[0] ?? '{}').outcome).toBe('r2-error')
   })
 
-  it('rate limits cache misses with Retry-After but still serves cache hits (W6)', async () => {
-    let allowed = true
+  it('still returns the image and logs r2-error when the R2 write throws (W17)', async () => {
+    const { request } = harness({}, { put: async () => { throw new Error('r2 down') } })
+    let status = 0
 
-    const { request } = harness({ limiter: { limit: async () => ({ success: allowed }) } })
+    const logged = await captureLogs(async () => {
+      const response = await request(`detail/${KEY}`)
+      status = response.status
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
+    })
 
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
-    allowed = false
-    expect((await request(`detail/${KEY}`)).status).toBe(200)
-
-    const limited = await request('detail/000/000/000/0000/front_fr.1')
-
-    expect(limited.status).toBe(429)
-    expect(limited.headers.get('Retry-After')).toBe('60')
+    expect(status).toBe(200)
+    expect(logged).toHaveLength(1)
+    expect(JSON.parse(logged[0] ?? '{}').outcome).toBe('r2-error')
   })
 
-  it('logs neither the key nor the client when upstream fails (W8)', async () => {
-    const logged: string[] = []
-    const original = console.warn
-    console.warn = (...args: unknown[]) => void logged.push(args.join(' '))
+  it('logs one outcome line per request without the key or the client (W8)', async () => {
+    const scenarios: { outcome: string; overrides?: Partial<FoodImageDependencies>; stored?: boolean }[] = [
+      { outcome: 'upstream-ok' },
+      { outcome: 'r2-hit', stored: true },
+      { outcome: 'upstream-404', overrides: { fetcher: async () => new Response('x', { status: 404 }) } },
+      { outcome: 'upstream-error', overrides: { fetcher: async () => new Response('x', { status: 500 }) } },
+      {
+        outcome: 'timeout',
+        overrides: { timeoutMs: 10, clientTimeoutMs: 100, fetcher: () => new Promise<Response>(() => undefined) },
+      },
+    ]
 
-    try {
-      const { request } = harness({ fetcher: async () => new Response('x', { status: 500 }) })
-      await request(`detail/${KEY}`)
-    } finally {
-      console.warn = original
+    for (const scenario of scenarios) {
+      const { request, objects, backgroundPromises } = harness(scenario.overrides)
+
+      if (scenario.stored) objects.set(DETAIL_OBJECT_KEY, { bytes: JPEG, contentType: 'image/jpeg' })
+
+      const logged = await captureLogs(async () => {
+        await request(`detail/${KEY}`)
+        await Promise.allSettled(backgroundPromises)
+      })
+
+      expect(logged).toHaveLength(1)
+
+      const entry = JSON.parse(logged[0] ?? '{}')
+
+      expect(Object.keys(entry).sort()).toEqual(['ms', 'outcome', 'phase'])
+      expect(entry.phase).toBe('food-image')
+      expect(entry.outcome).toBe(scenario.outcome)
+      expect(typeof entry.ms).toBe('number')
+      expect(logged[0]).not.toContain('000/000')
+      expect(logged[0]).not.toContain('203.0.113.9')
     }
-
-    expect(logged.length).toBe(1)
-    expect(logged[0]).not.toContain('301/762')
-    expect(logged[0]).not.toContain('203.0.113.9')
   })
 })
-
 describe('imageKey from upstream payloads (W7)', () => {
   const base = 'https://images.openfoodfacts.org/images/products/000/000/000/0000/front_en.4'
 
