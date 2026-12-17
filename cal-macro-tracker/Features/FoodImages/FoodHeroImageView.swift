@@ -78,8 +78,7 @@ struct FoodHeroImageView: View {
         .frame(height: Self.stageHeight)
         .frame(maxWidth: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityIdentifier("food-hero-stage")
+        .accessibilityHidden(true)
     }
 
     private var placeholder: some View {
@@ -106,8 +105,6 @@ struct FoodHeroImageView: View {
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("food-hero-credit")
     }
 
     private static let longestCredit = "\(creditText). \(adaptedText)."

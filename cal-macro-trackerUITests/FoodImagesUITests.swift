@@ -99,10 +99,9 @@ final class FoodImagesUITests: XCTestCase {
         let credit = app.staticTexts.matching(creditPredicate).firstMatch
         XCTAssertTrue(credit.waitForExistence(timeout: 15), "Photo credit missing on the first open")
         XCTAssertTrue(waitForCutoutOutcome(), "The cutout outcome was never stored")
-        let stage = app.descendants(matching: .any).matching(identifier: "food-hero-stage").firstMatch
-        XCTAssertTrue(stage.waitForExistence(timeout: 5), "Hero stage missing")
-        let firstBelow = try XCTUnwrap(minYBelow(stage, in: app), "Nothing below the hero on the first open")
-        let firstStageFrame = stage.frame
+        // The stage is decorative and hidden from accessibility, so the credit under it marks the hero's layout.
+        let firstBelow = try XCTUnwrap(minYBelow(credit, in: app), "Nothing below the hero on the first open")
+        let firstCreditFrame = credit.frame
         recordCutoutOutcome(app)
         save(app, "hero-first-open")
 
@@ -118,14 +117,11 @@ final class FoodImagesUITests: XCTestCase {
         app.buttons["food-row-Granola bar"].tap()
         XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10), "Detail did not reopen")
 
-        XCTAssertTrue(
-            app.staticTexts.matching(creditPredicate).firstMatch.exists,
-            "The credit must be on screen on the first frame of the reopen")
-        let reopenedStage = app.descendants(matching: .any).matching(identifier: "food-hero-stage").firstMatch
-        XCTAssertTrue(reopenedStage.exists, "Hero stage missing on the first frame of the reopen")
-        XCTAssertEqual(reopenedStage.frame, firstStageFrame, "The hero stage must not move on reopen")
+        let reopenedCredit = app.staticTexts.matching(creditPredicate).firstMatch
+        XCTAssertTrue(reopenedCredit.exists, "The credit must be on screen on the first frame of the reopen")
+        XCTAssertEqual(reopenedCredit.frame, firstCreditFrame, "The hero must not move on reopen")
         XCTAssertEqual(
-            try XCTUnwrap(minYBelow(reopenedStage, in: app)), firstBelow, accuracy: 0.5,
+            try XCTUnwrap(minYBelow(reopenedCredit, in: app)), firstBelow, accuracy: 0.5,
             "Content below the hero must sit where it did once the first open had settled")
         save(app, "hero-reopen")
     }
@@ -145,8 +141,8 @@ final class FoodImagesUITests: XCTestCase {
     }
 
     /// The top edge of the first text field under the hero, which is the first content that a layout shift would move.
-    private func minYBelow(_ stage: XCUIElement, in app: XCUIApplication) -> CGFloat? {
-        app.textFields.allElementsBoundByIndex.map(\.frame.minY).filter { $0 >= stage.frame.maxY }.min()
+    private func minYBelow(_ element: XCUIElement, in app: XCUIApplication) -> CGFloat? {
+        app.textFields.allElementsBoundByIndex.map(\.frame.minY).filter { $0 >= element.frame.maxY }.min()
     }
 
     /// A search row is one accessibility element whose label holds the name, brand and nutrition.
