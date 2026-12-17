@@ -260,7 +260,7 @@ describe('food image route', () => {
     const response = await request(`detail/${KEY}`)
 
     expect(response.status).toBe(503)
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=15')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=20')
     expect(Date.now() - started).toBeLessThan(1_000)
     expect(backgroundPromises).toHaveLength(1)
     expect(objects.size).toBe(0)
@@ -294,9 +294,9 @@ describe('food image route', () => {
     await Promise.allSettled(backgroundPromises)
 
     expect(response.status).toBe(503)
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=15')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=20')
     expect(retry.status).toBe(503)
-    expect(retry.headers.get('Cache-Control')).toBe('public, max-age=15')
+    expect(retry.headers.get('Cache-Control')).toBe('public, max-age=20')
     expect(calls).toBe(2)
     expect(objects.size).toBe(0)
   })
@@ -313,7 +313,7 @@ describe('food image route', () => {
     const first = await request(`detail/${KEY}`)
 
     expect(first.status).toBe(503)
-    expect(first.headers.get('Cache-Control')).toBe('public, max-age=15')
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=20')
 
     resolveUpstream(new Response('failure', { status: 500 }))
     await backgroundPromises[0]
@@ -464,5 +464,20 @@ describe('imageKey on normalized foods (W7)', () => {
     })
 
     expect(food.imageKey).toBeUndefined()
+  })
+})
+
+describe('food image deadlines', () => {
+  it('keeps the background fill inside waitUntil and the timeout edge cache until the fill ends (W14)', async () => {
+    const { FOOD_IMAGE_CLIENT_TIMEOUT_MS, FOOD_IMAGE_UPSTREAM_TIMEOUT_MS } = await import('../src/foodImageRoute')
+    const { responsePolicy } = await import('../src/foodImagePolicy')
+    const timeoutCacheSeconds = Number(responsePolicy({ kind: 'timeout' }).cacheControl.match(/max-age=(\d+)/)?.[1])
+
+    // Workers keep waitUntil work alive for 30 s after the response; leave 2 s of margin.
+    expect(FOOD_IMAGE_UPSTREAM_TIMEOUT_MS - FOOD_IMAGE_CLIENT_TIMEOUT_MS).toBeLessThanOrEqual(28_000)
+    // Observed Open Food Facts image times reach 15 to 32 s during slowdowns.
+    expect(FOOD_IMAGE_UPSTREAM_TIMEOUT_MS).toBeGreaterThanOrEqual(28_000)
+    // A cached timeout must not expire while the original fill can still finish.
+    expect(FOOD_IMAGE_CLIENT_TIMEOUT_MS + timeoutCacheSeconds * 1_000).toBeGreaterThanOrEqual(FOOD_IMAGE_UPSTREAM_TIMEOUT_MS)
   })
 })
