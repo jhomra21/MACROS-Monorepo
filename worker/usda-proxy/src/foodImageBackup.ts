@@ -20,7 +20,8 @@ const imageEntrySchema = z.object({
   rev: z.union([z.int(), z.string().regex(/^\d{1,10}$/)]),
 })
 
-const productSchema = z.object({ images: z.record(z.string(), z.unknown()) })
+// The product API wraps the product: { code, product: { images }, status }.
+const productSchema = z.object({ product: z.object({ images: z.record(z.string(), z.unknown()) }) })
 
 // The folder is the barcode padded to 13 digits and split xxx/xxx/xxx/rest, so removing the slashes gives the barcode back.
 export function backupLocationForKey(key: string): BackupLocation | undefined {
@@ -57,7 +58,7 @@ export function backupImageId(productJSON: string, location: BackupLocation): st
 
   if (!product.success) return undefined
 
-  const entry = imageEntrySchema.safeParse(product.data.images[location.imagesField])
+  const entry = imageEntrySchema.safeParse(product.data.product.images[location.imagesField])
 
   if (!entry.success || Number(entry.data.rev) !== location.rev) return undefined
 
