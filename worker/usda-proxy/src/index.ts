@@ -48,6 +48,7 @@ app.route('/v2/foods/images', createFoodImageApp(async (c) => ({
   cache: await caches.open('food-images-v1'),
   // Workers throw "Illegal invocation" when fetch is called as a method of another object.
   fetcher: (input, init) => fetch(input, init),
+  waitUntil: (promise) => c.executionCtx.waitUntil(promise),
   limiter: c.env.FOOD_IMAGE_LIMITER,
   userAgent: c.env.OPEN_FOOD_FACTS_USER_AGENT,
   clientKey: clientKey(c.req.raw),
