@@ -150,6 +150,6 @@ describe('FoodImages entrypoint (W11, W13)', () => {
   })
 
   it('exports FoodImages with a fetch handler for ctx.exports', () => {
-    expect(typeof FoodImages.prototype.fetch).toBe('function')
+    expect(FoodImages.prototype.fetch).toBeInstanceOf(Function)
   })
 })
