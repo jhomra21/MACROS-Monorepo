@@ -211,6 +211,15 @@ describe('canonical host redirects', () => {
 		expect(ctx.assetCalls).toBe(0);
 	});
 
+	it.each(['/contact', '/contact/'])('permanently redirects %s to support', async (path) => {
+		const ctx = hostEnv();
+		const response = await worker.fetch(new Request(`https://macrosios.com${path}?source=legacy`), ctx.env);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get('location')).toBe('https://macrosios.com/support/?source=legacy');
+		expect(ctx.assetCalls).toBe(0);
+	});
+
 	it('permanently redirects www to the apex host', async () => {
 		const ctx = hostEnv();
 		const response = await worker.fetch(new Request('https://www.macrosios.com/'), ctx.env);
@@ -291,6 +300,20 @@ describe('canonical host redirects', () => {
 			expect(response.status).toBe(200);
 			expect(ctx.assetCalls).toBe(1);
 		}
+	});
+});
+
+describe('security.txt endpoint', () => {
+	it('publishes the contact, fixed RFC 9116 expiry, languages, and canonical URL as plain text', async () => {
+		const { GET } = await import('./pages/.well-known/security.txt');
+		const response = await GET({} as Parameters<typeof GET>[0]);
+		const body = await response.text();
+
+		expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+		expect(body).toContain('Contact: mailto:support@macrosios.com\n');
+		expect(body).toContain('Expires: 2027-12-16T00:00:00.000Z\n');
+		expect(body).toContain('Preferred-Languages: en\n');
+		expect(body).toContain('Canonical: https://macrosios.com/.well-known/security.txt\n');
 	});
 });
 
