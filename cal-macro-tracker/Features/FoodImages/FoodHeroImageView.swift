@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The large photo at the top of a food detail screen, with the Open Food Facts credit the CC BY-SA license requires.
 /// It shows the product cutout when Vision produced a trustworthy one, and the original photo otherwise.
@@ -10,8 +9,12 @@ struct FoodHeroImageView: View {
     let imageKey: String
     let name: String
 
-    @State private var photo: UIImage?
-    @State private var cutout: UIImage?
+    private static let stageHeight: CGFloat = 220
+
+    @Environment(\.displayScale) private var displayScale
+    @State private var photo: CGImage?
+    @State private var cutout: CGImage?
+    @State private var width: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 10) {
@@ -25,7 +28,19 @@ struct FoodHeroImageView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .task(id: imageKey) { await load() }
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+        .task(id: LoadRequest(imageKey: imageKey, pixelSize: pixelSize)) { await load() }
+    }
+
+    private struct LoadRequest: Equatable {
+        let imageKey: String
+        let pixelSize: Int
+    }
+
+    /// The photo is fitted inside the stage, so its long edge never needs more than the wider side. Zero until the
+    /// stage has been measured, which holds the load back so the photo is decoded once, at the right size.
+    private var pixelSize: Int {
+        width > 0 ? FoodImageDownsampler.pixelSize(points: max(width, Self.stageHeight), scale: displayScale) : 0
     }
 
     private var credit: String {
@@ -37,7 +52,7 @@ struct FoodHeroImageView: View {
             // A fixed light stage so cutouts look the same in light and dark mode.
             Color(white: 0.96)
             if let displayed = cutout ?? photo {
-                Image(uiImage: displayed)
+                Image(decorative: displayed, scale: displayScale)
                     .resizable()
                     .scaledToFit()
                     .padding(cutout == nil ? 0 : 20)
@@ -45,16 +60,17 @@ struct FoodHeroImageView: View {
                 FoodPlaceholderGlyph(placeholder: .resolve(name: name), emojiSize: 72)
             }
         }
-        .frame(height: 220)
+        .frame(height: Self.stageHeight)
         .frame(maxWidth: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityHidden(true)
     }
 
     private func load() async {
+        guard pixelSize > 0 else { return }
+
         guard let key = FoodImageKey(imageKey),
-            let data = await FoodImageStore.shared.data(for: key, size: .detail, persist: false),
-            let decoded = UIImage(data: data)
+            let decoded = await FoodImageStore.shared.heroPhoto(for: key, maxPixelSize: pixelSize)
         else {
             photo = nil
             cutout = nil
@@ -62,9 +78,6 @@ struct FoodHeroImageView: View {
         }
 
         photo = decoded
-
-        if let cutoutData = await FoodImageStore.shared.cutout(for: key, photo: data) {
-            cutout = UIImage(data: cutoutData)
-        }
+        cutout = await FoodImageStore.shared.heroCutout(for: key, maxPixelSize: pixelSize)
     }
 }

@@ -80,9 +80,9 @@ Built on `feature/food-images`, not deployed. Every row above (W1 to W10, A1 to 
 
 ## Workers Cache + R2 status (2026-12-17)
 
-Branch `feat/food-images-workers-cache-r2`, not deployed. The Cache API is gone from the image route. `FoodImages` (Workers Cache on, `cross_version_cache`) serves `/v2/foods/images/{thumb|detail}/{key}` from R2 bucket `macros-food-images` (binding `FOOD_IMAGES`, object key `off/<size>/<key>.jpg`), falling back to OFF on a miss. W11 to W18 have Worker tests except W12, which needs a preview deploy.
+Deployed 2026-12-17 (usda-proxy version 365528e4, main fe68a05c). The Cache API is gone from the image route. `FoodImages` (Workers Cache on, `cross_version_cache`) serves `/v2/foods/images/{thumb|detail}/{key}` from R2 bucket `macros-food-images` (binding `FOOD_IMAGES`, object key `off/<size>/<key>.jpg`), falling back to OFF on a miss. W11 to W18 have Worker tests; W12 (request collapsing) was checked on a temporary staging worker, since Workers with Durable Objects get no preview URLs. A 24 h check of the 503 rate and OFF image subrequests is scheduled. Rollback is version 84447a3b.
 
-Before deploy: the owner creates the R2 bucket; upload a preview version and check HIT/MISS, collapsing (W12) and the R2 fill; then watch the 503 rate and OFF image subrequests for 48 h. Rollback is the previous version.
+2026-12-17 client scaling (`feat/food-photo-client-scale`): photos decode with ImageIO at the display pixel size off the main actor (A6, A8 unchanged), thumbnails sit in a 16 MB byte-bounded cache keyed by size, failed fetches wait 60 s before a retry (A9 holds), and cutouts are stored as HEIC with alpha because PNG averaged 5.9x the source photo. See [evidence](../../evidence/food-photo-client/README.md).
 
 ## Backup source (2026-12-17)
 

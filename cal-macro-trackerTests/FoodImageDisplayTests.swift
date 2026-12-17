@@ -240,7 +240,7 @@ final class FoodImageDisplayTests: XCTestCase {
     // MARK: Cutout storage (D10-D12)
     //
     // Measured 2026-12-17 on 6 real Open Food Facts photos: PNG cutouts averaged 5.9x the 400 px source JPEG
-    // (build/evidence/2026-12-17-food-photo-client/cutout/measure.txt), over the 3x gate, so cutouts are stored as HEIC.
+    // (docs/evidence/food-photo-client/README.md), over the 3x gate, so cutouts are stored as HEIC.
     // D10. A cutout encodes to something much smaller than its PNG and keeps its transparency.
     // D11. A new cutout is stored under a .heic name.
     // D12. A cutout.png or <stem>.png written by an earlier version is still read.

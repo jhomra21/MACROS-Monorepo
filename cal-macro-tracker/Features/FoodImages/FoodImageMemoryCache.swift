@@ -5,9 +5,27 @@ import Foundation
 nonisolated final class FoodImageMemoryCache: @unchecked Sendable {
     static let thumbnailByteLimit = 16 * 1_024 * 1_024
 
-    init(totalCostLimit: Int = FoodImageMemoryCache.thumbnailByteLimit) {}
+    private final class Entry {
+        let image: CGImage
 
-    func image(for key: FoodImageKey, pixelSize: Int) -> CGImage? { nil }
+        init(_ image: CGImage) { self.image = image }
+    }
 
-    func insert(_ image: CGImage, for key: FoodImageKey, pixelSize: Int) {}
+    private let storage = NSCache<NSString, Entry>()
+
+    init(totalCostLimit: Int = FoodImageMemoryCache.thumbnailByteLimit) {
+        storage.totalCostLimit = totalCostLimit
+    }
+
+    func image(for key: FoodImageKey, pixelSize: Int) -> CGImage? {
+        storage.object(forKey: Self.name(key, pixelSize))?.image
+    }
+
+    func insert(_ image: CGImage, for key: FoodImageKey, pixelSize: Int) {
+        storage.setObject(Entry(image), forKey: Self.name(key, pixelSize), cost: FoodImageDownsampler.cost(of: image))
+    }
+
+    private static func name(_ key: FoodImageKey, _ pixelSize: Int) -> NSString {
+        "\(key.fileStem)@\(pixelSize)" as NSString
+    }
 }
