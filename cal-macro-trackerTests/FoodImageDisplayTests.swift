@@ -173,6 +173,45 @@ final class FoodImageDisplayTests: XCTestCase {
         XCTAssertEqual(decodedCutout?.height, 80)
     }
 
+    // MARK: Hero fallback (D13, D14)
+
+    func testHeroShowsTheStoredThumbnailWhenTheDetailPhotoCannotBeDownloaded() async throws {
+        let thumb = try jpeg(width: 200, height: 250)
+        let store = makeStore(
+            client: FoodImageClient { _, size in
+                guard size == .thumb else { throw URLError(.timedOut) }
+                return thumb
+            })
+        _ = await store.data(for: key, size: .thumb, persist: true)
+
+        let photo = await store.heroPhoto(for: key, maxPixelSize: 600)
+        let cutout = await store.heroCutout(for: key, maxPixelSize: 600)
+
+        XCTAssertEqual(photo?.height, 250, "the thumbnail is shown at its own size, never upscaled")
+        XCTAssertNil(cutout, "a cutout is only made from the detail photo")
+    }
+
+    func testHeroSwitchesToTheDetailPhotoOnceItDownloads() async throws {
+        let thumb = try jpeg(width: 200, height: 250)
+        let detail = try jpeg(width: 400, height: 500)
+        let detailAvailable = LockedFlag()
+        let clock = TestClock()
+        let store = makeStore(
+            client: FoodImageClient { _, size in
+                if size == .thumb { return thumb }
+                guard detailAvailable.value else { throw URLError(.timedOut) }
+                return detail
+            }, clock: clock)
+        _ = await store.data(for: key, size: .thumb, persist: true)
+        _ = await store.heroPhoto(for: key, maxPixelSize: 600)
+
+        detailAvailable.value = true
+        clock.advance(61)
+        let photo = await store.heroPhoto(for: key, maxPixelSize: 600)
+
+        XCTAssertEqual(photo?.height, 500)
+    }
+
     // MARK: Failed fetches (D6, D7)
 
     func testAFailedFetchIsNotRequestedAgainForSixtySeconds() async {
@@ -373,4 +412,14 @@ private final class CountingClient: @unchecked Sendable {
 
 private extension FoodImageClient {
     static let failing = FoodImageClient { _, _ in throw URLError(.notConnectedToInternet) }
+}
+
+private final class LockedFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current = false
+
+    var value: Bool {
+        get { lock.withLock { current } }
+        set { lock.withLock { current = newValue } }
+    }
 }
