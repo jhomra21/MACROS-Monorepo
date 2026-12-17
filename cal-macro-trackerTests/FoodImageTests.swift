@@ -233,10 +233,10 @@ final class FoodImageTests: XCTestCase {
     }
 
     func testVisionEitherReturnsAUsableCutoutOrNilAndNeverCrashes() throws {
-        let result = FoodCutoutGenerator.cutoutPNG(from: try jpeg())
+        let result = FoodCutoutGenerator.cutoutData(from: try jpeg())
 
         if let result { XCTAssertTrue(FoodImageStore.isDecodableImage(result)) }
-        XCTAssertNil(FoodCutoutGenerator.cutoutPNG(from: Data("nope".utf8)))
+        XCTAssertNil(FoodCutoutGenerator.cutoutData(from: Data("nope".utf8)))
     }
 
     // MARK: imageKey travels end to end
