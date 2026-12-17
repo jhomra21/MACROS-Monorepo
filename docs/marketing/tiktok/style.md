@@ -16,7 +16,7 @@ These came from the owner at different times. Never drop one when this page is r
 
 ## Formats in use
 
-Photo carousels only, in four structures:
+Photo carousels only, in five structures:
 
 | Structure | formats.md ID | Model posts |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Photo carousels only, in four structures:
 | Swaps: usual order to better order at the same place, 2 to 3 per slide | F3 | @crystal_d |
 | Store finds: one product per slide, large | F4 | @cole.weisz, @marc.trsi |
 | Snacks under X calories: one product per slide | F4 | @whyluciex |
+| Meal prep for the week: grocery-run cover, one recipe card per meal (dish, kcal and protein, ingredients with grams), 5 to 8 meals (owner, 2026-12-17) | F8 | @jalalsamfit, @success.mealprep |
 
 Paused until a carousel version of them beats the account median: guess videos (F2), serving-size explainers (F7), single-food reveals, and all 14 s cut-out videos. "Same calories" pairs (F1) and hidden calories (F6) may run as carousels in the layouts above.
 
@@ -45,3 +46,13 @@ Paused until a carousel version of them beats the account median: guess videos (
 ## Cadence
 
 Three carousels a day at 08:00, 12:00 and 18:30 CT. No videos until a carousel post clears 1,000 views at 72 h.
+
+**Meal prep (owner, 2026-12-17):** meal prep slideshows get high views and keep showing up in the owner's feed, so F8 runs at least 3 times a week, always including Sunday 08:00 (prep day). Rotate the store (Aldi, Walmart, Costco, Trader Joe's, Target) and the angle (high protein, under 500 calories, budget per meal, 5 ingredients). The app slide (slide 3) shows a saved meal: the meal built in MACROS from its ingredients, or that meal logged in one tap on Today, captured for this post's own meal. Every other style rule applies.
+
+## Trend watch (owner, 2026-12-17)
+
+Catch viral formats early instead of only copying ones that already peaked.
+
+- **Every daily run:** in the scorer output, compare each structure's median views over the last 7 days with its last 30 days, and the account's 7-day median with its 30-day median. A structure whose 7-day median is 1.5x its 30-day median, or a single post at 2x the 7-day account median within 48 h, is rising: schedule more of it in the next open slots. A structure below 0.5x of its 30-day median for two weeks is falling: cut its share.
+- **Weekly (Monday run):** TikTok search in the T3 preview browser for the niche terms (meal prep, high protein, calorie deficit, fast food order, grocery haul, what I eat in a day, plus the competitors.md searches). Look for carousels posted in the last 7 to 14 days from accounts under 50K followers that already have far more likes than the account usually gets (10x the account's typical post, or 20K+ likes). Record each in competitors.md under a dated "Rising" list with link, date, likes, saves and structure. A structure seen rising from 2 or more unrelated accounts gets a trial post within 3 days, even before it reaches the 100K bar for formats.md.
+- **Monthly (first run of the month):** a month-over-month table in log.md: posts, median views, best post, and each structure's share and median, so slow shifts are visible. Retire or promote structures from it.
