@@ -50,6 +50,8 @@ actor FoodImageStore {
     private var failures: [String: Date] = [:]
 
     nonisolated let memoryCache = FoodImageMemoryCache()
+    /// Decoded hero photos and cutouts, so reopening a food shows them on the first frame.
+    nonisolated let heroMemoryCache = FoodImageMemoryCache(totalCostLimit: FoodImageMemoryCache.heroByteLimit)
 
     init(
         locations: Locations,
@@ -89,7 +91,7 @@ actor FoodImageStore {
     }
 
     /// The photo decoded at `maxPixelSize`, ready to draw. Nil when missing, offline or corrupt.
-    /// Thumbnails are kept decoded in `memoryCache`; larger sizes are decoded again on each call.
+    /// Thumbnails are kept decoded in `memoryCache`; hero sizes live in `heroMemoryCache` (see `heroPhoto`).
     func displayImage(for key: FoodImageKey, size: FoodImageClient.Size, maxPixelSize: Int, persist: Bool) async -> CGImage? {
         let cacheable = size == .thumb
         if cacheable, let cached = memoryCache.image(for: key, pixelSize: maxPixelSize) { return cached }
@@ -106,22 +108,36 @@ actor FoodImageStore {
 
     /// The detail photo alone, so a hero can show it while the cutout is still being made. When the detail photo
     /// cannot be had (offline, or the photo host is down) the stored thumbnail stands in rather than a placeholder.
-    func heroPhoto(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
+    /// Only detail photos are kept in `heroMemoryCache`, so a fallback never stands in for a later detail photo.
+    func heroPhoto(for key: FoodImageKey, maxPixelSize: Int) async -> FoodHeroLoadedPhoto? {
+        if let cached = heroMemoryCache.image(for: key, pixelSize: maxPixelSize, kind: .detail) {
+            return FoodHeroLoadedPhoto(image: cached, source: .detail)
+        }
+
         if let data = await data(for: key, size: .detail, persist: false) {
-            if let photo = await Self.decode(data, maxPixelSize: maxPixelSize) { return photo }
+            if let photo = await Self.decode(data, maxPixelSize: maxPixelSize) {
+                heroMemoryCache.insert(photo, for: key, pixelSize: maxPixelSize, kind: .detail)
+                return FoodHeroLoadedPhoto(image: photo, source: .detail)
+            }
             discardUndecodable(key, size: .detail)
         }
 
-        guard let thumb = await data(for: key, size: .thumb, persist: false) else { return nil }
-        return await Self.decode(thumb, maxPixelSize: maxPixelSize)
+        guard let thumb = await data(for: key, size: .thumb, persist: false),
+            let image = await Self.decode(thumb, maxPixelSize: maxPixelSize)
+        else { return nil }
+        return FoodHeroLoadedPhoto(image: image, source: .thumbnailFallback)
     }
 
     /// The cutout of the detail photo, made once. Nil when the original photo should be shown.
     func heroCutout(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
+        if let cached = heroMemoryCache.image(for: key, pixelSize: maxPixelSize, kind: .cutout) { return cached }
+
         guard let data = await data(for: key, size: .detail, persist: false),
-            let cutoutData = await cutout(for: key, photo: data)
+            let cutoutData = await cutout(for: key, photo: data),
+            let image = await Self.decode(cutoutData, maxPixelSize: maxPixelSize)
         else { return nil }
-        return await Self.decode(cutoutData, maxPixelSize: maxPixelSize)
+        heroMemoryCache.insert(image, for: key, pixelSize: maxPixelSize, kind: .cutout)
+        return image
     }
 
     func pin(_ key: FoodImageKey) async {

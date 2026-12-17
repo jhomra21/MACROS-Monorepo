@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-17 Food photo hero states
+
+The food detail hero is one explicit phase (measuring, loading with the home thumbnail as preview, photo with a pending, rejected or ready cutout, unavailable) changed by a pure reducer that ignores answers to an older request and never lets a failure or a thumbnail replace a photo already shown. Decoded hero photos and cutouts are kept in a separate 16 MB cache keyed by kind and pixel size, so reopening a food shows its final image on the first frame, and the credit area always reserves two caption lines so nothing below the stage moves. The thumbnail tile reads the memory cache while drawing and drops a photo that belongs to another key. First open crossfades photo to cutout in 0.2 s (none with Reduce Motion).
+
 ## 2026-12-17 Food photo client scaling
 
 Food photos are decoded with ImageIO at the exact pixel size a view draws (thumbnail 44 pt, hero its width), off the main actor, never upscaled. Decoded thumbnails live in a 16 MB byte-bounded cache keyed by pixel size. A failed photo download is not retried for 60 s. Cutouts are stored as HEIC with alpha (6 real products: PNG cutouts were 5.9x the source JPEG on average, HEIC 0.9x); existing PNG cutouts are still read. Details: [evidence](docs/evidence/food-photo-client/README.md).

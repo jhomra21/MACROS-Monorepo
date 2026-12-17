@@ -13,12 +13,14 @@ struct FoodThumbnailView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
-    @State private var image: CGImage?
+    @State private var loaded: FoodThumbnailImage?
 
     var body: some View {
+        let key = FoodImageKey(imageKey)
+        let cached = key.flatMap { FoodImageStore.shared.memoryCache.image(for: $0, pixelSize: pixelSize) }
         ZStack {
             Color.secondary.opacity(0.14)
-            if let image {
+            if let image = FoodThumbnailImage.visible(cached: cached, loaded: loaded, for: key) {
                 Image(decorative: image, scale: displayScale)
                     .resizable()
                     .scaledToFill()
@@ -37,20 +39,32 @@ struct FoodThumbnailView: View {
 
     private func load() async {
         guard let key = FoodImageKey(imageKey) else {
-            image = nil
+            loaded = nil
             return
         }
+        if loaded?.key != key { loaded = nil }
 
         let store = FoodImageStore.shared
-        if let cached = store.memoryCache.image(for: key, pixelSize: pixelSize) {
-            image = cached
-            return
-        }
-
-        guard let decoded = await store.displayImage(for: key, size: .thumb, maxPixelSize: pixelSize, persist: persist)
+        // A cached thumbnail is already on screen: body reads the cache itself.
+        guard store.memoryCache.image(for: key, pixelSize: pixelSize) == nil,
+            let decoded = await store.displayImage(for: key, size: .thumb, maxPixelSize: pixelSize, persist: persist)
         else { return }
 
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { image = decoded }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
+            loaded = FoodThumbnailImage(key: key, image: decoded)
+        }
+    }
+}
+
+/// A decoded thumbnail tagged with the photo it belongs to, so a row that is given another food never shows the old photo.
+struct FoodThumbnailImage {
+    let key: FoodImageKey
+    let image: CGImage
+
+    static func visible(cached: CGImage?, loaded: FoodThumbnailImage?, for key: FoodImageKey?) -> CGImage? {
+        if let cached { return cached }
+        guard let key, loaded?.key == key else { return nil }
+        return loaded?.image
     }
 }
 
