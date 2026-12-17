@@ -156,7 +156,7 @@ final class FoodImageDisplayTests: XCTestCase {
         let photo = await store.heroPhoto(for: key, maxPixelSize: 400)
         let cutout = await store.heroCutout(for: key, maxPixelSize: 400)
 
-        XCTAssertEqual(photo?.height, 400)
+        XCTAssertEqual(photo?.image.height, 400)
         XCTAssertNil(cutout)
     }
 
@@ -168,7 +168,7 @@ final class FoodImageDisplayTests: XCTestCase {
         let photo = await store.heroPhoto(for: key, maxPixelSize: 100)
         let decodedCutout = await store.heroCutout(for: key, maxPixelSize: 100)
 
-        XCTAssertEqual(photo?.height, 100)
+        XCTAssertEqual(photo?.image.height, 100)
         XCTAssertEqual(decodedCutout?.width, 100)
         XCTAssertEqual(decodedCutout?.height, 80)
     }
@@ -187,7 +187,7 @@ final class FoodImageDisplayTests: XCTestCase {
         let photo = await store.heroPhoto(for: key, maxPixelSize: 600)
         let cutout = await store.heroCutout(for: key, maxPixelSize: 600)
 
-        XCTAssertEqual(photo?.height, 250, "the thumbnail is shown at its own size, never upscaled")
+        XCTAssertEqual(photo?.image.height, 250, "the thumbnail is shown at its own size, never upscaled")
         XCTAssertNil(cutout, "a cutout is only made from the detail photo")
     }
 
@@ -209,7 +209,8 @@ final class FoodImageDisplayTests: XCTestCase {
         clock.advance(61)
         let photo = await store.heroPhoto(for: key, maxPixelSize: 600)
 
-        XCTAssertEqual(photo?.height, 500)
+        XCTAssertEqual(photo?.image.height, 500)
+        XCTAssertEqual(photo?.source, .detail)
     }
 
     // MARK: Failed fetches (D6, D7)
