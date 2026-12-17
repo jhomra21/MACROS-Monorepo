@@ -8,16 +8,18 @@ const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])
 type Module = typeof import('../src/index')
 
 let app: Module['default']
+
 let FoodImages: Module['FoodImages']
+
 
 beforeAll(async () => {
   mock.module('cloudflare:workers', () => ({
     DurableObject: class {},
     WorkerEntrypoint: class {
-      ctx: unknown
-      env: unknown
+      ctx: ExecutionContext
+      env: Env
 
-      constructor(ctx: unknown, env: unknown) {
+      constructor(ctx: ExecutionContext, env: Env) {
         this.ctx = ctx
         this.env = env
       }
@@ -36,6 +38,7 @@ interface WranglerConfig {
 }
 
 function wranglerConfig(): WranglerConfig {
+  // SAFETY: wrangler.jsonc is a repo file this test pins; unexpected shapes fail the assertions below.
   return JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')) as WranglerConfig
 }
 
@@ -47,6 +50,7 @@ function loopbackContext(forwarded: Request[]) {
   return {
     waitUntil: () => undefined,
     passThroughOnException: () => undefined,
+    props: {},
     exports: {
       FoodImages: {
         fetch: async (request: Request) => {
@@ -120,12 +124,13 @@ describe('FoodImages entrypoint (W11, W13)', () => {
 
         return { body: new Blob([JPEG]).stream(), httpMetadata: { contentType: 'image/jpeg' } }
       },
-      put: async () => undefined,
+      put: async (key: string) => ({ key }),
     }
 
     const fetchMock = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('OFF must not be called on an R2 hit'))
 
     try {
+      // SAFETY: The entrypoint only reads waitUntil from ctx and the FOOD_IMAGES binding from env on this path.
       const entrypoint = new FoodImages({ waitUntil: () => undefined } as never, { FOOD_IMAGES: bucket } as never)
       const response = await entrypoint.fetch(new Request(`https://worker.test/v2/foods/images/detail/${KEY}`))
 
