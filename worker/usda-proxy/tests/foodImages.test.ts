@@ -26,10 +26,12 @@ function fakeBucket(overrides: Partial<FoodImageBucket> = {}) {
 
       if (stored == null) return null
 
-      return { body: new Blob([stored.bytes]).stream(), httpMetadata: { contentType: stored.contentType } }
+      return { body: new Blob([new Uint8Array(stored.bytes)]).stream(), httpMetadata: { contentType: stored.contentType } }
     },
     put: async (key, value, options) => {
       objects.set(key, { bytes: new Uint8Array(value), contentType: options.httpMetadata.contentType })
+
+      return { key }
     },
     ...overrides,
   }
@@ -84,6 +86,7 @@ function harness(overrides: Partial<FoodImageDependencies> = {}, bucketOverrides
     gets,
   }
 }
+
 describe('food image keys', () => {
   it('derives a key from the 400 and 200 front photo URLs only', () => {
     const base = 'https://images.openfoodfacts.org/images/products/000/000/000/0000/front_en.4'
@@ -416,12 +419,13 @@ describe('food image route', () => {
       expect(Object.keys(entry).sort()).toEqual(['ms', 'outcome', 'phase'])
       expect(entry.phase).toBe('food-image')
       expect(entry.outcome).toBe(scenario.outcome)
-      expect(typeof entry.ms).toBe('number')
+      expect(entry.ms).toBeGreaterThanOrEqual(0)
       expect(logged[0]).not.toContain('000/000')
       expect(logged[0]).not.toContain('203.0.113.9')
     }
   })
 })
+
 describe('imageKey from upstream payloads (W7)', () => {
   const base = 'https://images.openfoodfacts.org/images/products/000/000/000/0000/front_en.4'
 

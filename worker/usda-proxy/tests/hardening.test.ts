@@ -67,6 +67,7 @@ describe('service hardening failure cases', () => {
       USDA_SEARCH_LIMITER: { limit: async () => ({ success: true }) },
       MEAL_PHOTO_LIMITER: { limit: async () => ({ success: true }) },
       FOOD_IMAGE_LIMITER: { limit: async () => ({ success: true }) },
+      // SAFETY: These tests never reach the image route, so the bucket is never used.
       FOOD_IMAGES: {} as never,
       MEAL_PHOTO_FEEDBACK: { writeDataPoint: () => undefined },
       USDA_BUDGET_PER_MINUTE: '14',

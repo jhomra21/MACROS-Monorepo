@@ -4,6 +4,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-04-06",
   "compatibility_flags": ["nodejs_compat"],
+  "cache": { "enabled": false, "cross_version_cache": true },
+  "exports": {
+    "default": { "type": "worker", "cache": { "enabled": false } },
+    "FoodImages": { "type": "worker", "cache": { "enabled": true } }
+  },
+  "r2_buckets": [{ "binding": "FOOD_IMAGES", "bucket_name": "macros-food-images" }],
   "ratelimits": [
     { "name": "PACKAGED_SEARCH_LIMITER", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } },
     { "name": "BARCODE_LIMITER", "namespace_id": "1102", "simple": { "limit": 60, "period": 60 } },
