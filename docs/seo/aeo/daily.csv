@@ -72,3 +72,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-16,claude,p10,0,0,1,SnapCalorie,attempt p10-2
 2026-12-16,claude,p11,0,0,1,Cronometer,attempt p11-2; picks depend on why you are leaving MyFitnessPal
 2026-12-16,claude,p12,0,0,1,OpenNutriTracker,attempt p12-2
+2026-12-17,chatgpt,p13,0,0,1,MyNetDiary,source links not captured
+2026-12-17,chatgpt,p14,0,0,1,OpenNutriTracker,source links not captured
+2026-12-17,chatgpt,p15,0,0,1,Cronometer,source links not captured
+2026-12-17,chatgpt,p16,0,0,1,MacroFactor,source links not captured; MacroFactor for macros and weight goals and Lose It for simple calorie counting
+2026-12-17,claude,p13,0,0,1,Foodnoms,attempt p13-2; picks depend on why you are leaving Cronometer
+2026-12-17,claude,p14,0,0,1,OpenNutriTracker,attempt p14-2
+2026-12-17,claude,p15,0,0,1,Cronometer,attempt p15-2
+2026-12-17,claude,p16,0,0,1,MacroFactor,attempt p16-2; Lose It if you want a free calorie counter

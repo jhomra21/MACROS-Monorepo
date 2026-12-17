@@ -1,6 +1,6 @@
 ---
 title: "How much protein a day to gain muscle"
-description: "Lifting and want more muscle? Research on adults who train points to about 1.6 g of protein per kg (0.73 g per lb) of body weight a day. Find your daily grams."
+description: "Recommended daily protein intake for muscle gain: about 1.6 g per kg (0.73 g per lb) of body weight, double the 0.8 g/kg RDA. Find your daily grams."
 published: 2026-11-07
 updated: 2026-12-02
 draft: false
