@@ -41,7 +41,7 @@ describe("support request endpoint", () => {
     const response = await worker.fetch(new Request("https://support.macrosios.com/", { method }), env);
 
     expect(response.status).toBe(301);
-    expect(response.headers.get("location")).toBe("https://macrosios.com/support");
+    expect(response.headers.get("location")).toBe("https://macrosios.com/support/");
   });
 
   it("keeps non-root paths on the existing not-found behavior", async () => {
