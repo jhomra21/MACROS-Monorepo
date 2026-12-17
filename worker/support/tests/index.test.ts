@@ -35,6 +35,24 @@ const validRequest = {
 };
 
 describe("support request endpoint", () => {
+  it.each(["GET", "HEAD"])("redirects a %s request to the root to the website support page", async (method) => {
+    const { env } = harness();
+
+    const response = await worker.fetch(new Request("https://support.macrosios.com/", { method }), env);
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe("https://macrosios.com/support");
+  });
+
+  it("keeps non-root paths on the existing not-found behavior", async () => {
+    const { env } = harness();
+
+    const response = await worker.fetch(new Request("https://support.macrosios.com/other"), env);
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "Not found." });
+  });
+
   it("sends valid requests with expected headers", async () => {
     const { env, sent } = harness();
 
