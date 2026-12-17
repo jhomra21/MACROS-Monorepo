@@ -18,9 +18,9 @@ import type { HTTPFetcher } from './types'
 export const MAX_FOOD_IMAGE_BYTES = 2 * 1024 * 1024
 
 // Keep the same upstream request alive in waitUntil after the client deadline, but bound its background lifetime.
-const UPSTREAM_TIMEOUT_MS = 20_000
+export const FOOD_IMAGE_UPSTREAM_TIMEOUT_MS = 28_000
 
-const CLIENT_TIMEOUT_MS = 8_000
+export const FOOD_IMAGE_CLIENT_TIMEOUT_MS = 8_000
 
 export interface FoodImageBucket {
   get(key: string): Promise<{ body: ReadableStream<Uint8Array>; httpMetadata?: { contentType?: string } } | null>
@@ -87,7 +87,7 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
   deps.waitUntil(fill)
 
   // A separate timeout bounds only this response; the upstream fill remains registered with waitUntil.
-  const clientSignal = AbortSignal.timeout(deps.clientTimeoutMs ?? CLIENT_TIMEOUT_MS)
+  const clientSignal = AbortSignal.timeout(deps.clientTimeoutMs ?? FOOD_IMAGE_CLIENT_TIMEOUT_MS)
 
   try {
     return await awaitWithAbort(fill, clientSignal)
@@ -141,7 +141,7 @@ async function fetchUpstreamImage(url: string, deps: FoodImageDependencies): Pro
 }
 
 async function requestUpstreamImage(url: string, deps: FoodImageDependencies): Promise<UpstreamResult> {
-  const signal = AbortSignal.timeout(deps.timeoutMs ?? UPSTREAM_TIMEOUT_MS)
+  const signal = AbortSignal.timeout(deps.timeoutMs ?? FOOD_IMAGE_UPSTREAM_TIMEOUT_MS)
 
   const response = await awaitWithAbort(
     deps.fetcher(url, {

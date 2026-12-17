@@ -41,7 +41,7 @@ Worker (W):
 - W11. A Workers Cache hit never runs image code: only the `FoodImages` entrypoint has cache on; the default entrypoint forwards `/v2/foods/images/` to it. Config test; live check is `cf-cache-status: HIT`.
 - W12. Concurrent misses for one key: one OFF fetch per location (platform request collapsing). Verified on a preview deploy, not in unit tests.
 - W13. R2 hit serves without calling OFF or the rate limiter.
-- W14. OFF slower than 8 s: 503 `public, max-age=15` (cacheable so Workers Cache collapses waiting requests); the fill continues in `waitUntil` (up to 20 s) and writes R2; the next request is an R2 hit. A timed-out fill writes nothing.
+- W14. OFF slower than 8 s: 503 `public, max-age=20` (cacheable so Workers Cache collapses waiting requests); the fill continues in `waitUntil` (up to 28 s, inside the 30 s waitUntil allowance) and writes R2; the next request is an R2 hit. A timed-out fill writes nothing.
 - W15. OFF hard failure (non-200/404, HTML, oversize, redirect): 503 `public, max-age=300`; nothing in R2.
 - W16. OFF 404: 404 `public, max-age=86400`; nothing in R2.
 - W17. R2 get or put throws: the request is still served from OFF; one `r2-error` line is logged.
