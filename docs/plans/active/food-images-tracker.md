@@ -46,6 +46,13 @@ Worker (W):
 - W16. OFF 404: 404 `public, max-age=86400`; nothing in R2.
 - W17. R2 get or put throws: the request is still served from OFF; one `r2-error` line is logged.
 - W18. Search, barcode, USDA and meal photo routes are never cached by Workers Cache (default entrypoint cache off).
+- W19. Hedged backup: on an R2 miss the OFF CDN fetch starts as before. If it has no valid image after 2.5 s, or fails earlier with anything but 404, the backup starts in parallel: product JSON on `world.openfoodfacts.org` (key's barcode, `images[front_<lang>]`, `rev` must equal the key's rev) then `openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/<folder>/<imgid>.400.jpg` (400 for both sizes; no 200 exists). Same 2 MB cap and magic-byte sniff, `redirect: 'manual'`, 5 s each. First valid image wins, the loser is aborted. No backup after an OFF 404. A CDN deadline (no response in 28 s) does not start a backup.
+- W20. Rev mismatch, missing `images` entry, non numeric image id, JSON or S3 failure: no backup image, existing outcome stands (timeout 503 cached 20 s, hard failure 503 cached 300 s).
+- W21. CDN image stored as before (immutable). Backup image stored under the requested size key with customMetadata `{source: 'aws-backup'}`, served `public, max-age=86400`.
+- W22. R2 hit marked `aws-backup`: served with max-age=86400 and, in `waitUntil`, one OFF CDN attempt (8 s). Success overwrites the object without the marker; failure only logs. No rate limiter on the hit path.
+- W23. Neither source gives an image (CDN failed or timed out, not 404) and R2 holds the other size: serve it with `max-age=300`, never copy it to the requested key. Also served at the 8 s client deadline while the fill continues.
+- W24. Client answer inside the existing 8 s wait, fill inside the 28 s budget (2.5 s + 2 x 5 s), at most 2 backup requests per fill.
+- W25. New log outcomes `backup-ok`, `backup-failed` (backup tried, no image, not a 404), `stand-in`, `upgrade-ok`, `upgrade-failed`; same one-line shape, no key, barcode or client. An R2 hit that upgrades logs `r2-hit` then the upgrade line.
 
 App (A):
 - A1. Search works and rows render placeholders when the image client fails or is offline.
@@ -76,6 +83,10 @@ Built on `feature/food-images`, not deployed. Every row above (W1 to W10, A1 to 
 Branch `feat/food-images-workers-cache-r2`, not deployed. The Cache API is gone from the image route. `FoodImages` (Workers Cache on, `cross_version_cache`) serves `/v2/foods/images/{thumb|detail}/{key}` from R2 bucket `macros-food-images` (binding `FOOD_IMAGES`, object key `off/<size>/<key>.jpg`), falling back to OFF on a miss. W11 to W18 have Worker tests except W12, which needs a preview deploy.
 
 Before deploy: the owner creates the R2 bucket; upload a preview version and check HIT/MISS, collapsing (W12) and the R2 fill; then watch the 503 rate and OFF image subrequests for 48 h. Rollback is the previous version.
+
+## Backup source (2026-12-17)
+
+Branch `feat/food-images-backup-source`, not deployed. `images.openfoodfacts.org` was unreachable for hours (connect timeout about 21 s) while `world.openfoodfacts.org` stayed up (about 0.6 s). W19 to W25 add the AWS Open Data mirror as a hedged backup; tests are in `worker/usda-proxy/tests/foodImagesBackup.test.ts`. The S3 copy is the uncropped raw upload, so it is a backup and a CDN image replaces it. W8 and W15 tests changed: the W8 hard-failure line is now `backup-failed` (the backup was tried), and the W15 late-failure test answers the backup hosts with 500. Verify on a preview deploy before release by blocking the image host.
 
 Open before release:
 - Owner approves the Worker deploy. It needs the new `FOOD_IMAGE_LIMITER` ratelimit binding (already in `wrangler.jsonc`, namespace_id 1105, 240 per 60 s) and no new secrets.
