@@ -242,7 +242,7 @@ describe('food image route', () => {
     }
   })
 
-  it('answers 503 no-store at the client deadline while the fill finishes and writes R2 (W14)', async () => {
+  it('answers a briefly edge-cached 503 at the client deadline while the fill finishes and writes R2 (W14)', async () => {
     let resolveUpstream: (response: Response) => void = () => undefined
     let calls = 0
 
@@ -260,7 +260,7 @@ describe('food image route', () => {
     const response = await request(`detail/${KEY}`)
 
     expect(response.status).toBe(503)
-    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=15')
     expect(Date.now() - started).toBeLessThan(1_000)
     expect(backgroundPromises).toHaveLength(1)
     expect(objects.size).toBe(0)
@@ -276,7 +276,7 @@ describe('food image route', () => {
     expect(calls).toBe(1)
   })
 
-  it('does not store or cache an upstream timeout (W14)', async () => {
+  it('does not store an upstream timeout and edge-caches it only briefly (W14)', async () => {
     let calls = 0
 
     const { request, objects, backgroundPromises } = harness({
@@ -294,9 +294,9 @@ describe('food image route', () => {
     await Promise.allSettled(backgroundPromises)
 
     expect(response.status).toBe(503)
-    expect(response.headers.get('Cache-Control')).toBe('no-store')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=15')
     expect(retry.status).toBe(503)
-    expect(retry.headers.get('Cache-Control')).toBe('no-store')
+    expect(retry.headers.get('Cache-Control')).toBe('public, max-age=15')
     expect(calls).toBe(2)
     expect(objects.size).toBe(0)
   })
@@ -313,7 +313,7 @@ describe('food image route', () => {
     const first = await request(`detail/${KEY}`)
 
     expect(first.status).toBe(503)
-    expect(first.headers.get('Cache-Control')).toBe('no-store')
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=15')
 
     resolveUpstream(new Response('failure', { status: 500 }))
     await backgroundPromises[0]
