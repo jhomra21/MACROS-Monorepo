@@ -1,5 +1,7 @@
 import CoreImage
+import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 import Vision
 
 /// Lifts the product out of an Open Food Facts photo with Vision. The result is only kept when the mask
@@ -14,17 +16,15 @@ nonisolated enum FoodCutoutGenerator {
         acceptedCoverage.contains(coverage)
     }
 
-    /// Compressed cutout bytes with alpha: HEIC, or PNG where the device cannot encode HEIC. Nil when encoding fails.
+    private static let heicQuality = 0.8
+
+    /// HEIC with alpha, or PNG on a device that cannot encode HEIC. Nil when neither encodes.
     static func encodeCutout(_ image: CGImage) -> Data? {
-        nil
+        encode(image, as: UTType.heic, quality: heicQuality) ?? encode(image, as: UTType.png, quality: nil)
     }
 
+    /// Cutout bytes with alpha cropped to the product, or nil when Vision fails, finds nothing, or the mask fails the gate.
     static func cutoutData(from photo: Data) -> Data? {
-        cutoutPNG(from: photo)
-    }
-
-    /// PNG data with alpha cropped to the product, or nil when Vision fails, finds nothing, or the mask fails the gate.
-    static func cutoutPNG(from photo: Data) -> Data? {
         guard let cgImage = UIImage(data: photo)?.cgImage else { return nil }
 
         let request = VNGenerateForegroundInstanceMaskRequest()
@@ -43,7 +43,7 @@ nonisolated enum FoodCutoutGenerator {
             guard let rendered = context.createCGImage(image, from: image.extent),
                 let cropped = rendered.cropping(to: alpha.bounds)
             else { return nil }
-            return UIImage(cgImage: downscaled(cropped)).pngData()
+            return encodeCutout(downscaled(cropped))
         } catch {
             return nil
         }
@@ -85,6 +85,16 @@ nonisolated enum FoodCutoutGenerator {
             .insetBy(dx: -Double(step), dy: -Double(step))
             .intersection(CGRect(x: 0, y: 0, width: width, height: height))
         return (Double(opaque) / Double(sampled), bounds)
+    }
+
+    private static func encode(_ image: CGImage, as type: UTType, quality: Double?) -> Data? {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else { return nil }
+
+        var options: [CFString: Any] = [:]
+        if let quality { options[kCGImageDestinationLossyCompressionQuality] = quality }
+        CGImageDestinationAddImage(destination, image, options as CFDictionary)
+        return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 
     private static func downscaled(_ image: CGImage) -> CGImage {

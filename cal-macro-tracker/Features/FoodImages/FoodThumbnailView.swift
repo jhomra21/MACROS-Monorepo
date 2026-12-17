@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The 44 pt tile on a food row: the product photo when there is one, otherwise a placeholder. The frame is fixed,
 /// so nothing shifts when the photo arrives.
@@ -13,13 +12,14 @@ struct FoodThumbnailView: View {
     var persist = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var image: UIImage?
+    @Environment(\.displayScale) private var displayScale
+    @State private var image: CGImage?
 
     var body: some View {
         ZStack {
             Color.secondary.opacity(0.14)
             if let image {
-                Image(uiImage: image)
+                Image(decorative: image, scale: displayScale)
                     .resizable()
                     .scaledToFill()
                     .transition(.opacity)
@@ -33,22 +33,23 @@ struct FoodThumbnailView: View {
         .task(id: imageKey) { await load() }
     }
 
+    private var pixelSize: Int { FoodImageDownsampler.pixelSize(points: Self.side, scale: displayScale) }
+
     private func load() async {
         guard let key = FoodImageKey(imageKey) else {
             image = nil
             return
         }
 
-        if let cached = FoodThumbnailMemoryCache.image(for: key) {
+        let store = FoodImageStore.shared
+        if let cached = store.memoryCache.image(for: key, pixelSize: pixelSize) {
             image = cached
             return
         }
 
-        guard let data = await FoodImageStore.shared.data(for: key, size: .thumb, persist: persist),
-            let decoded = UIImage(data: data)
+        guard let decoded = await store.displayImage(for: key, size: .thumb, maxPixelSize: pixelSize, persist: persist)
         else { return }
 
-        FoodThumbnailMemoryCache.insert(decoded, for: key)
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { image = decoded }
     }
 }
@@ -66,22 +67,5 @@ struct FoodPlaceholderGlyph: View {
                 .font(.system(size: emojiSize * 0.8))
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-@MainActor
-private enum FoodThumbnailMemoryCache {
-    private static let images: NSCache<NSString, UIImage> = {
-        let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 200
-        return cache
-    }()
-
-    static func image(for key: FoodImageKey) -> UIImage? {
-        images.object(forKey: key.fileStem as NSString)
-    }
-
-    static func insert(_ image: UIImage, for key: FoodImageKey) {
-        images.setObject(image, forKey: key.fileStem as NSString)
     }
 }

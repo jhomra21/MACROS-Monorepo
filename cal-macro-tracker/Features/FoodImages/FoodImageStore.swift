@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import ImageIO
 import SwiftData
@@ -23,6 +24,10 @@ actor FoodImageStore {
 
     static let maximumCacheBytes = 50 * 1_024 * 1_024
 
+    /// New cutouts are HEIC with alpha, several times smaller than the PNGs earlier versions wrote.
+    private static let cutoutExtension = "heic"
+    private static let legacyCutoutExtensions = ["png"]
+
     /// A folder this young may belong to a food that is being logged right now, so orphan removal leaves it alone.
     private static let orphanGracePeriod: TimeInterval = 600
 
@@ -38,7 +43,11 @@ actor FoodImageStore {
     private let locations: Locations
     private let client: FoodImageClient
     private let makeCutout: @Sendable (FoodImageKey, Data) -> Data?
+    private let retryAfter: TimeInterval
+    private let now: @Sendable () -> Date
     private var downloads: [String: Task<Data?, Never>] = [:]
+    /// When each photo last failed to download, so a row that scrolls back into view does not ask again at once.
+    private var failures: [String: Date] = [:]
 
     nonisolated let memoryCache = FoodImageMemoryCache()
 
@@ -47,11 +56,13 @@ actor FoodImageStore {
         client: FoodImageClient,
         retryAfter: TimeInterval = 60,
         now: @escaping @Sendable () -> Date = { .now },
-        makeCutout: @escaping @Sendable (FoodImageKey, Data) -> Data? = { FoodCutoutGenerator.cutoutPNG(from: $1) }
+        makeCutout: @escaping @Sendable (FoodImageKey, Data) -> Data? = { FoodCutoutGenerator.cutoutData(from: $1) }
     ) {
         self.locations = locations
         self.client = client
         self.makeCutout = makeCutout
+        self.retryAfter = retryAfter
+        self.now = now
     }
 
     /// Returns the stored photo, downloading it when missing. `persist` pins it for a saved or logged food.
@@ -68,6 +79,7 @@ actor FoodImageStore {
         let id = key.fileStem + size.rawValue
 
         if let running = downloads[id] { return await running.value }
+        if let failedAt = failures[id], now().timeIntervalSince(failedAt) < retryAfter { return nil }
 
         let task = Task { await download(key, size: size, persist: persist) }
         downloads[id] = task
@@ -77,12 +89,43 @@ actor FoodImageStore {
     }
 
     /// The photo decoded at `maxPixelSize`, ready to draw. Nil when missing, offline or corrupt.
+    /// Thumbnails are kept decoded in `memoryCache`; larger sizes are decoded again on each call.
     func displayImage(for key: FoodImageKey, size: FoodImageClient.Size, maxPixelSize: Int, persist: Bool) async -> CGImage? {
-        nil
+        let cacheable = size == .thumb
+        if cacheable, let cached = memoryCache.image(for: key, pixelSize: maxPixelSize) { return cached }
+
+        guard let data = await data(for: key, size: size, persist: persist) else { return nil }
+        guard let image = await Self.decode(data, maxPixelSize: maxPixelSize) else {
+            discardUndecodable(key, size: size)
+            return nil
+        }
+
+        if cacheable { memoryCache.insert(image, for: key, pixelSize: maxPixelSize) }
+        return image
     }
 
+    /// The detail photo and its cutout, each decoded at `maxPixelSize`.
     func heroImages(for key: FoodImageKey, maxPixelSize: Int) async -> (photo: CGImage, cutout: CGImage?)? {
-        nil
+        guard let photo = await heroPhoto(for: key, maxPixelSize: maxPixelSize) else { return nil }
+        return (photo, await heroCutout(for: key, maxPixelSize: maxPixelSize))
+    }
+
+    /// The detail photo alone, so a hero can show it while the cutout is still being made.
+    func heroPhoto(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
+        guard let data = await data(for: key, size: .detail, persist: false) else { return nil }
+        guard let photo = await Self.decode(data, maxPixelSize: maxPixelSize) else {
+            discardUndecodable(key, size: .detail)
+            return nil
+        }
+        return photo
+    }
+
+    /// The cutout of the detail photo, made once. Nil when the original photo should be shown.
+    func heroCutout(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
+        guard let data = await data(for: key, size: .detail, persist: false),
+            let cutoutData = await cutout(for: key, photo: data)
+        else { return nil }
+        return await Self.decode(cutoutData, maxPixelSize: maxPixelSize)
     }
 
     func pin(_ key: FoodImageKey) async {
@@ -93,7 +136,9 @@ actor FoodImageStore {
 
     func cutoutState(for key: FoodImageKey) -> CutoutState {
         for directory in [pinnedDirectory(key), cacheCutoutDirectory] {
-            if let data = readImage(at: cutoutURL(in: directory, key)) { return .cutout(data) }
+            for fileExtension in [Self.cutoutExtension] + Self.legacyCutoutExtensions {
+                if let data = readImage(at: cutoutURL(in: directory, key, fileExtension)) { return .cutout(data) }
+            }
             if FileManager.default.fileExists(atPath: rejectedURL(in: directory, key).path) { return .rejected }
         }
         return .unknown
@@ -119,7 +164,7 @@ actor FoodImageStore {
         let directory = pinned ? pinnedDirectory(key) : cacheCutoutDirectory
 
         if let data {
-            write(data, to: cutoutURL(in: directory, key), pinned: pinned)
+            write(data, to: cutoutURL(in: directory, key, Self.cutoutExtension), pinned: pinned)
         } else {
             write(Data(), to: rejectedURL(in: directory, key), pinned: pinned)
         }
@@ -163,11 +208,29 @@ actor FoodImageStore {
     // MARK: Files
 
     private func download(_ key: FoodImageKey, size: FoodImageClient.Size, persist: Bool) async -> Data? {
-        guard let data = try? await client.fetch(key, size), Self.isDecodableImage(data) else { return nil }
+        let id = key.fileStem + size.rawValue
+        guard let data = try? await client.fetch(key, size), Self.isDecodableImage(data) else {
+            failures[id] = now()
+            return nil
+        }
 
+        failures[id] = nil
         let url = persist ? pinnedURL(key, size) : cacheURL(key, size)
         write(data, to: url, pinned: persist)
         return data
+    }
+
+    private static func decode(_ data: Data, maxPixelSize: Int) async -> CGImage? {
+        await Task.detached(priority: .userInitiated) {
+            FoodImageDownsampler.downsample(data, maxPixelSize: maxPixelSize)
+        }.value
+    }
+
+    /// A file that passed the header check but will not decode: delete it and hold off re-downloading for a while.
+    private func discardUndecodable(_ key: FoodImageKey, size: FoodImageClient.Size) {
+        try? FileManager.default.removeItem(at: pinnedURL(key, size))
+        try? FileManager.default.removeItem(at: cacheURL(key, size))
+        failures[key.fileStem + size.rawValue] = now()
     }
 
     private func readImage(at url: URL) -> Data? {
@@ -215,8 +278,8 @@ actor FoodImageStore {
         locations.cache.appending(path: size.rawValue, directoryHint: .isDirectory).appending(path: "\(key.fileStem).jpg")
     }
 
-    private func cutoutURL(in directory: URL, _ key: FoodImageKey) -> URL {
-        directory.appending(path: directory == cacheCutoutDirectory ? "\(key.fileStem).png" : "cutout.png")
+    private func cutoutURL(in directory: URL, _ key: FoodImageKey, _ fileExtension: String) -> URL {
+        directory.appending(path: directory == cacheCutoutDirectory ? "\(key.fileStem).\(fileExtension)" : "cutout.\(fileExtension)")
     }
 
     private func rejectedURL(in directory: URL, _ key: FoodImageKey) -> URL {

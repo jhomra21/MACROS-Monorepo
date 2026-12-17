@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-17 Food photo client scaling
+
+Food photos are decoded with ImageIO at the exact pixel size a view draws (thumbnail 44 pt, hero its width), off the main actor, never upscaled. Decoded thumbnails live in a 16 MB byte-bounded cache keyed by pixel size. A failed photo download is not retried for 60 s. Cutouts are stored as HEIC with alpha (6 real products: PNG cutouts were 5.9x the source JPEG on average, HEIC 0.9x); existing PNG cutouts are still read. Details: [evidence](docs/evidence/food-photo-client/README.md).
+
 ## 2026-12-15 Version 1.4 build 74: onboarding Pro trial page, Log Again swipe and performance
 
 Build 74 adds a skippable Pro trial page to onboarding. It appears after the goal reveal, only for people without Pro who are eligible for the 1-week trial, and explains the trial benefits (copy and layout aligned with the other steps, no truncation at accessibility sizes). Today rows now offer Log Again as a leading swipe, only for entries with a repeatable amount, and the ring legend stacks one macro per row at accessibility text sizes. Performance work from `perf/fixes`: the streak index updates from saves and rebuilds only recent days instead of rereading history; Add Food runs local search on a background context, stops replaced searches and drops results that predate a delete; the launch seed reconcile runs off the main actor; Health fetches the one changed entry by id. Unit suite 531/531; UI scheme 147/149 on iPhone 17 with the slim profile, the 2 failures being the known `ControlCenterUITests` flake. Uploaded to TestFlight (internal) 2026-12-15.
