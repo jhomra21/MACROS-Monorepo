@@ -153,10 +153,11 @@ final class FoodImageDisplayTests: XCTestCase {
         let store = makeStore(client: CountingClient(data: try jpeg(width: 400, height: 500)).client)
         _ = await store.displayImage(for: key, size: .thumb, maxPixelSize: 88, persist: false)
 
-        let hero = await store.heroImages(for: key, maxPixelSize: 400)
+        let photo = await store.heroPhoto(for: key, maxPixelSize: 400)
+        let cutout = await store.heroCutout(for: key, maxPixelSize: 400)
 
-        XCTAssertEqual(hero?.photo.height, 400)
-        XCTAssertNil(hero?.cutout)
+        XCTAssertEqual(photo?.height, 400)
+        XCTAssertNil(cutout)
     }
 
     func testHeroCutoutIsDecodedFromTheStoredCutoutData() async throws {
@@ -164,11 +165,12 @@ final class FoodImageDisplayTests: XCTestCase {
         let store = makeStore(
             client: CountingClient(data: try jpeg(width: 400, height: 500)).client, makeCutout: { _, _ in cutout })
 
-        let hero = await store.heroImages(for: key, maxPixelSize: 100)
+        let photo = await store.heroPhoto(for: key, maxPixelSize: 100)
+        let decodedCutout = await store.heroCutout(for: key, maxPixelSize: 100)
 
-        XCTAssertEqual(hero?.photo.height, 100)
-        XCTAssertEqual(hero?.cutout?.width, 100)
-        XCTAssertEqual(hero?.cutout?.height, 80)
+        XCTAssertEqual(photo?.height, 100)
+        XCTAssertEqual(decodedCutout?.width, 100)
+        XCTAssertEqual(decodedCutout?.height, 80)
     }
 
     // MARK: Failed fetches (D6, D7)

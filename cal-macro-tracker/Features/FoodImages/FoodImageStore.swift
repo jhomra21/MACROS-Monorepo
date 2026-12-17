@@ -104,11 +104,6 @@ actor FoodImageStore {
         return image
     }
 
-    /// The detail photo and its cutout, each decoded at `maxPixelSize`.
-    func heroImages(for key: FoodImageKey, maxPixelSize: Int) async -> (photo: CGImage, cutout: CGImage?)? {
-        guard let photo = await heroPhoto(for: key, maxPixelSize: maxPixelSize) else { return nil }
-        return (photo, await heroCutout(for: key, maxPixelSize: maxPixelSize))
-    }
 
     /// The detail photo alone, so a hero can show it while the cutout is still being made.
     func heroPhoto(for key: FoodImageKey, maxPixelSize: Int) async -> CGImage? {
