@@ -307,7 +307,11 @@ describe('food image route', () => {
     const { request, backgroundPromises, objects } = harness({
       clientTimeoutMs: 10,
       timeoutMs: 1_000,
-      fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
+      fetcher: (input) => (
+        String(input).startsWith('https://images.openfoodfacts.org/')
+          ? new Promise<Response>((resolve) => { resolveUpstream = resolve })
+          : Promise.resolve(new Response('backup unavailable', { status: 500 }))
+      ),
     })
 
     const first = await request(`detail/${KEY}`)
@@ -395,7 +399,7 @@ describe('food image route', () => {
       { outcome: 'upstream-ok' },
       { outcome: 'r2-hit', stored: true },
       { outcome: 'upstream-404', overrides: { fetcher: async () => new Response('x', { status: 404 }) } },
-      { outcome: 'upstream-error', overrides: { fetcher: async () => new Response('x', { status: 500 }) } },
+      { outcome: 'backup-failed', overrides: { fetcher: async () => new Response('x', { status: 500 }) } },
       {
         outcome: 'timeout',
         overrides: { timeoutMs: 10, clientTimeoutMs: 100, fetcher: () => new Promise<Response>(() => undefined) },
