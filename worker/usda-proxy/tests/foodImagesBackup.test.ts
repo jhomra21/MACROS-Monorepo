@@ -74,7 +74,7 @@ const hang = (): Promise<Response> => new Promise<Response>(() => undefined)
 
 const jpegResponse = (bytes: Uint8Array = JPEG) => new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'image/jpeg' } })
 
-const productJSON = (images: Record<string, { imgid: number | string; rev: number }>) => Response.json({ code: BARCODE, images })
+const productJSON = (images: Record<string, { imgid: number | string; rev: number }>) => Response.json({ code: BARCODE, product: { images }, status: 1 })
 
 const frontEn = (rev: number, imgid: number | string = 1) => productJSON({ front_en: { imgid, rev } })
 
@@ -531,5 +531,17 @@ describe('logging (W25)', () => {
       expect(outcomes(logged)).toEqual(['r2-hit', expected])
       expectSafe(logged)
     }
+  })
+})
+
+describe('backup image id from the real product API payload', () => {
+  it('reads images.front_en from the product wrapper returned by world.openfoodfacts.org', async () => {
+    const { backupImageId, backupLocationForKey } = await import('../src/foodImageBackup')
+    // Captured 2026-12-17 from https://world.openfoodfacts.org/api/v2/product/0850075778805.json?fields=images
+    const payload = '{"code":"0850075778805","product":{"images":{"1":{"sizes":{"100":{"h":100,"w":46},"400":{"h":400,"w":185},"full":{"h":1280,"w":592}},"uploaded_t":1794779285,"uploader":"municorn-calorie-counter-app"},"2":{"sizes":{"100":{"h":100,"w":46},"400":{"h":400,"w":185},"full":{"h":1280,"w":592}},"uploaded_t":1794779286,"uploader":"municorn-calorie-counter-app"},"front_en":{"imgid":1,"rev":4,"sizes":{"100":{"h":100,"w":46},"200":{"h":200,"w":93},"400":{"h":400,"w":185},"full":{"h":1280,"w":592}}},"nutrition_en":{"imgid":2,"rev":6,"sizes":{"100":{"h":100,"w":46},"200":{"h":200,"w":93},"400":{"h":400,"w":185},"full":{"h":1280,"w":592}}}}},"status":1,"status_verbose":"product found"}'
+    const location = backupLocationForKey('085/007/577/8805/front_en.4')
+
+    expect(location).toBeDefined()
+    expect(backupImageId(payload, location!)).toBe('1')
   })
 })
