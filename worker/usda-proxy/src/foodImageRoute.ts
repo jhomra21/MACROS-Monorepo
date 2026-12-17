@@ -20,8 +20,6 @@ const MISSING_CACHE_CONTROL = 'public, max-age=3600'
 
 const UNAVAILABLE_CACHE_CONTROL = 'public, max-age=300'
 
-const imageFills = new Map<string, Promise<Response>>()
-
 export interface FoodImageDependencies {
   cache: Pick<Cache, 'match' | 'put'>
   fetcher: HTTPFetcher
@@ -86,19 +84,7 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
 }
 
 function startImageFill(cacheRequest: Request, url: string, deps: FoodImageDependencies): Promise<Response> {
-  const cacheKey = cacheRequest.url
-  const activeFill = imageFills.get(cacheKey)
-
-  if (activeFill != null) return activeFill
-
   const backgroundFill = fillImageCache(cacheRequest, url, deps)
-  imageFills.set(cacheKey, backgroundFill)
-
-  const removeFill = () => {
-    if (imageFills.get(cacheKey) === backgroundFill) imageFills.delete(cacheKey)
-  }
-
-  void backgroundFill.then(removeFill, removeFill)
   deps.waitUntil(backgroundFill)
 
   return backgroundFill
