@@ -88,7 +88,66 @@ final class FoodImagesUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts.matching(creditPredicate).count, 0, "No photo shown, so no credit")
     }
 
+    /// A food that was already opened shows its photo, credit and final layout on the first frame of the second open.
+    /// The detail is a sheet, so going back returns to Today and the food is found again through search.
+    func testReopeningAFoodShowsItsPhotoImmediatelyAndKeepsTheLayout() throws {
+        let app = launch()
+        search(app, "zzq")
+        XCTAssertTrue(app.buttons["food-row-Granola bar"].waitForExistence(timeout: 15), "Photo result missing")
+        app.buttons["food-row-Granola bar"].tap()
+
+        let credit = app.staticTexts.matching(creditPredicate).firstMatch
+        XCTAssertTrue(credit.waitForExistence(timeout: 15), "Photo credit missing on the first open")
+        XCTAssertTrue(waitForCutoutOutcome(), "The cutout outcome was never stored")
+        let stage = app.descendants(matching: .any).matching(identifier: "food-hero-stage").firstMatch
+        XCTAssertTrue(stage.waitForExistence(timeout: 5), "Hero stage missing")
+        let firstBelow = try XCTUnwrap(minYBelow(stage, in: app), "Nothing below the hero on the first open")
+        let firstStageFrame = stage.frame
+        recordCutoutOutcome(app)
+        save(app, "hero-first-open")
+
+        // With the files gone and the network off, only decoded images kept in memory can fill the reopened hero.
+        // UI tests wait for the app to go idle, so a fast disk read would otherwise hide a first-frame placeholder.
+        for folder in ["cache", "pinned"] { try? FileManager.default.removeItem(at: root.appending(path: folder)) }
+        FileManager.default.createFile(atPath: offlineFlag.path, contents: Data())
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 10), "Did not return to Today")
+        search(app, "zzq")
+        XCTAssertTrue(app.buttons["food-row-Granola bar"].waitForExistence(timeout: 15), "Photo result missing on the second search")
+        app.buttons["food-row-Granola bar"].tap()
+        XCTAssertTrue(app.buttons["Log Food"].waitForExistence(timeout: 10), "Detail did not reopen")
+
+        XCTAssertTrue(
+            app.staticTexts.matching(creditPredicate).firstMatch.exists,
+            "The credit must be on screen on the first frame of the reopen")
+        let reopenedStage = app.descendants(matching: .any).matching(identifier: "food-hero-stage").firstMatch
+        XCTAssertTrue(reopenedStage.exists, "Hero stage missing on the first frame of the reopen")
+        XCTAssertEqual(reopenedStage.frame, firstStageFrame, "The hero stage must not move on reopen")
+        XCTAssertEqual(
+            try XCTUnwrap(minYBelow(reopenedStage, in: app)), firstBelow, accuracy: 0.5,
+            "Content below the hero must sit where it did once the first open had settled")
+        save(app, "hero-reopen")
+    }
+
     // MARK: Helpers
+
+    /// The cutout is stored as `.heic`, or as a `.none` marker when it failed the quality gate.
+    private func waitForCutoutOutcome(timeout: TimeInterval = 20) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let found = (FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? [])
+                .contains { ["heic", "none"].contains($0.pathExtension) }
+            if found { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return false
+    }
+
+    /// The top edge of the first text field under the hero, which is the first content that a layout shift would move.
+    private func minYBelow(_ stage: XCUIElement, in app: XCUIApplication) -> CGFloat? {
+        app.textFields.allElementsBoundByIndex.map(\.frame.minY).filter { $0 >= stage.frame.maxY }.min()
+    }
 
     /// A search row is one accessibility element whose label holds the name, brand and nutrition.
     private func rowLabel(_ app: XCUIApplication, contains text: String) -> Bool {
