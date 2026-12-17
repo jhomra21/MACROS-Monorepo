@@ -11,6 +11,8 @@ let app: Module['default']
 
 let FoodImages: Module['FoodImages']
 
+let serveFoodImages: typeof import('../src/foodImageEntrypoint')['serveFoodImages']
+
 
 beforeAll(async () => {
   mock.module('cloudflare:workers', () => ({
@@ -29,6 +31,7 @@ beforeAll(async () => {
   const module = await import('../src/index')
   app = module.default
   FoodImages = module.FoodImages
+  serveFoodImages = (await import('../src/foodImageEntrypoint')).serveFoodImages
 })
 
 interface WranglerConfig {
@@ -115,7 +118,7 @@ describe('default entrypoint routing (W11, W18)', () => {
 })
 
 describe('FoodImages entrypoint (W11, W13)', () => {
-  it('exposes a WorkerEntrypoint that serves an R2 hit from the FOOD_IMAGES binding', async () => {
+  it('serves an R2 hit from the FOOD_IMAGES binding without calling Open Food Facts', async () => {
     const requested: string[] = []
 
     const bucket = {
@@ -130,9 +133,12 @@ describe('FoodImages entrypoint (W11, W13)', () => {
     const fetchMock = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('OFF must not be called on an R2 hit'))
 
     try {
-      // SAFETY: The entrypoint only reads waitUntil from ctx and the FOOD_IMAGES binding from env on this path.
-      const entrypoint = new FoodImages({ waitUntil: () => undefined } as never, { FOOD_IMAGES: bucket } as never)
-      const response = await entrypoint.fetch(new Request(`https://worker.test/v2/foods/images/detail/${KEY}`))
+      // SAFETY: Only waitUntil from ctx and the FOOD_IMAGES binding from env are read on this path.
+      const response = await serveFoodImages(
+        new Request(`https://worker.test/v2/foods/images/detail/${KEY}`),
+        { FOOD_IMAGES: bucket } as never,
+        { waitUntil: () => undefined } as never,
+      )
 
       expect(response.status).toBe(200)
       expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
@@ -141,5 +147,9 @@ describe('FoodImages entrypoint (W11, W13)', () => {
     } finally {
       fetchMock.mockRestore()
     }
+  })
+
+  it('exports FoodImages with a fetch handler for ctx.exports', () => {
+    expect(typeof FoodImages.prototype.fetch).toBe('function')
   })
 })
