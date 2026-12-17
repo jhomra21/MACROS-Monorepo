@@ -30,14 +30,22 @@ Source: openfoodfacts.github.io "How to download product images", and live API r
 Worker (W):
 - W1. Key with `..`, a full URL, another host, a query string, encoded slashes, or wrong shape: 400, never fetched.
 - W2. Unknown size: 400.
-- W3. Upstream 404: 404, cached briefly (negative cache).
-- W4. Upstream returns HTML, a non-image type, or a body over 2 MB: 503, nothing cached.
+- W3. Upstream 404: 404, cached briefly (negative cache). Superseded by W16.
+- W4. Upstream returns HTML, a non-image type, or a body over 2 MB: 503, nothing cached. Superseded by W15.
 - W5. Upstream stalls: 503 before the deadline, no hang.
 - W6. Rate limit hit on a cache miss: 429 with Retry-After; cache hits still serve.
 - W7. Product with no front image has no `imageKey`; every other field is unchanged. A hostile or malformed upstream URL yields no key. USDA, restaurant results never carry a key.
 - W8. Route never logs the key together with a client identifier (it logs neither).
 - W9. Upstream URL is built only from the validated key, and only on images.openfoodfacts.org (no redirect to another host is followed).
 - W10. Success: immutable cache headers, correct content type, `nosniff`.
+- W11. A Workers Cache hit never runs image code: only the `FoodImages` entrypoint has cache on; the default entrypoint forwards `/v2/foods/images/` to it. Config test; live check is `cf-cache-status: HIT`.
+- W12. Concurrent misses for one key: one OFF fetch per location (platform request collapsing). Verified on a preview deploy, not in unit tests.
+- W13. R2 hit serves without calling OFF or the rate limiter.
+- W14. OFF slower than 8 s: 503 `no-store`; the fill continues in `waitUntil` (up to 20 s) and writes R2; the next request is an R2 hit. A timed-out fill writes nothing.
+- W15. OFF hard failure (non-200/404, HTML, oversize, redirect): 503 `public, max-age=300`; nothing in R2.
+- W16. OFF 404: 404 `public, max-age=86400`; nothing in R2.
+- W17. R2 get or put throws: the request is still served from OFF; one `r2-error` line is logged.
+- W18. Search, barcode, USDA and meal photo routes are never cached by Workers Cache (default entrypoint cache off).
 
 App (A):
 - A1. Search works and rows render placeholders when the image client fails or is offline.
@@ -62,6 +70,12 @@ App (A):
 ## Status
 
 Built on `feature/food-images`, not deployed. Every row above (W1 to W10, A1 to A18) has a Worker test, a unit test or a UI test; the Worker, app unit and UI results are in the evidence README on `transfer/food-images-2026-11-29`.
+
+## Workers Cache + R2 status (2026-12-17)
+
+Branch `feat/food-images-workers-cache-r2`, not deployed. The Cache API is gone from the image route. `FoodImages` (Workers Cache on, `cross_version_cache`) serves `/v2/foods/images/{thumb|detail}/{key}` from R2 bucket `macros-food-images` (binding `FOOD_IMAGES`, object key `off/<size>/<key>.jpg`), falling back to OFF on a miss. W11 to W18 have Worker tests except W12, which needs a preview deploy.
+
+Before deploy: the owner creates the R2 bucket; upload a preview version and check HIT/MISS, collapsing (W12) and the R2 fill; then watch the 503 rate and OFF image subrequests for 48 h. Rollback is the previous version.
 
 Open before release:
 - Owner approves the Worker deploy. It needs the new `FOOD_IMAGE_LIMITER` ratelimit binding (already in `wrangler.jsonc`, namespace_id 1105, 240 per 60 s) and no new secrets.
