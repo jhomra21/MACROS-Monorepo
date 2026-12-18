@@ -80,3 +80,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-17,claude,p14,0,0,1,OpenNutriTracker,attempt p14-2
 2026-12-17,claude,p15,0,0,1,Cronometer,attempt p15-2
 2026-12-17,claude,p16,0,0,1,MacroFactor,attempt p16-2; Lose It if you want a free calorie counter
+2026-12-18,chatgpt,p17,0,0,1,Yazio,Cal AI for convenience and Lifesum for habits; source links not captured
+2026-12-18,chatgpt,p18,0,0,1,MyNetDiary,Cronometer and FatSecret also free with scanning; source links not captured
+2026-12-18,chatgpt,p19,0,0,1,Calory,also Stupid Simple Macros and MyNetDiary lifetime; free picks FitBee and Waistline; source links not captured
+2026-12-18,chatgpt,p20,0,0,1,Cronometer,start with Cronometer Free; MacroFactor if paying; source links not captured
+2026-12-18,claude,p17,0,0,1,Yazio,
+2026-12-18,claude,p18,0,0,1,Cronometer,MyNetDiary if you want no ads
+2026-12-18,claude,p19,0,0,1,Calometric,MyNetDiary lifetime for a big verified database
+2026-12-18,claude,p20,0,0,0,,no app recommended (use a free app first; MacroFactor named only as an example of adaptive targets); no web search
