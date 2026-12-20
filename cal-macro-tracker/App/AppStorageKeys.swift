@@ -49,4 +49,7 @@ enum AppStorageKeys {
     static let todayShowsRemaining = "todayShowsRemaining"
     static let todayMomentsSeen = "todayMomentsSeen"
     static let hasSeenHomeScreenGuide = "hasSeenHomeScreenGuide"
+    static let installAttributionState = "installAttributionState"
+    static let heardAbout = "heardAbout"
+    static let reportedPurchaseMilestones = "reportedPurchaseMilestones"
 }
