@@ -9,7 +9,9 @@ enum MealPhotoMockFixtures {
     }
 
     static func response(named name: String) throws -> MealPhotoEstimate {
-        guard let json = fixtures[name] ?? (name == "capture-spec" ? CaptureSpec.current?.mealPhotoResponseJSON : nil) else { throw MealPhotoError.unavailable }
+        guard let json = fixtures[name] ?? (name == "capture-spec" ? CaptureSpec.current?.mealPhotoResponseJSON : nil) else {
+            throw MealPhotoError.unavailable
+        }
         return try MealPhotoResponseParser.parse(Data(json.utf8))
     }
 

@@ -123,7 +123,8 @@ final class TikTokCaptureUITests: XCTestCase {
         func number(_ key: String) -> String { "\((render[key] as? NSNumber)?.doubleValue.formatted() ?? "0")" }
         let serving = render["serving"] as? String ?? "1 serving"
         let lines: [(String, CGFloat)] = [
-            (render["name"] as? String ?? "Product", 56), ("Nutrition Facts", 64), ("Serving size \(serving)", 44), ("Calories \(number("calories"))", 64),
+            (render["name"] as? String ?? "Product", 56), ("Nutrition Facts", 64), ("Serving size \(serving)", 44),
+            ("Calories \(number("calories"))", 64),
             ("Total Fat \(number("fat"))g", 44), ("Total Carbohydrate \(number("carbs"))g", 44),
             ("Protein \(number("protein"))g", 44)
         ]
