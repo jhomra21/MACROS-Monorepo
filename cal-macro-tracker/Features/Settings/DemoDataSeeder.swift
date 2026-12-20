@@ -26,18 +26,22 @@ enum DemoDataSeeder {
             createdAt: now,
             updatedAt: now
         )
+        let spec = CaptureSpec.current
         let goals = DailyGoals(
-            calorieGoal: 2_200, proteinGoalGrams: 150, fatGoalGrams: 70, carbGoalGrams: 240,
+            calorieGoal: spec?.goals?.kcal ?? 2_200, proteinGoalGrams: spec?.goals?.protein ?? 150,
+            fatGoalGrams: spec?.goals?.fat ?? 70, carbGoalGrams: spec?.goals?.carbs ?? 240,
             createdAt: now, updatedAt: now
         )
+        let savedMeal = spec?.savedMeal.map { captureMeal($0, now: now) }
         return MACROSBackup(
             version: 1,
             exportedAt: now,
             appVersion: "demo",
             goals: [BackupGoals(goals)],
             bodyProfile: [BackupBodyProfile(profile)],
-            foods: (DemoFoods.all + longNameFoods).map { BackupFood($0.foodItem(now: now)) },
-            meals: [],
+            foods: (DemoFoods.all + longNameFoods).map { BackupFood($0.foodItem(now: now)) }
+                + (savedMeal?.foods ?? []).map(BackupFood.init),
+            meals: savedMeal.map { [$0.meal] } ?? [],
             logEntries: todayEntries(now: now) + pastEntries(now: now) + longNameEntries(now: now),
             weightEntries: weights,
             settings: .default
@@ -46,6 +50,16 @@ enum DemoDataSeeder {
 
     private static func todayEntries(now: Date) -> [BackupLogEntry] {
         if let fixture = UITestFixture.current, fixture.firstLogEver || fixture.emptyToday { return [] }
+        if let foods = CaptureSpec.current?.today {
+            return foods.enumerated().map { index, food in
+                let demo = DemoFood(
+                    slot: 100 + index, name: food.name, serving: food.serving ?? "1 serving", grams: food.grams ?? 100,
+                    kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat)
+                let slot = slotTimes[index % slotTimes.count]
+                return logEntry(
+                    demo, servings: food.servings ?? 1, at: date(daysAgo: 0, hour: slot.hour, minute: slot.minute, now: now))
+            }
+        }
         if let multiples = UITestFixture.current?.ringMultiples, multiples.count == 3 {
             let food = DemoFood(
                 slot: 22, name: "Ring multiple bowl", serving: "1 bowl", grams: 300, kcal: 1_800,
@@ -58,6 +72,26 @@ enum DemoDataSeeder {
             logEntry(DemoFoods.chickenBowl, servings: 1, at: date(daysAgo: 0, hour: 12, minute: 45, now: now)),
             logEntry(DemoFoods.proteinBar, servings: 1, at: date(daysAgo: 0, hour: 15, minute: 30, now: now))
         ] + fractionalFixtureEntries(now: now) + overGoalFixtureEntries(now: now)
+    }
+
+    /// A saved meal whose ingredients are stored per 100 g and quantified in grams, like a meal built in the editor.
+    private static func captureMeal(_ spec: CaptureSpec.SavedMeal, now: Date) -> (foods: [FoodItem], meal: BackupMeal) {
+        let mealID = UUID()
+        let pairs = spec.components.map { ingredient -> (FoodItem, MealComponent) in
+            let food = FoodItem(
+                name: ingredient.name, source: .custom, servingDescription: "100 g", gramsPerServing: 100,
+                caloriesPerServing: ingredient.per100g.kcal, proteinPerServing: ingredient.per100g.protein,
+                fatPerServing: ingredient.per100g.fat, carbsPerServing: ingredient.per100g.carbs,
+                createdAt: now, updatedAt: now)
+            let component = MealComponent(
+                mealID: mealID, foodItemID: food.id, quantityMode: .grams, quantityAmount: ingredient.grams,
+                createdAt: now, updatedAt: now)
+            return (food, component)
+        }
+        let meal = BackupMeal(
+            id: mealID, name: spec.name, createdAt: now, updatedAt: now,
+            components: pairs.map { BackupMealComponent($0.1) })
+        return (pairs.map(\.0), meal)
     }
 
     private static func overGoalFixtureEntries(now: Date) -> [BackupLogEntry] {
