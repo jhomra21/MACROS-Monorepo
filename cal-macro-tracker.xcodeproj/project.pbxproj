@@ -112,6 +112,7 @@
 		4E0000000000000000000002 /* Test specification exclusion */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AttributionTests.md,
 				GoalCalculatorTests.md,
 			);
 			target = 3D0000000000000000000004 /* cal-macro-trackerTests */;
