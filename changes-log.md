@@ -4,6 +4,9 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-20 Private trial and purchase attribution
+
+The app asks Apple (AdServices) once per install whether it followed an Apple Ads ad and keeps the answer on the phone, and onboarding has an optional "How did you hear about MACROS?" page after the Pro trial page (Skip, answer kept on the phone). Only when a trial starts or a first payment happens, after onboarding, does the app send one anonymous event to `usda-proxy`; a new SQLite Durable Object, `AttributionLedger`, adds 1 to a daily counter (500 a day cap, 12 months kept, no identifier, IP, token or transaction ID). Sandbox, TestFlight, restored, family-shared, revoked and legacy purchases are never sent. Not deployed: the report secret and the worker deploy need owner authorization, and the app tolerates the route being absent. Details: [tracker](docs/plans/active/private-attribution-tracker.md), [privacy label answers](docs/app-store/privacy-labels-attribution.md).
 ## 2026-12-17 Food photo hero states
 
 The food detail hero is one explicit phase (measuring, loading with the home thumbnail as preview, photo with a pending, rejected or ready cutout, unavailable) changed by a pure reducer that ignores answers to an older request and never lets a failure or a thumbnail replace a photo already shown. Decoded hero photos and cutouts are kept in a separate 16 MB cache keyed by kind and pixel size, so reopening a food shows its final image on the first frame, and the credit area always reserves two caption lines so nothing below the stage moves. The thumbnail tile reads the memory cache while drawing and drops a photo that belongs to another key. First open crossfades photo to cutout in 0.2 s (none with Reduce Motion).

@@ -162,3 +162,7 @@ Apple references for execution later: [searchable fields](https://developer.appl
 5. Ask the owner which allowed metadata changes to apply now. For a public paywall screenshot, owner must choose whether to interrupt review to fix it or defer; this audit did neither.
 
 Editability sources: [app/submission statuses](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses/), [app info](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/), [platform info](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/), [editable-property reference](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties/), [privacy URL release timing](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/).
+
+## Attribution (2026-12-20)
+
+The build that adds private trial and purchase attribution needs the App Privacy additions and the review notes in [privacy-labels-attribution.md](privacy-labels-attribution.md). Nothing was entered in App Store Connect.

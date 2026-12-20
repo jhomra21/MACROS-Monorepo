@@ -10,7 +10,7 @@ import { pages } from '../lib/seo';
 	{...pages['/privacy/']}
 	heading="Your food log stays yours."
 	lede="This policy explains what stays on your device, what is sent to services you choose to use, and how to make a privacy request."
-	effective="November 27, 2026"
+	effective="December 20, 2026"
 >
 	<RetentionTimeline />
 
@@ -51,6 +51,13 @@ import { pages } from '../lib/seo';
 	</section>
 
 	<section>
+		<h2>How we learn which ads and links work</h2>
+		<p>We want to know whether people who subscribe found MACROS through an Apple Ads ad, App Store search, or somewhere else. We do this without an account, an advertising identifier, or any tracking across apps or websites.</p>
+		<p>When you first open the app, it asks Apple whether your download followed an Apple Ads ad for MACROS. Apple answers with campaign and keyword numbers, or says no. The answer does not identify you or your device, and it stays on your device. During setup the app may also ask how you heard about MACROS. Answering is optional, and the answer stays on your device.</p>
+		<p>If you never start a free trial or buy MACROS Pro, none of this is sent to us. If you do, the app sends one anonymous event to our server. It says whether it was a trial or a purchase, which plan, the Apple Ads campaign, ad group, and keyword numbers if there were any, and your optional answer. The event has no name, account, device or install identifier, transaction ID, date, or country. Our server adds it to a daily total and does not store individual events. We keep the daily totals for up to 12 months. Like every request to this service, it arrives with your IP address. We use the address for rate limiting, and it may appear in the sampled operational logs described under food search, without the event contents.</p>
+		<p>We do not share these totals with advertisers or data brokers, and we do not use them to show you ads.</p>
+	</section>
+	<section>
 		<h2>Reminders</h2>
 		<p>Reminders are scheduled as local notifications on your device. Reminder content and schedules are not sent to our servers.</p>
 	</section>
@@ -70,7 +77,7 @@ import { pages } from '../lib/seo';
 		<h2>Website analytics</h2>
 		<p>The website uses <a href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to count visits and measure page speed. Cloudflare adds a script from static.cloudflareinsights.com to our pages. The script sends the page address, the referring site, and page load timings to the /cdn-cgi/rum address on our own domain. Cloudflare uses that request to report your country, browser, operating system, and device type in aggregate.</p>
 		<p>Cloudflare says it does not use cookies or localStorage for this, and does not track visitors over time by IP address, user agent, or fingerprinting. We see aggregate visit counts and page performance, not individual visitors. We do not use this data for advertising. Cloudflare describes <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/">what it collects</a> and its <a href="https://blog.cloudflare.com/privacy-first-web-analytics/">privacy approach</a> in its own documentation. An ad blocker can stop the script.</p>
-		<p>The app has no analytics SDK or advertising tracker. Analytics apply to the website only.</p>
+		<p>The app has no analytics SDK or advertising tracker. Website analytics apply to the website only. The anonymous trial and purchase totals are described above.</p>
 	</section>
 
 	<section>
