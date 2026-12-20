@@ -124,7 +124,8 @@ struct UITestFixture {
         let keys = [
             AppStorageKeys.hasCompletedGoalSetup, AppStorageKeys.hasCompletedDashboardTutorial,
             AppStorageKeys.celebrationSoundsEnabled, AppStorageKeys.reminderEnabled, AppStorageKeys.reminderHour,
-            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion, AppStorageKeys.hasSeenHomeScreenGuide
+            AppStorageKeys.reminderMinute, AppStorageKeys.whatsNewLastSeenVersion, AppStorageKeys.hasSeenHomeScreenGuide,
+            AppStorageKeys.heardAbout
         ]
         for key in keys { UserDefaults.standard.removeObject(forKey: key) }
     }

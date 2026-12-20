@@ -17,6 +17,7 @@ final class FirstRunUITests: XCTestCase {
         app.buttons["Looks good"].tap()
         XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
         app.buttons["Not now"].tap()
+        skipHeardAbout(app)
 
         XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
         let toggle = app.switches["onboarding.sounds.toggle"]
@@ -120,6 +121,25 @@ final class FirstRunUITests: XCTestCase {
         let notNow = app.buttons["onboarding.proTrial.notNow"]
         XCTAssertTrue(notNow.exists)
         notNow.tap()
+        XCTAssertTrue(app.staticTexts["How did you hear about MACROS?"].waitForExistence(timeout: 5))
+        skipHeardAbout(app)
+        XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
+    }
+
+    /// The question is optional: Continue waits for a pick, a pick selects one card, and Skip moves on without one.
+    func testHeardAboutQuestionIsOptionalAndSingleChoice() {
+        let app = launchFresh()
+        walkGoalsKnownNumbersToHeardAbout(app)
+        let tiktok = app.buttons["onboarding.heardAbout.tiktok"]
+        XCTAssertTrue(tiktok.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue needs a pick; Skip is the way past")
+        XCTAssertEqual(app.buttons.matching(identifier: "onboarding.heardAbout.skip").count, 1)
+        tiktok.tap()
+        XCTAssertTrue(tiktok.isSelected)
+        app.buttons["onboarding.heardAbout.friend"].tap()
+        XCTAssertTrue(app.buttons["onboarding.heardAbout.friend"].isSelected)
+        XCTAssertFalse(tiktok.isSelected, "One answer at a time")
+        tapContinue(app)
         XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
     }
 
@@ -178,6 +198,9 @@ final class FirstRunUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Try Pro free for 7 days"].waitForExistence(timeout: 5))
             try saveEvidence(app, "pro-trial-\(name)")
             app.buttons["Not now"].tap()
+            XCTAssertTrue(app.staticTexts["How did you hear about MACROS?"].waitForExistence(timeout: 5))
+            try saveEvidence(app, "heard-about-\(name)")
+            skipHeardAbout(app)
             XCTAssertTrue(app.staticTexts["Celebration sounds"].waitForExistence(timeout: 5))
             attach(app, "sounds-\(name)")
             app.buttons["Continue"].tap()
@@ -235,8 +258,20 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["What's your goal?"].waitForExistence(timeout: 5))
     }
 
-    /// Welcome to the Celebration sounds page through "I know my numbers": calories, then macros.
+    /// Welcome to the Celebration sounds page through "I know my numbers", skipping the optional source question.
     private func walkGoalsKnownNumbers(_ app: XCUIApplication) {
+        walkGoalsKnownNumbersToHeardAbout(app)
+        skipHeardAbout(app)
+    }
+
+    /// The optional source question comes right after the Pro trial page, or the macros page on this path.
+    private func skipHeardAbout(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["How did you hear about MACROS?"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["onboarding.heardAbout.skip"].tap()
+    }
+
+    /// Welcome to the source question through "I know my numbers": calories, then macros.
+    private func walkGoalsKnownNumbersToHeardAbout(_ app: XCUIApplication) {
         startOnboarding(app)
         let known = app.buttons["onboarding.knowNumbers"]
         XCTAssertTrue(known.waitForExistence(timeout: 5))
@@ -247,6 +282,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your macros"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["onboarding.manual.protein"].exists, "Macro rows missing")
         tapContinue(app)
+        XCTAssertTrue(app.staticTexts["How did you hear about MACROS?"].waitForExistence(timeout: 5))
     }
 
     /// Welcome to the target reveal, one question per page, with the default answers and a weight loss goal.
@@ -259,7 +295,7 @@ final class FirstRunUITests: XCTestCase {
         tapContinue(app)
 
         XCTAssertTrue(app.staticTexts["How fast?"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["Step 2 of 9"].exists, "Progress bar missing")
+        XCTAssertTrue(app.descendants(matching: .any)["Step 2 of 10"].exists, "Progress bar missing")
         tapContinue(app)
 
         for title in ["About you", "How tall are you?", "How much do you weigh?", "How active are you?"] {
