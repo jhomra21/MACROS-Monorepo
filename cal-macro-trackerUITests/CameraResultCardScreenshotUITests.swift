@@ -95,6 +95,8 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
             XCTAssertLessThanOrEqual(gap, 14, "The selected row sits right below the back button (\(suffix))")
             if let ringOffset {
                 XCTAssertEqual(ringOffset, 0, accuracy: 3, "The ring top lines up with the name's first line")
+            } else if !accessibilitySize {
+                XCTFail("The ring top was not found in the selected row, so the ring alignment was not measured (\(suffix))")
             }
             app.terminate()
         }
