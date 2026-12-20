@@ -136,6 +136,13 @@ describe('POST /v1/attribution/events', () => {
     expect((await post({ ...valid, keywordId: null }, env)).status).toBe(204)
   })
 
+  it('treats omitted optional keys as null, the way the app encodes them', async () => {
+    const { env } = makeEnv()
+
+    expect((await post({ v: 1, event: 'paid', product: 'macros.pro.monthly', ads: 'unknown' }, env)).status).toBe(204)
+    expect((await post({ v: 1, event: 'paid', product: 'macros.pro.yearly', ads: 'apple_ads', campaignId: 5, claim: 'click' }, env)).status).toBe(204)
+  })
+
   it('rejects unknown keys, wrong types, other versions and bad enums with 400 bad_input', async () => {
     const { env, calls } = makeEnv()
 

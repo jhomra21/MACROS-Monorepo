@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node runtime-e2e.ts",
+    "test": "node runtime-e2e.ts && node attribution-e2e.ts",
+    "test:attribution": "node attribution-e2e.ts",
     "test:response-contract": "node response-contract.test.ts",
     "check": "tsc --noEmit"
   },
