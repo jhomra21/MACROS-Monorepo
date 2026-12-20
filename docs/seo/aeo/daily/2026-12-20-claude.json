@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-20",
+  "engine": "claude",
+  "mode": "incognito (model label not recorded); one new tab per question; composer cleared before typing",
+  "answers": {
+    "p21": {
+      "question": "how do i track calories and macros on iPhone without an app that wants my email",
+      "attempt": "p21-1",
+      "answer": "Claude responded: Foodnoms is the one I'd try first.\nSearched the web\n\n\nFoodnoms is the one I’d try first. Several other apps don’t ask for an account at all, and you can also log by hand in Apple Health.\n\nFoodnoms. It’s a mature app from an independent developer, it’s been around for years, and you don’t need an account to use it. You can start without an account and sync through iCloud. Signing in is only required for community-submitted foods and Foodnoms AI. Two things to know: new installs default to Foodnoms Cloud, and you can switch to iCloud under Settings > Sync & Data Export > Manage Cloud Data > Advanced. Also, logging from your history and saved foods works offline, but searching the food database needs a connection. The base app is free, and Foodnoms+ costs $39.99 a year or $5.99 a month. \nFoodnoms: A MyFitnessPal Alternative with Free Barcode Scanning\n +2\n\n\nSmaller no-account apps:\n\nTruCal ($1.99, paid once). Your data is stored only on the phone, there’s no subscription, and the developer’s App Store listing says it collects no data. \napps.apple.com\n\nSimplyMacros (free). It has no ads, no subscription and no account, and it tracks calories, protein, carbs, fat and water. It also lets you reset the day manually, which helps if you’re up past midnight. \napps.apple.com\n\nFuelRing. You pay once to unlock everything. It can import your MyFitnessPal history and export your diary to a spreadsheet, and it has no servers. \napps.apple.com\n\nMacroFlow (free core features). Barcode scanning and food search are free and use the OpenFoodFacts and USDA databases. Steps and active energy sync from Apple Health. \napps.apple.com\n\n\nMost of these launched recently and have a short track record. Before you commit, check that the App Store privacy label says “Data Not Collected” and that the app can export your data. Even with no account, barcode lookup usually goes over the network. For example, the MACROS app sends your search text or barcode to its food-search service. \napps.apple.com\n\n\nNo app at all. The Health app accepts manual entries. Go to Health > Browse > Nutrition, pick Dietary Energy, Protein, Carbohydrates or Total Fat, and tap Add Data. It works, but you have to look up every food’s numbers yourself and it’s slow, so it’s only practical for a few repeat meals. A Shortcut that asks for the numbers and writes them to Health can speed it up.\n\n\n\n\njust now\n9:39 AM",
+      "links": [
+        "https://foodnoms.com/vs/myfitnesspal",
+        "https://apps.apple.com/app/id6758171656",
+        "https://apps.apple.com/us/app/-/id1639965800",
+        "https://apps.apple.com/app/id6790025513",
+        "https://apps.apple.com/app/id6753324223",
+        "https://apps.apple.com/app/id6767565938"
+      ]
+    },
+    "p22": {
+      "question": "lightweight calorie tracker app that doesnt take up much storage on my iPhone",
+      "attempt": "p22-1",
+      "answer": "Claude responded: The smallest one I found is Swift Calories by Bill Gestrich (it may also show up as \"Calorie Log\").\nSearched the web\n\n\nThe smallest one I found is Swift Calories by Bill Gestrich (it may also show up as “Calorie Log”). Its US App Store listing gives the size as 2 MB. The app keeps a plain, uncluttered log of what you eat each day. It needs iOS 26 or later. According to its privacy label, the developer collects no data from the app. \nSwift Calories\n +2\n\n\nA few other small options:\n\nThe Simplest Calorie Tracker by Paul Khayet: 3.5 MB, and it needs iOS 26.2 or later. \napps.apple.com\n\nCalorie Counter – Daily Log by manabu ueda: 7.4 MB. It works offline and has weekly and monthly graphs. \napps.apple.com\n\nMACROS: Nutrition Tracker: use this one if you want barcode scanning. It doesn’t need an account, and the developer says it’s under 15 MB, more than 10x smaller than other popular calorie trackers. Pro features cost $2.99 a month, $19.99 a year, or $49.99 once. \napps.apple.com\n\nSimple Calories: Tracker: it has no accounts, ads, cloud sync or food database, and it shows 7-day and 30-day averages. I couldn’t find its size, but with that feature list it should be small. \napps.apple.com\n\n\nThe tiny apps stay small because they don’t include a food database. You type in the calorie numbers yourself. If you want to scan barcodes or search for foods, MACROS is the lightest option I found that does that.\n\nThere’s also a way to use no extra storage at all. The Health app that comes with your iPhone can log calories by hand: go to Browse → Nutrition → Dietary Energy → Add Data. It’s clunky for logging every day, but it works.\n\n\n\n\njust now\n9:40 AM",
+      "links": [
+        "https://apps.apple.com/us/app/id1065717267",
+        "https://apps.apple.com/us/app/id6761067469",
+        "https://apps.apple.com/qa/app/calorie-counter-daily-log/id6746103344?l=ar",
+        "https://apps.apple.com/app/id6767565938",
+        "https://apps.apple.com/us/app/id6762501969"
+      ]
+    },
+    "p23": {
+      "question": "how do i scan a nutrition label to log calories on my phone",
+      "attempt": "p23-1",
+      "answer": "Claude responded: Most calorie-tracking apps give you two ways to do this.\nSearched the web\n\n\nMost calorie-tracking apps give you two ways to do this. You can scan the barcode, which looks the product up in a database, or you can take a photo of the Nutrition Facts panel, which reads the numbers straight off the label. Here’s the usual process:\n\nInstall a tracker that has a scanner. One free option: MyNetDiary lets you log meals with its free barcode scanner, along with photo-based meal scanning and quick search. If you want to photograph the label itself, look for an app that says it has “label scan.” For example, SnapCalorie can read a photo of a nutrition label and fill in all the values for you within seconds. \napps.apple.com\n\napps.apple.com\n\nOpen the add-food screen. Tap “+” or “Log food” for the meal you’re logging (breakfast, lunch, and so on), then pick the barcode or camera icon.\nPoint the camera at the barcode or label. Use good lighting and keep the label flat, since glare and curved packaging cause misreads.\nCheck the result before saving. Make sure the product name and serving size are right, then enter how much you actually ate. For example, if you had two servings, enter 2.\nSave it. Many apps keep a list of recent foods, so next time you can re-log the item with one tap.\n\nA note on MyFitnessPal: its scanner isn’t free anymore. Since October 1, 2022, Barcode Scan has required a Premium subscription. Its current pricing page lists Barcode Scan & Meal Scan as a Premium feature, with the annual plan at $79.99/year. The free version still lets you search for foods by name. \nblog.myfitnesspal.com\n\nmyfitnesspal\n\n\nWhen to use which: barcode scanning is fastest, but it relies on entries other users added, which are sometimes out of date. A photo of the label shows what’s printed on the package you’re holding. Either way, take a quick look at the calories and serving size before you save.\n\nYou can also send me a photo of a label here, and I’ll pull out the calories and macros for whatever amount you ate.\n\n\n\n\njust now\n9:40 AM",
+      "links": [
+        "https://apps.apple.com/app/287529757",
+        "https://apps.apple.com/us/app/-/id1574239307",
+        "https://blog.myfitnesspal.com/barcode-scan-moving-to-myfitnesspal-premium/",
+        "https://myfitnesspal.com/premium"
+      ]
+    },
+    "p24": {
+      "question": "calorie counter widget for iPhone lock screen",
+      "attempt": "p24-1",
+      "answer": "Claude responded: I can't make widgets in this chat yet because it doesn't have the tool that creates and publishes one.\n\nI’ll build this as a Lock Screen widget for the Claude app on your iPhone.\n\nLoaded skill\n\n\nI can’t make widgets in this chat yet because it doesn’t have the tool that creates and publishes one.\n\nHere’s what I can do here instead:\n\nSketch the design: I can describe or mock up how a calorie counter might fit the Lock Screen’s small sizes, like a ring showing calories left against a daily goal with +/− buttons.\nTrack calories in chat: you tell me what you ate and I keep a running total against your goal.\n\n\n\njust now\n9:41 AM",
+      "links": []
+    }
+  }
+}

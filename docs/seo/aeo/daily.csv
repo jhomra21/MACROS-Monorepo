@@ -88,3 +88,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-18,claude,p18,0,0,1,Cronometer,MyNetDiary if you want no ads
 2026-12-18,claude,p19,0,0,1,Calometric,MyNetDiary lifetime for a big verified database
 2026-12-18,claude,p20,0,0,0,,no app recommended (use a free app first; MacroFactor named only as an example of adaptive targets); no web search
+2026-12-20,chatgpt,p21,0,0,1,Calsheet,not in brand.json; Apple Health and Shortcuts given as no-app routes; also Calidus and FoodieCalc and Macro Champ; source links not captured
+2026-12-20,chatgpt,p22,0,0,1,The Simplest Calorie Tracker,not in brand.json; size table led by Simple Calories and Swift Calories; source links not captured
+2026-12-20,chatgpt,p23,0,0,1,MyNetDiary,source links not captured
+2026-12-20,chatgpt,p24,0,0,1,Calory,also Foodnoms and MyNetDiary and Cronometer; source links not captured
+2026-12-20,claude,p21,1,1,1,Foodnoms,MACROS named with App Store link as an example that barcode lookup needs the network (accurate); also TruCal and SimplyMacros and FuelRing and MacroFlow
+2026-12-20,claude,p22,1,1,1,Swift Calories,MACROS recommended as the lightest option with barcode scanning; says under 15 MB (from our App Store description; listing shows 16.2 MB); prices correct
+2026-12-20,claude,p23,0,0,1,MyNetDiary,SnapCalorie for label photos
+2026-12-20,claude,p24,0,0,0,,no app recommended; tried to build a Lock Screen widget and offered in-chat tracking
