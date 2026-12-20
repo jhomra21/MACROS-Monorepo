@@ -172,6 +172,52 @@ struct OnboardingGoalScreen: View {
     }
 }
 
+/// Optional. The answer stays on the phone and is only sent inside a trial or purchase event.
+struct OnboardingHeardAboutScreen: View {
+    @AppStorage(AppStorageKeys.heardAbout) private var answer = ""
+    let onContinue: () -> Void
+
+    var body: some View {
+        OnboardingPage(
+            title: "How did you hear about MACROS?", subtitle: "Optional. It helps us know what's working.",
+            isContinueDisabled: HeardAbout(rawValue: answer) == nil, onContinue: onContinue
+        ) {
+            VStack(spacing: OnboardingLayout.cardSpacing) {
+                ForEach(HeardAbout.allCases, id: \.self) { option in
+                    OnboardingOptionCard(
+                        title: option.title, isSelected: answer == option.rawValue,
+                        identifier: "onboarding.heardAbout.\(option.rawValue)"
+                    ) {
+                        answer = option.rawValue
+                    }
+                }
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Skip") {
+                    answer = ""
+                    onContinue()
+                }
+                .accessibilityIdentifier("onboarding.heardAbout.skip")
+            }
+        }
+    }
+}
+
+extension HeardAbout {
+    var title: String {
+        switch self {
+        case .tiktok: "TikTok"
+        case .instagram: "Instagram"
+        case .youtube: "YouTube"
+        case .appStore: "App Store search"
+        case .friend: "Friend or family"
+        case .other: "Other"
+        }
+    }
+}
+
 struct OnboardingPaceScreen: View {
     @AppStorage(AppStorageKeys.weightUnit) private var weightUnit = WeightUnit.initial(profileUnitSystem: nil)
     @Binding var profile: BodyProfileDraft

@@ -47,17 +47,19 @@ struct OnboardingFlow: View {
             OnboardingActivityScreen(profile: $profile) { path.append(.reveal) }
         case .reveal:
             OnboardingRevealScreen(profile: $profile) {
-                path.append(shouldOfferProTrial ? .proTrial : .sounds)
+                path.append(shouldOfferProTrial ? .proTrial : .heardAbout)
             }
         case .proTrial:
-            OnboardingProTrialScreen { path.append(.sounds) }
+            OnboardingProTrialScreen { path.append(.heardAbout) }
+        case .heardAbout:
+            OnboardingHeardAboutScreen { path.append(.sounds) }
         case .manualCalories:
             OnboardingManualCaloriesScreen(manual: $manual) {
                 path.append(.manualMacros)
             }
         case .manualMacros:
             OnboardingManualMacrosScreen(manual: $manual) {
-                path.append(.sounds)
+                path.append(.heardAbout)
             }
         case .sounds:
             OnboardingSoundsScreen { path.append(.reminders) }
@@ -78,7 +80,7 @@ struct OnboardingFlow: View {
     }
 
     private var pathSteps: [OnboardingStep] {
-        let closing: [OnboardingStep] = [.sounds, .reminders, .homeScreen]
+        let closing: [OnboardingStep] = [.heardAbout, .sounds, .reminders, .homeScreen]
         if path.contains(.manualCalories) { return [.goal, .manualCalories, .manualMacros] + closing }
         return [.goal] + (profile.goalDirection == .maintain ? [] : [.pace])
             + [.aboutYou, .height, .weight, .activity] + closing
@@ -106,6 +108,7 @@ enum OnboardingStep: Hashable {
     case proTrial
     case manualCalories
     case manualMacros
+    case heardAbout
     case sounds
     case reminders
     case homeScreen
