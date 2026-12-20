@@ -147,9 +147,12 @@ final class AttributionTests: XCTestCase {
         harness.clock.now = start.addingTimeInterval(48 * 3600 - 1)
         await harness.reporter.resolveInstallAttributionIfNeeded()
         XCTAssertEqual(harness.store.state, .pending(firstSeen: start, sessionsTried: 2))
-        harness.clock.now = start.addingTimeInterval(48 * 3600)
-        await harness.reporter.resolveInstallAttributionIfNeeded()
-        XCTAssertEqual(harness.store.state, .resolved(.unknown, firstSeen: start))
+
+        let late = Harness(start: start, token: .failure(TokenError.unsupported))
+        await late.reporter.resolveInstallAttributionIfNeeded()
+        late.clock.now = start.addingTimeInterval(48 * 3600)
+        await late.reporter.resolveInstallAttributionIfNeeded()
+        XCTAssertEqual(late.store.state, .resolved(.unknown, firstSeen: start), "48 hours is enough with only two sessions")
     }
 
     /// 14
