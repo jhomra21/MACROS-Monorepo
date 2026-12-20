@@ -1,0 +1,127 @@
+{
+  "_comment": "One contract for both sides. The Swift tests assert AttributionEvent encodes to exactly these valid bodies (nil fields omitted); the runtime QA group posts them to the real worker and Durable Object.",
+  "valid": [
+    {
+      "name": "trial from an Apple Ads click, twice",
+      "repeat": 2,
+      "body": {
+        "v": 1,
+        "event": "trial_started",
+        "product": "macros.pro.yearly",
+        "ads": "apple_ads",
+        "campaignId": 542370539,
+        "adGroupId": 542317095,
+        "keywordId": 87675432,
+        "claim": "click",
+        "conversion": "download",
+        "heard": "tiktok"
+      }
+    },
+    {
+      "name": "paid from search match, no keyword",
+      "repeat": 1,
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.yearly",
+        "ads": "apple_ads",
+        "campaignId": 542370539,
+        "adGroupId": 542317095,
+        "claim": "click",
+        "conversion": "download"
+      }
+    },
+    {
+      "name": "trial with no Apple Ads attribution and a heard answer",
+      "repeat": 1,
+      "body": {
+        "v": 1,
+        "event": "trial_started",
+        "product": "macros.pro.yearly",
+        "ads": "none",
+        "heard": "friend"
+      }
+    },
+    {
+      "name": "lifetime purchase with unknown attribution, three times",
+      "repeat": 3,
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.lifetime",
+        "ads": "unknown"
+      }
+    },
+    {
+      "name": "trial from an Apple Ads view, redownload",
+      "repeat": 1,
+      "body": {
+        "v": 1,
+        "event": "trial_started",
+        "product": "macros.pro.yearly",
+        "ads": "apple_ads",
+        "campaignId": 542370539,
+        "adGroupId": 542317095,
+        "keywordId": 87675432,
+        "claim": "impression",
+        "conversion": "redownload",
+        "heard": "youtube"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "extra key",
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.yearly",
+        "ads": "none",
+        "installId": "abc"
+      }
+    },
+    {
+      "name": "Apple developer-mode test campaign",
+      "body": {
+        "v": 1,
+        "event": "trial_started",
+        "product": "macros.pro.yearly",
+        "ads": "apple_ads",
+        "campaignId": 1234567890,
+        "adGroupId": 1234567890,
+        "keywordId": 123222,
+        "claim": "click",
+        "conversion": "download"
+      }
+    },
+    {
+      "name": "ad IDs with ads none",
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.yearly",
+        "ads": "none",
+        "campaignId": 542370539
+      }
+    },
+    {
+      "name": "apple_ads without campaignId",
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.yearly",
+        "ads": "apple_ads",
+        "claim": "click"
+      }
+    },
+    {
+      "name": "unknown product",
+      "body": {
+        "v": 1,
+        "event": "paid",
+        "product": "macros.pro.weekly",
+        "ads": "none"
+      }
+    }
+  ]
+}

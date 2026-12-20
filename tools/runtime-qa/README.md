@@ -37,6 +37,11 @@ plus fallback, unknown-name, markup and long-name cases. The bundled table is ge
 `worker/usda-proxy/scripts/generateGenericFoods.ts`; `bun scripts/printGenericMatches.ts`
 (in `worker/usda-proxy`) prints query -> match for review.
 
+The attribution group (`attribution-e2e.ts`, run by `bun run test` and alone with `bun run test:attribution`) runs the real
+worker and the real `AttributionLedger` Durable Object. It posts the valid and invalid bodies in
+`cal-macro-trackerTests/Fixtures/attribution/events.json` (the Swift tests encode to the same bodies), checks the
+token-protected report and the per-IP limiter, and writes `build/runtime-qa/attribution-e2e.json`.
+
 Deadline checks assert the exact controlled failure status/payload, per-attempt
 upstream call count, and same-route recovery. The harness cannot observe
 `Request.signal` abort events across Miniflare's `outboundService` boundary, so

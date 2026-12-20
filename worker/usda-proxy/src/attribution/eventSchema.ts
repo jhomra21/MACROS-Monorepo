@@ -7,19 +7,22 @@ export const HEARD_ANSWERS = ['tiktok', 'instagram', 'youtube', 'app_store', 'fr
 /** Apple returns this campaign ID in developer mode, so it can never be a real campaign. */
 export const APPLE_TEST_CAMPAIGN_ID = 1_234_567_890
 
-const adID = z.number().int().positive()
+// The app omits fields it does not have, so a missing key means null.
+const absentIsNull = <Schema extends z.ZodType>(schema: Schema) => schema.nullish().transform((value) => value ?? null)
 
-const attributionIDs = z.object({ campaignId: adID.nullable(), adGroupId: adID.nullable(), keywordId: adID.nullable() })
+const adID = absentIsNull(z.number().int().positive())
 
 export const attributionEventSchema = z.strictObject({
   v: z.literal(1),
   event: z.enum(['trial_started', 'paid']),
   product: z.enum(PRODUCT_IDS),
   ads: z.enum(['apple_ads', 'none', 'unknown']),
-  ...attributionIDs.shape,
-  claim: z.enum(['click', 'impression']).nullable(),
-  conversion: z.enum(['download', 'redownload', 'preorder']).nullable(),
-  heard: z.enum(HEARD_ANSWERS).nullable(),
+  campaignId: adID,
+  adGroupId: adID,
+  keywordId: adID,
+  claim: absentIsNull(z.enum(['click', 'impression'])),
+  conversion: absentIsNull(z.enum(['download', 'redownload', 'preorder'])),
+  heard: absentIsNull(z.enum(HEARD_ANSWERS)),
 }).superRefine((event, context) => {
   if (event.ads === 'apple_ads') {
     if (event.campaignId == null) context.addIssue({ code: 'custom', message: 'campaignId is required for apple_ads', path: ['campaignId'] })
