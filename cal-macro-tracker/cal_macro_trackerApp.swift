@@ -34,6 +34,9 @@ struct cal_macro_trackerApp: App {
     @AppStorage(AppStorageKeys.isSharingDeviceEnabled) private var isSharingDeviceEnabled = false
     @State private var entitlements: AppEntitlements
     @State private var purchaseStore: PurchaseStore
+    @State private var attributionReporter = AttributionReporter(hasCompletedOnboarding: {
+        UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
+    })
     @State private var sharingAuthService: SharingAuthService
     @State private var sharingSyncService: SharingSyncService
     @State private var healthKitService = HealthKitService()
@@ -151,6 +154,8 @@ struct cal_macro_trackerApp: App {
                 refreshDayAndStartSharingDashboardSubscription()
                 purchaseStore.onEntitlementsChanged = { await submitSharingEntitlementsIfEnabled() }
                 if usesLivePurchases {
+                    // Started, not awaited: attribution must never delay purchases or launch.
+                    attributionReporter.runInBackground()
                     await purchaseStore.start()
                     await purchaseStore.loadProducts()
                 }
@@ -160,6 +165,7 @@ struct cal_macro_trackerApp: App {
                 guard newPhase == .active else { return }
                 refreshDayAndStartSharingDashboardSubscription()
                 guard usesLivePurchases else { return requestServiceRefresh() }
+                attributionReporter.runInBackground()
                 Task {
                     if purchaseStore.products.count != ProPlan.allCases.count {
                         await purchaseStore.loadProducts()
@@ -171,6 +177,13 @@ struct cal_macro_trackerApp: App {
             }
             .onChange(of: proServiceEntitlements) { _, _ in
                 requestServiceRefresh()
+            }
+            .onChange(of: entitlements.hasPro) { _, _ in
+                if usesLivePurchases { attributionReporter.runInBackground() }
+            }
+            .onChange(of: hasCompletedGoalSetup) { _, _ in
+                // A trial started during onboarding is held until the optional answer exists.
+                if usesLivePurchases { attributionReporter.runInBackground() }
             }
             .onChange(of: isSharingDeviceEnabled) { _, _ in
                 sharingSyncService.startDashboardSubscription(for: dayContext.today)
