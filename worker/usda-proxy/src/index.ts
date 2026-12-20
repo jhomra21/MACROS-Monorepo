@@ -25,6 +25,7 @@ import { clientKey, enforceRateLimit } from './rateLimit'
 import { createFoodSearchApp } from './foodSearchRoute'
 import { foodSearchDependencies } from './foodSourceRegistry'
 import { registerMealPhotoRoutes } from './mealPhoto'
+import { registerAttributionRoutes } from './attribution'
 
 import {
   packagedFoodSearchLogContext,
@@ -35,6 +36,8 @@ import type { PackagedFoodSearchLogContext, PackagedFoodSearchLogMetadata } from
 export { UsdaBudget } from './usdaBudget'
 
 export { MealPhotoDaily } from './mealPhoto/dailyCounter'
+
+export { AttributionLedger } from './attribution/ledger'
 
 export { FoodImages } from './foodImageEntrypoint'
 
@@ -54,6 +57,8 @@ app.get('/v2/foods/images/*', (c) => {
 })
 
 registerMealPhotoRoutes(app)
+
+registerAttributionRoutes(app)
 
 const CACHE_TTL_SECONDS = 86_400
 
