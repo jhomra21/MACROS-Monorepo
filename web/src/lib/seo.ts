@@ -150,7 +150,7 @@ export const organizationStructuredData: JsonObject = {
 	],
 };
 
-const appStructuredData: JsonObject = {
+export const softwareApplicationStructuredData: JsonObject = {
 		'@type': 'SoftwareApplication', name: site.fullName, url: site.appStore.url,
 		installUrl: site.appStore.url,
 		operatingSystem: 'iOS 26+', applicationCategory: 'HealthApplication',
@@ -164,7 +164,7 @@ const appStructuredData: JsonObject = {
 	};
 
 export const homeStructuredData: JsonObject[] = [
-	...(site.appStore.live ? [appStructuredData] : []),
+	...(site.appStore.live ? [softwareApplicationStructuredData] : []),
 	organizationStructuredData,
 	{ '@type': 'WebSite', name: site.fullName, url: absoluteURL('/'), publisher: { '@id': organizationId } },
 	{ '@type': 'FAQPage', mainEntity: site.faq.map(faq => ({

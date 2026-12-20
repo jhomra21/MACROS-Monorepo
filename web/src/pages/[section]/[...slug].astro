@@ -8,7 +8,7 @@ import PageHeading from '../../components/PageHeading.astro';
 import { site } from '../../data/site';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { visualMarker } from '../../lib/article-visuals';
-import { absoluteURL, dateText, organizationReference, pages, publishedEntries, relatedEntries } from '../../lib/seo';
+import { absoluteURL, dateText, organizationReference, pages, publishedEntries, relatedEntries, softwareApplicationStructuredData } from '../../lib/seo';
 import { socialImage, socialInput } from '../../lib/social';
 
 export async function getStaticPaths() {
@@ -69,9 +69,18 @@ const articleSchema = entry && articleImage ? [{
 	publisher: organizationReference,
 	image: articleImage,
 	mainEntityOfPage: absoluteURL(`/${section}/${entry.id}/`),
-}] : [];
+}, ...(entry.data.faqs ? [{
+	'@type': 'FAQPage',
+	mainEntity: entry.data.faqs.map(faq => ({
+		'@type': 'Question',
+		name: faq.question,
+		acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+	})),
+}] : []), ...(entry.data.faqs ? [softwareApplicationStructuredData] : [])] : [];
 
 const Content = rendered?.Content;
+
+const faqs = entry?.data.faqs;
 
 const related = entry ? await relatedEntries(entry.data.related) : [];
 ---
@@ -86,7 +95,7 @@ const related = entry ? await relatedEntries(entry.data.related) : [];
 		<div class="editorial__header">
 			<PageHeading heading={entry?.data.title ?? sectionName} lede={metadata.description}>
 				{entry && <p class="caption">By <a href="/about/">{site.name}</a><br />
-					Published <time datetime={entry.data.published.toISOString()}>{dateText(entry.data.published)}</time>.{dateText(entry.data.updated) !== dateText(entry.data.published) && <> Updated <time datetime={entry.data.updated.toISOString()}>{dateText(entry.data.updated)}</time>.</>} About {readingMinutes} {readingMinutes === 1 ? 'minute' : 'minutes'} to read.
+					Published <time datetime={entry.data.published.toISOString()}>{dateText(entry.data.published)}</time>.{(dateText(entry.data.updated) !== dateText(entry.data.published) || entry.data.faqs) && <> Updated <time datetime={entry.data.updated.toISOString()}>{dateText(entry.data.updated)}</time>.</>} About {readingMinutes} {readingMinutes === 1 ? 'minute' : 'minutes'} to read.
 				</p>}
 			</PageHeading>
 		</div>
@@ -96,6 +105,13 @@ const related = entry ? await relatedEntries(entry.data.related) : [];
 				<ul>{headings.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
 			</nav>}
 			<div class="prose"><ArticleBody><Content /></ArticleBody></div>
+			{faqs && <section class="article-faq prose" aria-labelledby="article-faq-heading">
+				<h2 id="article-faq-heading">Frequently asked questions</h2>
+				{faqs.map(faq => <section>
+					<h3>{faq.question}</h3>
+					<p>{faq.answer}</p>
+				</section>)}
+			</section>}
 			{entry && !visualMarker.test(entry.body ?? '') && <figure class="editorial__screenshot">
 				<Image src={entry.data.image} alt={entry.data.imageAlt} width={320} layout="constrained" widths={[320, 640, 960]} sizes="(max-width: 360px) calc(100vw - 40px), 320px" format="webp" loading="lazy" />
 				<figcaption class="caption">{entry.data.imageCaption ?? entry.data.imageAlt}</figcaption>
