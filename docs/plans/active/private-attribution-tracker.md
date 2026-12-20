@@ -8,10 +8,10 @@ On first launch the app asks Apple (AdServices) whether the install followed an 
 
 ## Status
 
-- [ ] Failure modes written: [app](../../../cal-macro-trackerTests/AttributionTests.md), worker (comment block at the top of each worker test file)
-- [ ] Worker: schema, ledger, routes, report script, runtime QA group (`make qa-network`, artifact `build/runtime-qa/attribution-e2e.json`)
-- [ ] App: parser, milestone rules, store, reporter, onboarding page, privacy manifest
-- [ ] Docs: [privacy label answers and review notes](../../app-store/privacy-labels-attribution.md), privacy policy text, retention row
+- [x] Failure modes written: [app](../../../cal-macro-trackerTests/AttributionTests.md), worker (comment block at the top of each worker test file)
+- [x] Worker: schema, ledger, routes, report script, runtime QA group (`make qa-network`, artifact `build/runtime-qa/attribution-e2e.json`)
+- [x] App: parser, milestone rules, store, reporter, onboarding page, privacy manifest
+- [x] Docs: [privacy label answers and review notes](../../app-store/privacy-labels-attribution.md), privacy policy text, retention row
 - [ ] Owner: create `ATTRIBUTION_REPORT_TOKEN` (`wrangler secret put`) and authorize the `usda-proxy` deploy (new Durable Object `AttributionLedger`, migration `v3`, rate limiter `ATTRIBUTION_LIMITER`)
 - [ ] Owner: add the three App Privacy answers in App Store Connect and paste the review notes when submitting
 - [ ] Owner: fresh recorded price check for the build (this change adds StoreKit reads, so `PRICES_UNCHANGED=1` should not be used)
