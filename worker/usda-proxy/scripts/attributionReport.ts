@@ -1,9 +1,16 @@
 // Reads the daily attribution totals from the deployed worker and prints three small tables.
-// Usage: ATTRIBUTION_REPORT_TOKEN=... bun scripts/attributionReport.ts --url https://<worker host> --from 2026-12-01 --to 2026-12-31 [--spend 155.00]
-// The worker host can also come from ATTRIBUTION_WORKER_URL.
-// The token comes from the environment only and is never printed.
+// Usage: bun scripts/attributionReport.ts --from 2026-12-01 --to 2026-12-31 [--spend 155.00] [--url https://<worker host>]
+// The worker host defaults to production; --url or ATTRIBUTION_WORKER_URL overrides it.
+// The token comes from ATTRIBUTION_REPORT_TOKEN, else ~/.macros/attribution-report-token.txt, and is never printed.
+import { existsSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { costPerPayer, summarizeRows, type ReportSummary } from '../src/attribution/ledgerLogic'
+
+const PRODUCTION_WORKER_URL = 'https://cal-macro-tracker-usda-proxy.jhonra121.workers.dev'
+
+const TOKEN_FILE = join(homedir(), '.macros', 'attribution-report-token.txt')
 
 const rowSchema = z.object({
   day: z.string(),
@@ -33,16 +40,24 @@ function table(title: string, rows: ReportSummary['byAds']): string {
   return [title, ...(lines.length > 0 ? lines : ['  (none)'])].join('\n')
 }
 
-const token = process.env.ATTRIBUTION_REPORT_TOKEN
+function readToken(): string | null {
+  const fromEnv = process.env.ATTRIBUTION_REPORT_TOKEN?.trim()
+
+  if (fromEnv != null && fromEnv.length > 0) return fromEnv
+
+  return existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, 'utf8').trim() : null
+}
+
+const token = readToken()
 
 const from = flag('from')
 
 const to = flag('to')
 
-const base = flag('url') ?? process.env.ATTRIBUTION_WORKER_URL
+const base = flag('url') ?? process.env.ATTRIBUTION_WORKER_URL ?? PRODUCTION_WORKER_URL
 
-if (token == null || token.length === 0 || from == null || to == null || base == null) {
-  console.error('Set ATTRIBUTION_REPORT_TOKEN and pass --url <worker host> (or set ATTRIBUTION_WORKER_URL) --from YYYY-MM-DD --to YYYY-MM-DD (optional: --spend 155.00).')
+if (token == null || token.length === 0 || from == null || to == null) {
+  console.error(`Pass --from YYYY-MM-DD --to YYYY-MM-DD (optional: --spend 155.00, --url <worker host>). The token comes from ATTRIBUTION_REPORT_TOKEN or ${TOKEN_FILE}.`)
   process.exit(2)
 }
 

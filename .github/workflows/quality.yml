@@ -34,7 +34,9 @@ jobs:
 
           base = os.environ["BASE"]
           head = os.environ["HEAD"]
-          if not base or set(base) == {"0"}:
+          # A force-push leaves github.event.before pointing at a commit the clone no longer has; check everything then.
+          base_exists = bool(base) and subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"], capture_output=True).returncode == 0
+          if not base_exists or set(base) == {"0"}:
               command = ["git", "ls-files"]
           else:
               command = ["git", "diff", "--name-only", base, head]
