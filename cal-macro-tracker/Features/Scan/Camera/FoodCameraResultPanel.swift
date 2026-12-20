@@ -65,6 +65,8 @@ struct FoodCameraResultPanel: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var servingFootnoteHeight: CGFloat = 18
+    /// Drops the ring from the headline's line top to its cap height, measured on the 44 pt ring at the default size.
+    @ScaledMetric(relativeTo: .headline) private var ringCapInset: CGFloat = 6
     @State private var typedServings = QuantityTypedEditor()
     @FocusState private var isServingsFocused: Bool
 
@@ -301,8 +303,7 @@ struct FoodCameraResultPanel: View {
         } else {
             HStack(alignment: .top, spacing: 12) {
                 macroRing(totals)
-                    // The first line's cap height starts below the top of its line box.
-                    .padding(.top, 4)
+                    .padding(.top, ringCapInset)
                 VStack(alignment: .leading, spacing: 4) {
                     // A multi-line TextField reports its last line's baseline, so editable names align on the top edge.
                     HStack(alignment: isLabel && showsActions ? .top : .firstTextBaseline, spacing: 8) {

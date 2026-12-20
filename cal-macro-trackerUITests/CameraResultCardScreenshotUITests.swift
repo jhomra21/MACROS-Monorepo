@@ -89,7 +89,8 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
 
             let gap = selected.frame.minY - back.frame.maxY
             let name = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Peanut Butter Pretzels'")).firstMatch
-            let ringOffset = accessibilitySize ? nil : ringTop(in: app, row: selected).map { $0 - name.frame.minY }
+            let ringEdge = accessibilitySize ? nil : ringTop(in: app, row: selected)
+            let ringOffset = ringEdge.flatMap { ring in capTop(in: app, name: name).map { ring - $0 } }
             print("SELECTED_ROW_METRICS \(suffix) gap=\(gap) ringOffset=\(ringOffset.map { "\($0)" } ?? "n/a")")
             XCTAssertLessThanOrEqual(gap, 14, "The selected row sits right below the back button (\(suffix))")
             if let ringOffset {
@@ -114,6 +115,25 @@ final class CameraResultCardScreenshotUITests: XCTestCase {
                 let pixel = bytes + y * image.bytesPerRow + x * bytesPerPixel
                 let channels = [pixel[0], pixel[1], pixel[2]]
                 if Int(channels.max()!) - Int(channels.min()!) > 70 { return CGFloat(y) / scale }
+            }
+        }
+        return nil
+    }
+
+    /// The first bright row under the name's left edge is the cap top of its first glyph, which the ring should meet.
+    private func capTop(in app: XCUIApplication, name: XCUIElement) -> CGFloat? {
+        let screenshot = app.screenshot()
+        guard let image = screenshot.image.cgImage else { return nil }
+        let scale = CGFloat(image.width) / app.frame.width
+        let frame = name.frame
+        guard let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return nil }
+        let bytesPerPixel = image.bitsPerPixel / 8
+        let columns = Int(frame.minX * scale)..<Int((frame.minX + 8) * scale)
+        let rows = Int((frame.minY - 4) * scale)..<Int((frame.minY + 30) * scale)
+        for y in rows {
+            for x in columns {
+                let pixel = bytes + y * image.bytesPerRow + x * bytesPerPixel
+                if Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2]) > 600 { return CGFloat(y) / scale }
             }
         }
         return nil
