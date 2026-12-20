@@ -10,6 +10,7 @@
 		1A1111111111111111111113 /* CalMacroWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 1A1111111111111111111111 /* CalMacroWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2C0000000000000000000002 /* ConvexMobile in Frameworks */ = {isa = PBXBuildFile; productRef = 2C0000000000000000000001 /* ConvexMobile */; };
 		2C0000000000000000000003 /* MACROSPro.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 2B000000000000000000000C /* MACROSPro.storekit */; };
+		2C0000000000000000000005 /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2C0000000000000000000004 /* AdServices.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +57,7 @@
 		2B000000000000000000000C /* MACROSPro.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = config/apple/MACROSPro.storekit; sourceTree = "<group>"; };
 		3D0000000000000000000001 /* cal-macro-trackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "cal-macro-trackerTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E0000000000000000000001 /* cal-macro-trackerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "cal-macro-trackerUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2C0000000000000000000004 /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -177,6 +179,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2C0000000000000000000002 /* ConvexMobile in Frameworks */,
+				2C0000000000000000000005 /* AdServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -215,6 +218,7 @@
 				3D0000000000000000000002 /* cal-macro-trackerTests */,
 				3E0000000000000000000002 /* cal-macro-trackerUITests */,
 				0D8B87CE2F7D86E700453C64 /* Products */,
+				2C0000000000000000000006 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -227,6 +231,14 @@
 				3E0000000000000000000001 /* cal-macro-trackerUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		2C0000000000000000000006 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2C0000000000000000000004 /* AdServices.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
