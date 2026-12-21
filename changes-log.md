@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-21 Tappable Today moments
+
+Tapping a Today moment's icon and text now opens Insights. This covers every moment except the first-food card, which keeps its own "How streaks work" button and is not tappable as a whole. The X still only dismisses, and tapping a moment leaves it on Today. This fixes the "Last week" card from TestFlight, which could be dismissed but not pressed. Validation on iPhone 17e: TodayMomentsUITests and FirstRunUITests 31/31 (three new tests), unit suite 635/635, format check, and Oxlint with 0 warnings and 0 errors.
+
 ## 2026-12-21 Review requests (1.4.3)
 
 The review request now fires after only two moments: the log that first completes the day's calorie or protein goal, and closing the 7-day streak celebration, then the existing two seconds of idle Today. At most one request per minor version (patch versions share their minor's slot) and 90 days apart, at least 3 logged days in the last 90, and none in a session with a failed meal photo estimate, a food search error or a purchase or restore error (memory only). The old "5 entries over 3 days or a 3-day streak" rule is gone. The reinstall Pro check found no bug and no change in `Features/Purchases`. Plan: [review requests 1.5](docs/plans/active/review-requests-1.5.md). Unit suite 635/635 and four new E2E scenarios on iPhone 17. Ships in 1.4.3 build 77.

@@ -60,8 +60,43 @@ struct TodayMomentCard: View {
     let moment: TodayMoment
     let onDismiss: () -> Void
     let onShowHowStreaksWork: () -> Void
+    let onOpenInsights: () -> Void
 
     var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            if moment == .firstLog {
+                content
+            } else {
+                Button(action: onOpenInsights) {
+                    content
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(TodayMomentPressStyle())
+                .accessibilityHint("Opens Insights")
+                .accessibilityIdentifier("today-moment-open-insights")
+            }
+
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
+            .accessibilityIdentifier("today-moment-dismiss")
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 8)
+        .padding(.trailing, 4)
+        .appGlassRoundedRect(cornerRadius: 24, interactive: false)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Icon, title and detail. The first-food card keeps its own streak button in here, so it is never wrapped in one.
+    private var content: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: moment.systemImage)
                 .font(.title3)
@@ -84,23 +119,7 @@ struct TodayMomentCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Dismiss")
-            .accessibilityIdentifier("today-moment-dismiss")
         }
-        .padding(.leading, 16)
-        .padding(.vertical, 8)
-        .padding(.trailing, 4)
-        .appGlassRoundedRect(cornerRadius: 24, interactive: false)
-        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder
@@ -116,6 +135,15 @@ struct TodayMomentCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// Dims the open-Insights area while it is held. The dismiss button keeps the system behavior.
+private struct TodayMomentPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
