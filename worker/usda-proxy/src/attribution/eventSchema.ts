@@ -37,12 +37,56 @@ export const attributionEventSchema = z.strictObject({
   }
 })
 
-export type AttributionEvent = z.infer<typeof attributionEventSchema>
+const DAY_MS = 86_400_000
+
+function parseUtcDay(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const time = Date.parse(`${value}T00:00:00Z`)
+
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? time : null
+}
+
+export const activeDayEventSchema = z.strictObject({
+  v: z.literal(1),
+  event: z.literal('active_day'),
+  day: z.union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)]),
+  cohortWeek: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+}).superRefine((event, context) => {
+  const cohortTime = parseUtcDay(event.cohortWeek)
+
+  if (cohortTime == null) {
+    context.addIssue({ code: 'custom', message: 'cohortWeek must be a real date', path: ['cohortWeek'] })
+
+    return
+  }
+
+  if (new Date(cohortTime).getUTCDay() !== 1) context.addIssue({ code: 'custom', message: 'cohortWeek must be a Monday', path: ['cohortWeek'] })
+})
+
+export type PurchaseAttributionEvent = z.infer<typeof attributionEventSchema>
+
+export type ActiveDayEvent = z.infer<typeof activeDayEventSchema>
+
+export type AttributionEvent = PurchaseAttributionEvent | ActiveDayEvent
+
+export function isPlausibleActiveDay(event: ActiveDayEvent, receiptDay: string): boolean {
+  const cohortTime = parseUtcDay(event.cohortWeek)
+  const receiptTime = parseUtcDay(receiptDay)
+
+  if (cohortTime == null || receiptTime == null || cohortTime > receiptTime || receiptTime - cohortTime > 400 * DAY_MS) return false
+
+  const eventTime = cohortTime + event.day * DAY_MS
+
+  return receiptTime >= eventTime - 6 * DAY_MS && receiptTime <= eventTime + 37 * DAY_MS
+}
 
 /** Parses the raw request text, so callers never hold an unparsed value. */
-export function parseAttributionEvent(text: string): AttributionEvent | null {
+export function parseAttributionEvent(text: string, receiptDay = new Date().toISOString().slice(0, 10)): AttributionEvent | null {
   try {
-    const parsed = attributionEventSchema.safeParse(JSON.parse(text))
+    const body: unknown = JSON.parse(text)
+    const parsed = z.union([attributionEventSchema, activeDayEventSchema]).safeParse(body)
+
+    if (parsed.success && parsed.data.event === 'active_day' && !isPlausibleActiveDay(parsed.data, receiptDay)) return null
 
     return parsed.success ? parsed.data : null
   } catch {

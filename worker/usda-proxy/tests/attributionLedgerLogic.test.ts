@@ -5,6 +5,7 @@ import {
   isWithinRetention,
   parseReportRange,
   retentionCutoffDay,
+  summarizeRetentionRows,
   summarizeRows,
   utcDay,
   type AttributionRow,
@@ -15,6 +16,8 @@ import {
 // 7. Rows older than 365 days survive a write, or rows exactly on the boundary are deleted early.
 // 9. The report range accepts bad dates, a reversed range, or more than 366 days.
 // 12. Cost per payer divides by zero, or counts view-through payers in the click figure.
+// 14. Retention totals mix cohorts or days, calculate a share against the wrong D0 denominator, or divide by zero.
+// 15. A young cohort's missing later-day count is misrepresented as a measured zero.
 
 function row(partial: Partial<AttributionRow>): AttributionRow {
   return {
@@ -85,6 +88,33 @@ describe('summary', () => {
     expect(summary.byAds).toEqual({ apple_ads: { trials: 4, paid: 3 }, none: { trials: 3, paid: 0 }, unknown: { trials: 0, paid: 5 } })
     expect(summary.byHeard).toEqual({ tiktok: { trials: 4, paid: 2 }, friend: { trials: 3, paid: 0 }, none_given: { trials: 0, paid: 6 } })
     expect(summary.byKeyword).toEqual({ '7': { trials: 4, paid: 2 }, none_given: { trials: 0, paid: 1 } })
+  })
+})
+
+describe('retention summary', () => {
+  it('groups by install week and computes each day share against that cohort D0', () => {
+    expect(summarizeRetentionRows([
+      { day: '2026-12-14', cohortWeek: '2026-12-14', activeDay: 0, count: 20 },
+      { day: '2026-12-15', cohortWeek: '2026-12-14', activeDay: 1, count: 10 },
+      { day: '2026-12-21', cohortWeek: '2026-12-14', activeDay: 7, count: 5 },
+      { day: '2026-12-21', cohortWeek: '2026-12-21', activeDay: 0, count: 4 },
+      { day: '2026-12-21', cohortWeek: '2026-12-21', activeDay: 1, count: 3 },
+    ])).toEqual([
+      { cohortWeek: '2026-12-14', d0: 20, d1: 10, d7: 5, d30: 0, d1Share: 0.5, d7Share: 0.25, d30Share: 0 },
+      { cohortWeek: '2026-12-21', d0: 4, d1: 3, d7: 0, d30: 0, d1Share: 0.75, d7Share: 0, d30Share: 0 },
+    ])
+  })
+
+  it('calculates shares when D0 exists and handles a zero denominator', () => {
+    expect(summarizeRetentionRows([
+      { day: '2026-12-14', cohortWeek: '2026-12-14', activeDay: 0, count: 20 },
+      { day: '2026-12-15', cohortWeek: '2026-12-14', activeDay: 1, count: 10 },
+      { day: '2026-12-21', cohortWeek: '2026-12-14', activeDay: 7, count: 5 },
+      { day: '2026-12-14', cohortWeek: '2026-12-07', activeDay: 0, count: 0 },
+    ])).toMatchObject([
+      { cohortWeek: '2026-12-07', d1Share: null, d7Share: null, d30Share: null },
+      { cohortWeek: '2026-12-14', d1Share: 0.5, d7Share: 0.25, d30Share: 0 },
+    ])
   })
 })
 

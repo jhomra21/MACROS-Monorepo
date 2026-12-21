@@ -6,6 +6,8 @@ Started 2026-12-20. Owner decisions the same day: add the optional "How did you 
 
 On first launch the app asks Apple (AdServices) whether the install followed an Apple Ads ad and keeps the answer on the phone. Onboarding has one optional question, also kept on the phone. Only when a trial starts or a first payment happens does the app send one anonymous event to `usda-proxy`, which adds 1 to a daily counter. No install ID, IP, token or transaction ID is stored.
 
+The worker also accepts an `active_day` event on the same route for D0, D1, D7 and D30, bucketed by the install's Monday week. It stores only daily cohort/day sums in a separate capped table and adds those rows to the token-protected report. This worker change is not deployed.
+
 ## Status
 
 - [x] Failure modes written: [app](../../../cal-macro-trackerTests/AttributionTests.md), worker (comment block at the top of each worker test file)

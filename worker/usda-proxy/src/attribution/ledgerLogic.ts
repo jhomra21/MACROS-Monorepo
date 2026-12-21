@@ -1,6 +1,8 @@
-import type { AttributionEvent } from './eventSchema'
+import type { ActiveDayEvent, PurchaseAttributionEvent } from './eventSchema'
 
 export const DAILY_CAP = 500
+
+export const RETENTION_DAILY_CAP = 2_000
 
 export const RETENTION_DAYS = 365
 
@@ -10,16 +12,41 @@ const DAY_MS = 86_400_000
 
 export interface AttributionRow {
   day: string
-  event: AttributionEvent['event']
-  product: AttributionEvent['product']
-  ads: AttributionEvent['ads']
+  event: PurchaseAttributionEvent['event']
+  product: PurchaseAttributionEvent['product']
+  ads: PurchaseAttributionEvent['ads']
   campaignId: number | null
   adGroupId: number | null
   keywordId: number | null
-  claim: AttributionEvent['claim']
-  conversion: AttributionEvent['conversion']
-  heard: AttributionEvent['heard']
+  claim: PurchaseAttributionEvent['claim']
+  conversion: PurchaseAttributionEvent['conversion']
+  heard: PurchaseAttributionEvent['heard']
   count: number
+}
+
+export interface RetentionRow {
+  day: string
+  cohortWeek: ActiveDayEvent['cohortWeek']
+  activeDay: ActiveDayEvent['day']
+  count: number
+}
+
+export interface RetentionSummaryRow {
+  cohortWeek: string
+  d0: number
+  d1: number
+  d7: number
+  d30: number
+  d1Share: number | null
+  d7Share: number | null
+  d30Share: number | null
+}
+
+const RETENTION_COUNT_KEY: Record<ActiveDayEvent['day'], 'd0' | 'd1' | 'd7' | 'd30'> = {
+  0: 'd0',
+  1: 'd1',
+  7: 'd7',
+  30: 'd30',
 }
 
 export function utcDay(date: Date): string {
@@ -82,6 +109,26 @@ export function summarizeRows(rows: AttributionRow[]): ReportSummary {
   }
 
   return summary
+}
+
+export function summarizeRetentionRows(rows: RetentionRow[]): RetentionSummaryRow[] {
+  const cohorts = new Map<string, RetentionSummaryRow>()
+
+  for (const row of rows) {
+    const summary = cohorts.get(row.cohortWeek) ?? { cohortWeek: row.cohortWeek, d0: 0, d1: 0, d7: 0, d30: 0, d1Share: null, d7Share: null, d30Share: null }
+    const key = RETENTION_COUNT_KEY[row.activeDay]
+    summary[key] += row.count
+    cohorts.set(row.cohortWeek, summary)
+  }
+
+  return [...cohorts.values()]
+    .map((summary) => ({
+      ...summary,
+      d1Share: summary.d0 > 0 ? summary.d1 / summary.d0 : null,
+      d7Share: summary.d0 > 0 ? summary.d7 / summary.d0 : null,
+      d30Share: summary.d0 > 0 ? summary.d30 / summary.d0 : null,
+    }))
+    .sort((left, right) => left.cohortWeek.localeCompare(right.cohortWeek))
 }
 
 export interface CostPerPayer {
