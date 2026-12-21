@@ -333,7 +333,61 @@ export function scoreSummary(posts: Post[], now: Date, offset: number): string {
     }
   }
 
+  lines.push(...styleLines(posts, now, offset), ...trendLines(posts, now, offset));
+
   return lines.join("\n");
+}
+
+// Owner switched every post to the carousel style in style.md on this date.
+const NEW_STYLE_START = Date.UTC(2026, 11, 15);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function measuredViews(posts: Post[], column: "views_24h" | "views_72h"): number[] {
+  return posts.flatMap((post) => {
+    const views = Number(post[column]);
+
+    return post[column] !== "" && Number.isFinite(views) ? [views] : [];
+  });
+}
+
+function styleLines(posts: Post[], now: Date, offset: number): string[] {
+  const isNew = (post: Post): boolean => (parseCreated(post.created, now, offset) ?? 0) >= NEW_STYLE_START;
+  const newViews = measuredViews(posts.filter(isNew), "views_72h");
+  const oldViews = measuredViews(posts.filter((post) => !isNew(post)), "views_72h");
+  const cleared = newViews.filter((views) => views >= OWNER_BAR_VIEWS).length;
+
+  return [`New style (since 2026-12-15): 1K+ at 72h ${cleared} of ${newViews.length}, median ${median(newViews) ?? "n/a"} vs old style median ${median(oldViews) ?? "n/a"} (${oldViews.length} posts)`];
+}
+
+// Trend watch uses 24 h views so a post counts a day after it goes up instead of three.
+function trendLines(posts: Post[], now: Date, offset: number): string[] {
+  const ageOf = (post: Post): number => now.getTime() - (createdTimestamp(post.created, now, offset) ?? 0);
+  const within = (days: number) => (post: Post): boolean => ageOf(post) <= days * DAY_MS;
+  const week = posts.filter(within(7));
+  const month = posts.filter(within(30));
+  const weekMedian = median(measuredViews(week, "views_24h"));
+  const monthMedian = median(measuredViews(month, "views_24h"));
+  const ratio = (recent: number | null, base: number | null): string => recent !== null && base ? (recent / base).toFixed(2) : "n/a";
+  const lines = [`Trend (24h views): account 7d median ${weekMedian ?? "n/a"} vs 30d ${monthMedian ?? "n/a"}, ${ratio(weekMedian, monthMedian)}x`];
+  const formats = [...new Set(month.map((post) => post.format))].sort();
+
+  for (const format of formats) {
+    const weekValues = measuredViews(week.filter((post) => post.format === format), "views_24h");
+    const monthValues = measuredViews(month.filter((post) => post.format === format), "views_24h");
+    const change = ratio(median(weekValues), median(monthValues));
+    const label = change === "n/a" ? "no 7d data" : Number(change) >= 1.5 ? "rising" : Number(change) < 0.5 ? "falling" : "steady";
+
+    lines.push(`trend ${format}: 7d median ${median(weekValues) ?? "n/a"} (${weekValues.length}) vs 30d ${median(monthValues) ?? "n/a"} (${monthValues.length}), ${change}x, ${label}`);
+  }
+
+  for (const post of posts.filter(within(2))) {
+    if (weekMedian !== null && Number(post.views_24h) >= weekMedian * 2) {
+      lines.push(`rising post: ${post.created} | ${post.caption_prefix}`);
+    }
+  }
+
+  return lines;
 }
 
 function parseArgs(args: string[]): ScoreOptions {

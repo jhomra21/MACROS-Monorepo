@@ -70,3 +70,14 @@ TikTok search, Videos tab, signed in as @macrosios. Every top-10 result was a vi
 | new years weight loss | 83.2K @jisellegym creator gym motivation; 20.5K and 4.8K @iampeachfit creator; 12.7K @adrease_ "Lock in"; 3.4K @mohnjiracle skit; 1.3K @ericrobertsfitness "know these 5 things before the new year"; 574 @nuzarsn skit; 512 @whatwegseats_; 269 @lean.latina.habits; 89 @g.by.german | Motivation and skits; no food-number format yet. Recheck Dec 21 and Dec 28 for "lose weight in January" food posts. |
 
 Changes from this scan: no new formats.md ID (the only 100K+ structures are F1 and F5, already listed, plus filmed recipes and face-to-camera coaching, which need owner footage) and no new hooks.md pattern (views not visible). Supports the Dec 27 picks: F5 one-chain order and F3 same-place redo (@grubwcam "Same restaurant, way better macros", @jkierfit 33.3K "Taco Bell for Fat Loss").
+
+## 2026-12-21 Rising
+
+TikTok search, Photo tab, signed in as @macrosios, 18 searches (style.md trend-watch terms plus every competitors.md search, plus "low calorie snacks" and "high protein meal prep"). Post dates come from the post id. Only 6 of about 470 carousel results were posted Dec 7 or later; two clear the rising bar (account under 50K followers, 10x its usual post or 20K+ likes). Raw rows: `build/evidence/2026-12-21-tiktok/rising-search.json`.
+
+| Post | Date | Likes | Shares | Account | Structure |
+| --- | --- | --- | --- | --- | --- |
+| [@mealprepinspoo](https://www.tiktok.com/@mealprepinspoo/photo/7720011887580073247) | Dec 16 | 95.2K | 3,916 | 20.7K followers, usual posts 1K to 10K views (an app's own account) | Meal inspo: one plated meal per slide, the photo filling the frame |
+| [@marteeilifts](https://www.tiktok.com/@marteeilifts/photo/7719093159158009110) | Dec 14 | 65.1K | 1,996 | 28.8K followers, usual posts about 1.5K views | High protein meals: one big real meal photo per slide |
+
+Saves are not shown on the web post page. The same structure (one full-frame meal photo per slide) is rising on 2 unrelated accounts, so it gets a trial post within 3 days: Dec 23 18:30 "high protein meals" in that layout (an F8 variant with our cal and protein line per meal).
