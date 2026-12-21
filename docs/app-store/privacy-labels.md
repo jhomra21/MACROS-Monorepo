@@ -13,6 +13,7 @@ This draft reflects the described app and website flows. Confirm against the fin
 | Sharing secret verifier, invite token hashes, status/expiry, profile/relationship references, sharing scope and interval timestamps | Identifiers / Other Data as applicable | Yes, only for sharing | App functionality; associated with the pseudonymous sharing profile | No | Convex backend records needed to authorize invitations and access |
 | Apple Health nutrition and weight values | Health & Fitness | No, by the developer | Written to or read from Apple Health on device; not transmitted to our servers | No | Optional: nutrition write (free) and weight import (Pro) |
 | Purchase entitlement status | Purchases | No direct collection by developer beyond entitlement state provided by Apple | App functionality; Apple handles billing | No | StoreKit |
+| Anonymous trial and purchase events (plan, Apple Ads answer, optional heard-about answer) and, from 1.5, return counts (day 0, 1, 7 or 30 and the install week's UTC Monday) | Purchases > Purchase History; Usage Data > Advertising Data, Product Interaction; Other Data > Other Data Types | Yes, as anonymous daily totals | Analytics; not linked to the user, no identifier | No | Private attribution. See [attribution label mapping](privacy-labels-attribution.md) |
 | Reminder schedule and notification content | None for developer collection | No | Scheduled locally | No | Local notifications |
 
 ### App label reasoning

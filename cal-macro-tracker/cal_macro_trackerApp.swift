@@ -37,6 +37,9 @@ struct cal_macro_trackerApp: App {
     @State private var attributionReporter = AttributionReporter(hasCompletedOnboarding: {
         UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
     })
+    @State private var activeDayReporter = ActiveDayReporter(hasCompletedOnboarding: {
+        UserDefaults.standard.bool(forKey: AppStorageKeys.hasCompletedGoalSetup)
+    })
     @State private var sharingAuthService: SharingAuthService
     @State private var sharingSyncService: SharingSyncService
     @State private var healthKitService = HealthKitService()
@@ -55,6 +58,7 @@ struct cal_macro_trackerApp: App {
         #if DEBUG
         let fixture = UITestFixture.current
         fixture?.resetFirstRunStateIfNeeded()
+        fixture?.prepareRetentionCounts()
         if fixture?.resetsWhatsNewVersion == true {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.whatsNewLastSeenVersion)
         }
@@ -93,6 +97,16 @@ struct cal_macro_trackerApp: App {
     private var usesLivePurchases: Bool {
         #if DEBUG
         UITestFixture.current == nil
+        #else
+        true
+        #endif
+    }
+
+    /// Fixtures send return counts only when a test asks and points the worker at a loopback mock.
+    private var reportsActiveDays: Bool {
+        #if DEBUG
+        guard let fixture = UITestFixture.current else { return true }
+        return fixture.retentionCounts != nil
         #else
         true
         #endif
@@ -150,6 +164,12 @@ struct cal_macro_trackerApp: App {
                 consumePendingQuickActionIfNeeded()
                 consumeIntentOpenRequest()
                 #endif
+                if reportsActiveDays {
+                    // Before onboarding can finish, so only a first launch on 1.5 or later starts a cohort. Never awaited.
+                    activeDayReporter.recordFirstRunIfNeeded()
+                    activeDayReporter.observeLogs()
+                    activeDayReporter.runInBackground()
+                }
                 await launchState.start()
                 refreshDayAndStartSharingDashboardSubscription()
                 purchaseStore.onEntitlementsChanged = { await submitSharingEntitlementsIfEnabled() }
@@ -164,6 +184,7 @@ struct cal_macro_trackerApp: App {
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active else { return }
                 refreshDayAndStartSharingDashboardSubscription()
+                if reportsActiveDays { activeDayReporter.runInBackground() }
                 guard usesLivePurchases else { return requestServiceRefresh() }
                 attributionReporter.runInBackground()
                 Task {

@@ -52,4 +52,8 @@ enum AppStorageKeys {
     static let installAttributionState = "installAttributionState"
     static let heardAbout = "heardAbout"
     static let reportedPurchaseMilestones = "reportedPurchaseMilestones"
+    static let retentionCohort = "retentionCohort"
+    static let retentionCohortDecided = "retentionCohortDecided"
+    static let pendingActiveDays = "pendingActiveDays"
+    static let reportedActiveDays = "reportedActiveDays"
 }
