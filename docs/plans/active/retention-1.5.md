@@ -14,7 +14,8 @@ Design rules (owner research): reward tied to the real action; the small routine
 
 ## 2. What already exists (read before building)
 
-- `Features/Dashboard/WeeklyRecap.swift` already builds a recap: days logged, average calories, days protein goal met, weeks run Monday to Sunday, **shown on Mondays for last week** (`TodayMomentSlot.dueRecap`, seen key `recap:<weekStart>`, `UITestFixture.forcesMondayRecap`). A is therefore a change to this, not a new feature: move the card to Sunday for the current week, keep Monday as the catch-up, add goal days, streak and the notification.
+- `Features/Dashboard/WeeklyRecap.swift` already builds a recap: days logged, average calories, days protein goal met, weeks run Monday to Sunday, **shown on Mondays for last week** (`TodayMomentSlot.dueRecap`, seen key `recap:<weekStart>`, `UITestFixture.forcesMondayRecap`). A is therefore an upgrade of this card, not a new feature, and it keeps the Monday timing (see section 3). It adds calorie-goal days, the streak, and an optional Monday notification that opens it.
+- Another task is making a tap on any Today moment card (except the first-log card) open Insights. This plan assumes that exists: the recap and day-complete cards get it for free and need no tap handling of their own. The recap notification uses its own open request (section 3).
 - `Features/Dashboard/TodayMoments.swift` has `balancedDay` (all macros in 90% to 110%, `MacroGoalRange`) and `proteinGoal` moments, a seen-key store (`TodayMomentSeen`, 80 keys), and a goal baseline so a goal already met at open gets no card.
 - `Features/Dashboard/TodayMomentSlot.swift` waits 1.2 s after any change, only when Today is quiet (`canShowTodayMoments`, no tip showing). `Features/Streaks/StreakCelebration.swift` presents the badge sheet 1 s after a log. `App/ReviewPromptModifier.swift` asks for a review 2 s after a goal-crossing log once Today is idle, using `ReviewPromptEligibility.completesGoal` (calories or protein crossing, at or above goal).
 - `Features/Reminders/ReminderScheduler.swift`: one daily reminder is free, extra reminders are Pro; notification taps carry `userInfo["openRequest"]`, handled in `App/HomeScreenQuickActionSupport.swift`. `refresh` only removes ids starting `reminder.daily.` and `reminder.pro.`.
@@ -26,14 +27,14 @@ Design rules (owner research): reward tied to the real action; the small routine
 ### Failure modes (write first)
 
 1. Shows a recap for a week with no logs (a failure screen). `WeeklyRecap.make` returns nil for no days; keep that.
-2. Shows twice for the same week (Sunday card, then the Monday catch-up). Both must use the same key `recap:<weekStart>`.
+2. Shows twice for the same week (card, then a notification-opened card). Everything uses the one key `recap:<weekStart>`; opening from the notification marks it seen.
 3. Week boundary wrong around DST, a time zone change or travel (a log at 23:30 counted in the next week). Use `today.resolvedCalendar` and `CalendarDay`, never UTC or raw `Date` math.
 4. Counts a flex day or a planned day off as a logged day. Days logged means days with at least one entry; the streak is a separate number.
 5. Calorie or protein "met" is computed differently from Today's rings or from B, so the recap and Today disagree. One shared function (section 4 rule) for both.
 6. Goals changed mid-week: the recap judges all days against today's goals, not the goal that applied then. State this in the card ("against your current goals") or store per-day goals. Recommend the former for 1.5.
 7. Unset goals (0) counted as met on every day. A goal of 0 never counts as met; with no goals set, the goal lines are left out and only days logged and streak show.
 8. Notification arrives for a week with no logs (guilt-like). Schedule it only when the week so far has at least one log, and re-evaluate on every `ReminderScheduler.refresh`.
-9. Notification body holds numbers that are stale by Sunday. Body is static ("Your week in MACROS is ready."), numbers live only in the card.
+9. Notification body holds numbers that may be stale by the time it fires. Body is static ("Your week in MACROS is ready."), numbers live only in the card.
 10. Tap opens nothing or opens Add Food (the existing `add-food` handler). Needs its own `openRequest` value and routing, and must work from cold start, background and while a sheet is open.
 11. Recap card collides with the day-complete card, the badge sheet, the review request or the What's New card. See section 4 order.
 12. Notifications denied or off: the Today card still works; no nag to enable them.
@@ -41,28 +42,28 @@ Design rules (owner research): reward tied to the real action; the small routine
 
 ### Behavior and exact rules
 
-- Card: a `TodayMoment.weeklyRecap` row under the rings (existing glass card, dismissible). Lines: "You logged 5 of 7 days." / "Calories on target 4 days, protein goal 3 days." / "Streak: 12 days." No best day in 1.5 (open question 3).
-- Week: Monday to Sunday, fixed, same as the streak card and the current recap. The locale's first weekday is deliberately not used, so "Sunday card" means the same day for everyone and the card always closes a full week. (Open question 2.)
-- When: from Sunday 00:00 local to the end of Sunday, for the current week (week to date, which on Sunday is nearly the whole week). If missed, Monday shows last week once, as today. Same seen key.
+- Card: the existing `TodayMoment.weeklyRecap` row under the rings (glass card, dismissible, tap opens Insights via the other task). Today's lines are days logged of 7, average kcal against goal, and protein goal days. Add: calorie goal days ("Calories on target 4 days", same 90% to 110% band as B) and the streak ("Streak: 12 days"). Keep average kcal. Drop nothing that exists. No best day in 1.5 (open question 3).
+- Week: Monday to Sunday, fixed, same as the streak card and the current recap. The locale's first weekday is deliberately not used, so the recap always covers the same seven days for everyone. (Open question 2.)
+- When: unchanged. Monday, once, for last week, when last week had food (`TodayMomentSlot.dueRecap`, key `recap:<weekStart>`). The owner asked for a Sunday card. I recommend Monday instead: the card then covers a full finished week with no "week so far" caveat, it keeps the shipped behavior and its tests (`forcesMondayRecap`), and a Sunday evening card would compete with the day-complete card and the end-of-day review request on the busiest logging night. A Sunday card is about 1 day of extra work if the owner still wants it (open question 2).
 - Days logged: distinct local days with at least one entry. Calorie day: calories inside `MacroGoalRange` (90% to 110%). Protein day: `MacroGoalRange.proteinGoalReached` (at or above goal). Streak: `LoggingStreakSummary.current` (flex days already applied).
 - Edits and deletes: the card is computed from SwiftData when it is due, so changes made before it shows are included. Once shown and dismissed it is not redrawn, so a later edit does not change a seen card. Reopening Insights always shows live numbers.
 - Backfilled logs for past days count (they are real entries). A log for a future day never counts toward the current week's recap.
 - Reinstall: SwiftData is gone unless the user imported a backup; the recap uses whatever is on the phone. The seen keys live in UserDefaults and reset with the install, so a recap may show once more. Harmless.
 - Multiple devices and sharing: data is per device; there is no sync. Sharing is unchanged and the recap is never sent to anyone.
-- Notification: optional, off by default, a new toggle in `ReminderSettingsSection` ("Weekly recap, Sundays at 18:00", time editable). Id prefix `recap.weekly.<weekKey>`, so the existing removal loops do not touch it. Schedule the next 4 Sundays at most (no 64-limit pressure). Copy: title "Your week", body "Your week in MACROS is ready." No streak-at-risk language.
+- Notification: optional, off by default, a new toggle in `ReminderSettingsSection` ("Weekly recap, Mondays at 9:00", time editable). Id prefix `recap.weekly.<weekKey>`, so the existing removal loops do not touch it. Schedule the next 4 Mondays at most (no 64-limit pressure). Copy: title "Your week", body "Your week in MACROS is ready." No streak-at-risk language. Tap opens Today with the recap card due: a new `weekly-recap` open request that opens Today and forces that week's card even if its 1.2 s quiet wait has not passed (still not on top of a sheet), then the card's own tap goes to Insights.
 - Free vs Pro: **free**. It is local math and one local notification that does not take a reminder slot (it is not a meal reminder). Retention is what we are buying with it; gating it behind Pro hides it from the people who most need a reason to come back, before they ever see Pro's value. The Pro boundary stays at multiple meal reminders and long Insights ranges.
 
 ### Files
 
-`Features/Dashboard/WeeklyRecap.swift` (current week, goal days, streak, shared goal-day rule), `TodayMomentSlot.swift` (`dueRecap` Sunday plus Monday catch-up), `TodayMomentCard.swift` (lines), `Features/Reminders/ReminderScheduler.swift` and `ReminderRefreshCoordinator.swift` (weekly recap schedule), `ReminderSettingsSection.swift` (toggle), `ReminderCopy.swift` (static strings), `App/HomeScreenQuickActionSupport.swift` and `AppOpenRequest` (new `weekly-recap` request), `App/AppStorageKeys.swift`, `App/UITestFixture.swift` (`MACROS_FIXTURE_SUNDAY_RECAP`).
+`Features/Dashboard/WeeklyRecap.swift` (current week, goal days, streak, shared goal-day rule), `TodayMomentSlot.swift` (`dueRecap` stays Monday; add the notification-forced case), `TodayMomentCard.swift` (lines), `Features/Reminders/ReminderScheduler.swift` and `ReminderRefreshCoordinator.swift` (weekly recap schedule), `ReminderSettingsSection.swift` (toggle), `ReminderCopy.swift` (static strings), `App/HomeScreenQuickActionSupport.swift` and `AppOpenRequest` (new `weekly-recap` request), `App/AppStorageKeys.swift`, `App/UITestFixture.swift` (reuse `MACROS_FIXTURE_MONDAY_RECAP`).
 
 ### Failing tests first
 
-Unit (`TodayMomentsTests`, `ReminderSchedulerTests`, new `WeeklyRecapTests`): the 13 failure modes above as cases, including a week across the DST change, a 23:59 and a 00:01 log, goals 0, flex day, no logs, Sunday then Monday same key, schedule skipped with no logs, ids do not collide with `reminder.*`.
+Unit (`TodayMomentsTests`, `ReminderSchedulerTests`, new `WeeklyRecapTests`): the 13 failure modes above as cases, including a week across the DST change, a 23:59 and a 00:01 log, goals 0, flex day, no logs, notification-opened then Monday same key, schedule skipped with no logs, ids do not collide with `reminder.*`.
 
 ### E2E scenarios (repeatable artifacts)
 
-Fixture-driven on an existing simulator (runbook lock first): (1) Sunday with 5 logged days shows the card with the right numbers; dismiss; relaunch, not shown again; Monday catch-up not shown. (2) Sunday with a missed card, Monday shows last week once. (3) No logs: no card. (4) Notification: schedule listing via a debug accessibility value shows one `recap.weekly.*` request only when the week has a log; tap simulated through the notification response path opens Today with the recap. Artifact: `build/evidence/<date>-retention-1.5/recap/README.md` plus at most five images; test names and fixture env values recorded in it.
+Fixture-driven on an existing simulator (runbook lock first): (1) Monday with 5 logged days last week shows the card with the right numbers (days, calorie days, protein days, streak); dismiss; relaunch, not shown again. (2) Not Monday: no card. (3) No logs last week: no card. (4) Notification: schedule listing via a debug accessibility value shows one `recap.weekly.*` request only when the week has a log; tap simulated through the notification response path opens Today with the recap. Artifact: `build/evidence/<date>-retention-1.5/recap/README.md` plus at most five images; test names and fixture env values recorded in it.
 
 ## 4. B. Day complete
 
@@ -83,8 +84,8 @@ Fixture-driven on an existing simulator (runbook lock first): (1) Sunday with 5 
 ### Behavior and exact rules
 
 - Complete = calories inside the 90% to 110% band **and** protein at or above the protein goal, both goals above 0. If the protein goal is 0 but calories are set, calories alone count (a person who turned protein off is not locked out of the finish line); if the calorie goal is 0 nothing is complete. (Open question 1.)
-- New `TodayMoment.dayComplete`, first in `TodayMomentPlanner.candidates`. Marking it seen also marks `balanced:<day>` and `protein:<day>`, so one log gives one card, not three. `balancedDay` still shows for a day where protein, carbs and fat are in range but calories are not.
-- Order of everything after a log: badge sheet (1 s) goes first and holds the card back (card needs a quiet Today); then the day-complete card (1.2 s after quiet); then, only if still eligible, the review request 2 s after the card settles. Weekly recap never shows the same day as a day-complete card: complete wins, recap shows the next time Today is opened that Sunday (seen key not burned).
+- New `TodayMoment.dayComplete`, first in `TodayMomentPlanner.candidates`. Marking it seen also marks `balanced:<day>` and `protein:<day>`, so one log gives one card, not three. This is a fit, not a replacement: `proteinGoal` still shows when protein is reached before calories, and day complete supersedes it only on the log that completes both. Like the other cards, a tap opens Insights (separate task, assumed). `balancedDay` still shows for a day where protein, carbs and fat are in range but calories are not.
+- Order of everything after a log: badge sheet (1 s) goes first and holds the card back (card needs a quiet Today); then the day-complete card (1.2 s after quiet); then, only if still eligible, the review request 2 s after the card settles. The Monday recap and a day-complete card never show together: day complete wins, and the recap shows the next time Today is quiet that Monday (its seen key is not burned).
 - Finish line: a small persistent "Goals met today" line with a checkmark in the Today header area (`LoggingStreakLine` neighbor), shown while the condition holds. Add Food stays available. Copy on the card: title "Day complete.", detail "Calories and protein are both on target. That is a wrap for today." No streak mention.
 - Edits, deletes, backfill: live state follows today's totals; the celebration is latched. Entries for today logged late at night count for that local day.
 - Time zones: uses `AppDayContext.today`; crossing midnight resets the state and the latch key is per day.
@@ -164,16 +165,16 @@ Unit-level pure rule is minimal; the proof is E2E: (1) airplane mode, log on fix
 
 `WhatsNewRelease(version: "1.5", ...)`, three items:
 
-- Title "Your week, recapped": "Every Sunday, see how many days you logged and how many hit your goals."
+- Title "Your week, recapped": "Every Monday, see how many days you logged and how many hit your goals."
 - Title "A clear finish line": "When calories and protein are both on target, Today tells you the day is done."
-- Title "Optional Sunday reminder": "Turn on a weekly recap reminder in Settings. It is off until you do."
+- Title "Optional weekly reminder": "Turn on a weekly recap reminder in Settings. It is off until you do."
 
 Symbols `calendar`, `checkmark.circle`, `bell`. No prices, no competitor names, no em dashes. Retention counts are not a feature and get no card line; they live in the privacy policy and label. Update `whats_new_check.py` expectations if it needs the new literal.
 
 ## 7. Open questions for the owner
 
 1. **What counts as day complete?** Recommend: calories inside 90% to 110% and protein at or above goal, each only if its goal is set, calories required. Alternative: calories at or above goal (matches the review trigger).
-2. **Week definition.** Recommend fixed Monday to Sunday with the card on Sunday (matches streak card and current recap). Alternative: locale first weekday, which moves the card to Saturday for US users.
+2. **Recap day.** You said Sunday. Recommend keeping the shipped Monday card for last week (full week, no new timing rules, no collision with Sunday-night day-complete and review moments) with the notification on Monday morning. Week stays fixed Monday to Sunday, not the locale's first weekday. Alternative: Sunday card for the week so far, about 1 extra day.
 3. **Best day in the recap?** Recommend leave it out for 1.5; "best" invites comparison and needs a rule people could dispute.
 4. **Day 0 event.** Your 2026-12-20 decision was "no install events". Day 0 here is "logged on the install day", not an install event, but it is a new kind of count. Recommend approve it; it makes D1/D7/D30 rates readable. Otherwise use App Store Connect installs as the denominator and send only days 1, 7 and 30.
 5. **Recap notification default.** Recommend off, offered once from the recap card after the first recap is seen (not a system permission prompt until the person taps).
@@ -188,7 +189,7 @@ Symbols `calendar`, `checkmark.circle`, `bell`. No prices, no competitor names, 
 1. Owner answers questions 1, 2, 4. (blocking)
 2. Failure-mode docs and failing tests for A, B, C (S, about half a day).
 3. B day complete plus finish line plus review wait fix (M, 1 day). Goes first because A depends on its shared goal rule and card order.
-4. A recap move to Sunday, goal days, streak, then notification and routing (M-L, 1.5 days; notification routing is the risky part).
+4. A recap upgrade (calorie goal days, streak), then notification and routing (M-L, 1.5 days; notification routing is the risky part).
 5. C worker schema, ledger, report, tests, mock E2E (M, 1 day), then app reporter (S-M, 1 day).
 6. Privacy docs, `PrivacyInfo.xcprivacy`, web privacy page, What's New card (S, half a day).
 7. E2E runs and evidence, `changes-log.md` entry, owner review, then worker deploy, then the 1.5 build (S-M, 1 day).
