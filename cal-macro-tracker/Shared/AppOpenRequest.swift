@@ -15,6 +15,16 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
     case sharingPerson(profileId: String)
     case today
     case logAgain
+    case weeklyRecap
+
+    /// The `openRequest` value a local notification carries.
+    init?(notificationValue: String?) {
+        switch notificationValue {
+        case "add-food": self = .addFood(.addFood)
+        case "weekly-recap": self = .weeklyRecap
+        default: return nil
+        }
+    }
 
     init?(url: URL) {
         guard
@@ -45,6 +55,8 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
             self = .today
         case "log-again":
             self = .logAgain
+        case "weekly-recap":
+            self = .weeklyRecap
         default:
             return nil
         }
@@ -71,6 +83,8 @@ nonisolated enum AppOpenRequest: Hashable, Sendable {
             return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://today")!
         case .logAgain:
             return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://log-again")!
+        case .weeklyRecap:
+            return URL(string: "\(SharedAppConfiguration.deepLinkScheme)://weekly-recap")!
         }
     }
 }

@@ -25,8 +25,12 @@ final class ReviewPromptUITests: XCTestCase {
         settle(app, "a-1-log-below-goal")
         logChickenBowl(in: app)
         shoot("a-2-goal-log-just-logged")
-        sleep(5)
-        XCTAssertTrue(app.buttons["Not Now"].exists, "Prompt missing after goal log")
+        // The protein goal card is up; the request waits for it to leave, then for its own idle seconds.
+        XCTAssertTrue(app.buttons["today-moment-dismiss"].waitForExistence(timeout: 10), "Goal card missing")
+        sleep(4)
+        XCTAssertFalse(app.buttons["Not Now"].exists, "Prompt landed on top of the goal card")
+        app.buttons["today-moment-dismiss"].tap()
+        XCTAssertTrue(app.buttons["Not Now"].waitForExistence(timeout: 20), "Prompt missing after goal log")
         shoot("a-3-prompt-after-idle")
         dismissPrompt(app)
         logChickenBowl(in: app)
@@ -80,6 +84,27 @@ final class ReviewPromptUITests: XCTestCase {
         app.buttons["Done"].tap()
         sleep(5)
         shoot("e-3-prompt-after-close")
+        app.terminate()
+        restoreCelebratedBadges()
+    }
+
+    /// Day complete on a 7-day badge day: the badge sheet first, then the card, then the review request.
+    func testDayCompleteOnBadgeDayShowsSheetThenCardThenReviewRequest() {
+        let app = launch(
+            extra: ["MACROS_FIXTURE_STREAK_DAYS": "7", "MACROS_FIXTURE_RING_MULTIPLES": "0.7,0.3,0.3"], celebratedBadgeDays: 0)
+        logChickenBowl(in: app)
+        let sheet = app.descendants(matching: .any).matching(identifier: "streak-milestone-sheet").firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15), "7-day sheet missing")
+        XCTAssertFalse(app.staticTexts["Day complete."].exists, "The card landed on top of the badge sheet")
+        shoot("f-1-badge-sheet-first")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Day complete."].waitForExistence(timeout: 10), "Card missing after the sheet")
+        shoot("f-2-card-after-sheet")
+        sleep(4)
+        XCTAssertFalse(app.buttons["Not Now"].exists, "Prompt landed on top of the day-complete card")
+        app.buttons["today-moment-dismiss"].tap()
+        XCTAssertTrue(app.buttons["Not Now"].waitForExistence(timeout: 20), "Prompt missing after the card left")
+        shoot("f-3-prompt-after-card")
         app.terminate()
         restoreCelebratedBadges()
     }

@@ -41,8 +41,8 @@ final class HomeScreenQuickActionAppDelegate: NSObject, UIApplicationDelegate, O
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if response.notification.request.content.userInfo["openRequest"] as? String == "add-food" {
-            queue(.addFood(.addFood))
+        if let request = AppOpenRequest(notificationValue: response.notification.request.content.userInfo["openRequest"] as? String) {
+            queue(request)
         }
         completionHandler()
     }

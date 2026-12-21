@@ -47,6 +47,10 @@ Written before the code for [review requests for 1.5](../docs/plans/active/revie
 - A pending request survives leaving Today and fires after two quiet seconds. Existing; E2E (a).
 - A request is recorded (slot and date) only when it is about to be made. Review of the code.
 
+## Day complete card (1.5)
+
+- A review request lands on top of the day-complete or any moment card. It waits while a moment card shows, then asks after its own two idle seconds. Unit (`canRequestNow`), E2E. See [day complete failure modes](DayCompleteTests.md).
+
 ## Reinstall (Pro)
 
 - A paying user sees the paywall after reinstall because the first entitlement read is empty or slow. See the finding in the plan: no code path presents a paywall by itself after the app starts, and a late read flips the open paywall to its success view. No change; documented in the plan.

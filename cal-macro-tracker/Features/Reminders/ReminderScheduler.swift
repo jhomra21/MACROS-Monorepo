@@ -76,6 +76,9 @@ enum ReminderScheduler {
     @MainActor
     static func refresh(container: ModelContainer, hasPro: Bool, calendar: Calendar = .current) async {
         let center = UNUserNotificationCenter.current()
+        #if DEBUG
+        defer { NotificationCenter.default.post(name: .remindersDidRefresh, object: nil) }
+        #endif
         let settings = await center.notificationSettings()
         let defaults = UserDefaults.standard
         let old = await center.pendingNotificationRequests()
@@ -85,9 +88,13 @@ enum ReminderScheduler {
         for request in old where request.identifier.hasPrefix("reminder.pro.") {
             center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
         }
+        for request in old where request.identifier.hasPrefix(WeeklyRecapReminder.identifierPrefix) {
+            center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
+        }
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
         let context = container.mainContext
         let entries = (try? context.fetch(FetchDescriptor<LogEntry>())) ?? []
+        await scheduleWeeklyRecap(loggedDates: entries.map(\.dateLogged), calendar: calendar, center: center)
         let freeReminder =
             defaults.bool(forKey: AppStorageKeys.reminderEnabled)
             ? ReminderDefinition(
@@ -155,6 +162,33 @@ enum ReminderScheduler {
                         dayOrdinal: ReminderCopy.dayOrdinal(for: day, calendar: calendar)
                     )
                 })
+        }
+    }
+
+    /// One notification per Monday that follows a week with a log, opening the recap card. Off unless the person turned it on.
+    private static func scheduleWeeklyRecap(loggedDates: [Date], calendar: Calendar, center: UNUserNotificationCenter) async {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: AppStorageKeys.weeklyRecapReminderEnabled) else { return }
+        let occurrences = WeeklyRecapReminder.upcoming(
+            now: .now,
+            hour: hour(forKey: AppStorageKeys.weeklyRecapReminderHour, default: WeeklyRecapReminder.defaultHour),
+            minute: minute(forKey: AppStorageKeys.weeklyRecapReminderMinute),
+            loggedDates: loggedDates,
+            calendar: calendar
+        )
+        for occurrence in occurrences {
+            let content = UNMutableNotificationContent()
+            content.title = WeeklyRecapReminder.title
+            content.body = WeeklyRecapReminder.body
+            content.sound = .default
+            content.userInfo = ["openRequest": WeeklyRecapReminder.openRequestValue]
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: occurrence.fireDate)
+            let request = UNNotificationRequest(
+                identifier: occurrence.identifier,
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            )
+            try? await center.add(request)
         }
     }
 

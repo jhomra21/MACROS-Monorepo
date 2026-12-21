@@ -17,6 +17,7 @@ enum CelebrationSound {
     #if DEBUG
     /// The last sound requested while the setting was on, so UI tests can check the call path without hearing audio.
     private(set) static var debugLastPlayed: String?
+    private(set) static var debugPlayCount = 0
     #endif
 
     #if os(iOS)
@@ -27,6 +28,7 @@ enum CelebrationSound {
         guard defaults.bool(forKey: AppStorageKeys.celebrationSoundsEnabled) else { return }
         #if DEBUG
         debugLastPlayed = kind.rawValue
+        debugPlayCount += 1
         #endif
         #if os(iOS)
         guard let url = Bundle.main.url(forResource: "celebration-\(kind.rawValue)", withExtension: "m4a") else { return }

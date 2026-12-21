@@ -23,6 +23,7 @@ struct ReviewPromptModifier: ViewModifier {
     @AppStorage(AppStorageKeys.reviewLastRequestedAt) private var lastRequestedAt = 0.0
     @AppStorage(AppStorageKeys.isProPaywallPresented) private var isPaywallPresented = false
     @State private var isRequestPending = false
+    @State private var isMomentShowing = false
 
     func body(content: Content) -> some View {
         content
@@ -37,6 +38,9 @@ struct ReviewPromptModifier: ViewModifier {
                     return
                 }
                 markPending(because: "log completed the day's goal")
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .todayMomentVisibilityDidChange)) { notification in
+                isMomentShowing = notification.object as? Bool ?? false
             }
             .onChange(of: celebration) { closed, current in
                 guard current == nil, let closed, ReviewPromptEligibility.isMoment(afterClosing: closed) else { return }
@@ -72,7 +76,9 @@ struct ReviewPromptModifier: ViewModifier {
     }
 
     private var canRequestReview: Bool {
-        isRequestPending && isTodayIdle && !isPaywallPresented && scenePhase == .active
+        ReviewPromptEligibility.canRequestNow(
+            isPending: isRequestPending, isTodayIdle: isTodayIdle, isPaywallPresented: isPaywallPresented,
+            isSceneActive: scenePhase == .active, isMomentShowing: isMomentShowing)
     }
 
     private func markPending(because moment: String) {

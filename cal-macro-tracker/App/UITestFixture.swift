@@ -41,6 +41,7 @@ struct UITestFixture {
     /// Logs two extra chicken bowls on Today, which pushes protein and carbs past 100% to show the ring overlap.
     let seedsOverGoal: Bool
     /// Today's protein, carbs and fat as multiples of their goals (for example "1.25,2,3.4"), to check ring overlap at exact amounts.
+    /// An optional fourth value sets calories the same way.
     let ringMultiples: [Double]?
     /// Sweeps the Today rings from empty to their totals, so a recording can watch a ring cross 100%.
     let sweepsRings: Bool
@@ -71,6 +72,8 @@ struct UITestFixture {
     let forcesMondayRecap: Bool
     /// Carries the shown-moment memory and the left-today choice across a relaunch.
     let keepsMomentState: Bool
+    /// Applied once at launch like a notification tap, for example `calmacrotracker://weekly-recap`.
+    let openURL: URL?
     /// Opens Today on the day before, so a check can leave a moment due while another day is shown.
     let startsOnPreviousDay: Bool
     /// Turns the anonymous return counts on against `PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE`; without it fixtures send nothing.
@@ -119,6 +122,7 @@ struct UITestFixture {
             emptyToday: environment["MACROS_FIXTURE_EMPTY_TODAY"] == "1",
             forcesMondayRecap: environment["MACROS_FIXTURE_MONDAY_RECAP"] == "1",
             keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1",
+            openURL: environment["MACROS_FIXTURE_OPEN_URL"].flatMap(URL.init(string:)),
             startsOnPreviousDay: environment["MACROS_FIXTURE_START_PREVIOUS_DAY"] == "1",
             retentionCounts: environment["MACROS_FIXTURE_RETENTION"],
             retentionInstallDaysAgo: environment["MACROS_FIXTURE_RETENTION_DAYS_AGO"].flatMap(Int.init) ?? 0,
@@ -173,6 +177,8 @@ struct UITestFixture {
         if !keepsMomentState {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayMomentsSeen)
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayShowsRemaining)
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.weeklyRecapRequested)
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.weeklyRecapReminderEnabled)
         }
         entitlements.update(
             EntitlementResolution(

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The 90% to 110% band that counts as "in range" for a macro on the balanced-day moment.
+/// The 90% to 110% band that counts as "in range" for a macro on the balanced-day moment and for calories on a finished day.
 enum MacroGoalRange {
     static let lowerRatio = 0.9
     static let upperRatio = 1.1
@@ -22,10 +22,18 @@ enum MacroGoalRange {
     static func proteinGoalReached(totals: NutritionSnapshot, goals: MacroGoalsSnapshot) -> Bool {
         goals.proteinGoalGrams > 0 && totals.protein >= goals.proteinGoalGrams
     }
+
+    /// Calories inside the band and protein at or above goal. A protein goal of 0 leaves calories alone; a calorie goal of 0
+    /// is never complete. Today's finish line, the day-complete card and the weekly recap all use this one rule.
+    static func dayComplete(totals: NutritionSnapshot, goals: MacroGoalsSnapshot) -> Bool {
+        guard contains(consumed: totals.calories, goal: goals.calorieGoal) else { return false }
+        return goals.proteinGoalGrams <= 0 || proteinGoalReached(totals: totals, goals: goals)
+    }
 }
 
 /// One small note on Today. At most one is on screen at a time.
 enum TodayMoment: Equatable, Identifiable {
+    case dayComplete
     case balancedDay
     case proteinGoal
     case firstLog
@@ -35,6 +43,7 @@ enum TodayMoment: Equatable, Identifiable {
 
     var id: String {
         switch self {
+        case .dayComplete: "dayComplete"
         case .balancedDay: "balancedDay"
         case .proteinGoal: "proteinGoal"
         case .firstLog: "firstLog"
@@ -93,10 +102,14 @@ enum TodayMomentPlanner {
         candidates(context).first { !context.seen.contains(seenKey(for: $0, in: context)) }
     }
 
-    /// What to remember once `moment` is shown. A balanced day also covers the protein note, so the two never repeat.
+    /// What to remember once `moment` is shown. A finished day also covers the balanced and protein notes, and a balanced day
+    /// covers the protein note, so one log never gives two goal cards.
     static func keysToMarkSeen(_ moment: TodayMoment, in context: TodayMomentContext) -> [String] {
         var keys = [seenKey(for: moment, in: context)]
-        if moment == .balancedDay, MacroGoalRange.proteinGoalReached(totals: context.totals, goals: context.goals) {
+        if moment == .dayComplete { keys.append(seenKey(for: .balancedDay, in: context)) }
+        if moment == .dayComplete || moment == .balancedDay,
+            MacroGoalRange.proteinGoalReached(totals: context.totals, goals: context.goals)
+        {
             keys.append(seenKey(for: .proteinGoal, in: context))
         }
         return keys
@@ -105,13 +118,13 @@ enum TodayMomentPlanner {
     /// Goal moments that already hold when Today first appears. They are marked seen without a card,
     /// so only a goal reached while the app is open is celebrated.
     static func goalKeysAlreadyReached(_ context: TodayMomentContext) -> [String] {
-        [TodayMoment.balancedDay, .proteinGoal].filter { isMet($0, in: context) }.map { seenKey(for: $0, in: context) }
+        [TodayMoment.dayComplete, .balancedDay, .proteinGoal].filter { isMet($0, in: context) }.map { seenKey(for: $0, in: context) }
     }
 
     /// Haptic and ring shine belong to a protein goal that is actually reached.
     static func reachesProteinGoal(_ moment: TodayMoment, in context: TodayMomentContext) -> Bool {
         switch moment {
-        case .proteinGoal, .balancedDay:
+        case .proteinGoal, .balancedDay, .dayComplete:
             MacroGoalRange.proteinGoalReached(totals: context.totals, goals: context.goals)
         default:
             false
@@ -121,6 +134,7 @@ enum TodayMomentPlanner {
     static func seenKey(for moment: TodayMoment, in context: TodayMomentContext) -> String {
         let day = context.today.sharingDayKey
         return switch moment {
+        case .dayComplete: "complete:\(day)"
         case .balancedDay: "balanced:\(day)"
         case .proteinGoal: "protein:\(day)"
         case .firstLog: "firstLog"
@@ -131,7 +145,7 @@ enum TodayMomentPlanner {
     }
 
     private static func candidates(_ context: TodayMomentContext) -> [TodayMoment] {
-        var list: [TodayMoment] = [.balancedDay, .proteinGoal, .firstLog]
+        var list: [TodayMoment] = [.dayComplete, .balancedDay, .proteinGoal, .firstLog]
         let streak = context.streak
         if streak.loggedToday, streak.current == 1, streak.best >= 2, streak.totalLoggedDays > 1 {
             list.append(.welcomeBack(best: streak.best))
@@ -145,6 +159,8 @@ enum TodayMomentPlanner {
 
     private static func isMet(_ moment: TodayMoment, in context: TodayMomentContext) -> Bool {
         switch moment {
+        case .dayComplete:
+            MacroGoalRange.dayComplete(totals: context.totals, goals: context.goals)
         case .balancedDay:
             MacroGoalRange.allMacrosInRange(totals: context.totals, goals: context.goals)
         case .proteinGoal:
