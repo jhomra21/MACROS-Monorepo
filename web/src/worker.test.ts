@@ -341,6 +341,13 @@ describe('app smart link', () => {
 		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&ct=tiktok&mt=8');
 	});
 
+	it('redirects /tt/ to the TikTok campaign on iPhone Safari', async () => {
+		const response = await appRequest('/tt/', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get('location')).toBe('https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&ct=tiktok&mt=8');
+	});
+
 	it('leaves the App Store URL unchanged when an empty provider token is injected', () => {
 		const response = appLinkResponse(
 			'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
@@ -382,6 +389,16 @@ describe('app smart link', () => {
 		expect(page).toContain('Open in Safari to download MACROS');
 		expect(page).toContain('Tap •••, then Open in browser');
 		expect(page).toContain('Download on the App Store');
+		expect(page).toContain('href="https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&amp;ct=tiktok&amp;mt=8"');
+		expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+	});
+
+	it('shows the TikTok browser instructions at /tt without dropping the campaign', async () => {
+		const response = await appRequest('/tt', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 TikTok 38.0.0');
+		const page = await response.text();
+
+		expect(response.status).toBe(200);
+		expect(page).toContain('Open in Safari to download MACROS');
 		expect(page).toContain('href="https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&amp;ct=tiktok&amp;mt=8"');
 		expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
 	});
