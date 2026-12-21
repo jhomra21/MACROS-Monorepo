@@ -1,6 +1,24 @@
 # Review requests for 1.5
 
-Status: planned 2026-12-20, owner decisions recorded. Not started. MACROS had 0 App Store ratings that day.
+Status: implemented 2026-12-21 on `feat/review-requests-1.5` (PR open, not merged, not released). Items 1 to 3 are code and tested; item 4 (reinstall Pro) was investigated and needs no code change (finding below). Still open: the sandbox-account reinstall check on a real device, and a TestFlight build to see the prompt (development builds only show it). MACROS had 0 App Store ratings on 2026-12-20.
+
+## Implementation notes (2026-12-21)
+
+- `ReviewPromptEligibility` is pure: slot (`slot(forVersion:)`, major.minor; a legacy stored full version maps to its minor), 90-day gap, floor of 3 distinct logged days in the last 90, no session problem. `completesGoal` and `isMoment(afterClosing:)` are the two moments.
+- `ReviewPromptModifier` listens for `.didSuccessfullyLogFood` (now carrying the logged entry's id) and judges the crossing from today's totals minus that entry, so edits or deletes earlier the same day cannot fake or hide it; the 7-day sheet closing comes from `streakCelebration` going from `.oneWeek` to nil. The 2 s idle Today wait and every blocker are unchanged.
+- `ReviewPromptSession` is the in-memory session flag. It is set where a meal photo estimate throws (`MealPhotoSession.scan`), where a food search throws (`FoodSearchSession`), and, without touching `Features/Purchases`, when `PurchaseStore.feedback` becomes an error (observed by the modifier). A search error also covers an offline phone: a person whose search failed gets no request that session.
+- `reviewPromptedAppVersion` now stores the major.minor slot.
+- Tests: failure modes in `cal-macro-trackerTests/ReviewPromptTests.md`, 22 unit tests in `ReviewPromptEligibilityTests`, 4 E2E scenarios in `ReviewPromptUITests`. Evidence and repeatable steps: `build/evidence/2026-12-21-review-requests/README.md` (local, ignored).
+
+## Reinstall Pro finding (item 4)
+
+Failure mode considered: on the first launch after a reinstall, `Transaction.currentEntitlements` is empty or slow, `AppEntitlements.hasPro` stays false and a paying user meets the paywall.
+
+- `AppEntitlements.hasPro` is in memory only and starts false on every launch; the app never caches a previous Pro state, so an empty first read cannot downgrade anything. `PurchaseStore.start()` reads entitlements once after `launchState.start()`, and again whenever `Transaction.updates`, `Status.updates` or the scene becoming active fires.
+- No path presents a paywall by itself. Every `ProPaywallSheet` is behind a user tap (locked rows, Insights ranges, the meal photo trial offer, sharing invites) or, in onboarding, the Pro trial page. The trial page already skips itself when `hasPro` turns true. An open paywall already swaps to its "Done" view when `hasPro` becomes true, so a late read corrects itself on screen. The meal photo trial counter lives in AppStorage and resets after a reinstall, so a reinstalled paying user is not blocked from scanning.
+- The widget writes `denied` from the first read; it returns to `allowed` on the next read. That is the only place a slow or empty read shows for longer, and it is bounded by the same events.
+- Residual risk, not a code bug: if StoreKit has no entitlement on a new device until the user restores, the Restore button handles it. A real-device check on a sandbox account is still open.
+- Decision: no change in `Features/Purchases` (so no real-device price check is needed because of this work).
 
 Research and Apple sources: `build/evidence/2026-12-20-review-prompt/research.md` (ignored, local). Rules that bind this work: Guideline 5.6.1 (only Apple's review prompt, no custom prompts), 5.6.3 (no manipulation: no rewards, no "5 stars" copy, no filtering who can review), and `RequestReviewAction` (never from a button tap; buttons use `https://apps.apple.com/app/id6767565938?action=write-review`).
 

@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-21 Review requests for 1.5
+
+The review request now fires after only two moments: the log that first completes the day's calorie or protein goal, and closing the 7-day streak celebration, then the existing two seconds of idle Today. At most one request per minor version (1.5.x share a slot) and 90 days apart, at least 3 logged days in the last 90, and none in a session with a failed meal photo estimate, a food search error or a purchase or restore error (memory only). The old "5 entries over 3 days or a 3-day streak" rule is gone. The reinstall Pro check found no bug and no change in `Features/Purchases`. Plan: [review requests 1.5](docs/plans/active/review-requests-1.5.md). Not released. Unit suite 635/635 and four new E2E scenarios on iPhone 17.
+
 ## 2026-12-20 Private trial and purchase attribution
 
 The app asks Apple (AdServices) once per install whether it followed an Apple Ads ad and keeps the answer on the phone, and onboarding has an optional "How did you hear about MACROS?" page after the Pro trial page (Skip, answer kept on the phone). Only when a trial starts or a first payment happens, after onboarding, does the app send one anonymous event to `usda-proxy`; a new SQLite Durable Object, `AttributionLedger`, adds 1 to a daily counter (500 a day cap, 12 months kept, no identifier, IP, token or transaction ID). Sandbox, TestFlight, restored, family-shared, revoked and legacy purchases are never sent. Not deployed: the report secret and the worker deploy need owner authorization, and the app tolerates the route being absent. Details: [tracker](docs/plans/active/private-attribution-tracker.md), [privacy label answers](docs/app-store/privacy-labels-attribution.md).
