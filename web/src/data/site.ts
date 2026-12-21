@@ -9,7 +9,7 @@ import appSharingImage from '../assets/app-images/framed/app-sharing.png';
 import appSharingPersonImage from '../assets/app-images/framed/app-sharing-person.png';
 import appWidgetsImage from '../assets/app-images/framed/app-widgets.png';
 import { siteOrigin } from './origin';
-import { appStoreLink } from './app-store';
+import { appStoreCampaignLink, appStoreLink } from './app-store';
 import loggingCrop from '../assets/feature-crops/logging.png';
 import scanningCrop from '../assets/feature-crops/scanning.png';
 import privacyCrop from '../assets/feature-crops/privacy.png';
@@ -69,7 +69,7 @@ export const site = {
 	url: siteOrigin,
 	tagline: 'An iPhone food diary. No account needed.',
 	description: 'MACROS is an iOS macro tracker for iPhone. Log calories and macros, scan food, and keep your diary on your device without an account.',
-	appStore: { id: '6767565938', url: appStoreLink, live: true },
+	appStore: { id: '6767565938', url: appStoreLink, downloadUrl: appStoreCampaignLink('site'), live: true },
 	instagramURL: socialLinks[0].href,
 	tiktokURL: socialLinks[1].href,
 	threadsURL: socialLinks[2].href,

@@ -340,8 +340,11 @@ export default {
 
 		const url = new URL(request.url);
 
-		if ((url.pathname === '/app' || url.pathname === '/app/') && (request.method === 'GET' || request.method === 'HEAD')) {
-			const source = url.searchParams.get('src');
+		if ((url.pathname === '/app' || url.pathname === '/app/' || url.pathname === '/tt' || url.pathname === '/tt/')
+			&& (request.method === 'GET' || request.method === 'HEAD')) {
+			const source = url.pathname === '/tt' || url.pathname === '/tt/'
+				? 'tiktok'
+				: url.searchParams.get('src');
 
 			const allowedSource = source != null && isAppStoreCampaignSource(source)
 				? source
