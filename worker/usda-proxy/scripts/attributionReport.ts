@@ -33,7 +33,8 @@ const retentionRowSchema = z.strictObject({
   count: z.number(),
 })
 
-const fullResponseSchema = z.object({ rows: z.array(rowSchema), retention: z.array(retentionRowSchema) })
+// A worker deployed before retention counts has no `retention` field.
+const fullResponseSchema = z.object({ rows: z.array(rowSchema), retention: z.array(retentionRowSchema).default([]) })
 
 function flag(name: string): string | null {
   const index = process.argv.indexOf(`--${name}`)
