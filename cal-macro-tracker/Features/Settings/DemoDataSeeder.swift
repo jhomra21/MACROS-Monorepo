@@ -46,9 +46,11 @@ enum DemoDataSeeder {
 
     private static func todayEntries(now: Date) -> [BackupLogEntry] {
         if let fixture = UITestFixture.current, fixture.firstLogEver || fixture.emptyToday { return [] }
-        if let multiples = UITestFixture.current?.ringMultiples, multiples.count == 3 {
+        if let multiples = UITestFixture.current?.ringMultiples, multiples.count == 3 || multiples.count == 4 {
+            // An optional fourth value sets calories as a multiple of the 2,200 kcal goal; without it the bowl is 1,800 kcal.
             let food = DemoFood(
-                slot: 22, name: "Ring multiple bowl", serving: "1 bowl", grams: 300, kcal: 1_800,
+                slot: 22, name: "Ring multiple bowl", serving: "1 bowl", grams: 300,
+                kcal: multiples.count == 4 ? 2_200 * multiples[3] : 1_800,
                 protein: 150 * multiples[0], carbs: 240 * multiples[1], fat: 70 * multiples[2])
             return [logEntry(food, servings: 1, at: date(daysAgo: 0, hour: 12, minute: 0, now: now))]
         }

@@ -62,6 +62,7 @@ struct AppRootView: View {
     @AppStorage(AppStorageKeys.whatsNewLastSeenVersion) private var whatsNewLastSeenVersion = ""
     @AppStorage(AppStorageKeys.reviewLastRequestedAt) private var reviewLastRequestedAt = 0.0
     @AppStorage(AppStorageKeys.isProPaywallPresented) private var isPaywallPresented = false
+    @AppStorage(AppStorageKeys.weeklyRecapRequested) private var weeklyRecapRequested = false
     @Namespace private var dashboardTransition
     @State private var tutorial = DashboardTutorial()
     @State private var path: [Route] = []
@@ -70,6 +71,7 @@ struct AppRootView: View {
     @State private var isWhatsNewPresented = false
     @State private var isHomeScreenGuidePresented = false
     @State private var streakCelebration: StreakBadge?
+    @State private var isStreakCheckPending = false
     @State private var openRequestToken = 0
     /// Bumped by a Today route so the dashboard leaves any other day it was showing.
     @State private var todayResetToken = 0
@@ -184,14 +186,18 @@ struct AppRootView: View {
             applyPendingOpenRequest(newValue)
         }
         .task {
-            applyPendingOpenRequest(pendingOpenRequest)
+            applyPendingOpenRequest(pendingOpenRequest ?? fixtureOpenRequest)
         }
-        .modifier(StreakCelebrationModifier(isTodayIdle: isTodayIdle, celebration: $streakCelebration))
+        .modifier(
+            StreakCelebrationModifier(
+                isTodayIdle: isTodayIdle, celebration: $streakCelebration, isPending: $isStreakCheckPending)
+        )
         // The review prompt waits while the milestone sheet is up, so the two never stack.
         .modifier(
             ReviewPromptModifier(
                 celebration: streakCelebration,
-                isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isHomeScreenGuidePresented
+                isTodayIdle: isTodayIdle && streakCelebration == nil && !isStreakCheckPending && !isWhatsNewPresented
+                    && !isHomeScreenGuidePresented
             )
         )
     }
@@ -231,8 +237,8 @@ struct AppRootView: View {
     }
 
     private var canShowTodayMoments: Bool {
-        isTodayIdle && !tutorial.isRevealingFirstLog && streakCelebration == nil && !isWhatsNewPresented && !isPaywallPresented
-            && !isHomeScreenGuidePresented
+        isTodayIdle && !tutorial.isRevealingFirstLog && streakCelebration == nil && !isStreakCheckPending && !isWhatsNewPresented
+            && !isPaywallPresented && !isHomeScreenGuidePresented
     }
 
     private var canStartTutorial: Bool {
@@ -328,6 +334,15 @@ struct AppRootView: View {
         sheetDestination = nil
     }
 
+    /// UI tests stand in for a notification tap with a launch-time request.
+    private var fixtureOpenRequest: AppOpenRequest? {
+        #if DEBUG
+        UITestFixture.current?.openURL.flatMap(AppOpenRequest.init(url:))
+        #else
+        nil
+        #endif
+    }
+
     private func applyPendingOpenRequest(_ request: AppOpenRequest?) {
         guard let request else { return }
 
@@ -337,6 +352,10 @@ struct AppRootView: View {
         case .today:
             resetPresentedState()
             todayResetToken += 1
+        case .weeklyRecap:
+            resetPresentedState()
+            todayResetToken += 1
+            weeklyRecapRequested = true
         case .logAgain:
             // With nothing to repeat, a tap on the control still lands where logging starts.
             if let entry = LastLoggedFood.entry(in: modelContext) {

@@ -1,11 +1,17 @@
 import SwiftData
 import SwiftUI
 import TipKit
+import UserNotifications
 
 extension EnvironmentValues {
     /// True while Today is quiet: no tutorial, sheet, pushed screen, What's New, badge sheet or paywall.
     /// Set once by the app root so a moment never lands on top of another presentation.
     @Entry var canShowTodayMoments = false
+}
+
+extension Notification.Name {
+    /// Posted with a Bool object when a moment card appears or leaves Today. TipKit parameters cannot drive SwiftUI updates.
+    static let todayMomentVisibilityDidChange = Notification.Name("todayMomentVisibilityDidChange")
 }
 
 /// The streak line, plus the logic that decides which moment is due. The moment itself is published through
@@ -28,6 +34,7 @@ struct TodayStreakSection: View {
             VStack(spacing: 0) {
                 LoggingStreakLine(summary: summary, earnedBadges: earnedBadges, onOpenInsights: onOpenInsights)
                 LogEntryDaySnapshotReader(day: today) { snapshot in
+                    if isViewingToday { DayCompleteLine(totals: snapshot.totals, goals: goals) }
                     TodayMomentSlot(
                         moment: $moment,
                         today: today,
@@ -50,6 +57,7 @@ struct TodayMomentRow: View {
     @Binding var current: TodayMoment?
     let onOpenInsights: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppStorageKeys.weeklyRecapReminderEnabled) private var recapReminderOn = false
     @State private var showsHowStreaksWork = false
 
     /// One transaction for the card and the rows below it, so they glide together instead of the list jumping.
@@ -57,14 +65,41 @@ struct TodayMomentRow: View {
         reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.4)
     }
 
+    private var recapReminderOffer: (() -> Void)? {
+        guard !recapReminderOn else { return nil }
+        return { offerRecapReminder() }
+    }
+
     var body: some View {
         TodayMomentCard(
             moment: moment,
             onDismiss: { withAnimation(Self.animation(reduceMotion: reduceMotion)) { current = nil } },
             onShowHowStreaksWork: { showsHowStreaksWork = true },
-            onOpenInsights: onOpenInsights
+            onOpenInsights: onOpenInsights,
+            onOfferRecapReminder: recapReminderOffer
         )
         .sheet(isPresented: $showsHowStreaksWork) { HowStreaksWorkSheet() }
+        #if DEBUG
+        .overlay(alignment: .bottomLeading) {
+            Color.clear.frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityLabel("Moment sound log")
+            .accessibilityValue("moment-sound-count: \(CelebrationSound.debugPlayCount)")
+            .accessibilityIdentifier("moment-sound-log")
+        }
+        #endif
+    }
+}
+
+extension TodayMomentRow {
+    /// The system permission prompt appears only here, after the person taps. Declining leaves the setting off.
+    private func offerRecapReminder() {
+        Task {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+            guard granted else { return }
+            recapReminderOn = true
+            NotificationCenter.default.post(name: .remindersDidChange, object: nil)
+        }
     }
 }
 
@@ -85,6 +120,7 @@ private struct TodayMomentSlot: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppStorageKeys.todayMomentsSeen) private var seenStored = ""
     @AppStorage(AppStorageKeys.hasSeenHomeScreenGuide) private var hasSeenHomeScreenGuide = false
+    @AppStorage(AppStorageKeys.weeklyRecapRequested) private var recapRequested = false
     @State private var didBaselineGoals = false
 
     /// Everything that can make a new moment due. The slot re-checks when any of it changes.
@@ -94,6 +130,7 @@ private struct TodayMomentSlot: View {
         let streak: TodayMomentContext.Streak
         let seen: String
         let isShowingMoment: Bool
+        let recapRequested: Bool
     }
 
     /// A tip that is up has the screen; the moment waits for it. A moment is about today, so it also waits while another day is shown.
@@ -115,9 +152,14 @@ private struct TodayMomentSlot: View {
             .onAppear(perform: baselineGoalMoments)
             .onChange(of: isViewingToday && moment != nil, initial: true) { _, isShowing in
                 TodayTipGate.isMomentShowing = isShowing
+                NotificationCenter.default.post(name: .todayMomentVisibilityDidChange, object: isShowing)
             }
             .onChange(of: today) { _, _ in moment = nil }
-            .task(id: Trigger(canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil)) {
+            .task(
+                id: Trigger(
+                    canShow: canShow, totals: totals, streak: streak, seen: seenStored, isShowingMoment: moment != nil,
+                    recapRequested: recapRequested)
+            ) {
                 await presentWhenDue()
             }
     }
@@ -134,6 +176,10 @@ private struct TodayMomentSlot: View {
     /// One bounded wait, cancelled with the task whenever the inputs change or Today stops being quiet. It lets the
     /// ring finish moving and the badge sheet, which appears one second after a log, go first.
     private func presentWhenDue() async {
+        if recapRequested {
+            presentRequestedRecap()
+            return
+        }
         guard canShow, moment == nil else { return }
         do { try await Task.sleep(for: .milliseconds(1_200)) } catch { return }
         guard canShow, moment == nil else { return }
@@ -142,13 +188,29 @@ private struct TodayMomentSlot: View {
             presentHomeScreenGuideIfDue()
             return
         }
+        show(next, in: context)
+    }
 
+    /// A tapped recap notification skips the quiet wait and the Monday check, but not the seen check, so the card
+    /// never shows twice for a week. It still waits for a quiet Today: the app root closes sheets before it asks.
+    private func presentRequestedRecap() {
+        guard canShow else { return }
+        recapRequested = false
+        let context = makeContext(recap: dueRecap(ignoringDay: true))
+        guard let recap = context.recap else { return }
+        show(.weeklyRecap(recap), in: context)
+    }
+
+    private func show(_ next: TodayMoment, in context: TodayMomentContext) {
         seenStored =
             TodayMomentSeen(stored: seenStored)
             .inserting(TodayMomentPlanner.keysToMarkSeen(next, in: context)).stored
         withAnimation(TodayMomentRow.animation(reduceMotion: reduceMotion)) { moment = next }
         announce(next)
         switch next {
+        case .dayComplete:
+            onGoalMoment(TodayMomentPlanner.reachesProteinGoal(next, in: context))
+            CelebrationSound.play(.streak)
         case .balancedDay, .proteinGoal:
             onGoalMoment(TodayMomentPlanner.reachesProteinGoal(next, in: context))
         case .streakNote:
@@ -190,8 +252,8 @@ private struct TodayMomentSlot: View {
     }
 
     /// Last week's recap on Mondays, once, when the week has any food in it.
-    private func dueRecap() -> WeeklyRecap? {
-        guard isRecapDay, let start = WeeklyRecap.lastWeekStart(before: today), let end = start.advanced(byDays: 7) else {
+    private func dueRecap(ignoringDay: Bool = false) -> WeeklyRecap? {
+        guard ignoringDay || isRecapDay, let start = WeeklyRecap.lastWeekStart(before: today), let end = start.advanced(byDays: 7) else {
             return nil
         }
         let seen = TodayMomentSeen(stored: seenStored)
@@ -200,7 +262,8 @@ private struct TodayMomentSlot: View {
         return WeeklyRecap.make(
             weekStart: start,
             dayTotals: WeeklyRecap.dayTotals(of: entries, calendar: today.resolvedCalendar),
-            goals: goals
+            goals: goals,
+            streakDays: summary.current
         )
     }
 

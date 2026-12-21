@@ -127,6 +127,21 @@ final class ReviewPromptEligibilityTests: XCTestCase {
         }
     }
 
+    // MARK: Waiting for a moment card
+
+    func testRequestWaitsWhileAMomentCardShowsAndThenGoes() {
+        func can(moment: Bool, idle: Bool = true, paywall: Bool = false, active: Bool = true, pending: Bool = true) -> Bool {
+            ReviewPromptEligibility.canRequestNow(
+                isPending: pending, isTodayIdle: idle, isPaywallPresented: paywall, isSceneActive: active, isMomentShowing: moment)
+        }
+        XCTAssertFalse(can(moment: true))
+        XCTAssertTrue(can(moment: false))
+        XCTAssertFalse(can(moment: false, idle: false))
+        XCTAssertFalse(can(moment: false, paywall: true))
+        XCTAssertFalse(can(moment: false, active: false))
+        XCTAssertFalse(can(moment: false, pending: false))
+    }
+
     // MARK: Helpers
 
     private static let threeDays = [0, 1, 2]

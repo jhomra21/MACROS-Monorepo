@@ -3,6 +3,7 @@ import SwiftUI
 extension TodayMoment {
     var title: String {
         switch self {
+        case .dayComplete: "Day complete."
         case .balancedDay: "A balanced day."
         case .proteinGoal: "Protein goal reached."
         case .firstLog: "Your first food is in."
@@ -14,6 +15,7 @@ extension TodayMoment {
 
     var detail: String {
         switch self {
+        case .dayComplete: "Calories and protein are both on target. That is a wrap for today."
         case .balancedDay: "Protein, carbs and fat are all close to your goals. Nicely done."
         case .proteinGoal: "That is your protein goal for today. Nicely done."
         case .firstLog: "That is day 1. Log tomorrow to start your streak."
@@ -25,6 +27,7 @@ extension TodayMoment {
 
     var systemImage: String {
         switch self {
+        case .dayComplete: "checkmark.circle.fill"
         case .balancedDay: "checkmark.seal"
         case .proteinGoal: "checkmark.circle"
         case .firstLog: "fork.knife"
@@ -44,15 +47,20 @@ extension WeeklyRecap {
     var recapLines: [String] {
         var lines = [
             "You logged \(daysLogged) of 7 days.",
-            "Average \(averageCalories.wholeNumberForDisplay) kcal a day, goal \(calorieGoal.wholeNumberForDisplay)."
+            calorieGoal > 0
+                ? "Average \(averageCalories.wholeNumberForDisplay) kcal a day, goal \(calorieGoal.wholeNumberForDisplay)."
+                : "Average \(averageCalories.wholeNumberForDisplay) kcal a day."
         ]
-        if proteinGoalDays > 0 {
-            lines.append(proteinGoalDays == 1 ? "Protein goal on 1 day." : "Protein goal on \(proteinGoalDays) days.")
-        }
+        if calorieGoalDays > 0 { lines.append("Calories on target \(Self.days(calorieGoalDays)).") }
+        if proteinGoalDays > 0 { lines.append("Protein goal on \(Self.days(proteinGoalDays)).") }
+        if streakDays >= 2 { lines.append("Streak: \(streakDays) days.") }
+        if hasGoals { lines.append("Judged against your current goals.") }
         return lines
     }
 
     var summaryLine: String { recapLines.joined(separator: " ") }
+
+    private static func days(_ count: Int) -> String { count == 1 ? "1 day" : "\(count) days" }
 }
 
 /// A dismissible glass note under the rings. Today shows at most one.
@@ -61,8 +69,28 @@ struct TodayMomentCard: View {
     let onDismiss: () -> Void
     let onShowHowStreaksWork: () -> Void
     let onOpenInsights: () -> Void
+    /// Offered on the recap card while the Monday reminder is off. Nil hides it.
+    var onOfferRecapReminder: (() -> Void)?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row
+            if let onOfferRecapReminder, case .weeklyRecap = moment {
+                Button("Remind me on Mondays", action: onOfferRecapReminder)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .padding(.leading, 40)
+                    .accessibilityIdentifier("today-moment-recap-reminder")
+            }
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 8)
+        .padding(.trailing, 4)
+        .appGlassRoundedRect(cornerRadius: 24, interactive: false)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var row: some View {
         HStack(alignment: .top, spacing: 12) {
             if moment == .firstLog {
                 content
@@ -88,11 +116,6 @@ struct TodayMomentCard: View {
             .accessibilityLabel("Dismiss")
             .accessibilityIdentifier("today-moment-dismiss")
         }
-        .padding(.leading, 16)
-        .padding(.vertical, 8)
-        .padding(.trailing, 4)
-        .appGlassRoundedRect(cornerRadius: 24, interactive: false)
-        .accessibilityElement(children: .contain)
     }
 
     /// Icon, title and detail. The first-food card keeps its own streak button in here, so it is never wrapped in one.

@@ -45,6 +45,11 @@ enum AppStorageKeys {
     static let reminderDinnerHour = "reminderDinnerHour"
     static let reminderDinnerMinute = "reminderDinnerMinute"
     static let reminderSmartEveningEnabled = "reminderSmartEveningEnabled"
+    static let weeklyRecapReminderEnabled = "weeklyRecapReminderEnabled"
+    static let weeklyRecapReminderHour = "weeklyRecapReminderHour"
+    static let weeklyRecapReminderMinute = "weeklyRecapReminderMinute"
+    /// Set by a tapped recap notification and cleared when Today shows the card, so a cold start cannot lose the request.
+    static let weeklyRecapRequested = "weeklyRecapRequested"
     static let celebrationSoundsEnabled = "celebrationSoundsEnabled"
     static let todayShowsRemaining = "todayShowsRemaining"
     static let todayMomentsSeen = "todayMomentsSeen"

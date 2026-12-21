@@ -5,6 +5,8 @@ import SwiftUI
 struct StreakCelebrationModifier: ViewModifier {
     let isTodayIdle: Bool
     @Binding var celebration: StreakBadge?
+    /// True from a log until the badge check has run, so Today's moment cards wait for a badge sheet that may be coming.
+    @Binding var isPending: Bool
 
     @Environment(\.modelContext) private var modelContext
     @Environment(AppDayContext.self) private var dayContext
@@ -13,7 +15,6 @@ struct StreakCelebrationModifier: ViewModifier {
     @AppStorage(AppStorageKeys.streakHighestBadgeDays) private var highestBadgeDays = 0
     @AppStorage(AppStorageKeys.streakCelebratedBadgeDays) private var celebratedBadgeDays = 0
     @AppStorage(AppStorageKeys.isProPaywallPresented) private var isPaywallPresented = false
-    @State private var isPending = false
 
     func body(content: Content) -> some View {
         content

@@ -215,22 +215,27 @@ final class TodayMomentsUITests: XCTestCase {
         attach(app, "weekly-recap-ax5")
     }
 
+    /// Day complete (calories 90% to 110% and protein at goal) is the fourth way a goal card can show. This one stops short
+    /// on calories: 1,800 kcal plus a 150 kcal yogurt is 89% of 2,200, so only the protein goal is reached.
     func testReachingTheProteinGoalShowsOneNoteAndNeverForCalories() {
-        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "0.7,0.3,0.3"])
+        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "0.92,0.3,0.3"])
         XCTAssertTrue(ringButton(app).waitForExistence(timeout: 10))
         sleep(2)
         XCTAssertFalse(app.buttons["today-moment-dismiss"].exists, "A note showed before any goal was reached")
-        logChickenBowl(in: app)
+        logYogurt(in: app)
         XCTAssertTrue(app.staticTexts["Protein goal reached."].waitForExistence(timeout: 10), "Protein note missing")
         XCTAssertFalse(app.staticTexts["A balanced day."].exists)
+        XCTAssertFalse(app.staticTexts["Day complete."].exists, "Calories are outside the band")
+        XCTAssertFalse(app.descendants(matching: .any)["today-day-complete-line"].exists)
         attach(app, "protein-goal-light")
     }
 
     func testAllThreeMacrosInRangeShowsABalancedDayNote() {
-        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "0.7,0.7,0.8", "MACROS_FIXTURE_COLOR_SCHEME": "dark"])
+        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "0.85,0.87,0.87", "MACROS_FIXTURE_COLOR_SCHEME": "dark"])
         XCTAssertTrue(ringButton(app).waitForExistence(timeout: 10))
-        logChickenBowl(in: app)
+        logYogurt(in: app)
         XCTAssertTrue(app.staticTexts["A balanced day."].waitForExistence(timeout: 10), "Balanced note missing")
+        XCTAssertFalse(app.staticTexts["Day complete."].exists, "Calories are outside the band")
         sleep(3)
         XCTAssertFalse(app.staticTexts["Protein goal reached."].exists, "Protein note repeated after balanced day")
         attach(app, "balanced-day-dark")
@@ -241,6 +246,54 @@ final class TodayMomentsUITests: XCTestCase {
         XCTAssertTrue(ringButton(app).waitForExistence(timeout: 10))
         sleep(3)
         XCTAssertFalse(app.buttons["today-moment-dismiss"].exists)
+    }
+
+    // MARK: Day complete
+
+    /// Log up to calories and protein: one card, the finish line, one sound; delete and re-add: line follows, no second card.
+    func testDayCompleteGivesOneCardAFinishLineAndOneSound() {
+        let app = launch(
+            extra: ["MACROS_FIXTURE_RING_MULTIPLES": "0.7,0.3,0.3"], arguments: ["-celebrationSoundsEnabled", "YES"])
+        let line = app.descendants(matching: .any)["today-day-complete-line"]
+        XCTAssertFalse(line.exists, "The day is not complete at launch")
+        logChickenBowl(in: app)
+        XCTAssertTrue(app.staticTexts["Day complete."].waitForExistence(timeout: 10), "Day complete card missing")
+        XCTAssertTrue(app.staticTexts["Calories and protein are both on target. That is a wrap for today."].exists)
+        XCTAssertTrue(line.waitForExistence(timeout: 3), "Finish line missing")
+        XCTAssertEqual(line.label, "Goals met today")
+        XCTAssertTrue(app.buttons["Add Food"].isHittable, "Logging must stay available")
+        XCTAssertFalse(app.staticTexts["Protein goal reached."].exists)
+        XCTAssertFalse(app.staticTexts["A balanced day."].exists)
+        XCTAssertEqual(app.descendants(matching: .any)["moment-sound-log"].value as? String, "moment-sound-count: 1")
+        saveEvidence(app, "1-day-complete-card-and-line")
+        sleep(3)
+        XCTAssertFalse(app.staticTexts["Protein goal reached."].exists, "A second card followed the first")
+
+        app.buttons["today-moment-dismiss"].tap()
+        XCTAssertTrue(app.staticTexts["Day complete."].waitForNonExistence(timeout: 3))
+        deleteFirstEntry(named: "Chicken and rice bowl", in: app)
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5), "The finish line stayed after the day dropped below goal")
+        saveEvidence(app, "2-after-delete-no-line")
+
+        logChickenBowl(in: app)
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "Finish line did not return")
+        sleep(4)
+        XCTAssertFalse(app.staticTexts["Day complete."].exists, "The celebration is once a day")
+    }
+
+    func testDayAlreadyCompleteAtLaunchShowsTheLineButNoCard() {
+        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "1.0,0.5,0.5,0.95"])
+        XCTAssertTrue(app.descendants(matching: .any)["today-day-complete-line"].waitForExistence(timeout: 10))
+        sleep(3)
+        XCTAssertFalse(app.buttons["today-moment-dismiss"].exists, "A day that was already complete got a card")
+        saveEvidence(app, "3-complete-at-launch-line-only")
+    }
+
+    func testHugeOvershootIsNotADayComplete() {
+        let app = launch(extra: ["MACROS_FIXTURE_RING_MULTIPLES": "1.2,0.5,0.5,1.6"])
+        XCTAssertTrue(ringButton(app).waitForExistence(timeout: 10))
+        sleep(3)
+        XCTAssertFalse(app.descendants(matching: .any)["today-day-complete-line"].exists, "160% of calories is not done")
     }
 
     func testPlainTodayShowsNoMoment() {
@@ -269,15 +322,33 @@ final class TodayMomentsUITests: XCTestCase {
     }
 
     private func logChickenBowl(in app: XCUIApplication) {
+        logFood(search: "Chicken and rice", row: "Chicken and rice bowl", in: app)
+    }
+
+    /// 150 kcal and 15 g protein.
+    private func logYogurt(in app: XCUIApplication) {
+        logFood(search: "Greek yogurt", row: "Plain Greek yogurt cup", in: app)
+    }
+
+    private func logFood(search query: String, row name: String, in app: XCUIApplication) {
         app.buttons["Add Food"].tap()
         let search = app.searchFields["Search foods"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
-        search.typeText("Chicken and rice")
-        let row = app.buttons["food-row-Chicken and rice bowl"].firstMatch
+        search.typeText(query)
+        let row = app.buttons["food-row-\(name)"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         app.buttons["Log Food"].tap()
+    }
+
+    private func deleteFirstEntry(named name: String, in app: XCUIApplication) {
+        let row = app.staticTexts[name].firstMatch
+        XCTAssertTrue(scrollUntilExists(row, in: app), "\(name) is not in the list")
+        row.swipeLeft()
+        let delete = app.buttons["Delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 3), "No Delete action")
+        delete.tap()
     }
 
     /// Drags from the right edge so the gesture never starts on a button inside a card.
@@ -310,13 +381,14 @@ final class TodayMomentsUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'nutrition details'")).firstMatch
     }
 
-    private func launch(extra: [String: String] = [:], contentSize: String? = nil) -> XCUIApplication {
+    private func launch(extra: [String: String] = [:], arguments: [String] = [], contentSize: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_SHARING"] = "off"
         app.launchEnvironment["MACROS_FIXTURE_REMOTE"] = "online"
         for (key, value) in extra { app.launchEnvironment[key] = value }
+        app.launchArguments += arguments
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launch()
         XCTAssertTrue(ringButton(app).waitForExistence(timeout: 30), "Today did not load")

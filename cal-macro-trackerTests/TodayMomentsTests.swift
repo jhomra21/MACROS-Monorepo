@@ -170,6 +170,93 @@ final class TodayMomentsTests: XCTestCase {
         XCTAssertNil(WeeklyRecap.make(weekStart: day(12, 7), dayTotals: [], goals: goals))
     }
 
+    // MARK: Day complete (see DayCompleteTests.md)
+
+    private func complete(_ calories: Double, _ protein: Double, goals: MacroGoalsSnapshot? = nil) -> Bool {
+        MacroGoalRange.dayComplete(totals: totals(calories: calories, protein: protein, carbs: 0, fat: 0), goals: goals ?? self.goals)
+    }
+
+    func testDayCompleteNeedsCaloriesInBandAndProteinAtGoal() {
+        XCTAssertTrue(complete(2_000, 100))
+        XCTAssertTrue(complete(1_800, 100), "90% is inside the band")
+        XCTAssertTrue(complete(2_200, 130), "110% is inside the band")
+        XCTAssertFalse(complete(1_780, 130), "89% is outside")
+        XCTAssertFalse(complete(2_220, 130), "111% is outside")
+        XCTAssertFalse(complete(2_000, 99), "protein below goal")
+        XCTAssertFalse(complete(3_200, 150), "160% calories is never done")
+        XCTAssertFalse(complete(900, 150), "protein alone is not a finished day")
+    }
+
+    func testDayCompleteWithUnsetGoals() {
+        let noProtein = MacroGoalsSnapshot(calorieGoal: 2_000, proteinGoalGrams: 0, fatGoalGrams: 60, carbGoalGrams: 200)
+        XCTAssertTrue(complete(2_000, 0, goals: noProtein), "A protein goal of 0 leaves calories alone")
+        XCTAssertFalse(complete(1_000, 80, goals: noProtein))
+        let noCalories = MacroGoalsSnapshot(calorieGoal: 0, proteinGoalGrams: 100, fatGoalGrams: 60, carbGoalGrams: 200)
+        XCTAssertFalse(complete(0, 100, goals: noCalories), "A calorie goal of 0 is never complete")
+        XCTAssertFalse(complete(2_000, 100, goals: .empty))
+    }
+
+    func testDayCompleteIsTheFirstCardAndCoversTheGoalCards() {
+        let done = context(totals: totals(calories: 2_000, protein: 104, carbs: 200, fat: 60))
+        XCTAssertEqual(TodayMomentPlanner.next(done), .dayComplete)
+        XCTAssertEqual(
+            Set(TodayMomentPlanner.keysToMarkSeen(.dayComplete, in: done)),
+            ["complete:2026-12-11", "balanced:2026-12-11", "protein:2026-12-11"])
+        XCTAssertTrue(TodayMomentPlanner.reachesProteinGoal(.dayComplete, in: done))
+    }
+
+    func testOneLogGivesOneCardNotThree() {
+        let seen = ["complete:2026-12-11", "balanced:2026-12-11", "protein:2026-12-11"]
+        let done = context(totals: totals(calories: 2_000, protein: 104, carbs: 200, fat: 60), seen: seen)
+        XCTAssertNil(TodayMomentPlanner.next(done))
+    }
+
+    func testDayCompleteDoesNotFireAgainAfterAnEditDownAndUp() {
+        let first = context(totals: totals(calories: 2_000, protein: 104, carbs: 0, fat: 0))
+        let keys = TodayMomentPlanner.keysToMarkSeen(.dayComplete, in: first)
+        let again = context(totals: totals(calories: 2_050, protein: 110, carbs: 0, fat: 0), seen: keys)
+        XCTAssertNil(TodayMomentPlanner.next(again))
+    }
+
+    func testProteinFirstThenCaloriesStillGivesProteinCardAndLaterDayComplete() {
+        XCTAssertEqual(
+            TodayMomentPlanner.next(context(totals: totals(calories: 1_500, protein: 120, carbs: 0, fat: 0))), .proteinGoal)
+        let laterSeen = ["protein:2026-12-11"]
+        XCTAssertEqual(
+            TodayMomentPlanner.next(context(totals: totals(calories: 2_000, protein: 120, carbs: 0, fat: 0), seen: laterSeen)),
+            .dayComplete)
+    }
+
+    func testBalancedDayStillShowsWhenCaloriesAreOutOfBand() {
+        let balanced = context(totals: totals(calories: 1_500, protein: 104, carbs: 200, fat: 60))
+        XCTAssertEqual(TodayMomentPlanner.next(balanced), .balancedDay)
+    }
+
+    func testGoalsAlreadyCompleteAtLaunchAreRememberedWithoutACard() {
+        let done = context(totals: totals(calories: 2_000, protein: 104, carbs: 0, fat: 0))
+        XCTAssertTrue(TodayMomentPlanner.goalKeysAlreadyReached(done).contains("complete:2026-12-11"))
+        XCTAssertFalse(TodayMomentPlanner.goalKeysAlreadyReached(context(totals: totals(calories: 1_500, protein: 120, carbs: 0, fat: 0))).contains("complete:2026-12-11"))
+    }
+
+    func testDayCompleteWinsOverTheRecapAndLeavesItUnburned() throws {
+        let recap = try XCTUnwrap(
+            WeeklyRecap.make(weekStart: day(12, 7), dayTotals: [totals(protein: 120, carbs: 0, fat: 0)], goals: goals))
+        let done = context(totals: totals(calories: 2_000, protein: 104, carbs: 0, fat: 0), recap: recap)
+        XCTAssertEqual(TodayMomentPlanner.next(done), .dayComplete)
+        XCTAssertFalse(TodayMomentPlanner.keysToMarkSeen(.dayComplete, in: done).contains("recap:2026-12-07"))
+        let after = context(
+            totals: totals(calories: 2_000, protein: 104, carbs: 0, fat: 0), recap: recap,
+            seen: TodayMomentPlanner.keysToMarkSeen(.dayComplete, in: done))
+        XCTAssertEqual(TodayMomentPlanner.next(after), .weeklyRecap(recap))
+    }
+
+    func testDayCompleteCopyIsPlainAndNeverMentionsTheStreak() {
+        XCTAssertEqual(TodayMoment.dayComplete.title, "Day complete.")
+        XCTAssertEqual(TodayMoment.dayComplete.detail, "Calories and protein are both on target. That is a wrap for today.")
+        XCTAssertFalse(TodayMoment.dayComplete.detail.lowercased().contains("streak"))
+        XCTAssertEqual(DayCompleteLine.text, "Goals met today")
+    }
+
     // MARK: Suggestions from the first logged day
 
     func testSuggestionsAppearAfterASingleEarlierDay() {

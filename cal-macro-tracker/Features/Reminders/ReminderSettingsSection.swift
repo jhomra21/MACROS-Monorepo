@@ -15,9 +15,15 @@ struct ReminderSettingsSection: View {
     @AppStorage(AppStorageKeys.reminderDinnerHour) private var dinnerHour = 18
     @AppStorage(AppStorageKeys.reminderDinnerMinute) private var dinnerMinute = 0
     @AppStorage(AppStorageKeys.reminderSmartEveningEnabled) private var smartEveningEnabled = false
+    @AppStorage(AppStorageKeys.weeklyRecapReminderEnabled) private var recapEnabled = false
+    @AppStorage(AppStorageKeys.weeklyRecapReminderHour) private var recapHour = WeeklyRecapReminder.defaultHour
+    @AppStorage(AppStorageKeys.weeklyRecapReminderMinute) private var recapMinute = 0
     @Environment(AppEntitlements.self) private var entitlements
     @Environment(\.openURL) private var openURL
     @State private var isDenied = false
+    #if DEBUG
+    @State private var scheduledRecapIds: [String] = []
+    #endif
 
     var body: some View {
         Section {
@@ -50,6 +56,32 @@ struct ReminderSettingsSection: View {
             } else {
                 ProLockedRow(title: "Multiple reminders", context: .reminders)
             }
+            Toggle("Weekly recap on Mondays", isOn: $recapEnabled)
+                .accessibilityIdentifier("weekly-recap-toggle")
+                .onChange(of: recapEnabled) { _, enabled in
+                    handleReminderChange(enabled, binding: $recapEnabled)
+                }
+            if recapEnabled {
+                DatePicker(
+                    "Weekly recap time",
+                    selection: Binding(
+                        get: { Calendar.current.date(from: DateComponents(hour: recapHour, minute: recapMinute)) ?? .now },
+                        set: {
+                            recapHour = Calendar.current.component(.hour, from: $0)
+                            recapMinute = Calendar.current.component(.minute, from: $0)
+                            refreshSchedule()
+                        }
+                    ),
+                    displayedComponents: .hourAndMinute
+                )
+            }
+            #if DEBUG
+            if UITestFixture.current != nil {
+                Text("Scheduled recaps: \(scheduledRecapIds.count)")
+                    .accessibilityIdentifier("weekly-recap-scheduled")
+                    .accessibilityValue(scheduledRecapIds.sorted().joined(separator: ","))
+            }
+            #endif
             if isDenied, let settingsURL = AppSettingsURL.url {
                 Button("Open Notification Settings") {
                     openURL(settingsURL)
@@ -58,13 +90,24 @@ struct ReminderSettingsSection: View {
         } header: {
             Text("Reminders")
         } footer: {
-            if isDenied {
-                Text("Notifications are off for MACROS. Turn them on in Settings to get reminders.")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("The weekly recap is one notification on Monday that opens last week's summary. It is off until you turn it on.")
+                if isDenied {
+                    Text("Notifications are off for MACROS. Turn them on in Settings to get reminders.")
+                }
             }
         }
         .task {
             isDenied = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+            #if DEBUG
+            await loadScheduledRecaps()
+            #endif
         }
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: .remindersDidRefresh)) { _ in
+            Task { await loadScheduledRecaps() }
+        }
+        #endif
     }
 
     private func reminderToggle(
@@ -106,6 +149,13 @@ struct ReminderSettingsSection: View {
         }
     }
 
+    #if DEBUG
+    private func loadScheduledRecaps() async {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        scheduledRecapIds = pending.map(\.identifier).filter { $0.hasPrefix(WeeklyRecapReminder.identifierPrefix) }
+    }
+    #endif
+
     private func refreshSchedule() {
         NotificationCenter.default.post(name: .remindersDidChange, object: nil)
     }
@@ -113,4 +163,8 @@ struct ReminderSettingsSection: View {
 
 extension Notification.Name {
     static let remindersDidChange = Notification.Name("remindersDidChange")
+    #if DEBUG
+    /// Posted when a schedule refresh ends, so a UI test can read the pending list without waiting a guessed time.
+    static let remindersDidRefresh = Notification.Name("remindersDidRefresh")
+    #endif
 }

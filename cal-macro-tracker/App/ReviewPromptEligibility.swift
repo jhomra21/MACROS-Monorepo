@@ -41,6 +41,13 @@ enum ReviewPromptEligibility {
             || crosses(after: todayTotals.protein, added: added.protein, goal: goals.proteinGoalGrams)
     }
 
+    /// A pending request waits for a quiet Today and for any moment card to leave, so the system sheet never lands on a card.
+    static func canRequestNow(
+        isPending: Bool, isTodayIdle: Bool, isPaywallPresented: Bool, isSceneActive: Bool, isMomentShowing: Bool
+    ) -> Bool {
+        isPending && isTodayIdle && !isPaywallPresented && isSceneActive && !isMomentShowing
+    }
+
     static func isMoment(afterClosing badge: StreakBadge) -> Bool {
         badge == .oneWeek
     }
