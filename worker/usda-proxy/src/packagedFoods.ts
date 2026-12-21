@@ -86,9 +86,9 @@ async function searchOpenFoodFactsWithOutcome(
   searcher: OpenFoodFactsSearcher,
   maxAttempts = 1,
   timeoutMs = REQUEST_TIMEOUT_MS,
-  deadlineSignal?: AbortSignal,
+  requestDeadline?: PackagedFoodSearchDependencies['requestDeadline'],
 ): Promise<OpenFoodFactsSearchOutcome> {
-  const openFoodFactsFetcher = withTimeout(fetcher, timeoutMs, deadlineSignal)
+  const openFoodFactsFetcher = withTimeout(fetcher, timeoutMs, requestDeadline?.signal, requestDeadline?.expiresAt)
   let lastError: OpenFoodFactsClientError | null = null
   let attempts = 0
 
@@ -145,7 +145,7 @@ async function searchOpenFoodFactsPackagedFoods(
     searchOpenFoodFactsSearchALiciousFoods,
     1,
     REQUEST_TIMEOUT_MS,
-    dependencies.requestDeadline?.signal,
+    dependencies.requestDeadline,
   )
 
   if (searchALiciousOutcome.kind === 'response' && hasUsableOpenFoodFactsResult(searchALiciousOutcome.page)) {
@@ -159,13 +159,13 @@ async function searchOpenFoodFactsPackagedFoods(
     searchOpenFoodFactsLegacyFoods,
     1,
     REQUEST_TIMEOUT_MS,
-    dependencies.requestDeadline?.signal,
+    dependencies.requestDeadline,
   )
 
   const totalAttempts = searchALiciousOutcome.attempts + legacyOutcome.attempts
 
   if (
-    dependencies.requestDeadline?.signal.aborted &&
+    isRequestDeadlineExpired(dependencies.requestDeadline) &&
     searchALiciousOutcome.kind === 'response' &&
     searchALiciousOutcome.page.results.length === 0
   ) {
@@ -177,7 +177,7 @@ async function searchOpenFoodFactsPackagedFoods(
       return makeResponse(input, OPEN_FOOD_FACTS_PROVIDER, searchALiciousOutcome.page, totalAttempts)
     }
 
-    if (dependencies.requestDeadline?.signal.aborted) {
+    if (isRequestDeadlineExpired(dependencies.requestDeadline)) {
       return emptyUnavailableResponse(input, OPEN_FOOD_FACTS_PROVIDER, 'request-deadline-expired')
     }
 
@@ -211,7 +211,7 @@ async function searchRestaurantOpenFoodFactsPackagedFoods(
     searchOpenFoodFactsSearchALiciousFoods,
     1,
     REQUEST_TIMEOUT_MS,
-    dependencies.requestDeadline?.signal,
+    dependencies.requestDeadline,
   )
 
   const totalAttempts = legacyOutcome.attempts + searchALiciousOutcome.attempts
@@ -221,7 +221,7 @@ async function searchRestaurantOpenFoodFactsPackagedFoods(
   }
 
   if (legacyOutcome.kind === 'response') {
-    if (dependencies.requestDeadline?.signal.aborted && legacyOutcome.page.results.length === 0) {
+    if (isRequestDeadlineExpired(dependencies.requestDeadline) && legacyOutcome.page.results.length === 0) {
       return emptyUnavailableResponse(input, OPEN_FOOD_FACTS_PROVIDER, 'request-deadline-expired')
     }
 
@@ -229,14 +229,14 @@ async function searchRestaurantOpenFoodFactsPackagedFoods(
   }
 
   if (searchALiciousOutcome.kind === 'response') {
-    if (dependencies.requestDeadline?.signal.aborted && searchALiciousOutcome.page.results.length === 0) {
+    if (isRequestDeadlineExpired(dependencies.requestDeadline) && searchALiciousOutcome.page.results.length === 0) {
       return emptyUnavailableResponse(input, OPEN_FOOD_FACTS_PROVIDER, 'request-deadline-expired')
     }
 
     return makeResponse(input, OPEN_FOOD_FACTS_PROVIDER, emptyTerminalRestaurantPage(searchALiciousOutcome.page), totalAttempts)
   }
 
-  if (dependencies.requestDeadline?.signal.aborted) {
+  if (isRequestDeadlineExpired(dependencies.requestDeadline)) {
     return emptyUnavailableResponse(input, OPEN_FOOD_FACTS_PROVIDER, 'request-deadline-expired')
   }
 
@@ -249,7 +249,13 @@ async function searchRestaurantLegacyOpenFoodFactsWithOutcome(
   fetcher: HTTPFetcher,
   requestDeadline?: PackagedFoodSearchDependencies['requestDeadline'],
 ): Promise<OpenFoodFactsSearchOutcome> {
-  const openFoodFactsFetcher = withTimeout(fetcher, RESTAURANT_LEGACY_REQUEST_TIMEOUT_MS, requestDeadline?.signal)
+  const openFoodFactsFetcher = withTimeout(
+    fetcher,
+    RESTAURANT_LEGACY_REQUEST_TIMEOUT_MS,
+    requestDeadline?.signal,
+    requestDeadline?.expiresAt,
+  )
+
   let attempts = 0
   let lastError: OpenFoodFactsClientError | null = null
   let lastPage: ProviderPage<PackagedFoodSearchResponse['results'][number]> | null = null
@@ -339,7 +345,12 @@ async function searchUSDAPackagedFoods(
     const result = await searchUSDAFoods(
       input,
       apiKey,
-      withTimeout(fetcher, REQUEST_TIMEOUT_MS, dependencies.requestDeadline?.signal),
+      withTimeout(
+        fetcher,
+        REQUEST_TIMEOUT_MS,
+        dependencies.requestDeadline?.signal,
+        dependencies.requestDeadline?.expiresAt,
+      ),
       allowUSDA,
     )
 
@@ -356,12 +367,19 @@ async function searchUSDAPackagedFoods(
       return emptyUnavailableResponse(input, USDA_PROVIDER, 'usda-budget-exhausted')
     }
 
-    if (dependencies.requestDeadline?.signal.aborted) {
+    if (isRequestDeadlineExpired(dependencies.requestDeadline)) {
       return emptyUnavailableResponse(input, USDA_PROVIDER, 'request-deadline-expired')
     }
 
     throw error
   }
+}
+
+function isRequestDeadlineExpired(
+  requestDeadline: PackagedFoodSearchDependencies['requestDeadline'],
+): boolean {
+  return requestDeadline != null &&
+    (requestDeadline.signal.aborted || requestDeadline.expiresAt <= Date.now())
 }
 
 function emptyUnavailableResponse(
