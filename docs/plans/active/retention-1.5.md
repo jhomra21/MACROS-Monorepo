@@ -2,6 +2,8 @@
 
 Status: proposed 2026-12-21, not started. Plan only; no app code changes in this task. Owner decisions 2026-12-21: 1.5 ships three things (A weekly recap, B day-complete moment, C retention counts) and gets one What's New card built around them. Pairs with [review requests 1.5](review-requests-1.5.md), which ships in 1.4.3 and already reacts to the same goal crossing.
 
+Owner answers 2026-12-21: (1) day complete = calories within 90% to 110% and protein at or above goal; (2) keep the Monday recap for last week; (4) send day 0 as well as days 1, 7 and 30; (6) recap, day complete and the weekly notification are all free. The other open questions use the recommended answers unless the owner changes them.
+
 ## 1. Goal and funnel
 
 | Item | Moves | How |
