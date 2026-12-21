@@ -10,6 +10,10 @@ import { z } from 'zod'
 // 10. Anything about the request (IP, headers, body) is logged or stored.
 // 11. A missing binding returns 204 and silently drops events.
 // 13. The report accepts a range wider than 366 days, or a malformed date.
+// 14. Retention accepts extra fields, an invalid day, a non-Monday or impossible cohort date.
+// 15. Retention counts a day before it could happen, or too late after it happened.
+// 16. The retention event shares the purchase cap or purchase event handling changes.
+// 17. Reports omit retention rows, or include identifiers and request data.
 import type { AttributionEvent } from '../src/attribution/eventSchema'
 
 type App = (typeof import('../src/index'))['default']
@@ -29,11 +33,12 @@ const TOKEN = 'test-report-token-0123456789'
 interface Calls {
   recorded: Array<{ event: AttributionEvent; day: string }>
   reports: Array<{ from: string; to: string }>
+  retentionReports: Array<{ from: string; to: string }>
   limiterKeys: string[]
 }
 
 function makeEnv(options: { cap?: boolean; limiterOpen?: boolean; ledger?: boolean; token?: string; noToken?: boolean; ledgerThrows?: boolean } = {}) {
-  const calls: Calls = { recorded: [], reports: [], limiterKeys: [] }
+  const calls: Calls = { recorded: [], reports: [], retentionReports: [], limiterKeys: [] }
 
   const ledger = {
     idFromName: () => 'global',
@@ -48,6 +53,11 @@ function makeEnv(options: { cap?: boolean; limiterOpen?: boolean; ledger?: boole
         calls.reports.push({ from, to })
 
         return [{ day: from, event: 'paid', product: 'macros.pro.yearly', ads: 'none', campaignId: null, adGroupId: null, keywordId: null, claim: null, conversion: null, heard: null, count: 1 }]
+      },
+      reportRetention: async (from: string, to: string) => {
+        calls.retentionReports.push({ from, to })
+
+        return []
       },
     }),
   }
@@ -94,9 +104,18 @@ function makeEnv(options: { cap?: boolean; limiterOpen?: boolean; ledger?: boole
 const valid = {
   v: 1, event: 'trial_started', product: 'macros.pro.yearly', ads: 'apple_ads',
   campaignId: 542370539, adGroupId: 542317095, keywordId: 87675432, claim: 'click', conversion: 'download', heard: 'tiktok',
-}
+} as const
 
 const none = { v: 1, event: 'paid', product: 'macros.pro.lifetime', ads: 'none', campaignId: null, adGroupId: null, keywordId: null, claim: null, conversion: null, heard: null }
+
+function currentCohortWeek(): string {
+  const day = new Date()
+  day.setUTCHours(0, 0, 0, 0)
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7))
+  day.setUTCDate(day.getUTCDate() - 28)
+
+  return day.toISOString().slice(0, 10)
+}
 
 function postText(text: string, env: Env, headers: Record<string, string> = {}) {
   return app.request('https://worker.test/v1/attribution/events', {
@@ -206,6 +225,47 @@ describe('POST /v1/attribution/events', () => {
     expect(calls.recorded).toHaveLength(0)
   })
 
+  it('accepts a strict active-day event on the shared route and sends only event and receipt day to the ledger', async () => {
+    const { env, calls } = makeEnv()
+    const event = { v: 1, event: 'active_day', day: 0, cohortWeek: currentCohortWeek() } as const
+    const response = await post(event, env, { 'User-Agent': 'secret-agent' })
+
+    expect(response.status).toBe(204)
+    expect(calls.recorded).toEqual([{ event, day: new Date().toISOString().slice(0, 10) }])
+    expect(JSON.stringify(calls.recorded)).not.toContain('secret-agent')
+  })
+
+  it('rejects malformed retention days, extra fields, invalid Mondays, future and implausible receipt dates', async () => {
+    const { env, calls } = makeEnv()
+    const monday = currentCohortWeek()
+
+    const bad = [
+      { v: 1, event: 'active_day', day: 2, cohortWeek: monday },
+      { v: 1, event: 'active_day', day: 7, cohortWeek: monday, installId: 'id' },
+      { v: 1, event: 'active_day', day: 1, cohortWeek: '2026-12-20' },
+      { v: 1, event: 'active_day', day: 1, cohortWeek: '2026-02-30' },
+      { v: 1, event: 'active_day', day: 1, cohortWeek: '2999-01-05' },
+      { v: 1, event: 'active_day', day: 30, cohortWeek: '2025-01-06' },
+    ]
+
+    for (const event of bad) expect((await post(event, env)).status).toBe(400)
+    expect(calls.recorded).toHaveLength(0)
+  })
+
+  it('supports all planned active days without changing the existing purchase event path', async () => {
+    const { env, calls } = makeEnv()
+    const cohortWeek = currentCohortWeek()
+
+    for (const day of [0, 1, 7, 30] as const) {
+      const response = await post({ v: 1, event: 'active_day', day, cohortWeek }, env)
+      expect(response.status).toBe(204)
+    }
+
+    expect((await post(valid, env)).status).toBe(204)
+    expect(calls.recorded).toHaveLength(5)
+    expect(calls.recorded.at(-1)?.event).toEqual(valid)
+  })
+
   it('limits per client IP and returns 429 with Retry-After', async () => {
     const { env, calls } = makeEnv({ limiterOpen: false })
     const response = await post(valid, env)
@@ -293,6 +353,16 @@ describe('GET /v1/attribution/report', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(calls.reports).toEqual([{ from: '2026-12-01', to: '2026-12-31' }])
     expect(z.object({ rows: z.array(z.unknown()) }).parse(await response.json()).rows).toHaveLength(1)
+  })
+
+  it('returns purchase and retention rows additively', async () => {
+    const { env } = makeEnv()
+    const response = await report('?from=2026-12-01&to=2026-12-31', env, TOKEN)
+    const body = z.object({ rows: z.array(z.unknown()), retention: z.array(z.unknown()) }).parse(await response.json())
+
+    expect(response.status).toBe(200)
+    expect(body.rows).toHaveLength(1)
+    expect(body.retention).toEqual([])
   })
 
   it('rejects malformed, reversed and over-366-day ranges with 400', async () => {

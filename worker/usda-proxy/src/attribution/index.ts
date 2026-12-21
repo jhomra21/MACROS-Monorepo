@@ -19,7 +19,8 @@ export function registerAttributionRoutes(app: AttributionApp): void {
     if (declared > MAX_BODY_CHARS) return errorResponse('bad_input', 400)
 
     const text = await c.req.text()
-    const event = text.length > MAX_BODY_CHARS ? null : parseAttributionEvent(text)
+    const receiptDay = new Date().toISOString().slice(0, 10)
+    const event = text.length > MAX_BODY_CHARS ? null : parseAttributionEvent(text, receiptDay)
 
     if (event == null) return errorResponse('bad_input', 400)
 
@@ -29,9 +30,13 @@ export function registerAttributionRoutes(app: AttributionApp): void {
 
     try {
       const now = new Date()
-      const result = await ledger.get(ledger.idFromName('global')).record(event, now.toISOString().slice(0, 10))
+      const result = await ledger.get(ledger.idFromName('global')).record(event, receiptDay)
 
-      if (result === 'daily_cap') return errorResponse('daily_cap', 429, { 'Retry-After': String(secondsUntilUtcMidnight(now)) })
+      if (result !== 'ok') {
+        const error = result === 'daily_cap' ? 'daily_cap' : 'retention_daily_cap'
+
+        return errorResponse(error, 429, { 'Retry-After': String(secondsUntilUtcMidnight(now)) })
+      }
     } catch {
       return errorResponse('upstream_failed', 502)
     }
@@ -58,9 +63,11 @@ export function registerAttributionRoutes(app: AttributionApp): void {
     if (ledger == null) return errorResponse('upstream_failed', 502)
 
     try {
-      const rows = await ledger.get(ledger.idFromName('global')).report(range.from, range.to)
+      const attributionLedger = ledger.get(ledger.idFromName('global'))
+      const rows = await attributionLedger.report(range.from, range.to)
+      const retention = await attributionLedger.reportRetention(range.from, range.to)
 
-      return Response.json({ rows }, { headers: { 'Cache-Control': 'no-store' } })
+      return Response.json({ rows, retention }, { headers: { 'Cache-Control': 'no-store' } })
     } catch {
       return errorResponse('upstream_failed', 502)
     }

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { costPerPayer, summarizeRows, type ReportSummary } from '../src/attribution/ledgerLogic'
+import { costPerPayer, summarizeRetentionRows, summarizeRows, type ReportSummary } from '../src/attribution/ledgerLogic'
 
 const PRODUCTION_WORKER_URL = 'https://cal-macro-tracker-usda-proxy.jhonra121.workers.dev'
 
@@ -26,7 +26,14 @@ const rowSchema = z.object({
   count: z.number(),
 })
 
-const responseSchema = z.object({ rows: z.array(rowSchema) })
+const retentionRowSchema = z.strictObject({
+  day: z.string(),
+  cohortWeek: z.string(),
+  activeDay: z.union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)]),
+  count: z.number(),
+})
+
+const fullResponseSchema = z.object({ rows: z.array(rowSchema), retention: z.array(retentionRowSchema) })
 
 function flag(name: string): string | null {
   const index = process.argv.indexOf(`--${name}`)
@@ -70,7 +77,9 @@ if (!response.ok) {
   process.exit(1)
 }
 
-const { rows } = responseSchema.parse(await response.json())
+const parsed = fullResponseSchema.parse(await response.json())
+
+const { rows, retention } = parsed
 
 const summary = summarizeRows(rows)
 
@@ -81,6 +90,21 @@ console.log(table('By Apple Ads answer', summary.byAds))
 console.log(`\n${table('By "How did you hear" answer', summary.byHeard)}`)
 
 console.log(`\n${table('Apple Ads by keyword ID (match keyword text in the Apple Ads dashboard)', summary.byKeyword)}`)
+
+const retentionRows = summarizeRetentionRows(retention)
+
+const retentionTable = [
+  'Retention by install week',
+  '  Week        D0     D1     D7    D30   Share of D0 (D1 / D7 / D30)',
+  ...retentionRows.map((row) => {
+    const percent = (value: number | null) => value == null ? 'n/a' : `${(value * 100).toFixed(1)}%`
+
+    return `  ${row.cohortWeek}  ${String(row.d0).padStart(5)}  ${String(row.d1).padStart(5)}  ${String(row.d7).padStart(5)}  ${String(row.d30).padStart(5)}   ${percent(row.d1Share)} / ${percent(row.d7Share)} / ${percent(row.d30Share)}`
+  }),
+  '  Note: young cohorts have no D1, D7 or D30 yet; missing observations are not zero retention.',
+]
+
+console.log(`\n${retentionTable.join('\n')}`)
 
 if (spend != null && Number.isFinite(spend)) {
   const cost = costPerPayer(rows, spend)
