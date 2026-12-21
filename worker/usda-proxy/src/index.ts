@@ -74,6 +74,8 @@ const PACKAGED_SEARCH_QUERY_KEYS = new Set([...SEARCH_QUERY_KEYS, 'fallbackOnEmp
 
 const DEFAULT_REQUEST_DEADLINE_MS = 8_000
 
+const REQUEST_DEADLINE_RESPONSE_BUFFER_MS = 500
+
 const DEFAULT_USDA_BUDGET_TIMEOUT_MS = 500
 
 app.get('/v1/packaged-foods/search', async (c) => {
@@ -106,7 +108,16 @@ app.get('/v1/packaged-foods/search', async (c) => {
   }
 
   const requestDeadlineMs = positiveEnvInteger(c.env.REQUEST_DEADLINE_MS, DEFAULT_REQUEST_DEADLINE_MS)
-  const requestDeadline = { signal: AbortSignal.timeout(requestDeadlineMs), expiresAt: Date.now() + requestDeadlineMs }
+
+  // Leave room to serialize a controlled deadline response before the caller's budget expires.
+  const responseBufferMs = Math.min(REQUEST_DEADLINE_RESPONSE_BUFFER_MS, Math.max(0, requestDeadlineMs - 1_000))
+  const requestDeadlineExpiresAt = Date.now() + requestDeadlineMs - responseBufferMs
+
+  const requestDeadline = {
+    signal: AbortSignal.timeout(Math.max(1, requestDeadlineExpiresAt - Date.now())),
+    expiresAt: requestDeadlineExpiresAt,
+  }
+
   const budgetTimeoutMs = usdaBudgetTimeoutMs(c.env)
 
   try {
@@ -119,6 +130,21 @@ app.get('/v1/packaged-foods/search', async (c) => {
         allowUSDA: () => checkGlobalUSDABudget(c.env.USDA_BUDGET, budgetTimeoutMs, requestDeadline.signal),
       },
     )
+
+    if (responseBufferMs > 0 && response.degradedReason === 'request-deadline-expired') {
+      const errorResponse = jsonError(
+        undefined,
+        response.resolvedProvider === 'usda'
+          ? 'USDA search is unavailable right now.'
+          : 'Open Food Facts is unavailable right now.',
+        503,
+      )
+
+      errorResponse.headers.set('Cache-Control', 'no-store')
+      errorResponse.headers.set('X-MACROS-Degraded', 'request-deadline-expired')
+
+      return errorResponse
+    }
 
     logPackagedFoodSearch('cache-miss', logContext, {
       openFoodFactsAttemptCount: response.openFoodFactsAttemptCount,

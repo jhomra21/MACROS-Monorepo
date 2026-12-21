@@ -7,6 +7,7 @@ export function withTimeout(
   fetcher: HTTPFetcher,
   timeoutMs = REQUEST_TIMEOUT_MS,
   deadlineSignal?: AbortSignal,
+  deadlineExpiresAt?: number,
 ): HTTPFetcher {
   return async (input, init) => {
     const incomingSignal = init?.signal ?? (input instanceof Request ? input.signal : undefined)
@@ -15,7 +16,13 @@ export function withTimeout(
 
     if (incomingSignal?.aborted) throw incomingSignal.reason
 
-    const timeoutSignal = AbortSignal.timeout(timeoutMs)
+    const remainingDeadlineMs = deadlineExpiresAt == null ? timeoutMs : deadlineExpiresAt - Date.now()
+
+    if (remainingDeadlineMs <= 0) {
+      throw deadlineSignal?.reason ?? new DOMException('The request deadline expired.', 'TimeoutError')
+    }
+
+    const timeoutSignal = AbortSignal.timeout(Math.min(timeoutMs, remainingDeadlineMs))
 
     const signals = [timeoutSignal, deadlineSignal, incomingSignal].filter(
       (signal): signal is AbortSignal => signal != null,
