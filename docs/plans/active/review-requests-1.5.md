@@ -2,6 +2,8 @@
 
 Status: implemented 2026-12-21 on `feat/review-requests-1.5` (PR open, not merged, not released). Items 1 to 3 are code and tested; item 4 (reinstall Pro) was investigated and needs no code change (finding below). Still open: the sandbox-account reinstall check on a real device, and a TestFlight build to see the prompt (development builds only show it). MACROS had 0 App Store ratings on 2026-12-20.
 
+Ships in 1.4.3 (build 77), not 1.5: the per-minor-version slot means 1.4.3 shares the 1.4 slot with earlier 1.4.x requests.
+
 ## Implementation notes (2026-12-21)
 
 - `ReviewPromptEligibility` is pure: slot (`slot(forVersion:)`, major.minor; a legacy stored full version maps to its minor), 90-day gap, floor of 3 distinct logged days in the last 90, no session problem. `completesGoal` and `isMoment(afterClosing:)` are the two moments.
