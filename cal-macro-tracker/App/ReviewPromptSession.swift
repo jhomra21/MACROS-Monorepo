@@ -16,8 +16,6 @@ enum ReviewPromptSession {
     }
 }
 
-#if DEBUG
 enum ReviewPromptLog {
     static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "cal-macro-tracker", category: "AppReview")
 }
-#endif
