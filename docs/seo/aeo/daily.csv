@@ -96,3 +96,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-20,claude,p22,1,1,1,Swift Calories,MACROS recommended as the lightest option with barcode scanning; says under 15 MB (from our App Store description; listing shows 16.2 MB); prices correct
 2026-12-20,claude,p23,0,0,1,MyNetDiary,SnapCalorie for label photos
 2026-12-20,claude,p24,0,0,0,,no app recommended; tried to build a Lock Screen widget and offered in-chat tracking
+2026-12-21,chatgpt,p01,0,0,1,MacroFactor,MacrosFirst (a different app) listed third and named as the one to start with; source links not captured
+2026-12-21,chatgpt,p02,0,0,1,Cronometer,also MacroFactor and MyNetDiary and Lose It! and MyFitnessPal; source links not captured
+2026-12-21,chatgpt,p03,0,0,1,MyNetDiary,also Cronometer and FatSecret; source links not captured
+2026-12-21,chatgpt,p04,0,0,1,MyNetDiary,Calsheet named best for iPhone (backlog item 8); also Waistline and Kalory and Nutrishi; source links not captured
+2026-12-21,claude,p01,0,0,1,Cronometer,MacroFactor for cutting or bulking
+2026-12-21,claude,p02,0,0,1,Cronometer,cites macros.gg (a different site)
+2026-12-21,claude,p03,0,0,1,Cronometer,FatSecret as the free backup
+2026-12-21,claude,p04,0,0,1,OpenNutriTracker,Foodnoms for iPhone and Waistline for Android

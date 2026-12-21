@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-21",
+  "engine": "claude",
+  "mode": "incognito (model label not recorded); one new tab per question; composer cleared before typing",
+  "answers": {
+    "p01": {
+      "question": "best macro tracker app for iPhone",
+      "attempt": "p01-1",
+      "answer": "Claude responded: Get Cronometer.\n\nI’ll check current app versions and prices, then give you a pick.\n\nSearched the web, read a page\n\n\nGet Cronometer. It’s the best choice for most people, and the free version is probably all you need. You can set your own macro targets and scan barcodes without paying. On accuracy, a 2025 study of endurance athletes rated it more reliable than MyFitnessPal, which undercounted protein. The free version shows ads and limits reports to a 7-day window. Gold removes the ads for $10.99 a month or $59.99 a year. \nCRONOMETER GOLD\n +2\n\n\nPay for MacroFactor instead if you’re cutting or bulking and want the app to set your numbers. Each week it recalculates your targets from the food and weight you log. There is no free plan. After a 7-day trial, it costs $11.99 a month or $71.99 a year. \nbtrapp\n\nplatelens\n\n\nI’d skip MyFitnessPal unless you eat out or buy packaged food a lot, where its larger food library helps. Gram-based macro targets require Premium, which lists at $79.99 a year. \naifithub\n\nfuelnutrition\n\n\nMany “best macro app” rankings come from companies that sell a competing app, so I gave little weight to their scores. I also haven’t used these apps myself. Try Cronometer free for a week, and start the MacroFactor trial if you find yourself wanting it to adjust your targets.\n\nAre you cutting, bulking or maintaining? That would settle whether MacroFactor is worth the money for you.\n\n\n\n\njust now\n10:06 AM",
+      "links": [
+        "https://cronometer.com/gold",
+        "https://btrapp.com/blog/best-macro-tracker-app-2026/",
+        "https://platelens.app/blog/is-macrofactor-free",
+        "https://aifithub.io/articles/best-macro-tracking-apps-macrofactor-vs-cronometer-vs-myfitnesspal/",
+        "https://fuelnutrition.app/blog/best-macro-tracking-apps"
+      ]
+    },
+    "p02": {
+      "question": "best calorie counter app for iPhone",
+      "attempt": "p02-1",
+      "answer": "Claude responded: Get Cronometer.\n\nI’ll check current reviews and pricing.\n\nSearched the web, read a page\n\n\nGet Cronometer. Barcode scanning speeds up logging the most for packaged food, and Cronometer’s own pricing page lists the scanner in its free plan. You can also trust its numbers more, because the food data comes from curated USDA and NCCDB sources, not user submissions. The free plan shows ads. Gold costs $10.99 a month or $59.99 a year, and most people can skip it. \nMyFitnessPal Alternatives: 6 Apps Compared by Price and Scanner\n +3\n\n\nAnother app may suit you better in these cases:\n\nYou want your calorie target to adjust itself: MacroFactor recalculates your energy burn each week from your food logs and weight trend. It costs $71.99 a year and has no free tier. \nmacros\n\ncodeforests\n\nYou eat a lot of restaurant or obscure branded food: MyFitnessPal has the category’s biggest database, though users submit the entries, so some don’t match the label. Its barcode scanner requires Premium. Recent sources disagree on the Premium price ($49.99 or $79.99 a year), so check the App Store. \nApps Like Cronometer: An Honest Look at Your Options — Macros.gg\n +3\n\nYou want something simpler: Lose It! is easier to learn than Cronometer, but newer accounts need Premium to scan barcodes. \nmacros\n\n\nMany “best calorie app” lists come from companies ranking their own app first, including PlateLens, CalNote and ProteinLog. I ignored those rankings. I also haven’t tested these apps myself, so this pick rests on published features and prices.\n\nTry Cronometer free for a week. If logging feels tedious, switch to Lose It!, since the app you keep using matters more than the extra detail.\n\n\n\n\njust now\n10:06 AM",
+      "links": [
+        "https://www.foodandtechconnect.com/apps/myfitnesspal-alternatives/",
+        "https://macros.gg/articles/apps-like-cronometer",
+        "https://codeforests.com/blog/best-macrofactor-alternatives/"
+      ]
+    },
+    "p03": {
+      "question": "best barcode scanner calorie app",
+      "attempt": "p03-1",
+      "answer": "Claude responded: Get Cronometer.\n\nI’ll check which apps still scan barcodes for free and what they cost now.\n\nSifting\nSearched the web, read a page\n\n\nGet Cronometer. You can scan as many barcodes as you like on its free Basic account, and its data is lab-verified, not crowdsourced. That matters because a scan is only as good as the entry it pulls up. The free version has ads. Gold removes them, and the App Store lists it at $54.99 a year. \nFREE DIET TRACKER\n +2\n\n\nA few other apps are worth knowing about:\n\nFatSecret is the free backup if Cronometer misses products you buy. Its scanner costs nothing, but the large database is crowdsourced, so check entries against the label. \nbgr\n\nMacroFactor is the paid pick if you want calorie targets that adjust as your weight trends. It has no free plan. \nburnfatandgetfit\n\nclinicalnutritionreport\n\nMyFitnessPal has a very large database, but you’ve needed Premium to scan since October 2022. One comparison lists that at $79.99 a year. \nmycallie\n\nnutriscan\n\nLose It! is harder to recommend for scanning now. Most new users reportedly need Premium for it, though sources disagree, so check before you commit. \nfitbudd\n\n\nMany of the “best app” rankings I found are published by companies selling their own trackers. I relied on Cronometer’s own pages for its free scanner. The details on the other apps come from third-party comparisons.\n\nBefore you settle on one, scan 10 things from your kitchen, including a few store brands, and compare the calories and serving size with the label. Keep the app that gets the most right.\n\n\n\n",
+      "links": [
+        "https://cronometer.com/features/free-nutrition-tracking-app.html",
+        "https://www.bgr.com/2246095/best-food-apps-to-track-your-calories/",
+        "https://burnfatandgetfit.com/best-food-tracking-apps-for-calorie-counting",
+        "https://clinicalnutritionreport.com/rankings/best-calorie-counter-apps-2026/",
+        "https://www.mycallie.app/en/blog/best-free-calorie-tracker-apps",
+        "https://nutriscan.app/blog/posts/myfitnesspal-vs-lose-it-2026-which-app-is-faster-d4cb63c7c2",
+        "https://www.fitbudd.com/post/lose-it-premium-review"
+      ]
+    },
+    "p04": {
+      "question": "i want to track my protein and calories on my phone without making an account, what should i use",
+      "attempt": "p04-1",
+      "answer": "Claude responded: Use OpenNutriTracker.\n\nI’ll check which trackers currently work without an account.\n\nSearched the web, read a page\n\n\nUse OpenNutriTracker. It’s free on both Android and iPhone, and open source. You get nutrition info for packaged foods by scanning their barcodes, and there are no ads, subscriptions or in-app purchases. As far as I know, it has no account system. It tracks protein, carbs and fat alongside calories. \nOpenNutriTracker - Track your calorie intake for free\n +2\n\n\nIf you don’t like it, try one of these:\n\niPhone: Foodnoms is ad-free and needs no signup. You can log as much food as you like and set calorie and macro goals on the free tier. \namyfoodjournal\n\nAndroid: Waistline is also free, open source and ad-free, and only needs internet for barcode scans, online food searches and uploads. One user review calls it a bit clunky. \ngithub\n\nalternativeto\n\n\nWithout an account, your log may exist only on your phone, so export a backup now and then. OpenNutriTracker can save your meals as JSON or CSV. \nkorben\n\n\nBarcode databases can also have wrong entries, so check the protein number against the label the first time you scan something.\n\nI haven’t tested these apps myself. This is based on their listings and third-party write-ups.\n\n\n\n\njust now\n10:07 AM",
+      "links": [
+        "https://korben.info/en/opennutritracker-track-calorie-intake.html",
+        "https://www.amyfoodjournal.com/blog/free-calorie-tracking-apps-no-subscription",
+        "https://github.com/davidhealey/waistline/",
+        "https://alternativeto.net/software/energize/about",
+        "https://korben.info/ja/opennutritracker-calorie-kanri-app.html"
+      ]
+    }
+  }
+}
