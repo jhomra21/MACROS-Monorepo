@@ -1,10 +1,10 @@
 import Foundation
 
-/// Posts one anonymous event to the food worker. There is no install header, so nothing links two events together.
+/// Posts one anonymous event (a purchase milestone or an active-day count) to the food worker. There is no install header, so nothing links two events together.
 enum AttributionEventClient {
     private static let jsonClient = HTTPJSONClient()
 
-    static func makeRequest(for event: AttributionEvent) throws -> URLRequest {
+    static func makeRequest(for event: some Encodable) throws -> URLRequest {
         var request = try jsonClient.makeProxyRequest(
             pathComponents: ["v1", "attribution", "events"],
             timeoutInterval: 10,
@@ -26,7 +26,7 @@ enum AttributionEventClient {
         }
     }
 
-    static func send(_ event: AttributionEvent) async -> SendResult {
+    static func send(_ event: some Encodable & Sendable) async -> SendResult {
         guard let request = try? makeRequest(for: event),
             let (_, response) = try? await jsonClient.data(for: request)
         else { return .retryLater }

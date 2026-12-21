@@ -73,6 +73,11 @@ struct UITestFixture {
     let keepsMomentState: Bool
     /// Opens Today on the day before, so a check can leave a moment due while another day is shown.
     let startsOnPreviousDay: Bool
+    /// Turns the anonymous return counts on against `PACKAGED_FOOD_SEARCH_BASE_URL_OVERRIDE`; without it fixtures send nothing.
+    /// "installed" starts an install `retentionInstallDaysAgo` local days ago; "upgraded" is a 1.4.x user at their first 1.5 launch.
+    let retentionCounts: String?
+    let retentionInstallDaysAgo: Int
+    let keepsRetentionState: Bool
 
     static let current: UITestFixture? = {
         let environment = ProcessInfo.processInfo.environment
@@ -114,7 +119,10 @@ struct UITestFixture {
             emptyToday: environment["MACROS_FIXTURE_EMPTY_TODAY"] == "1",
             forcesMondayRecap: environment["MACROS_FIXTURE_MONDAY_RECAP"] == "1",
             keepsMomentState: environment["MACROS_FIXTURE_KEEP_MOMENTS"] == "1",
-            startsOnPreviousDay: environment["MACROS_FIXTURE_START_PREVIOUS_DAY"] == "1"
+            startsOnPreviousDay: environment["MACROS_FIXTURE_START_PREVIOUS_DAY"] == "1",
+            retentionCounts: environment["MACROS_FIXTURE_RETENTION"],
+            retentionInstallDaysAgo: environment["MACROS_FIXTURE_RETENTION_DAYS_AGO"].flatMap(Int.init) ?? 0,
+            keepsRetentionState: environment["MACROS_FIXTURE_KEEP_RETENTION"] == "1"
         )
     }()
 
@@ -128,6 +136,26 @@ struct UITestFixture {
             AppStorageKeys.heardAbout
         ]
         for key in keys { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    /// Call in app init, after `resetFirstRunStateIfNeeded`. Onboarding counts as done in both modes, so "upgraded" runs the real
+    /// first-launch rule for a user who already finished it.
+    func prepareRetentionCounts() {
+        guard let retentionCounts, !keepsRetentionState else { return }
+        let defaults = UserDefaults.standard
+        let store = ActiveDayStore(defaults: defaults)
+        defaults.set(true, forKey: AppStorageKeys.hasCompletedGoalSetup)
+        store.hasDecidedCohort = false
+        store.cohort = nil
+        store.pendingDays = []
+        store.reportedDays = []
+        guard retentionCounts == "installed" else { return }
+        let calendar = Calendar.current
+        let installed = calendar.date(byAdding: .day, value: -retentionInstallDaysAgo, to: .now) ?? .now
+        store.hasDecidedCohort = true
+        store.cohort = ActiveDayCohort(
+            installDay: ActiveDayRule.dayKey(installed, calendar: calendar),
+            cohortWeek: ActiveDayRule.cohortWeek(forInstallAt: installed))
     }
 
     func apply(to entitlements: AppEntitlements) {

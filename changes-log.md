@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-21 1.5 anonymous retention counts (app and privacy text)
+
+New `ActiveDayReporter` sends one anonymous `{"v":1,"event":"active_day","day":N,"cohortWeek":"YYYY-MM-DD"}` to the existing attribution route on the first single-entry log of local day 0, 1, 7 and 30 after an install that began on 1.5 or later, after onboarding. An upgrade from 1.4.x sends nothing, a backup import sends nothing, offline days stay pending and retry until 37 days after the install week, 2xx and 400 are final, and it never reads entitlements. `AttributionEventClient` now sends any Encodable event with the same bytes for purchases. `PrivacyInfo.xcprivacy`, both App Store privacy docs and `privacy.astro` now declare Product Interaction (Analytics, not linked, no tracking). Worker must be deployed before the 1.5 build (owner authorization). Unit suite 655/655 and loopback E2E on iPhone 17; four `FirstRunUITests` timed out under machine load. Evidence: `build/evidence/2026-12-21-retention-1.5/counts/`.
+
 ## 2026-12-21 Tappable Today moments
 
 Tapping a Today moment's icon and text now opens Insights. This covers every moment except the first-food card, which keeps its own "How streaks work" button and is not tappable as a whole. The X still only dismisses, and tapping a moment leaves it on Today. This fixes the "Last week" card from TestFlight, which could be dismissed but not pressed. Validation on iPhone 17e: TodayMomentsUITests and FirstRunUITests 31/31 (three new tests), unit suite 635/635, format check, and Oxlint with 0 warnings and 0 errors.
