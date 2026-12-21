@@ -110,6 +110,7 @@ final class MealPhotoSession {
             present(estimate, matcher: matcher)
         } catch {
             guard !Task.isCancelled else { return }
+            ReviewPromptSession.recordProblem("meal photo estimate failed")
             phase = .message(.scanFailed(error as? MealPhotoError ?? .unavailable))
         }
     }

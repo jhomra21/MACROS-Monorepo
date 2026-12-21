@@ -7,12 +7,16 @@ extension Notification.Name {
     static let didSuccessfullyLogFood = Notification.Name("didSuccessfullyLogFood")
 }
 
+/// Asks for a review after two moments only: a log that completes the day's calorie or protein goal,
+/// and closing the 7-day streak celebration. The request then waits for a quiet Today.
 struct ReviewPromptModifier: ViewModifier {
+    let celebration: StreakBadge?
     let isTodayIdle: Bool
 
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "cal-macro-tracker", category: "AppReview")
+    private static let logger = ReviewPromptLog.logger
     @Environment(\.modelContext) private var modelContext
     @Environment(AppDayContext.self) private var dayContext
+    @Environment(PurchaseStore.self) private var purchaseStore
     @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKeys.reviewPromptedAppVersion) private var promptedVersion = ""
@@ -25,8 +29,21 @@ struct ReviewPromptModifier: ViewModifier {
             .onAppear {
                 UserDefaults.standard.set(false, forKey: AppStorageKeys.isProPaywallPresented)
             }
-            .onReceive(NotificationCenter.default.publisher(for: .didSuccessfullyLogFood)) { _ in
-                if isEligible { isRequestPending = true }
+            .onReceive(NotificationCenter.default.publisher(for: .didSuccessfullyLogFood)) { notification in
+                guard completesGoal(loggedEntryID: notification.object as? String) else {
+                    #if DEBUG
+                    Self.logger.notice("Review moment skipped: log did not complete a goal.")
+                    #endif
+                    return
+                }
+                markPending(because: "log completed the day's goal")
+            }
+            .onChange(of: celebration) { closed, current in
+                guard current == nil, let closed, ReviewPromptEligibility.isMoment(afterClosing: closed) else { return }
+                markPending(because: "7-day streak celebration closed")
+            }
+            .onChange(of: hasPurchaseError, initial: true) { _, hasError in
+                if hasError { ReviewPromptSession.recordProblem("purchase or restore error") }
             }
             .task(id: canRequestReview) {
                 guard canRequestReview else { return }
@@ -44,7 +61,7 @@ struct ReviewPromptModifier: ViewModifier {
                     return
                 }
                 guard !Task.isCancelled, canRequestReview, isEligible else { return }
-                promptedVersion = appVersion
+                promptedVersion = ReviewPromptEligibility.slot(forVersion: appVersion) ?? appVersion
                 lastRequestedAt = Date.now.timeIntervalSince1970
                 isRequestPending = false
                 #if DEBUG
@@ -56,6 +73,31 @@ struct ReviewPromptModifier: ViewModifier {
 
     private var canRequestReview: Bool {
         isRequestPending && isTodayIdle && !isPaywallPresented && scenePhase == .active
+    }
+
+    private func markPending(because moment: String) {
+        let eligible = isEligible
+        #if DEBUG
+        Self.logger.notice("Review moment: \(moment, privacy: .public); eligible \(eligible, privacy: .public).")
+        #endif
+        if eligible { isRequestPending = true }
+    }
+
+    private var hasPurchaseError: Bool {
+        if case .error? = purchaseStore.feedback { true } else { false }
+    }
+
+    private func completesGoal(loggedEntryID: String?) -> Bool {
+        guard let loggedEntryID, let id = UUID(uuidString: loggedEntryID),
+            let entries = try? modelContext.fetch(LogEntryQuery.descriptor(for: dayContext.today)),
+            let goalRecords = try? modelContext.fetch(FetchDescriptor<DailyGoals>())
+        else { return false }
+        let added = entries.first { $0.id == id }.map { NutritionSnapshot.totals(for: [$0]) } ?? .zero
+        return ReviewPromptEligibility.completesGoal(
+            todayTotals: NutritionSnapshot.totals(for: entries),
+            added: added,
+            goals: MacroGoalsSnapshot(goals: DailyGoals.activeRecord(from: goalRecords))
+        )
     }
 
     private var appVersion: String {
@@ -74,7 +116,8 @@ struct ReviewPromptModifier: ViewModifier {
             promptedVersion: promptedVersion,
             lastRequestedAt: lastRequestedAt == 0 ? nil : Date(timeIntervalSince1970: lastRequestedAt),
             appVersion: appVersion,
-            now: .now
+            now: .now,
+            hadSessionProblem: ReviewPromptSession.hadProblem
         )
     }
 }

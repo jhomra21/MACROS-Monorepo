@@ -190,6 +190,7 @@ struct AppRootView: View {
         // The review prompt waits while the milestone sheet is up, so the two never stack.
         .modifier(
             ReviewPromptModifier(
+                celebration: streakCelebration,
                 isTodayIdle: isTodayIdle && streakCelebration == nil && !isWhatsNewPresented && !isHomeScreenGuidePresented
             )
         )

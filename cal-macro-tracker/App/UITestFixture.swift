@@ -137,6 +137,11 @@ struct UITestFixture {
         if showsHomeScreenGuide, !keepsHomeScreenGuideState {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.hasSeenHomeScreenGuide)
         }
+        // A real review prompt would cover Today mid-test and make unrelated scenarios depend on run order.
+        if ProcessInfo.processInfo.environment["MACROS_FIXTURE_REVIEW_PROMPT"] != "1" {
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            UserDefaults.standard.set(version, forKey: AppStorageKeys.reviewPromptedAppVersion)
+        }
         if !keepsMomentState {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayMomentsSeen)
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.todayShowsRemaining)

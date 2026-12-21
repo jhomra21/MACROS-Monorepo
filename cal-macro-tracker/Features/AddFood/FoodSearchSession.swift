@@ -97,6 +97,7 @@ final class FoodSearchSession {
             hasSearched = true
         } catch {
             guard !Task.isCancelled, generation == requestID else { return }
+            ReviewPromptSession.recordProblem("food search failed")
             didFail = true
         }
     }
