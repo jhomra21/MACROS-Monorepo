@@ -48,6 +48,7 @@ struct TodayStreakSection: View {
 struct TodayMomentRow: View {
     let moment: TodayMoment
     @Binding var current: TodayMoment?
+    let onOpenInsights: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsHowStreaksWork = false
 
@@ -60,7 +61,8 @@ struct TodayMomentRow: View {
         TodayMomentCard(
             moment: moment,
             onDismiss: { withAnimation(Self.animation(reduceMotion: reduceMotion)) { current = nil } },
-            onShowHowStreaksWork: { showsHowStreaksWork = true }
+            onShowHowStreaksWork: { showsHowStreaksWork = true },
+            onOpenInsights: onOpenInsights
         )
         .sheet(isPresented: $showsHowStreaksWork) { HowStreaksWorkSheet() }
     }

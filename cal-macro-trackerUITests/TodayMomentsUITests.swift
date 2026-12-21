@@ -95,6 +95,40 @@ final class TodayMomentsUITests: XCTestCase {
 
     // MARK: Moments
 
+    func testTappingWeeklyRecapOpensInsights() {
+        let app = launch(extra: ["MACROS_FIXTURE_MONDAY_RECAP": "1"])
+        XCTAssertTrue(app.staticTexts["Last week"].waitForExistence(timeout: 10))
+        let open = app.buttons["today-moment-open-insights"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "Recap card body is not a button")
+        saveEvidence(app, "1-today-recap-card")
+        open.tap()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 10), "Tapping the recap did not open Insights")
+        saveEvidence(app, "2-insights-after-tap")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "Going back to Today lost the recap card")
+        XCTAssertTrue(app.staticTexts["Last week"].exists, "Tapping the card dismissed it")
+    }
+
+    func testDismissOnWeeklyRecapDoesNotOpenInsights() {
+        let app = launch(extra: ["MACROS_FIXTURE_MONDAY_RECAP": "1"])
+        XCTAssertTrue(app.staticTexts["Last week"].waitForExistence(timeout: 10))
+        app.buttons["today-moment-dismiss"].tap()
+        XCTAssertTrue(app.staticTexts["Last week"].waitForNonExistence(timeout: 3), "Dismiss did not hide the card")
+        sleep(2)
+        XCTAssertFalse(app.navigationBars["Insights"].exists, "Dismiss also opened Insights")
+    }
+
+    func testFirstFoodCardHasNoOpenInsightsButton() {
+        let app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1"])
+        XCTAssertTrue(emptyMessage(app).waitForExistence(timeout: 10))
+        logChickenBowl(in: app)
+        XCTAssertTrue(app.staticTexts["Your first food is in."].waitForExistence(timeout: 10), "First food card missing")
+        XCTAssertTrue(app.buttons["today-moment-how-streaks-work"].exists)
+        XCTAssertFalse(app.buttons["today-moment-open-insights"].exists, "First food card must not open Insights as a whole")
+    }
+
+
     func testFirstFoodEverShowsTheFirstFoodCardAndHowStreaksWork() {
         let app = launch(extra: ["MACROS_FIXTURE_FIRST_LOG": "1"])
         XCTAssertTrue(emptyMessage(app).waitForExistence(timeout: 10))
@@ -287,6 +321,16 @@ final class TodayMomentsUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(ringButton(app).waitForExistence(timeout: 30), "Today did not load")
         return app
+    }
+
+    /// Also writes the screenshot as a PNG under MACROS_EVIDENCE_DIR when the run sets it, for the task evidence folder.
+    private func saveEvidence(_ app: XCUIApplication, _ name: String) {
+        attach(app, name)
+        guard let root = ProcessInfo.processInfo.environment["TEST_RUNNER_MACROS_EVIDENCE_DIR"]
+            ?? ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"]
+        else { return }
+        try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+        try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: root).appendingPathComponent("\(name).png"))
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

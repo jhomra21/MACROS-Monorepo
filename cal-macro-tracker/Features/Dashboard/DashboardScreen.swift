@@ -230,7 +230,7 @@ struct DashboardScreen: View {
         macroRows(snapshot: snapshot, customRingPalette: customRingPalette)
 
         if let todayMoment, daySelection.selectedDay == dayContext.today {
-            TodayMomentRow(moment: todayMoment, current: $todayMoment)
+            TodayMomentRow(moment: todayMoment, current: $todayMoment, onOpenInsights: onOpenInsights)
                 .dashboardListRow(bottom: 12)
         }
 
