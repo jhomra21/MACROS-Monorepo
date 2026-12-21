@@ -615,7 +615,9 @@ final class MealPhotoUITests: XCTestCase {
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<6 where !element.exists { app.swipeUp() }
+        // What Today shows depends on the hour, so the row can sit deeper than six swipes. The last row can rest under
+        // the bottom bar and never become hittable, so existence is the condition, not hittability.
+        for _ in 0..<12 where !element.exists { app.swipeUp() }
         return element.exists
     }
 

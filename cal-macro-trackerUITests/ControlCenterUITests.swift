@@ -3,8 +3,11 @@ import XCTest
 /// The Log Again control, tapped for real in Control Center: the system runs the intent in the app, brings the app forward
 /// and lands on Log Food, where the user still confirms.
 ///
-/// Needs a simulator that runs the AppIntents services (linkd, siriactionsd). The slim QA profile turns them off, and
-/// the control then crashes in the gallery, so this test skips when the control cannot be listed.
+/// Needs a simulator that runs the AppIntents services (linkd, siriactionsd). The slim QA profile turns them off. The
+/// control is then either not listed (the test skips) or listed but crashing: CalMacroWidget traps in
+/// LogAgainControl.body, SpringBoard loses its hierarchy and the test fails with "Critical process CalMacroWidget
+/// crashed". Re-enable both services on the device before running this class:
+/// `xcrun simctl spawn <UDID> launchctl enable system/com.apple.linkd` (and `system/com.apple.siriactionsd`), then reboot it.
 final class ControlCenterUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -72,8 +75,12 @@ final class ControlCenterUITests: XCTestCase {
                 throw XCTSkip("The control is not listed; this simulator does not run the AppIntents services")
             }
             gallery.tap()
-            springboard.buttons["Close"].tap()
-            springboard.buttons.matching(NSPredicate(format: "label == 'Done'")).firstMatch.tap()
+            // Some runs add the control straight away and never show the Close step, so only tap it when it appears.
+            let close = springboard.buttons["Close"]
+            if close.waitForExistence(timeout: 5) { close.tap() }
+            let done = springboard.buttons.matching(NSPredicate(format: "label == 'Done'")).firstMatch
+            XCTAssertTrue(done.waitForExistence(timeout: 10), "Control Center did not offer Done after adding the control")
+            done.tap()
         }
 
         let control = springboard.buttons["Log again"]

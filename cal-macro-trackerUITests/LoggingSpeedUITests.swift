@@ -459,7 +459,15 @@ final class LoggingSpeedUITests: XCTestCase {
         app.textFields["quantity-amount-field"]
     }
 
+    /// The decimal pad has no return key, so quantity fields add a Done button above the keyboard. Tapping the first
+    /// navigation bar instead hits the Today bar under the sheet (hit point -1,-1) and the commit never happens.
     private func dismissKeyboard(_ app: XCUIApplication) {
+        let done = app.buttons["Done"].firstMatch
+        if done.waitForExistence(timeout: 5) {
+            done.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10), "The keyboard did not close")
+            return
+        }
         let title = app.navigationBars.firstMatch
         if title.exists { title.tap() }
     }

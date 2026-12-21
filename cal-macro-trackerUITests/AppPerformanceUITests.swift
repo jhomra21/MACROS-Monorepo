@@ -332,10 +332,14 @@ final class AppPerformanceUITests: XCTestCase {
         for index in 1...6 {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Food, '")).firstMatch
             XCTAssertTrue(row.waitForExistence(timeout: 10), "First Today row missing")
-            let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.3))
-            start.press(forDuration: 0.1, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
             let action = app.buttons["Log Again"].firstMatch
-            if !action.waitForExistence(timeout: 5) {
+            // A swipe that lands while the list is still settling after the previous log is dropped, so retry the reveal.
+            for _ in 0..<3 where !action.exists {
+                let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.3))
+                start.press(forDuration: 0.1, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+                _ = action.waitForExistence(timeout: 5)
+            }
+            if !action.exists {
                 try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/perf-fail.png"))
                 try? "index \(index) frame \(row.frame)".write(toFile: "/tmp/perf-fail.txt", atomically: true, encoding: .utf8)
             }
