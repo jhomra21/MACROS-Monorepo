@@ -19,7 +19,7 @@ final class WhatsNewReleaseTests: XCTestCase {
     }
 
     func testUnknownAndSilentVersionsShowNothingAutomatically() {
-        XCTAssertNil(WhatsNewRelease.automatic(for: "1.5"))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.6"))
         XCTAssertNil(WhatsNewRelease.automatic(for: ""))
         XCTAssertNil(WhatsNewRelease.automatic(for: "1.4", silentVersions: ["1.4"]))
         XCTAssertNil(WhatsNewRelease.automatic(for: "1.4.1", silentVersions: ["1.4"]))
@@ -27,10 +27,11 @@ final class WhatsNewReleaseTests: XCTestCase {
 
     func testSettingsFallsBackToNewestEntryAtOrBelowVersion() {
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.4")?.version, "1.4")
-        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5")?.version, "1.4")
-        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5", silentVersions: ["1.5"])?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5")?.version, "1.5")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.6")?.version, "1.5")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5", silentVersions: ["1.5"])?.version, "1.5")
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.3.5")?.version, "1.3")
-        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.10")?.version, "1.4")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.10")?.version, "1.5")
         XCTAssertNil(WhatsNewRelease.forSettings(appVersion: "1.2"))
         XCTAssertNil(WhatsNewRelease.forSettings(appVersion: ""))
     }

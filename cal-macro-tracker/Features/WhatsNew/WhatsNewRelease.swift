@@ -16,6 +16,26 @@ struct WhatsNewRelease {
     /// Every card, newest first. `tools/release/whats_new_check.py` reads the `version:` literals below.
     static let all: [WhatsNewRelease] = [
         WhatsNewRelease(
+            version: "1.5",
+            items: [
+                WhatsNewItem(
+                    symbol: "calendar",
+                    title: "Your week, recapped",
+                    detail: "Every Monday, see how many days you logged and how many hit your goals."
+                ),
+                WhatsNewItem(
+                    symbol: "checkmark.circle",
+                    title: "A clear finish line",
+                    detail: "When calories and protein are both on target, Today tells you the day is done."
+                ),
+                WhatsNewItem(
+                    symbol: "bell",
+                    title: "Optional weekly reminder",
+                    detail: "Turn on a weekly recap reminder in Settings. It is off until you do."
+                )
+            ]
+        ),
+        WhatsNewRelease(
             version: "1.4",
             items: [
                 WhatsNewItem(

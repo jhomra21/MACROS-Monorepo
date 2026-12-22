@@ -120,7 +120,7 @@ final class WhatsNewUITests: XCTestCase {
     func testSettingsRowFallsBackToNewestEarlierCardForUnknownVersion() {
         let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true, appVersion: "9.9")
         openSettingsWhatsNewRow(in: app).tap()
-        XCTAssertTrue(app.staticTexts["Version 1.4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Version 1.5"].waitForExistence(timeout: 5))
     }
 
     func testSettingsAboutScreenshots() {
