@@ -13,7 +13,7 @@ These came from the owner at different times. Never drop one when this page is r
 - **Brand logos (Dec 6, restated Dec 15):** wherever a slide names a store, restaurant chain or packaged-food brand (cover, problem slide, item cards, swap labels, recap rows), show that brand's logo with it. If the logo is the brand name written out (a wordmark such as SUBWAY or Popeyes), show only the logo in place of the word. If it is a symbol (Target bullseye, Starbucks siren, McDonald's arches), put it right next to the name at text height. Current official logo, unmodified, from the brand's own site or its Wikimedia Commons file, recorded in sources.md under "Logos". Generic foods get no logo.
 - **App on slide 3** and every cover passes the 2-second test in [hooks.md](hooks.md).
 - Real photos, never 3D renders. No Free, Pro, price or upsell UI. No em dashes. No competitor app names.
-- **We made the app (Dec 21):** never write discovery lines such as "I found an app" or "I just found this", on any slide, caption or video. Say "Here's an app that can do X for you".
+- **We made the app (Dec 21):** never write discovery lines such as "I found an app" or "I just found this", on any slide, caption or video, and no customer-voice app lines such as "Now I scan the label". Say "Here's an app that can do X for you".
 
 ## Formats in use
 
