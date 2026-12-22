@@ -23,7 +23,7 @@ A daily, numbers-first loop for @macrosios, run the same way as the [daily SEO w
    - A post with a hook not taken from hooks.md gets one from it (slide 1 or frame 1 only).
    - A post in the 7-day window whose app beat is manual search when a camera path (barcode, label or Meal Photo) could show the same sourced number gets its app beat re-captured through the camera (playbook.md, slide 3).
    - A **winner** post (72 h views at least 1.5x the account median) gets a remake queued within 3 days: same format, structure and sound, new subject and hook. Never repost the file.
-4. Media changes go to a Sonnet 5.5 (medium) or Opus 5.5 (medium) worker, built to style.md. Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
+4. Media changes go to a Sonnet 5.5 (medium) or Opus 5.6 (medium) worker, built to style.md. Verify the new frames yourself, then swap media and caption in PostJr with `update_post` and keep the schedule.
 5. Create 3 new posts every run and schedule them on the day after the last scheduled day (see "New posts every day" below).
 6. Append one line to log.md: numbers read, decisions, what changed (or "changed nothing" and why), and the 3 new posts with their dates. Commit with the same worker or on Windows.
 
