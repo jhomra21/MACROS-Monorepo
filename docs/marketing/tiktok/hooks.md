@@ -22,7 +22,7 @@ From the 1,633-video study and competitor searches:
 | # | Pattern | MACROS versions |
 | --- | --- | --- |
 | H11 | The lazy way to [goal] | The lazy way to eat out on a deficit. The lazy way to hit your protein. |
-| H12 | [Years] of [hard way] and I just found this | 2 years of guessing calories and I just found this. (Brand voice; never a fake personal result.) |
+| H12 | [Years] of [hard way]? Here's an app that does it for you | 2 years of guessing calories? Here's an app that does the math for you. (We made the app: never "I found this". Never a fake personal result.) |
 | H13 | My [friend] showed me [tip] | My trainer showed me how to read a serving size. |
 | H14 | Same calories, way more food | 200 calories of fries or 200 calories of this? |
 | H15 | You're [fear] if you [mistake] | You're eating 2 servings if you finish the bag. |
