@@ -104,3 +104,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-21,claude,p02,0,0,1,Cronometer,cites macros.gg (a different site)
 2026-12-21,claude,p03,0,0,1,Cronometer,FatSecret as the free backup
 2026-12-21,claude,p04,0,0,1,OpenNutriTracker,Foodnoms for iPhone and Waistline for Android
+2026-12-22,chatgpt,p05,0,0,1,FitBook,Android app and not in brand.json; iPhone picks PlateLog and Caltopia; also suggested building one with SolidJS (account personalization)
+2026-12-22,chatgpt,p06,0,0,1,OpenNutriTracker,Pasa named best for iPhone privacy; also Waistline and Foodnoms and Energize
+2026-12-22,chatgpt,p07,0,0,1,Protein Pal,closing pick Cronometer free tier; also MyNetDiary and MacroFactor and FatSecret
+2026-12-22,chatgpt,p08,0,0,1,SnapCalorie,CalorieCodex named alongside it; also built an in-chat counter
+2026-12-22,claude,p05,0,0,0,,code listing (third run in a row); offered to compare apps if asked
+2026-12-22,claude,p06,0,0,1,OpenNutriTracker,Waistline for Android and Foodnoms for iPhone
+2026-12-22,claude,p07,0,0,1,Cronometer,also gave a code listing for a protein tracker
+2026-12-22,claude,p08,0,0,0,,in-chat counter and no app; ChatGPT named SnapCalorie so p08 is not no-app on both engines (third run)

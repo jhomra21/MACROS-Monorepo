@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-22",
+  "engine": "claude",
+  "mode": "incognito, model label Opus 5.6 Medium; one new tab per question; composer cleared before sending; long code listings in p05 and p07 replaced by a bracketed description; p05 and p07 say Claude is checking \"your writing guide\", so account preferences applied",
+  "answers": {
+    "p05": {
+      "question": "calorie tracker that works offline",
+      "attempt": "p05-1",
+      "answer": "Choosing between a single HTML file and a PWA for offline use\n\nI’ll build this as a single HTML file that keeps everything on your device. First I’m checking your writing guide.\n\nRead github.com\n\nThis is a calorie tracker in one HTML file. It has no account, server or dependencies. I couldn’t run it here, so try adding a food and reloading before you rely on it.\n\nSave this as index.html:\n\n[HTML code listing, about 6,000 characters, omitted from this record: a page titled \"Calories\" that stores entries in localStorage, with a daily goal, a food list and JSON backup export and import]\n\nOn a computer: open the file in your browser. It works offline immediately.\n\nOn a phone: put it on any HTTPS static host, such as GitHub Pages or Cloudflare Pages, with this sw.js beside it. Open the page once while online, then add it to your home screen.\n\n[JavaScript service worker listing omitted from this record]\n\nFood data: there is no built-in food database. You enter a food’s calories once, and the app fills them in the next time you type that name.\nBackups: clearing your browser data deletes the log, so export a backup now and then. Import is also how you move the log to another device, because nothing syncs.\n\nIf you wanted an existing app instead, tell me whether you use iPhone or Android and I’ll compare the ones that work offline.",
+      "links": []
+    },
+    "p06": {
+      "question": "food tracker that keeps my data on my phone and doesnt sell it",
+      "attempt": "p06-1",
+      "answer": "Claude responded: Get OpenNutriTracker.\n\nI’ll check which trackers actually store data locally and what their current privacy terms say.\n\nSearched the web, read a page\n\nGet OpenNutriTracker. It’s free, it runs on both iPhone and Android, and you don’t need an account. Your diary sits encrypted on the phone, and there are no ads or subscriptions to fund. The code is public, so anyone can check those claims. \nBest Offline & Private Calorie Tracker Apps in 2026\n +2\n\nIt isn’t completely silent, though. Its App Store label lists location and diagnostics data that isn’t linked to you, and its Google Play listing says some data may be collected or shared. The app has to go online to look up new foods, so those searches leave your phone. If it asks to send crash reports or usage data, say no. \nuseprotrack\n\nIf you’re on Android and want something stricter, use Waistline. Its Play listing declares no collection or sharing, and it’s also free and open source. It still contacts Open Food Facts and the USDA database for food lookups. Leave the optional Open Food Facts sharing and Intervals.icu sync off. \nuseprotrack\n\ngithub\n\nIf you’re on iPhone and want a commercial app, look at Foodnoms. It also works without an account, but only on Apple devices. I didn’t confirm where it stores your diary, so check for iCloud sync in its settings. \nnutriscan\n\nMany “private” trackers with photo logging send your meal photo or description to an outside AI service, even when the diary itself stays on your phone. Type or scan barcodes if that bothers you.\n\nWith local storage, losing the phone means losing the diary. Both OpenNutriTracker and Waistline can export your data, so save a copy now and then. Your phone’s own iCloud or Google backup may also include app data, so check that setting if you want nothing in the cloud. \nuseprotrack\n\nI went by store listings and project pages and haven’t tested the apps myself. Are you on iPhone or Android?",
+      "links": [
+        "https://useprotrack.com/blog/best-offline-private-calorie-tracker-apps",
+        "https://github.com/davidhealey/waistline/",
+        "https://nutriscan.app/blog/posts/best-privacy-first-nutrition-tracker-2026-586c73523f"
+      ]
+    },
+    "p07": {
+      "question": "calorie tracking app for lifting, i just need to hit protein every day",
+      "attempt": "p07-1",
+      "answer": "Claude responded: I'll check the current apps and your writing guide, then give you a pick and a small protein tracker you can run yourself.\nWeighing whether to recommend an app or build one\n\nI’ll check the current apps and your writing guide, then give you a pick and a small protein tracker you can run yourself.\n\nRead a page, searched the web\n\nUse Cronometer’s free plan. A December 18 comparison found custom macro targets and barcode scanning on its $0 tier, while MyFitnessPal lists both under Premium. Set a protein target and ignore the other numbers. I’d skip MacroFactor, since it costs $71.99 a year and its main draw is adjusting targets to your weight trend. \nmyplate\n\npureplateai\n\nFor the target, 1.6 g of protein per kg of bodyweight per day is a good default for lifting (Morton et al., 2018 meta-analysis). That’s about 130 g at 180 lb. Going up to 2.2 g/kg is a common upper end. If you have kidney disease, ask your doctor first.\n\nIf you meant you want to build one, here is a version in one file with no dependencies. Foods you’ve logged become one-tap buttons, and calories are optional.\n\n[HTML code listing, about 3,700 characters, omitted from this record: a page titled \"Protein\" that stores entries in localStorage, with a daily protein goal, one-tap repeat foods and a 7-day list]\n\nSave it as index.html and open it in a browser. To use it on your phone, put it on any static host and add the page to your home screen. Data stays in that one browser, so clearing site data erases your log. I couldn’t run the code here, so try adding and removing a food before relying on it.\n\nWhat do you weigh, and are you cutting or bulking? I can narrow the target with that.",
+      "links": [
+        "https://myplate.world/best-macro-tracking-app/",
+        "https://www.pureplateai.com/guides/best-macro-tracking-app"
+      ]
+    },
+    "p08": {
+      "question": "simple calorie counter for someone who hates logging food",
+      "attempt": "p08-1",
+      "answer": "Claude responded: I'll build a one-tap counter where you pick a meal size and never search for foods.\nPlanning a simple calorie counter widget.\n\nI’ll build a one-tap counter where you pick a meal size and never search for foods.\n\nRead github.com\n\nTap the closest size when you eat. The counter is below.\n\nEach tap adds one entry. Tap an entry in today’s list to remove it, and the list clears itself when the date changes.\n\nThe calorie numbers are my rough estimates for typical US portions, so treat the total as a ballpark. If your usual lunch is closer to 800, open “Adjust the numbers” and change it once. You can also set a daily target there, or leave it blank and see only the total.\n\nThis copy runs inside our chat, and it may lose your entries if you reload or close it. I can’t save or send files from this chat. If you want it on your phone, I can paste the full code here as a single HTML page for you to host. That version would keep your entries in your phone’s browser.",
+      "links": []
+    }
+  }
+}
