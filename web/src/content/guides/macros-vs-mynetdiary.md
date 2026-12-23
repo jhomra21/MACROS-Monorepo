@@ -1,6 +1,6 @@
 ---
 title: "MACROS vs MyNetDiary: iPhone Features and Free Tier"
-description: "A sourced iPhone comparison of MACROS and MyNetDiary: account, offline use, scans, platform, free features, and current App Store price labels."
+description: "A sourced iPhone comparison of MACROS and MyNetDiary: account, offline use, scans, platform, free features, and download size."
 published: 2026-12-20
 updated: 2026-12-23
 draft: false
@@ -24,7 +24,7 @@ MACROS is an iPhone calorie and macro tracker with no ads and no account. Your f
 
 MACROS makes this page. We checked both US App Store listings on December 20, 2026, and checked sizes again on December 23. This was not a hands-on test.
 
-Both App Store listings show a free download with in-app purchases. We do not compare paid plan amounts.
+Both App Store listings show a free download with in-app purchases.
 
 | Item | MACROS | MyNetDiary | Official source checked |
 | --- | --- | --- | --- |
@@ -33,7 +33,6 @@ Both App Store listings show a free download with in-app purchases. We do not co
 | Free features named by listing | Logging, search, barcode and label scans, history, widgets | Barcode scan, food diary, macro/protein tracking, Apple Watch app and widgets | Same listings |
 | Offline | On-device logging, saved and bundled foods, and label text recognition; online search and barcode lookup need internet | Listing says “Works offline” | Same listings |
 | Download size | 16.3 MB | 318.1 MB | Same listings, checked 2026-12-23 |
-| Price label | Free · In-App Purchases | Free · In-App Purchases | Same listings; paid amounts not verified |
 
 MACROS focuses on food logging. Home Screen and Lock Screen widgets are free, and you get 5 free meal photo scans, unlimited with Pro.
 
@@ -41,4 +40,4 @@ MACROS focuses on food logging. Home Screen and Lock Screen widgets are free, an
 
 Logging, saved and bundled foods, and label reading work offline. Online search and barcode lookup need a connection. A scanned meal photo goes through our service to Google Gemini.
 
-Pro is optional: $2.99 monthly, $19.99 yearly or $49.99 lifetime. Prices can differ by region. Read the [MACROS privacy explanation](/privacy/) for how your data is handled.
+[Pro](/pro/) is optional. Read the [MACROS privacy explanation](/privacy/) for how your data is handled.

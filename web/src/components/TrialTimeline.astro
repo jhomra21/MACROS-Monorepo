@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site';
 
-// Trial length and price come from the plan list, so the timeline matches the prices shown on the home page.
+// Trial length comes from the plan list, so the timeline matches the Pro page.
 const yearly = site.proPrices.find(option => option.name === 'Yearly');
 
 const trialDays = Number(/^(\d+)-day free trial$/.exec(yearly?.note ?? '')?.[1]);
@@ -18,7 +18,7 @@ const at = (day: number) => `${(day / trialDays) * 100}%`;
 const steps = [
 	{ day: 0, title: 'The trial starts.', body: 'Nothing is charged yet.' },
 	{ day: cutoff, title: '24 hours before the trial ends.', body: 'Cancel by now so the trial does not convert.' },
-	{ day: trialDays, title: 'The trial ends.', body: `The yearly subscription begins at ${yearly.price} a year and renews each year unless you cancel.` },
+	{ day: trialDays, title: 'The trial ends.', body: 'The yearly subscription begins, then renews each year unless you cancel.' },
 ];
 ---
 <figure class="guide-diagram trial-timeline" aria-labelledby="trial-timeline-caption" style={`--cutoff: ${at(cutoff)}`}>

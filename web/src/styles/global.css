@@ -836,7 +836,7 @@ summary {
 	}
 }
 
-/* Plans: Free is the heading; Pro is one offer with three ways to pay, laid out like an iOS grouped list. */
+/* Plans: Free is the heading, with what Pro adds beside it. */
 .plans {
 	display: grid;
 	gap: var(--space-7);
@@ -846,6 +846,7 @@ summary {
 	margin-bottom: 0;
 }
 
+/* The Pro page price list, laid out like an iOS grouped list. */
 .pro-offer {
 	display: grid;
 	gap: var(--space-4);
@@ -925,13 +926,6 @@ summary {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		column-gap: var(--space-8);
 		align-items: start;
-	}
-
-	.pro-summary {
-		grid-column: 1 / -1;
-		justify-self: center;
-		width: 100%;
-		margin-top: var(--space-6);
 	}
 }
 

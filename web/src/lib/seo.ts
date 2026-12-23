@@ -37,7 +37,7 @@ export const pages = {
 	},
 	'/what-is-macros/': {
 		title: 'What is MACROS? An iPhone calorie and macro tracker with no account',
-		description: 'MACROS: Nutrition Tracker is an iPhone calorie and macro tracker with no account. See what stays on your phone, what uses the network, what is free, and current Pro prices.',
+		description: 'MACROS: Nutrition Tracker is an iPhone calorie and macro tracker with no account. See what stays on your phone, what uses the network, and what is free.',
 	},
 	'/pro/': {
 		title: 'MACROS Free vs Pro | Features and prices',
@@ -150,18 +150,26 @@ export const organizationStructuredData: JsonObject = {
 	],
 };
 
+const freeOffer: JsonObject = { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' };
+
 export const softwareApplicationStructuredData: JsonObject = {
 		'@type': 'SoftwareApplication', name: site.fullName, url: site.appStore.url,
 		installUrl: site.appStore.url,
 		operatingSystem: 'iOS 26+', applicationCategory: 'HealthApplication',
 		description: `${site.description} Optional MACROS Pro in-app purchases are available.`,
-		offers: [
-			{ '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-			{ '@type': 'Offer', name: 'MACROS Pro monthly', price: '2.99', priceCurrency: 'USD' },
-			{ '@type': 'Offer', name: 'MACROS Pro yearly', price: '19.99', priceCurrency: 'USD', description: 'Includes a 7-day free trial' },
-			{ '@type': 'Offer', name: 'MACROS Pro lifetime', price: '49.99', priceCurrency: 'USD' },
-		],
+		offers: [freeOffer],
 	};
+
+// Paid offers belong to /pro/ only, the one page that states prices.
+export const proStructuredData: JsonObject = {
+	...softwareApplicationStructuredData,
+	offers: [
+		freeOffer,
+		...site.proPrices.map(({ name, price, note }) => ({
+			'@type': 'Offer', name: `MACROS Pro ${name.toLowerCase()}`, price: price.replace('$', ''), priceCurrency: 'USD', description: note,
+		})),
+	],
+};
 
 export const homeStructuredData: JsonObject[] = [
 	...(site.appStore.live ? [softwareApplicationStructuredData] : []),

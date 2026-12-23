@@ -24,7 +24,7 @@ MACROS is an iPhone calorie and macro tracker with free logging and scans, no ad
 
 MACROS makes this page. We checked both US App Store listings on December 20, 2026, and checked ads and sizes on December 23. This was not a hands-on test.
 
-Both listings show a free download with in-app purchases. We do not compare paid plan amounts.
+Both listings show a free download with in-app purchases.
 
 | Item | MACROS | Cronometer | Official source checked |
 | --- | --- | --- | --- |
@@ -35,14 +35,9 @@ Both listings show a free download with in-app purchases. We do not compare paid
 | Ads | No ads | Contains advertising; ad-free experience listed under paid Gold | [Cronometer listing](https://apps.apple.com/us/app/cronometer-calorie-counter/id1145935738), checked 2026-12-23 |
 | Offline | Logging, saved and bundled foods, label text recognition; online search and barcode lookup need internet | Offline behavior not stated in the listing text checked | Same listings |
 | Download size | 16.3 MB | 166.9 MB | Same listings, checked 2026-12-23 |
-| Price label | Free · In-App Purchases | Free · In-App Purchases | Same listings; paid amounts not verified |
 
 MACROS focuses on food logging. There are no ads or account, your food log stays on your iPhone, and Home Screen and Lock Screen widgets are free.
 
 ## Photo scans and offline logging
 
-You get 5 free meal photo scans, unlimited with Pro. A scanned photo goes through our service to Google Gemini. Logging, saved and bundled foods, and label reading work offline. Online search and barcode lookup need a connection. See [privacy](/privacy/) and [offline use](/guides/how-macros-works-offline/).
-
-## What Pro costs
-
-Pro is optional: $2.99 monthly, $19.99 yearly or $49.99 lifetime. Prices can differ by region, so check the purchase screen.
+You get 5 free meal photo scans. Optional [Pro](/pro/) makes them unlimited. A scanned photo goes through our service to Google Gemini. Logging, saved and bundled foods, and label reading work offline. Online search and barcode lookup need a connection. See [privacy](/privacy/) and [offline use](/guides/how-macros-works-offline/).

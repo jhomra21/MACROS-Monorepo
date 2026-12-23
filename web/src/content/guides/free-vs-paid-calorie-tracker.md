@@ -1,8 +1,8 @@
 ---
 title: "Free vs Paid Calorie Trackers: What You Pay For"
-description: "MACROS covers logging, search, scans, history, and personal widgets for free. See its optional Pro prices and billing terms."
+description: "See what MACROS does free, from logging and label scans to personal widgets, and what optional Pro adds."
 published: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 draft: false
 image: ../../assets/app-images/app-widgets.png
 imageAlt: "MACROS iPhone Home Screen with personal calorie and macro widgets"
@@ -13,32 +13,43 @@ related:
   - guides/how-to-set-macro-goals
 faqs:
   - question: "Can I use MACROS without paying?"
-    answer: "Yes. Food logging, search, scans, history, and personal widgets are included in the free tier."
-  - question: "What does MACROS Pro cost?"
-    answer: "MACROS Pro is $2.99 monthly, $19.99 yearly with a 7-day trial for eligible new subscribers, or $49.99 lifetime. Apple confirms the price before purchase."
+    answer: "Yes. Food logging, search, barcode and label scans, history, and personal widgets are free. You also get 5 meal photo scans."
+  - question: "What does MACROS Pro add?"
+    answer: "Pro adds unlimited meal photo scanning, Insights beyond 7 days, sending sharing invites, weight trends, backup export and import, and more widget and reminder options."
   - question: "Is the yearly trial the same as a free tier?"
-    answer: "No. The free tier is available without starting a subscription. The 7-day trial is associated with the yearly Pro offer."
+    answer: "No. The free tier needs no subscription. The 7-day free trial is part of yearly Pro, which renews unless cancelled."
 ---
 
-You can log food, search foods, scan, review history, and use personal widgets in MACROS for free. Pro is optional at $2.99 monthly, $19.99 yearly with a 7-day trial for eligible new subscribers, or $49.99 lifetime.
+You can log food, search foods, scan barcodes and labels, review history, and use personal widgets in MACROS for free. Pro is optional. It adds more photo scanning, longer Insights, and other tools.
 
-MACROS makes this page; here is how we checked. We used the published [MACROS Pro feature and price page](/pro/) and linked the official App Store listing. No competitor plan is compared here.
+MACROS makes this page; here is how we checked. We used the published [MACROS Pro feature page](/pro/) and linked the official App Store listing. No competitor plan is compared here.
 
-Prices checked 2026-12-20. Apple confirms the storefront price before purchase; regional prices or offers can differ.
+Plan details checked 2026-12-23. See current prices on the [Pro page](/pro/). Apple shows the price for your region before purchase.
 
-| Option | Price | Billing | Trial | Source |
-| --- | ---: | --- | --- | --- |
-| Free tier | $0 | No subscription | Not needed | [Free features](/pro/) |
-| Pro monthly | $2.99 | Monthly recurring | No trial | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
-| Pro yearly | $19.99 | Yearly recurring | 7 days for eligible new subscribers | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
-| Pro lifetime | $49.99 | One-time purchase | Not applicable | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
+| Option | Billing | Trial | Source |
+| --- | --- | --- | --- |
+| Free tier | No subscription | Not needed | [Free features](/pro/) |
+| Pro monthly | Renews monthly | No trial | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
+| Pro yearly | Renews yearly | 7 days for eligible new subscribers | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
+| Pro lifetime | One-time purchase | Not applicable | [Official App Store listing](https://apps.apple.com/app/id6767565938) |
 
-The free tier covers core tracking: logging, food search, scans, history, and personal widgets. Pro adds features listed on the [current plan page](/pro/); the subscription is not required for everyday logging.
+## What you get free
 
-## Decide based on the feature you need
+- Food logging, food search, and barcode and label scans
+- 5 meal photo scans
+- Saved foods, meals, and history
+- Personal Home Screen and Lock Screen widgets
+- Goal calculator, weight log, and writing nutrition to Apple Health
+- One daily reminder and accepting sharing invites
 
-If you only need core tracking, start with the free tier. Consider Pro only for a feature marked Pro, such as longer-term Insights, sending sharing invites, export and import, or additional widget customization. The plan page lists the complete distinction.
+## What Pro adds
 
-The yearly trial is not a separate permanent free plan. Check the offer details and cancellation terms in the App Store before starting it. The final purchase price is shown by Apple.
+- Unlimited meal photo scanning
+- Insights beyond 7 days
+- Sending sharing invites and shared-person widgets
+- Weight trends and Apple Health weight import
+- Backup export and import
+- Ring colors, widget colors, and photo backgrounds
+- Multiple and smart reminders
 
-For a one-time option, see [calorie trackers with a lifetime purchase](/guides/calorie-tracker-lifetime-purchase/).
+Start free, and choose Pro when you want one of these features. For a one-time option, see [calorie trackers with a lifetime purchase](/guides/calorie-tracker-lifetime-purchase/).
