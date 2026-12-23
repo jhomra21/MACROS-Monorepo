@@ -11,6 +11,7 @@ related:
   - guides/macros-vs-mynetdiary
   - guides/macros-vs-cronometer
   - guides/iphone-calorie-tracker-no-account
+  - guides/switching-from-myfitnesspal
 faqs:
   - question: "How large is MACROS on the App Store?"
     answer: "The US App Store listing showed 16.2 MB when checked on December 20, 2026."

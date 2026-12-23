@@ -503,6 +503,32 @@ summary {
 	text-align: center;
 }
 
+@media (max-width: 56.249rem) {
+	.hero {
+		padding-top: 2rem;
+	}
+
+	.hero__grid {
+		gap: var(--space-4);
+	}
+}
+
+.hero__download-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+	text-align: left;
+}
+
+.hero__proof {
+	margin: 0;
+	font-size: var(--fs-small);
+	line-height: 1.35;
+	color: var(--ink-muted);
+}
+
 .hero__copy .lead {
 	max-width: 32rem;
 }
@@ -574,6 +600,10 @@ summary {
 		justify-self: end;
 		width: min(100%, 20rem);
 		margin-right: var(--space-5);
+	}
+
+	.hero__download-row {
+		justify-content: end;
 	}
 
 	.hero__visual {

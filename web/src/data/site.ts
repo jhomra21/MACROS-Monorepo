@@ -25,6 +25,7 @@ const socialLinks = [
 
 const freeFeatures = [
 	'Food logging, search, barcode and label scans',
+	'5 meal photo scans',
 	'Saved foods, meals, and history',
 	'Personal widgets: small, medium, and Lock Screen',
 	'Daily share card and accepting invites',
@@ -46,7 +47,7 @@ const productFacts = {
 	minimumOS: 'iOS 26 or later',
 	account: 'No account is needed to track food.',
 	dataLocation: "Food logs, saved foods and meals, goals, body profile, and weight entries stay in the app's protected container on your device.",
-	lookups: 'When you search online, search terms go to the MACROS Cloudflare Worker, which queries USDA FoodData Central. Barcode numbers go to the same Worker, which queries Open Food Facts. Requests include your IP address. Your food log is not sent for these lookups.',
+	lookups: 'When you search online, search terms go to the MACROS Cloudflare Worker, which queries USDA FoodData Central. Barcode numbers go to the same Worker, which queries Open Food Facts. Requests include your IP address. Your food log is not sent for these lookups. If you choose meal photo scanning, a smaller copy of the photo goes through the MACROS service to Google Gemini for an estimate. MACROS does not store meal photos.',
 	labelScanning: 'Nutrition label text recognition runs on the iPhone with Apple Vision. The label image is not sent for text recognition.',
 	optionalSharing: "Optional sharing is separate from tracking, off by default, and uses a device-generated profile rather than a tracking sign-in. It needs a network connection. Sending an invite requires Pro, and a connection stays active while either person has Pro. For each person, choose Nothing, Macros, or Macros + Foods. Macros sends your display name, optional goals, and today's calories, protein, carbs, fat, and entry count. Macros + Foods also sends today's food names, amounts, calories, protein, carbs, and fat.",
 	export: 'Backup export, CSV log export, and backup import require MACROS Pro. You choose where to save or share the exported file.',
@@ -122,7 +123,50 @@ export const site = {
 	hero: {
 		title: 'Log your food. Get on with your day.',
 		lead: 'Your calories and macros, at a glance. No account needed.',
+		proof: 'Free food logging and scanning. No ads. No account. 16 MB.',
 	},
+	appComparison: [
+		{
+			name: 'MACROS',
+			href: 'https://apps.apple.com/us/app/macros-nutrition-tracker/id6767565938',
+			barcode: 'Free',
+			ads: 'No ads',
+			size: '16 MB',
+			bar: 4.3,
+		},
+		{
+			name: 'MyFitnessPal',
+			href: 'https://apps.apple.com/us/app/myfitnesspal-calorie-counter/id341232718',
+			barcode: 'Premium',
+			ads: 'Ad-free with Premium',
+			size: '369.4 MB',
+			bar: 100,
+		},
+		{
+			name: 'Lose It!',
+			href: 'https://apps.apple.com/us/app/lose-it-calorie-counter/id297368629',
+			barcode: 'Premium plan',
+			ads: 'Not stated in listing',
+			size: '252.7 MB',
+			bar: 68.4,
+		},
+		{
+			name: 'Cronometer',
+			href: 'https://apps.apple.com/us/app/cronometer-calorie-counter/id1145935738',
+			barcode: 'Free',
+			ads: 'Ad-free with Gold',
+			size: '166.9 MB',
+			bar: 45.2,
+		},
+		{
+			name: 'MacroFactor',
+			href: 'https://apps.apple.com/us/app/macrofactor-macro-tracker/id1553503471',
+			barcode: 'Included with subscription',
+			ads: 'Not stated in listing',
+			size: '259.0 MB',
+			bar: 70.1,
+		},
+	],
 	features: [
 		{
 			image: loggingCrop,
@@ -176,6 +220,7 @@ export const site = {
 	],
 	freeFeatures,
 	proFeatures: [
+		'Unlimited meal photo scanning',
 		'Insights beyond 7 days',
 		'Sending sharing invites',
 		'Shared-person widgets: Home Screen and Lock Screen',
@@ -194,12 +239,12 @@ export const site = {
 		},
 		{
 			question: 'Can I use it for free?',
-			answer: 'Yes. Logging, search, barcode and label scans, saved foods, history, personal widgets, and writing nutrition to Apple Health are free. Pro is optional.',
+			answer: 'Yes. Food logging, search, barcode and label scans, 5 meal photo scans, saved foods, history, personal widgets, and writing nutrition to Apple Health are free. Pro is optional.',
 			link: { text: 'Pro is optional', href: '/#plans' },
 		},
 		{
 			question: 'What do I get with Pro?',
-			answer: 'Pro adds Insights beyond 7 days, sharing invites, shared-person widgets, weight trends, Apple Health weight import, backup export and import, custom ring colors, widget colors and photo backgrounds, and multiple or smart reminders. Anyone with your invite link can connect and share back for free. Links expire after 7 days unless you revoke them sooner. Connections work while either person has Pro.',
+			answer: 'Pro adds unlimited meal photo scanning, Insights beyond 7 days, sharing invites, shared-person widgets, weight trends, Apple Health weight import, backup export and import, custom ring colors, widget colors and photo backgrounds, and multiple or smart reminders. Anyone with your invite link can connect and share back for free. Links expire after 7 days unless you revoke them sooner. Connections work while either person has Pro.',
 		},
 		{
 			question: 'What does Pro cost?',
@@ -211,7 +256,7 @@ export const site = {
 		},
 		{
 			question: 'Does anything leave my phone?',
-			answer: 'Search terms and barcodes go to the MACROS food-search service. Sharing starts off. Turn it on to send your display name, optional goals, and today\'s calories, protein, carbs, fat, and entry count. Choose Nothing, Macros, or Macros + Foods for each person. Shared foods include today\'s names, amounts, and nutrients, never logged times, notes, photos, or barcodes. Foods upload only while someone can see them and are deleted when food sharing stops. Older days are deleted. People see today only.',
+			answer: 'Search terms and barcodes go to the MACROS food-search service. If you choose meal photo scanning, a smaller copy of the photo goes through the MACROS service to Google Gemini for an estimate. MACROS does not store meal photos. Sharing starts off. Turn it on to send your display name, optional goals, and today\'s calories, protein, carbs, fat, and entry count. Choose Nothing, Macros, or Macros + Foods for each person. Shared foods include today\'s names, amounts, and nutrients, never logged times, notes, photos, or barcodes. Foods upload only while someone can see them and are deleted when food sharing stops. Older days are deleted. People see today only.',
 			link: { text: 'MACROS food-search service', href: '/privacy/#food-search-and-barcode-lookup' },
 		},
 	],

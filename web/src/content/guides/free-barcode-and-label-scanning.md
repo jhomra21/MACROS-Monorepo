@@ -11,6 +11,7 @@ related:
   - guides/how-label-scanning-works
   - guides/how-macros-works-offline
   - guides/iphone-calorie-tracker-no-account
+  - guides/switching-from-myfitnesspal
 faqs:
   - question: "Are barcode and nutrition-label scans free in MACROS?"
     answer: "Yes. Barcode and nutrition-label scans are included in the MACROS free tier."

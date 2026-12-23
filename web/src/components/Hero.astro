@@ -20,7 +20,10 @@ import AppStoreBadge from './AppStoreBadge.astro';
 			/>
 		</div>
 		<div class="hero__signup" id="download">
-			<AppStoreBadge />
+			<div class="hero__download-row">
+				<AppStoreBadge />
+				<p class="hero__proof">{site.hero.proof}</p>
+			</div>
 		</div>
 	</div>
 </section>
