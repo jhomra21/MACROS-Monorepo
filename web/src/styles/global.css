@@ -587,23 +587,22 @@ summary {
 @media (min-width: 56.25rem) {
 	.hero__grid {
 		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-		grid-template-areas: 'copy visual' 'copy signup';
+		grid-template-rows: 1fr 1fr;
+		grid-template-areas: 'copy visual' 'signup visual';
 		column-gap: var(--space-8);
 	}
 
 	.hero__copy {
-		align-self: center;
+		align-self: end;
 	}
 
 	.hero__signup {
 		align-self: start;
-		justify-self: end;
-		width: min(100%, 20rem);
-		margin-right: var(--space-5);
 	}
 
+	/* Cancels the badge's clear-space padding so its artwork lines up with the headline. */
 	.hero__download-row {
-		justify-content: end;
+		margin-left: -10px;
 	}
 
 	.hero__visual {
