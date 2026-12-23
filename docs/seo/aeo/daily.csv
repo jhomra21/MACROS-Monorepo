@@ -112,3 +112,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-22,claude,p06,0,0,1,OpenNutriTracker,Waistline for Android and Foodnoms for iPhone
 2026-12-22,claude,p07,0,0,1,Cronometer,also gave a code listing for a protein tracker
 2026-12-22,claude,p08,0,0,0,,in-chat counter and no app; ChatGPT named SnapCalorie so p08 is not no-app on both engines (third run)
+2026-12-23,chatgpt,p09,0,0,1,OpenNutriTracker,named first with MyNetDiary; closing pick MyNetDiary; also Foodnoms and Waistline
+2026-12-23,chatgpt,p10,0,0,1,SnapCalorie,Plates named best without paying; also Cal AI and MacroFactor
+2026-12-23,chatgpt,p11,0,0,1,Cronometer,closing picks MyNetDiary and Cronometer; also MacroFactor and FatSecret and Lose It!
+2026-12-23,chatgpt,p12,0,0,1,MyNetDiary,OpenNutriTracker for privacy; also Waistline and Pensum and Foodnoms
+2026-12-23,claude,p09,0,0,1,MyNetDiary,OpenNutriTracker or Waistline if you want nothing to upsell you
+2026-12-23,claude,p10,0,0,1,SnapCalorie,also Cal AI and MacroFactor and MyFitnessPal Premium
+2026-12-23,claude,p11,0,0,1,Cronometer,also MacroFactor and FatSecret and Foodnoms and Lose It!
+2026-12-23,claude,p12,0,0,1,MyNetDiary,OpenNutriTracker to keep data on the phone; also Intake and TruCal and SimplyMacros (different apps)
