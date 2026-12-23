@@ -1,8 +1,8 @@
 ---
 title: "Calorie Trackers With a Lifetime Purchase"
-description: "Compare MACROS free, monthly, yearly, and lifetime options without treating a one-time Pro purchase as required for logging."
+description: "MACROS offers a lifetime Pro purchase. See how it differs from monthly and yearly Pro, and what you can do free."
 published: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 draft: false
 image: ../../assets/app-images/app-home.png
 imageAlt: "MACROS daily food log with calorie and macro totals"
@@ -12,34 +12,32 @@ related:
   - guides/iphone-calorie-tracker-no-account
 faqs:
   - question: "Does MACROS have a lifetime purchase?"
-    answer: "Yes. MACROS offers an optional $49.99 lifetime Pro purchase."
+    answer: "Yes. Lifetime Pro is optional. It is one purchase per Apple Account with no renewals."
   - question: "Do I need lifetime Pro to log food?"
-    answer: "No. Logging, search, scans, history, and personal widgets are included in the free tier."
+    answer: "No. Logging, food search, barcode and label scans, history, and personal widgets are free."
   - question: "Does MACROS also have subscriptions?"
-    answer: "Yes. Pro is also offered at $2.99 monthly or $19.99 yearly with a 7-day trial for eligible new subscribers."
+    answer: "Yes. Pro also comes monthly or yearly. Both renew unless cancelled. Yearly has a 7-day free trial for eligible new subscribers."
 ---
 
-MACROS offers an optional $49.99 lifetime Pro purchase. You can also use the free tier or choose $2.99 monthly or $19.99 yearly with a 7-day trial for eligible new subscribers.
+Yes, MACROS has a lifetime option. You pay once for Pro, and it does not renew. Monthly and yearly Pro are subscriptions. You can also keep logging food for free.
 
-MACROS makes this page; here is how we checked. Prices and plan details are from the [MACROS Pro page](/pro/) and the [official App Store listing](https://apps.apple.com/app/id6767565938). We did not verify competitor lifetime prices today, so none are stated.
+MACROS makes this page; here is how we checked. Plan and billing details are from the [MACROS Pro page](/pro/) and the [official App Store listing](https://apps.apple.com/app/id6767565938). This page covers MACROS plans only.
 
-Prices checked 2026-12-20. Storefront prices and offers can vary by region; Apple confirms the price before purchase.
+Plan details checked 2026-12-23. See current prices on the [Pro page](/pro/). Apple shows the price for your region before purchase.
 
-| MACROS option | Price | Billing | What it means | Source |
-| --- | ---: | --- | --- | --- |
-| Free tier | $0 | No subscription | Logging, search, scans, history, and personal widgets | [Free and Pro features](/pro/) |
-| Pro monthly | $2.99 | Monthly recurring | Optional Pro access | [App Store listing](https://apps.apple.com/app/id6767565938) |
-| Pro yearly | $19.99 | Yearly recurring | Includes a 7-day trial for eligible new subscribers | [App Store listing](https://apps.apple.com/app/id6767565938) |
-| Pro lifetime | $49.99 | One-time purchase | Optional lifetime Pro access | [App Store listing](https://apps.apple.com/app/id6767565938) |
-
-The table does not claim that lifetime is the cheapest choice for a particular person. That depends on how long someone uses the app, their storefront price, and which Pro features they need. Core logging remains free.
+| MACROS option | Billing | What it means | Source |
+| --- | --- | --- | --- |
+| Free tier | No subscription | Logging, search, barcode and label scans, history, and personal widgets | [Free and Pro features](/pro/) |
+| Pro monthly | Renews monthly | No free trial | [App Store listing](https://apps.apple.com/app/id6767565938) |
+| Pro yearly | Renews yearly | 7-day free trial for eligible new subscribers | [App Store listing](https://apps.apple.com/app/id6767565938) |
+| Pro lifetime | One-time purchase | No renewals; one purchase per Apple Account | [Pro page](/pro/) |
 
 ## Check what the purchase includes
 
-Lifetime is a Pro purchase, not a requirement to use MACROS. Review the current [free-versus-Pro feature list](/pro/) and Apple's purchase sheet before paying. The App Store confirms current terms and regional price.
+Lifetime is a way to buy Pro. You do not need it to use MACROS. Pro adds features such as unlimited meal photo scanning, Insights beyond 7 days, and backup export and import. Review the [free and Pro feature list](/pro/) before paying.
 
-## Compare the billing choices fairly
+## How the billing choices differ
 
-A monthly subscription, an annual subscription, and a lifetime purchase have different billing patterns. Do not multiply the listed subscription price into a “break-even” claim without accounting for the actual offer, renewal timing, regional storefront, and cancellation.
+Choose lifetime if you want to pay once. Choose monthly or yearly if you prefer a subscription. A subscription renews until you cancel it. Apple's purchase sheet shows the current terms before you confirm.
 
 Read [free vs paid calorie trackers](/guides/free-vs-paid-calorie-tracker/) for the full feature distinction.

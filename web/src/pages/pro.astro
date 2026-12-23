@@ -6,10 +6,10 @@ import ProLimits from '../components/ProLimits.astro';
 import ProPrices from '../components/ProPrices.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { site } from '../data/site';
-import { pages } from '../lib/seo';
+import { pages, proStructuredData } from '../lib/seo';
 ---
 
-<SiteLayout {...pages['/pro/']}>
+<SiteLayout {...pages['/pro/']} structuredData={[proStructuredData]}>
 	<section class="page-header">
 		<div class="container">
 			<PageHeading heading="MACROS Free vs Pro">

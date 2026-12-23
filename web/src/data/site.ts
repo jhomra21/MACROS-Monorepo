@@ -40,8 +40,6 @@ const proPrices = [
 	{ name: 'Lifetime', price: '$49.99', cadence: 'one time', note: 'No renewals. One purchase per Apple Account.' },
 ] as const;
 
-const proPriceFAQ = `${proPrices[0].price} monthly, ${proPrices[1].price} yearly with a ${proPrices[1].note}, or ${proPrices[2].price} for lifetime. Prices vary by region. Apple confirms the price before you buy.`;
-
 const productFacts = {
 	platform: 'iPhone only',
 	minimumOS: 'iOS 26 or later',
@@ -247,8 +245,9 @@ export const site = {
 			answer: 'Pro adds unlimited meal photo scanning, Insights beyond 7 days, sharing invites, shared-person widgets, weight trends, Apple Health weight import, backup export and import, custom ring colors, widget colors and photo backgrounds, and multiple or smart reminders. Anyone with your invite link can connect and share back for free. Links expire after 7 days unless you revoke them sooner. Connections work while either person has Pro.',
 		},
 		{
-			question: 'What does Pro cost?',
-			answer: proPriceFAQ,
+			question: 'What Pro plans are there?',
+			answer: 'Pro comes as a monthly plan, a yearly plan with a 7-day free trial for eligible new subscribers, or a lifetime purchase. Current prices are on the Pro page.',
+			link: { text: 'Pro page', href: '/pro/' },
 		},
 		{
 			question: 'Can I log food offline?',

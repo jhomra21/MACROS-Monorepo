@@ -7,8 +7,6 @@ export const prerender = true;
 export const GET: APIRoute = async () => {
 	const [guides, posts] = await Promise.all([publishedEntries('guides'), publishedEntries('blog')]);
 
-	const prices = site.proPrices.map(({ name, price, cadence, note }) => `- ${name}: ${price} ${cadence}; ${note.replace(/\.$/, '')}.`).join('\n');
-
 	const links = [
 		['Home', '/'],
 		['Product facts', '/what-is-macros/'],
@@ -36,8 +34,7 @@ export const GET: APIRoute = async () => {
 		`- Free: ${site.facts.free}`,
 		`- Ads: ${site.facts.ads}`,
 		`- Availability: ${site.facts.status}`,
-		'- Pro prices:',
-		prices,
+		`- Pro plans: monthly, yearly with a 7-day free trial for eligible new subscribers, or a one-time lifetime purchase. Current prices: ${absoluteURL('/pro/')}`,
 		'',
 		'## Pages',
 		...links.map(([label, path]) => `- [${label}](${absoluteURL(path)})`),

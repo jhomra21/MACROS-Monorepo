@@ -9,8 +9,6 @@ import { absoluteURL, organizationReference, pages } from '../lib/seo';
 
 const facts = site.facts;
 
-const planText = site.proPrices.map(({ name, price, cadence, note }) => `${name}: ${price} ${cadence} (${note.replace(/\.$/, '')})`).join('; ');
-
 const pageSchema = [{
 	'@type': 'AboutPage',
 	'@id': absoluteURL('/what-is-macros/'),
@@ -37,7 +35,7 @@ const pageSchema = [{
 				<tr><th scope="row">What leaves the phone</th><td>{facts.lookups} {facts.optionalSharing} <a href="/privacy/#optional-sharing-circle">Read the sharing details</a>.</td></tr>
 				<tr><th scope="row">Label scanning</th><td>{facts.labelScanning}</td></tr>
 				<tr><th scope="row">Free features</th><td>{facts.free}</td></tr>
-				<tr><th scope="row">MACROS Pro prices</th><td>{planText}. {site.plansNote} <a href="/pro/">See all Pro features</a>.</td></tr>
+				<tr><th scope="row">MACROS Pro plans</th><td>Monthly, yearly with a 7-day free trial for eligible new subscribers, or a one-time lifetime purchase. <a href="/pro/">See current prices on the Pro page</a>.</td></tr>
 				<tr><th scope="row">Ads</th><td>{facts.ads}</td></tr>
 				<tr><th scope="row">Food sources</th><td>{facts.foodSources}</td></tr>
 				<tr><th scope="row">Availability</th><td>{facts.status}</td></tr>
