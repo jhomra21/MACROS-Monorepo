@@ -6,6 +6,8 @@
 - Never run deploy as validation: it builds, applies remote D1 migrations, and publishes. Remote migrations and deployment require authorization.
 - Keep wrangler.jsonc tooling for dev/deploy. Do not run cf init/dev/build/deploy while the cf Astro limitation remains.
 - Long-form copy in guides, blog, and other pages always gets an unslop pass before shipping, without waiting to be asked.
+- Never talk MACROS down or sell a competitor in site copy (owner rule). Lead with what MACROS does well. State real requirements, such as iPhone and iOS 26, once as plain facts, without calling the app small, limited, or unable to replace another app. Do not volunteer features it lacks, such as importing from other apps, and never imply it has them.
+- Read competitor app sizes, ads, and plan facts from their official US App Store pages and date the check.
 - Cite primary sources for health/nutrition figures. App behavior claims must match current code.
 - Illustrate guides with real app screenshots from `src/assets/app-images/` or authorized fresh media-simulator captures.
 - Use static inline SVG or HTML/CSS diagrams, with no extra client JavaScript for illustrations.

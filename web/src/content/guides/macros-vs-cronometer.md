@@ -1,8 +1,8 @@
 ---
 title: "MACROS vs Cronometer for iPhone"
-description: "Compare MACROS and Cronometer using their official App Store listings: platform, free features, nutrient detail, scans, account, and size."
+description: "MACROS vs Cronometer on iPhone: ads, account, free scans, offline use and download size, with official App Store sources."
 published: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 draft: false
 image: ../../assets/app-images/app-add-food.png
 imageAlt: "MACROS food search with on-device results and online search results"
@@ -12,19 +12,19 @@ related:
   - guides/iphone-calorie-tracker-no-account
   - guides/free-vs-paid-calorie-tracker
 faqs:
-  - question: "Does Cronometer track more than calories and macros?"
-    answer: "Its official App Store listing describes tracking 95 or more vitamins and minerals as well as calories and macros."
-  - question: "Does Cronometer have barcode scanning in its free tier?"
-    answer: "Its official App Store listing describes barcode scanning as free."
-  - question: "Which app should I choose?"
-    answer: "The listings describe different priorities. Compare nutrient detail, account and data handling, platform, and current in-app offers against what you need."
+  - question: "Does MACROS have ads or require an account?"
+    answer: "No. MACROS has no ads for anyone and does not require an account."
+  - question: "Are barcode and label scans free in MACROS?"
+    answer: "Yes. Barcode and nutrition-label scanning are free."
+  - question: "How is MACROS different from Cronometer?"
+    answer: "MACROS focuses on food logging, with no ads for anyone and a 16.3 MB download. Cronometer is 166.9 MB, contains advertising and lists an ad-free experience under paid Gold."
 ---
 
-MACROS is designed for iPhone calorie and macro logging without an account. If you are comparing it with Cronometer, check the free features, data handling, scanning and current prices below.
+MACROS is an iPhone calorie and macro tracker with free logging and scans, no ads and no account. The download is 16.3 MB. See how it compares with Cronometer below.
 
-MACROS makes this page; here is how we checked. We checked both official US App Store listings on December 20, 2026. This is a source comparison, not an independent test or accuracy ranking.
+MACROS makes this page. We checked both US App Store listings on December 20, 2026, and checked ads and sizes on December 23. This was not a hands-on test.
 
-Prices checked 2026-12-20. Both listings show a free download with in-app purchases; paid plan amounts were not verified from the listing and are not compared here.
+Both listings show a free download with in-app purchases. We do not compare paid plan amounts.
 
 | Item | MACROS | Cronometer | Official source checked |
 | --- | --- | --- | --- |
@@ -32,16 +32,17 @@ Prices checked 2026-12-20. Both listings show a free download with in-app purcha
 | Food detail described | Calories, protein, carbs, fat | Calories, macros, and 95+ vitamins and minerals | Same listings |
 | Free feature described | Logging, search, barcode and label scans, history, widgets | Barcode scanning | Same listings |
 | Account | No account required | Account requirement not stated in the listing text checked | Same listings |
+| Ads | No ads | Contains advertising; ad-free experience listed under paid Gold | [Cronometer listing](https://apps.apple.com/us/app/cronometer-calorie-counter/id1145935738), checked 2026-12-23 |
 | Offline | Logging, saved and bundled foods, label text recognition; online search and barcode lookup need internet | Offline behavior not stated in the listing text checked | Same listings |
-| Download size | 16.2 MB | 166.9 MB | Same listings, checked 2026-12-20 |
+| Download size | 16.3 MB | 166.9 MB | Same listings, checked 2026-12-23 |
 | Price label | Free · In-App Purchases | Free · In-App Purchases | Same listings; paid amounts not verified |
 
-Cronometer's listing emphasizes a curated food database, nutrient analysis, personalized targets, Apple Health and Apple Watch connections, and photo or voice logging in addition to barcode scan. Those may suit people who want a more detailed nutrition view. This page does not verify database accuracy or compare clinical outcomes.
+MACROS focuses on food logging. There are no ads or account, your food log stays on your iPhone, and Home Screen and Lock Screen widgets are free.
 
-## Compare the feature you will use
+## Photo scans and offline logging
 
-Choose based on your actual logging needs. A broader micronutrient view, connected health data, and photo or voice logging are described in Cronometer's listing. MACROS publishes its no-account, on-device food diary model and its limits for network search and barcode lookup in the [privacy](/privacy/) and [offline](/guides/how-macros-works-offline/) guides.
+You get 5 free meal photo scans, unlimited with Pro. A scanned photo goes through our service to Google Gemini. Logging, saved and bundled foods, and label reading work offline. Online search and barcode lookup need a connection. See [privacy](/privacy/) and [offline use](/guides/how-macros-works-offline/).
 
-## Check regional prices before subscribing
+## What Pro costs
 
-The App Store page shows “Free · In-App Purchases,” not a comparable current paid plan amount in the listing content we checked. Open each app's purchase screen in your own storefront for current offers. No claim is made here about which app costs less.
+Pro is optional: $2.99 monthly, $19.99 yearly or $49.99 lifetime. Prices can differ by region, so check the purchase screen.
