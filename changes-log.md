@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-23 MACROS 1.5 (78) submitted to App Review
+
+Submitted at 19:33 CST after the owner's price check on build 78 passed. Releases automatically after approval. App Privacy already listed Product Interaction, so it needed no change. The submission includes the new subtitle, secondary category, description, keywords and promotional text. Still open: the Monday recap notification on a real device (next Monday is 2026-12-28) and the Reduce Motion check. Tracker: [build 78](docs/plans/active/testflight-release-tracker.md).
+
 ## 2026-12-21 MACROS 1.5 build 78 prepared
 
 Version 1.5, build 78: the 1.5 What's New card, the version bump, and the `WhatsNewUITests` "Version 1.5" expectation fix. 1.5 contains the day complete card, the weekly recap upgrade, the Monday reminder (off by default), tappable moment cards, and anonymous retention counts. 1.5 adds Product Interaction to `PrivacyInfo.xcprivacy`, so App Store Connect App Privacy needs Product Interaction (Analytics, not linked, not tracking) before 1.5 goes to App Review. TestFlight only. Tracker: [build 78](docs/plans/active/testflight-release-tracker.md).
