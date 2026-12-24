@@ -82,6 +82,25 @@
       "purchaseButtonEnabled": true,
       "purchaseCompleted": "Lifetime, sandbox, unlocked Pro",
       "ownerConfirmed": "Juan Martinez, 2026-12-08: on the latest TestFlight build saw all three prices with the purchase button enabled and completed the Lifetime sandbox purchase; did not record it"
+    },
+    {
+      "build": 78,
+      "commit": "557476b9a716e47b1582e075c4d9a87ab182b344",
+      "commitNote": "Archived from 3d64954c328fcbeb9fd502bd91ebf4bc3a46ca80, a local commit rebased onto main as 557476b9; the app source and Xcode project are identical, only the release tracker text differs",
+      "date": "2026-12-23",
+      "device": "Owner's physical iPhone (1320x2868 screen); iOS version not stated",
+      "account": "sandbox",
+      "installedFrom": "MACROS 1.5 (78), version shown in Settings > About in the recording; Sandbox Apple Account with purchase history cleared, MACROS Pro showed Free",
+      "prices": {
+        "yearly": "$19.99 per year (7 days free)",
+        "monthly": "$2.99 per month",
+        "lifetime": "$49.99 one time"
+      },
+      "purchaseButtonEnabled": true,
+      "purchaseCompleted": "Lifetime, sandbox, unlocked Pro (You're all set, Lifetime access)",
+      "screenshotSha256": "1d0ea082470bf63a4d59cce796887b2e563225e793b0628a736b8f8754f851d1",
+      "recordingSha256": "87cdb90b41bf3b3abb49cb4dfad2355233865e2867afefb971ce24f1967d8f5f",
+      "ownerConfirmed": "Juan Martinez, 2026-12-23: screen recording of 1.5 (78) with all three prices and a completed Lifetime sandbox purchase; asked for build 78 to be submitted"
     }
   ]
 }

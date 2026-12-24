@@ -43,7 +43,7 @@ Paste into the review notes when submitting:
 
 ## Open before release
 
-- The 1.5 return counts need the worker with the `active_day` schema deployed before the 1.5 build reaches users, or the events return 400 and are dropped. Owner authorization needed. Add the Product Interaction answer in App Store Connect when 1.5 is submitted.
+- The 1.5 return counts need the worker with the `active_day` schema deployed before the 1.5 build reaches users, or the events return 400 and are dropped. Done: the worker was deployed 2026-12-21, and App Store Connect already listed Product Interaction when 1.5 (78) was submitted on 2026-12-23.
 - Owner creates `ATTRIBUTION_REPORT_TOKEN` and authorizes the `usda-proxy` deploy. Until then the route answers 404 and the app keeps each event for up to 30 days of retries.
 - This change adds StoreKit reads, so `tools/release/submission_check.py` will probably count it as purchase-adjacent. Record a fresh price check for that build instead of passing `PRICES_UNCHANGED=1`.
 - Apple Ads reports are still the cross-check: the ledger should never show more trials or payers than App Store Connect for the same dates.
