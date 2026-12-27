@@ -9,6 +9,7 @@ struct LoggedMealDetailScreen: View {
     @State private var snapshots: [LoggedMealComponentSnapshot] = []
     @State private var savedMeal: Meal?
     @State private var errorMessage: String?
+    @State private var hasLoadedDetail = false
 
     var body: some View {
         Form {
@@ -53,26 +54,30 @@ struct LoggedMealDetailScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .appTopBarTrailing) {
-                if let savedMeal {
-                    NavigationLink("Edit Meal") {
-                        MealEditorScreen(meal: savedMeal) { _ in
-                            loadDetail()
-                        } onMealDeleted: {
-                            self.savedMeal = nil
+                if hasLoadedDetail {
+                    if let savedMeal {
+                        NavigationLink("Edit Meal") {
+                            MealEditorScreen(meal: savedMeal) { _ in
+                                loadDetail()
+                            } onMealDeleted: {
+                                self.savedMeal = nil
+                            }
                         }
+                    } else if snapshots.isEmpty == false {
+                        Button("Save Meal", action: saveMeal)
                     }
-                } else {
-                    Button("Save Meal", action: saveMeal)
                 }
             }
         }
     }
 
     private func loadDetail() {
+        hasLoadedDetail = false
         do {
             snapshots = try componentSnapshots()
             savedMeal = try entry.mealID.flatMap { try MealRepository(modelContext: modelContext).fetchMeal(id: $0) }
             errorMessage = nil
+            hasLoadedDetail = true
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -98,13 +103,6 @@ struct LoggedMealDetailScreen: View {
             guard let mealID = entry.mealID else { return }
             let foodIDs = Set(snapshots.map(\.foodItemID))
             let foods = try fetchFoods(with: foodIDs)
-            guard foods.count == foodIDs.count else {
-                throw NSError(
-                    domain: "LoggedMealDetailScreen",
-                    code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Some foods in this meal were deleted, so it can't be saved."]
-                )
-            }
             let components = try LoggedMealComponentMerger.merge(
                 snapshots: snapshots,
                 mealServings: entry.servingsConsumed ?? 0,

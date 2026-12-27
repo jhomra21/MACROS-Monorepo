@@ -68,92 +68,12 @@ extension LogEntryRepository {
     /// Logs the entry's own confirmed amount again and returns the new entry's id, so a caller can offer Undo.
     func logAgainReturningID(entry: LogEntry, loggedAt: Date = .now, operation: String) throws -> UUID? {
         if entry.isMealLog {
-            let sourceEntryModelID = entry.persistentModelID
-            var newEntryID: UUID?
-            try PersistenceReporter.persist(in: modelContext.container, operation: operation) { isolatedContext in
-                guard let sourceEntry = isolatedContext.model(for: sourceEntryModelID) as? LogEntry else {
-                    throw NSError(
-                        domain: "LogEntryRepository",
-                        code: 3,
-                        userInfo: [NSLocalizedDescriptionKey: "Unable to load meal log entry for repeating."]
-                    )
-                }
-                let newEntry = LogEntry(
-                    mealID: sourceEntry.mealID,
-                    dateLogged: loggedAt,
-                    foodName: sourceEntry.foodName,
-                    brand: sourceEntry.brand,
-                    source: sourceEntry.sourceKind,
-                    barcode: sourceEntry.barcode,
-                    externalProductID: sourceEntry.externalProductID,
-                    sourceName: sourceEntry.sourceName,
-                    sourceURL: sourceEntry.sourceURL,
-                    imageKey: sourceEntry.imageKey,
-                    servingDescription: sourceEntry.servingDescription,
-                    gramsPerServing: sourceEntry.gramsPerServing,
-                    caloriesPerServing: sourceEntry.caloriesPerServing,
-                    proteinPerServing: sourceEntry.proteinPerServing,
-                    fatPerServing: sourceEntry.fatPerServing,
-                    carbsPerServing: sourceEntry.carbsPerServing,
-                    saturatedFatPerServing: sourceEntry.saturatedFatPerServing,
-                    fiberPerServing: sourceEntry.fiberPerServing,
-                    sugarsPerServing: sourceEntry.sugarsPerServing,
-                    addedSugarsPerServing: sourceEntry.addedSugarsPerServing,
-                    sodiumPerServing: sourceEntry.sodiumPerServing,
-                    cholesterolPerServing: sourceEntry.cholesterolPerServing,
-                    quantityMode: sourceEntry.quantityModeKind,
-                    servingsConsumed: sourceEntry.servingsConsumed,
-                    gramsConsumed: sourceEntry.gramsConsumed,
-                    caloriesConsumed: sourceEntry.caloriesConsumed,
-                    proteinConsumed: sourceEntry.proteinConsumed,
-                    fatConsumed: sourceEntry.fatConsumed,
-                    carbsConsumed: sourceEntry.carbsConsumed,
-                    saturatedFatConsumed: sourceEntry.saturatedFatConsumed,
-                    fiberConsumed: sourceEntry.fiberConsumed,
-                    sugarsConsumed: sourceEntry.sugarsConsumed,
-                    addedSugarsConsumed: sourceEntry.addedSugarsConsumed,
-                    sodiumConsumed: sourceEntry.sodiumConsumed,
-                    cholesterolConsumed: sourceEntry.cholesterolConsumed,
-                    secondaryNutrientBackfillState: sourceEntry.secondaryNutrientBackfillState
-                )
-                isolatedContext.insert(newEntry)
-                newEntryID = newEntry.id
-
-                let sourceSnapshots = try mealComponentSnapshots(for: sourceEntry.id, in: isolatedContext)
-                for snapshot in sourceSnapshots {
-                    isolatedContext.insert(
-                        LoggedMealComponentSnapshot(
-                            logEntryID: newEntry.id,
-                            mealID: snapshot.mealID,
-                            foodItemID: snapshot.foodItemID,
-                            foodName: snapshot.foodName,
-                            quantityMode: snapshot.quantityModeKind,
-                            quantityAmount: snapshot.quantityAmount,
-                            caloriesConsumed: snapshot.caloriesConsumed,
-                            proteinConsumed: snapshot.proteinConsumed,
-                            fatConsumed: snapshot.fatConsumed,
-                            carbsConsumed: snapshot.carbsConsumed,
-                            saturatedFatConsumed: snapshot.saturatedFatConsumed,
-                            fiberConsumed: snapshot.fiberConsumed,
-                            sugarsConsumed: snapshot.sugarsConsumed,
-                            addedSugarsConsumed: snapshot.addedSugarsConsumed,
-                            sodiumConsumed: snapshot.sodiumConsumed,
-                            cholesterolConsumed: snapshot.cholesterolConsumed
-                        )
-                    )
-                }
-            }
-            WidgetTimelineReloader.reloadMacroWidgets(publishingHabitFrom: modelContext.container)
-            onDailyTotalsChanged?(modelContext.container)
-            NotificationCenter.default.post(name: .didSuccessfullyLogFood, object: newEntryID?.uuidString)
-            NotificationCenter.default.post(name: .logEntryDidMutate, object: newEntryID?.uuidString)
-            return newEntryID
+            return try logMealAgainReturningID(entry: entry, loggedAt: loggedAt, operation: operation)
         }
 
         let draft = FoodDraft(logEntry: entry, saveAsCustomFood: false)
         let quantityMode = entry.quantityModeKind
         let quantityAmount = quantityMode == .servings ? (entry.servingsConsumed ?? 0) : (entry.gramsConsumed ?? 0)
-
         return try logFoodReturningID(
             action: FoodDraftLoggingAction(
                 draft: draft,

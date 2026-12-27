@@ -271,7 +271,7 @@ Each milestone should be reviewable independently and should pass validators bef
 - Second post-implementation review pass completed and validated: meal search now batches nutrition summaries for local search rows, referenced-food searchable-text refresh batches affected meals/components/foods, remote search cached-food lookup is shared, meal search normalization uses `TextNormalization`, repeated quantity summary formatting uses `QuantityMode.formattedSummary`, and unused meal model helpers were removed.
 - Second defensive-code review completed and validated: simplified single-meal summary lookup, made new/existing meal save branching explicit, removed an unreachable local meal search optional fallback, and kept log serving validation at the repository boundary while UI gating depends only on loaded summary state.
 - Final repeated simplify and defensive-code review passes returned LGTM after cleanup: `NutritionMath.summedNutrients` now uses a single-pass accumulator, validated component-name mapping no longer silently drops missing foods, and `LogEntry.quantitySummary` reuses shared quantity formatting for non-meal rows. The earlier decision to hide `Log Again` for meals is replaced: Today now repeats meal metadata and copies component snapshots, even after the saved meal is deleted.
-- Current task adds the Meals tab with batched list nutrition and ingredient search, plus logged-meal repeat/save paths. UI and isolated repository/merge tests cover these paths.
+- 2026-12-27: Added the Meals tab, independent meal search, batched saved-meal nutrition, and logged-meal repeat/save paths. Unit and UI tests are present but have not run, so coverage and behavior remain unverified.
 
 ## Open Risks
 

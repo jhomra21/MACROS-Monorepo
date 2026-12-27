@@ -37,7 +37,10 @@ enum LoggedMealComponentMerger {
                     throw NSError(
                         domain: "LoggedMealComponentMerger",
                         code: 2,
-                        userInfo: [NSLocalizedDescriptionKey: "These duplicate food amounts can't be combined because grams per serving is unavailable."]
+                        userInfo: [
+                            NSLocalizedDescriptionKey:
+                                "These duplicate food amounts can't be combined because grams per serving is unavailable."
+                        ]
                     )
                 }
                 let currentGrams = current.mode == .grams ? current.amount : current.amount * gramsPerServing
