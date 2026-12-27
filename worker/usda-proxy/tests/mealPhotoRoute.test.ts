@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, mock, spyOn } from 'bun:test'
+import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
+import { prompt } from '../src/mealPhoto/prompt'
 
 // Route-level checks with a stubbed model reply: the worker, matcher, portion data and restaurant tables all run for real; only Gemini is faked.
 type App = (typeof import('../src/index'))['default']
@@ -197,6 +199,129 @@ describe('meal name and hidden fat response fields', () => {
       expect(body.mealName).toBeNull()
       expect(body.foods).toEqual([])
     }
+  })
+
+  it('applies row-specific fat decisions to the actual matched FNDDS rows', async () => {
+    const cases = [
+      ['Rice, white, cooked, NS as to fat', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Rice, brown, cooked, NS as to fat', 'butter', { kind: 'butter', teaspoons: 1 }],
+      ['Yellow rice, cooked, NS as to fat', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Bulgur, NS as to fat', 'butter', { kind: 'butter', teaspoons: 1 }],
+      ['Quinoa, NS as to fat', 'oil', null],
+      ['Egg, whole, fried, NS as to fat', 'butter', null],
+      ['Potato, roasted, from fresh, peel eaten, NS as to fat', 'oil', null],
+      ['Beef, steak, ribeye, NS as to fat eaten', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Milk, evaporated, NS as to fat content', 'butter', { kind: 'butter', teaspoons: 1 }],
+      ['Egg, whole, fried no added fat', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Egg white omelet, scrambled, or fried, no added fat', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Roll with meat and/or shrimp, vegetables and rice paper, not fried', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Potato, french fries, from fresh, fried', 'oil', null],
+      ['Potato tots, NFS', 'butter', null],
+      ['Potato, home fries, NFS', 'oil', null],
+      ['Potato, hash brown, NFS', 'oil', null],
+      ['Fried onion rings', 'butter', null],
+      ['Potato chips, plain', 'oil', null],
+      ['Chicken nuggets, NFS', 'butter', null],
+      ['Chicken patty, breaded', 'oil', null],
+      ['Fish, catfish, baked or broiled, coated', 'butter', null],
+      ['Vegetable tempura', 'butter', null],
+      ['Chicken breast, sauteed, skin eaten', 'oil', null],
+      ['Chicken or turkey salad, made with mayonnaise', 'oil', null],
+      ['Chicken or turkey salad, made with Italian dressing', 'butter', null],
+      ['Chicken or turkey salad, made with any type of fat free dressing', 'oil', { kind: 'oil', teaspoons: 1 }],
+      ['Chicken or turkey salad, made with any type of fat free dressing', 'dressing', null],
+      ['Chicken or turkey salad, made with mayonnaise', 'dressing', null],
+      ['Chicken or turkey salad, made with Italian dressing', 'dressing', null],
+      ['Chicken or turkey salad, made with creamy dressing', 'dressing', null],
+      ['Tortellini, cheese-filled, meatless, with vinaigrette dressing', 'dressing', null],
+      ['Chicken or turkey caesar garden salad, chicken and/or turkey, lettuce, tomato, cheese, no dressing', 'dressing', { kind: 'dressing', teaspoons: 1 }],
+      ['Chicken or turkey caesar garden salad, chicken and/or turkey, lettuce, tomato, cheese, no dressing', 'oil', { kind: 'oil', teaspoons: 1 }],
+    ] as const
+
+    for (const [description, kind, expected] of cases) {
+      const { foods } = await scan([food(description, description, { hiddenFat: { kind, teaspoons: 1 } })])
+
+      expect(foods[0]?.match?.description).toBe(description)
+      expect(foods[0]?.hiddenFat).toEqual(expected)
+    }
+  })
+
+  it('only treats direct oil, butter, margarine, mayonnaise, and dressing foods as visible fat', async () => {
+    const cases = [
+      ['Peanut butter', 'Peanut butter', 'butter'],
+      ['Almond butter', 'Almond butter', 'butter'],
+      ['Butter beans', 'Lima beans, NFS', 'butter'],
+      ['Butter lettuce', 'Lettuce, raw', 'butter'],
+      ['Butter chicken', 'Chicken curry', 'butter'],
+      ['Caesar salad', 'Chicken or turkey caesar garden salad, chicken and/or turkey, lettuce, tomato, cheese, no dressing', 'dressing'],
+    ] as const
+
+    for (const [foodName, description, kind] of cases) {
+      const { foods } = await scan([
+        food('Rice', 'Rice, white, cooked, no added fat', { hiddenFat: { kind, teaspoons: 1 } }),
+        food(foodName, description, { hiddenFat: null }),
+      ])
+
+      expect(foods[1]?.match?.description).toBe(description)
+      expect(foods[0]?.hiddenFat).toEqual({ kind, teaspoons: 1 })
+    }
+  })
+
+  it('never assigns hidden fat to a food that is itself a fat or dressing', async () => {
+    const descriptions = [
+      'Olive oil',
+      'Oil or table fat, NFS',
+      'Butter, stick',
+      'Margarine, stick',
+      'Mayonnaise, regular',
+      'Ranch dressing',
+    ]
+
+    for (const description of descriptions) {
+      const { foods } = await scan([food(description, description, { hiddenFat: { kind: 'oil', teaspoons: 1 } })])
+
+      expect(foods[0]?.match?.description).toBe(description)
+      expect(foods[0]?.hiddenFat).toBeNull()
+    }
+  })
+
+  it('returns null for blank and overlong meal names instead of truncating', async () => {
+    for (const mealName of ['   ', 'x'.repeat(61)]) {
+      const { result } = await scan([
+        food('Rice', 'Rice, white, cooked'),
+        food('Beans', 'Beans, from dried, NS as to type, no added fat'),
+      ], { mealName })
+
+      expect(result.mealName).toBeNull()
+    }
+  })
+
+  it('keeps the worker prompt and its Markdown source synchronized', async () => {
+    const documented = await readFile(new URL('../src/mealPhoto/prompt.md', import.meta.url), 'utf8')
+
+    expect(prompt.trimEnd()).toBe(documented.trimEnd())
+  })
+
+  it('omits unsupported Gemini maxLength while keeping supported numeric bounds', async () => {
+    const schema = z.object({
+      properties: z.object({
+        mealName: z.object({ maxLength: z.number().optional() }),
+        foods: z.object({
+          items: z.object({
+            properties: z.object({
+              hiddenFat: z.object({
+                properties: z.object({
+                  teaspoons: z.object({ minimum: z.number(), maximum: z.number() }),
+                }),
+              }),
+            }),
+          }),
+        }),
+      }),
+    }).parse(JSON.parse(await readFile(new URL('../src/mealPhoto/schema.json', import.meta.url), 'utf8')))
+
+    expect(schema.properties.mealName.maxLength).toBeUndefined()
+    expect(schema.properties.foods.items.properties.hiddenFat.properties.teaspoons).toMatchObject({ minimum: 0.5, maximum: 6 })
   })
 })
 

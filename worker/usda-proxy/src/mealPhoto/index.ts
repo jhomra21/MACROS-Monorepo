@@ -5,6 +5,7 @@ import responseSchema from './schema.json'
 import { clientKey } from '../rateLimit'
 import { groupChainItems } from './chainMatch'
 import { matchGenericFood, type GenericMatch } from './genericMatch'
+import { directFatFoodKind, genericRowHasIncludedAddedFat } from './hiddenFat'
 import { selectPortions } from './portions'
 
 const MODEL = 'gemini-3.5-flash-lite'
@@ -13,7 +14,7 @@ const MAX_IMAGE_BYTES = 1_572_864
 
 const GEMINI_TIMEOUT_MS = 20_000
 
-const mealNameBoundarySchema = z.string().trim().transform((name) => name.slice(0, 60)).nullable().catch(null)
+const mealNameBoundarySchema = z.string().trim().refine((name) => name.length > 0 && name.length <= 60).nullable().catch(null)
 
 const productBoundarySchema = z.object({
   brand: z.string().nullable().optional(),
@@ -177,14 +178,16 @@ function genericMatchFor(food: Food): ResolvedMatch | null {
 
 // Restaurant and menu item only select a row from the bundled tables; they never reach the app.
 function resolveFoods(foods: Food[]) {
+  const matches = new Map(foods.map((food) => [food, genericMatchFor(food)]))
+
   return groupChainItems(foods).map((group) => {
     if (group.kind === 'food') {
       const { genericName: _name, restaurant: _restaurant, menuItem: _menuItem, ...visible } = group.member
-      const match = genericMatchFor(group.member)
+      const match = matches.get(group.member) ?? null
 
       return {
         ...visible,
-        hiddenFat: hiddenFatFor(group.member, match, foods),
+        hiddenFat: hiddenFatFor(group.member, match, matches),
         match,
       }
     }
@@ -209,24 +212,19 @@ function resolveFoods(foods: Food[]) {
   })
 }
 
-function hiddenFatFor(food: Food, match: ResolvedMatch | null, foods: Food[]): HiddenFat | null {
+function hiddenFatFor(food: Food, match: ResolvedMatch | null, matches: Map<Food, ResolvedMatch | null>): HiddenFat | null {
   const estimate = food.hiddenFat
 
   if (estimate == null || food.restaurant != null || food.menuItem != null) return null
-  const description = match?.description.toLowerCase() ?? ''
-  const includesFat = /\bfried\b|\bwith (?:oil|butter|margarine|dressing)\b|\bmade with (?:oil|butter|margarine)\b|\bns as to fat\b|\bfat added\b/.test(description)
 
-  if (includesFat) return null
+  if (directFatFoodKind(match?.fdcId ?? -1) != null) return null
 
-  const visibleFat = foods.some((candidate) => {
+  if (match != null && genericRowHasIncludedAddedFat(match.fdcId, estimate.kind)) return null
+
+  const visibleFat = [...matches].some(([candidate, candidateMatch]) => {
     if (candidate === food) return false
-    const text = `${candidate.name} ${candidate.genericName ?? ''}`.toLowerCase()
 
-    return estimate.kind === 'oil'
-      ? /\b(?:oil|olive oil|vegetable oil|canola oil)\b/.test(text)
-      : estimate.kind === 'butter'
-        ? /\bbutter\b/.test(text)
-        : /\bdressing\b/.test(text)
+    return directFatFoodKind(candidateMatch?.fdcId ?? -1) === estimate.kind
   })
 
   return visibleFat ? null : estimate

@@ -6,7 +6,7 @@
   "required": ["status", "foods", "product", "mealName"],
   "properties": {
     "status": { "type": "string", "enum": ["ok", "not_food", "unclear", "packaged"] },
-    "mealName": { "type": ["string", "null"], "maxLength": 60 },
+    "mealName": { "type": ["string", "null"] },
     "product": {
       "type": ["object", "null"],
       "additionalProperties": false,
