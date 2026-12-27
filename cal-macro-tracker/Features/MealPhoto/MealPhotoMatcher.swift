@@ -34,6 +34,14 @@ struct MealPhotoMatcher {
         return nil
     }
 
+    func localMatch(sourceIdentifier: String) -> FoodDraft? {
+        let descriptor = FetchDescriptor<FoodItem>(
+            predicate: #Predicate { $0.sourceIdentifier == sourceIdentifier }
+        )
+        guard let food = try? modelContext.fetch(descriptor).first else { return nil }
+        return FoodDraft(foodItem: food, saveAsCustomFood: false)
+    }
+
     /// Order of trust: the chain's official row, then the household portion the photo's unit names, then per-100 g, then the catalog.
     func resolve(_ suggestion: MealPhotoSuggestedFood) -> MealPhotoResolvedFood? {
         if let chain = suggestion.chain, chain.nutritionPreview != nil, let draft = chainDraft(chain) {

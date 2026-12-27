@@ -5,6 +5,34 @@ struct MealComponentInput: Hashable {
     let foodItemID: UUID
     let quantityMode: QuantityMode
     let quantityAmount: Double
+
+    static func mergingDuplicates(_ inputs: [Self], foodsByID: [UUID: FoodItem]) throws -> [Self] {
+        var order: [UUID] = []
+        var merged: [UUID: Self] = [:]
+        for input in inputs {
+            guard let previous = merged[input.foodItemID] else {
+                order.append(input.foodItemID)
+                merged[input.foodItemID] = input
+                continue
+            }
+            if previous.quantityMode == input.quantityMode {
+                merged[input.foodItemID] = Self(
+                    foodItemID: input.foodItemID, quantityMode: input.quantityMode,
+                    quantityAmount: previous.quantityAmount + input.quantityAmount
+                )
+            } else {
+                guard let gramsPerServing = foodsByID[input.foodItemID]?.gramsPerServing,
+                    gramsPerServing.isFinite, gramsPerServing > 0
+                else { throw FoodDraftValidationError.invalidQuantity }
+                let previousGrams = previous.quantityMode == .grams ? previous.quantityAmount : previous.quantityAmount * gramsPerServing
+                let inputGrams = input.quantityMode == .grams ? input.quantityAmount : input.quantityAmount * gramsPerServing
+                merged[input.foodItemID] = Self(
+                    foodItemID: input.foodItemID, quantityMode: .grams, quantityAmount: previousGrams + inputGrams
+                )
+            }
+        }
+        return order.compactMap { merged[$0] }
+    }
 }
 
 nonisolated struct MealComponentSummary: Identifiable {
@@ -122,41 +150,41 @@ struct MealRepository {
         }
 
         let mealID = try PersistenceReporter.persist(in: modelContext.container, operation: operation) { isolatedContext in
-            let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: isolatedContext)
-            try validateComponents(components, foodsByID: foodsByID)
-
-            let meal: Meal
-            if let existingMeal = try existingMeal(id: id, in: isolatedContext) {
-                meal = existingMeal
-            } else {
-                meal = Meal(id: id ?? UUID(), name: normalizedName)
-                isolatedContext.insert(meal)
-            }
-
-            let componentNames = components.map { foodsByID[$0.foodItemID]!.name }
-            meal.name = normalizedName
-            meal.normalizeForPersistence(componentNames: componentNames)
-
-            for existingComponent in try self.components(for: meal.id, in: isolatedContext) {
-                isolatedContext.delete(existingComponent)
-            }
-
-            for component in components {
-                isolatedContext.insert(
-                    MealComponent(
-                        mealID: meal.id,
-                        foodItemID: component.foodItemID,
-                        quantityMode: component.quantityMode,
-                        quantityAmount: component.quantityAmount
-                    )
-                )
-            }
-
-            return meal.id
+            try insertMeal(id: id, name: normalizedName, components: components, in: isolatedContext).id
         }
 
         guard let meal = try fetchMeal(id: mealID) else {
             throw NSError(domain: "MealRepository", code: 4, userInfo: [NSLocalizedDescriptionKey: "Unable to load saved meal."])
+        }
+        return meal
+    }
+
+    @discardableResult
+    func insertMeal(
+        id: UUID?,
+        name: String,
+        components: [MealComponentInput],
+        in context: ModelContext
+    ) throws -> Meal {
+        let foodsByID = try Self.foodsByID(for: components.map(\.foodItemID), in: context)
+        try validateComponents(components, foodsByID: foodsByID)
+        let meal: Meal
+        if let existing = try existingMeal(id: id, in: context) {
+            meal = existing
+        } else {
+            meal = Meal(id: id ?? UUID(), name: name)
+        }
+        if meal.modelContext == nil { context.insert(meal) }
+        meal.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        meal.normalizeForPersistence(componentNames: components.compactMap { foodsByID[$0.foodItemID]?.name })
+        for existing in try self.components(for: meal.id, in: context) { context.delete(existing) }
+        for component in components {
+            context.insert(
+                MealComponent(
+                    mealID: meal.id, foodItemID: component.foodItemID,
+                    quantityMode: component.quantityMode, quantityAmount: component.quantityAmount
+                )
+            )
         }
         return meal
     }

@@ -30,7 +30,6 @@ struct MealPhotoCameraCard: View {
     @Namespace private var morph
     @State private var summaryHeight: CGFloat = 0
     @State private var actionRowHeight: CGFloat = 0
-    @State private var isOilPromptPresented = false
     @State private var logFeedbackToken = 0
     @FocusState private var focusedItemID: UUID?
 
@@ -47,29 +46,26 @@ struct MealPhotoCameraCard: View {
     }
 
     private var foodNames: String {
-        let names = session.items.compactMap { $0.suggestion?.name ?? $0.food?.name }
+        let names = session.items.compactMap { item -> String? in
+            if case .estimatedFat = item.origin { return nil }
+            return item.suggestion?.name ?? item.food?.name
+        }
         return names.isEmpty ? "No foods yet" : names.formatted(.list(type: .and, width: .narrow))
+    }
+
+    private var fatSummary: String? {
+        let fats = session.items.compactMap { item -> (String, Double)? in
+            guard case let .estimatedFat(_, teaspoons) = item.origin else { return nil }
+            return (item.food?.name.lowercased() ?? "cooking fat", teaspoons)
+        }
+        guard !fats.isEmpty else { return nil }
+        return "Includes about " + fats.map { "\($0.1.roundedForDisplay) tsp \($0.0) (estimate)" }
+            .formatted(.list(type: .and, width: .narrow))
     }
 
     var body: some View {
         Group {
             if isExpanded { expanded } else { compact }
-        }
-        .alert("Did you add oil, butter or dressing?", isPresented: $isOilPromptPresented) {
-            Button("Yes") {
-                session.addOilItem(matcher: matcher)
-                isExpanded = true
-            }
-            Button("No") {
-                session.hiddenFatAnswer = .no
-                logMeal()
-            }
-            Button("Skip") {
-                session.hiddenFatAnswer = .skipped
-                logMeal()
-            }
-        } message: {
-            Text("Cooking fat is hard to see in a photo. Yes adds a tablespoon of olive oil you can edit.")
         }
         .sensoryFeedback(.success, trigger: logFeedbackToken)
         .onChange(of: isExpanded) { _, expanded in
@@ -88,12 +84,22 @@ struct MealPhotoCameraCard: View {
                         isExpanded = true
                     } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(foodNames)
+                            Text(session.items.count >= 2 ? session.effectiveMealName : foodNames)
                                 .font(.headline)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .matchedGeometryEffect(id: "title", in: morph)
                             MealPhotoNutritionRow(nutrients: total)
+                            if session.items.count >= 2 {
+                                Text(foodNames)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                if let fatSummary {
+                                    Text(fatSummary)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -105,6 +111,9 @@ struct MealPhotoCameraCard: View {
                         Text("Edit foods to choose an amount for each item.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                    }
+                    if session.items.count >= 2 {
+                        Toggle("Save to Meals", isOn: $session.saveToMeals)
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) {
@@ -199,6 +208,13 @@ struct MealPhotoCameraCard: View {
 
     private var editor: some View {
         List {
+            if session.items.count >= 2 {
+                Section {
+                    TextField("Meal name", text: $session.mealName)
+                        .accessibilityLabel("Meal name")
+                }
+                .listRowBackground(PlatformColors.cameraCardRowBackground)
+            }
             ForEach($session.items) { $item in
                 let id = item.id
                 MealPhotoItemSection(
@@ -210,8 +226,21 @@ struct MealPhotoCameraCard: View {
             }
             Section {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
+                if session.items.count >= 2 && !session.items.contains(where: { if case .estimatedFat = $0.origin { true } else { false } }) {
+                    Button("Add Cooking Oil", systemImage: "plus") {
+                        session.addOilItem(matcher: matcher)
+                    }
+                }
             }
             .listRowBackground(PlatformColors.cameraCardRowBackground)
+            if session.items.count >= 2 {
+                Section {
+                    Toggle("Save to Meals", isOn: $session.saveToMeals)
+                } footer: {
+                    Text("Find it in Add Food under Meals.")
+                }
+                .listRowBackground(PlatformColors.cameraCardRowBackground)
+            }
             Section {
                 MealPhotoNutritionRow(nutrients: total)
             } header: {
@@ -233,11 +262,7 @@ struct MealPhotoCameraCard: View {
     // MARK: Logging
 
     private func requestLog() {
-        if session.hiddenFatAnswer == nil {
-            isOilPromptPresented = true
-        } else {
-            logMeal()
-        }
+        logMeal()
     }
 
     private func logMeal() {
