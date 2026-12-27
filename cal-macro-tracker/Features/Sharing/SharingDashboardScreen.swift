@@ -4,7 +4,6 @@ struct SharingDashboardScreen: View {
     @Environment(AppDayContext.self) private var dayContext
     @Environment(SharingSyncService.self) private var sharingSyncService
     @Environment(AppEntitlements.self) private var entitlements
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dashboardErrorMessage: String?
     @State private var inviteErrorMessage: String?

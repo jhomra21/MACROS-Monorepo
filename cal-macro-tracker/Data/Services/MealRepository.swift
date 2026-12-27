@@ -68,10 +68,6 @@ struct MealRepository {
         )
     }
 
-    func nutritionSummaries(for meals: [Meal], in context: ModelContext? = nil) throws -> [UUID: MealNutritionSummary] {
-        try Self.nutritionSummaries(for: meals, in: context ?? modelContext)
-    }
-
     /// Context-explicit and nonisolated so a background search can summarize meals on its own context.
     nonisolated static func nutritionSummaries(
         for meals: [Meal],
