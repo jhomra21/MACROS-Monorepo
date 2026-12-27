@@ -110,20 +110,20 @@ final class MealsUITests: XCTestCase {
         let app = launch()
         createMeal("Repeatable Meal", foods: ["Scrambled eggs", "Whole wheat toast"], in: app)
 
-        let original = loggedMealRow("Repeatable Meal", occurrence: 0, in: app)
+        let original = MealUITestSupport.loggedMealRow("Repeatable Meal", occurrence: 0, in: app)
         let action = app.buttons["Log Again"].firstMatch
         for _ in 0..<3 where !action.exists {
-            revealLeadingSwipeAction(on: original)
+            MealUITestSupport.revealLeadingSwipeAction(on: original)
             _ = action.waitForExistence(timeout: 5)
         }
         XCTAssertTrue(action.exists, "Log Again swipe action did not appear after three tries")
         action.tap()
 
-        let rows = loggedMealRows("Repeatable Meal", in: app)
-        _ = loggedMealRow("Repeatable Meal", occurrence: 1, in: app)
+        let rows = MealUITestSupport.loggedMealRows("Repeatable Meal", in: app)
+        _ = MealUITestSupport.loggedMealRow("Repeatable Meal", occurrence: 1, in: app)
         XCTAssertEqual(rows.count, 2, "Log Again should add exactly one new Today row")
         // Today uses LogEntryQuery's reverse date order, so the newly logged copy is the first row.
-        loggedMealRow("Repeatable Meal", occurrence: 0, in: app).tap()
+        MealUITestSupport.loggedMealRow("Repeatable Meal", occurrence: 0, in: app).tap()
         XCTAssertTrue(app.staticTexts["Scrambled eggs"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Whole wheat toast"].exists)
         XCTAssertTrue(app.buttons["Edit Meal"].waitForExistence(timeout: 10))
@@ -207,9 +207,7 @@ final class MealsUITests: XCTestCase {
 
     private func editorAddFood(in app: XCUIApplication) {
         let row = app.buttons["meal-editor-add-food"]
-        for _ in 0..<12 where !row.isHittable {
-            app.swipeUp()
-        }
+        _ = MealUITestSupport.scrollUpUntilHittable(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Meal editor Add Food row missing")
         row.tap()
     }
@@ -262,32 +260,6 @@ final class MealsUITests: XCTestCase {
 
     private func mealRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.buttons["food-row-\(name)"].firstMatch
-    }
-
-    private func loggedMealRows(_ name: String, in app: XCUIApplication) -> XCUIElementQuery {
-        app.buttons.matching(
-            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "log-entry-", name)
-        )
-    }
-
-    private func loggedMealRow(_ name: String, occurrence: Int, in app: XCUIApplication) -> XCUIElement {
-        let rows = loggedMealRows(name, in: app)
-        for _ in 0..<10 where rows.count <= occurrence {
-            app.swipeUp()
-        }
-        let row = rows.element(boundBy: occurrence)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) row \(occurrence) missing on Today")
-        for _ in 0..<10 where !row.isHittable {
-            app.swipeUp()
-        }
-        XCTAssertTrue(row.isHittable, "\(name) row \(occurrence) is not reachable on Today")
-        return row
-    }
-
-    private func revealLeadingSwipeAction(on row: XCUIElement) {
-        let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5))
-        let end = row.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: end)
     }
 
     private func save(_ app: XCUIApplication, _ name: String) {

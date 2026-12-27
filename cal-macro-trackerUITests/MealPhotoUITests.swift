@@ -191,11 +191,57 @@ final class MealPhotoUITests: XCTestCase {
         }
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Add Food"].tap()
+        app.segmentedControls.buttons["Meals"].tap()
+        XCTAssertTrue(app.buttons["food-row-Spaghetti supper"].waitForExistence(timeout: 10))
+        app.segmentedControls.buttons["Search"].tap()
         let search = app.searchFields["Search foods"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Spaghetti supper")
         XCTAssertTrue(app.buttons["food-row-Spaghetti supper"].waitForExistence(timeout: 10))
+    }
+
+    func testPhotoMealCanBeSavedFromDetailsAndLoggedAgain() {
+        let app = launch(mock: "spaghetti-meatballs", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        let saveToMeals = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(saveToMeals.exists)
+        XCTAssertEqual(saveToMeals.value as? String, "0")
+        app.buttons["Log Meal"].tap()
+
+        let mealName = "Spaghetti and meatballs"
+        let original = MealUITestSupport.loggedMealRow(mealName, occurrence: 0, in: app)
+        let originalCalories = MealUITestSupport.calories(in: original)
+        XCTAssertNotNil(originalCalories, original.label)
+        original.tap()
+        XCTAssertTrue(app.navigationBars["Meal Details"].waitForExistence(timeout: 10))
+        for ingredient in ["Spaghetti, cooked", "Meatballs, beef, cooked", "Tomato sauce, canned", "Olive Oil"] {
+            XCTAssertTrue(app.staticTexts[ingredient].waitForExistence(timeout: 10), "Missing meal snapshot: \(ingredient)")
+        }
+        let saveMeal = app.buttons["Save Meal"]
+        XCTAssertTrue(saveMeal.waitForExistence(timeout: 10))
+        saveMeal.tap()
+        XCTAssertTrue(app.buttons["Edit Meal"].waitForExistence(timeout: 10))
+
+        app.navigationBars.buttons.firstMatch.tap()
+        let logAgain = app.buttons["Log Again"].firstMatch
+        for _ in 0..<3 where !logAgain.exists {
+            MealUITestSupport.revealLeadingSwipeAction(on: original)
+            _ = logAgain.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(logAgain.exists, "Log Again action did not appear")
+        logAgain.tap()
+
+        let rows = MealUITestSupport.loggedMealRows(mealName, in: app)
+        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 10), "Log Again did not add a second photo-meal row")
+        XCTAssertEqual(rows.count, 2, "Log Again should add exactly one photo-meal row")
+        XCTAssertEqual(MealUITestSupport.calories(in: rows.element(boundBy: 0)), originalCalories)
+        XCTAssertEqual(MealUITestSupport.calories(in: rows.element(boundBy: 1)), originalCalories)
+
+        app.buttons["Add Food"].tap()
+        app.segmentedControls.buttons["Meals"].tap()
+        XCTAssertTrue(app.buttons["food-row-\(mealName)"].waitForExistence(timeout: 10))
     }
 
     func testSingleFoodOffersCookingOilAndLogsAsFood() {

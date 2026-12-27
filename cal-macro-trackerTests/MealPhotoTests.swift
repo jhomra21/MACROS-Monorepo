@@ -161,6 +161,25 @@ final class MealPhotoTests: XCTestCase {
         XCTAssertThrowsError(try MealPhotoMockFixtures.response(named: "error"))
     }
 
+    func testDerivedMealNameUsesFatNamesWhenNoFoodRowsRemain() {
+        let oil = FoodItem(
+            name: "Olive oil", source: .custom, servingDescription: "1 tsp", gramsPerServing: 4.5,
+            caloriesPerServing: 40, proteinPerServing: 0, fatPerServing: 4.5, carbsPerServing: 0
+        )
+        let butter = FoodItem(
+            name: "Butter", source: .custom, servingDescription: "1 tsp", gramsPerServing: 4.7,
+            caloriesPerServing: 34, proteinPerServing: 0, fatPerServing: 3.8, carbsPerServing: 0
+        )
+        let session = MealPhotoSession()
+        session.items = [
+            .oil(matching: FoodDraft(foodItem: oil)),
+            .estimatedFat(matching: FoodDraft(foodItem: butter), kind: .butter, teaspoons: 1)
+        ]
+
+        XCTAssertTrue(session.mealNamePrompt.contains("Olive oil"))
+        XCTAssertTrue(session.mealNamePrompt.contains("Butter"))
+    }
+
     func testDuplicateMealComponentsMergeAmountsAndConvertMixedModes() throws {
         let foodID = UUID()
         let item = FoodItem(

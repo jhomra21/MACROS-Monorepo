@@ -11,9 +11,10 @@ enum LoggedMealComponentMerger {
             throw FoodDraftValidationError.invalidQuantity
         }
 
-        var merged: [UUID: (mode: QuantityMode, amount: Double)] = [:]
+        var inputs: [MealComponentInput] = []
+        inputs.reserveCapacity(snapshots.count)
         for snapshot in snapshots {
-            guard let food = foodsByID[snapshot.foodItemID] else {
+            guard foodsByID[snapshot.foodItemID] != nil else {
                 throw NSError(
                     domain: "LoggedMealComponentMerger",
                     code: 1,
@@ -25,32 +26,31 @@ enum LoggedMealComponentMerger {
             guard amount.isFinite, amount > 0 else {
                 throw FoodDraftValidationError.invalidQuantity
             }
-            guard let current = merged[snapshot.foodItemID] else {
-                merged[snapshot.foodItemID] = (snapshot.quantityModeKind, amount)
-                continue
-            }
-
-            if current.mode == snapshot.quantityModeKind {
-                merged[snapshot.foodItemID] = (current.mode, current.amount + amount)
-            } else {
-                guard let gramsPerServing = food.gramsPerServing, gramsPerServing > 0 else {
-                    throw NSError(
-                        domain: "LoggedMealComponentMerger",
-                        code: 2,
-                        userInfo: [
-                            NSLocalizedDescriptionKey:
-                                "These duplicate food amounts can't be combined because grams per serving is unavailable."
-                        ]
-                    )
-                }
-                let currentGrams = current.mode == .grams ? current.amount : current.amount * gramsPerServing
-                let addedGrams = snapshot.quantityModeKind == .grams ? amount : amount * gramsPerServing
-                merged[snapshot.foodItemID] = (.grams, currentGrams + addedGrams)
-            }
+            inputs.append(
+                MealComponentInput(
+                    foodItemID: snapshot.foodItemID,
+                    quantityMode: snapshot.quantityModeKind,
+                    quantityAmount: amount
+                )
+            )
         }
 
-        return merged.map { id, value in
-            MealComponentInput(foodItemID: id, quantityMode: value.mode, quantityAmount: value.amount)
-        }.sorted { $0.foodItemID.uuidString < $1.foodItemID.uuidString }
+        let hasUnconvertibleMixedModes = Dictionary(grouping: inputs, by: \.foodItemID).contains { id, duplicates in
+            guard Set(duplicates.map(\.quantityMode)).count > 1 else { return false }
+            guard let gramsPerServing = foodsByID[id]?.gramsPerServing else { return true }
+            return !gramsPerServing.isFinite || gramsPerServing <= 0
+        }
+        guard !hasUnconvertibleMixedModes else {
+            throw NSError(
+                domain: "LoggedMealComponentMerger",
+                code: 2,
+                userInfo: [
+                    NSLocalizedDescriptionKey:
+                        "These duplicate food amounts can't be combined because grams per serving is unavailable."
+                ]
+            )
+        }
+
+        return try MealComponentInput.mergingDuplicates(inputs, foodsByID: foodsByID)
     }
 }

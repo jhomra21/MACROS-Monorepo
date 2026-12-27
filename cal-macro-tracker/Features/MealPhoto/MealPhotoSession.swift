@@ -183,7 +183,8 @@ final class MealPhotoSession {
     }
 
     private var derivedMealName: String {
-        let names = items.compactMap(\.mealNameComponent).prefix(3)
+        let foodNames = items.compactMap(\.mealNameComponent)
+        let names = (foodNames.isEmpty ? items.compactMap { $0.isFatItem ? $0.food?.name : nil } : foodNames).prefix(3)
         return Array(names).formatted(.list(type: .and, width: .narrow))
     }
 
