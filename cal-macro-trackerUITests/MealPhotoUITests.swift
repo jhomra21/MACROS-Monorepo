@@ -1,7 +1,7 @@
 import XCTest
 import UIKit
 
-/// Meal photo scanning against the DEBUG mock (no network): loading overlay, result card, in-card editing, oil prompt, log.
+/// Meal photo scanning against the DEBUG mock (no network): result card, editing, and logging.
 final class MealPhotoUITests: XCTestCase {
     private var evidenceDirectory: URL? {
         if let path = ProcessInfo.processInfo.environment["MACROS_EVIDENCE_DIR"]
@@ -85,13 +85,8 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertNotEqual(summary.label, before, "The edited amount must change the summary total")
 
         app.buttons["Log Meal"].tap()
-        XCTAssertTrue(app.alerts["Did you add oil, butter or dressing?"].waitForExistence(timeout: 5), "Oil prompt missing")
-        app.alerts.buttons["Yes"].tap()
-        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Yes should open the editor")
-        XCTAssertTrue(scrollTo(oilLabel(app), in: app), "Oil item missing")
-
-        app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
+        XCTAssertEqual(app.alerts.count, 0)
         let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
         XCTAssertTrue(ring.waitForExistence(timeout: 10), "Today ring accessibility summary missing")
         XCTAssertNil(
@@ -106,11 +101,135 @@ final class MealPhotoUITests: XCTestCase {
             )
         }
         save(app, "today-after-log")
-        XCTAssertTrue(scrollTo(oilLabel(app), in: app), "Logged oil is missing from Today")
-        XCTAssertTrue(
-            scrollTo(app.staticTexts["Rice, brown, long-grain, cooked"], in: app),
-            "Logged matched rice is missing from Today"
+        let mealRow = app.staticTexts.matching(
+            NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                "Grilled salmon",
+                "Brown rice",
+                "Mixed salad"
+            )
+        ).firstMatch
+        XCTAssertTrue(scrollTo(mealRow, in: app), "The foods should appear together in one meal row")
+    }
+
+    func testSpaghettiLogsAsOneNamedMealWithEditableEstimatedOil() {
+        let app = launch(mock: "spaghetti-meatballs", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["meal-photo-summary"].label.contains("Spaghetti and meatballs"))
+        XCTAssertTrue(app.buttons["meal-photo-summary"].label.contains("Includes about 2 tsp olive oil (estimate)"))
+        let compactSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(compactSaveToggle.exists)
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.textFields["Meal name"].waitForExistence(timeout: 10))
+        let estimateNote = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "estimated. Cooking fat")).firstMatch
+        XCTAssertTrue(scrollInCard(to: estimateNote, in: app))
+        let amount = app.textFields.matching(NSPredicate(format: "label CONTAINS[c] %@", "oil grams")).firstMatch
+        let total = app.descendants(matching: .any)["meal-photo-total"]
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        XCTAssertTrue(total.exists)
+        let beforeEdit = total.label
+        XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
+        amount.tap()
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: (amount.value as? String ?? "").count) + "12")
+        app.buttons["Done"].tap()
+        XCTAssertFalse(estimateNote.exists)
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        let afterEdit = total.label
+        XCTAssertNotEqual(afterEdit, beforeEdit)
+        XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
+        amount.tap()
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: (amount.value as? String ?? "").count))
+        app.buttons["Done"].tap()
+        XCTAssertFalse(estimateNote.exists)
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        XCTAssertNotEqual(total.label, afterEdit)
+        XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
+        amount.tap()
+        amount.typeText("12")
+        app.buttons["Done"].tap()
+        XCTAssertFalse(estimateNote.exists)
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        let beforeRemove = total.label
+        let oilTitle = oilLabel(app)
+        XCTAssertTrue(scrollInCard(to: oilTitle, in: app, reverse: true))
+        oilTitle.swipeLeft()
+        app.buttons["Remove"].firstMatch.tap()
+        let addOil = app.buttons["Add Cooking Oil"]
+        XCTAssertTrue(scrollInCard(to: addOil, in: app))
+        XCTAssertTrue(addOil.exists)
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        XCTAssertNotEqual(total.label, beforeRemove)
+    }
+
+    func testSpaghettiCanBeSavedForNextTime() {
+        let app = launch(mock: "spaghetti-meatballs", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        app.buttons["Edit foods"].tap()
+        let name = app.textFields["Meal name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("Spaghetti supper")
+        app.typeText("\n")
+        let editorSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
+        XCTAssertTrue(editorSaveToggle.exists)
+        editorSaveToggle.tap()
+        app.buttons["Log Meal"].tap()
+        XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Spaghetti supper"].waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            app.staticTexts.matching(NSPredicate(format: "label == %@", "Spaghetti supper")).count,
+            1
         )
+        app.staticTexts["Spaghetti supper"].tap()
+        XCTAssertTrue(app.navigationBars["Meal Details"].waitForExistence(timeout: 10))
+        for ingredient in ["Spaghetti, cooked", "Meatballs, beef, cooked", "Tomato sauce, canned", "Olive Oil"] {
+            XCTAssertTrue(app.staticTexts[ingredient].waitForExistence(timeout: 10), "Missing meal snapshot: \(ingredient)")
+        }
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["Add Food"].tap()
+        let search = app.searchFields["Search foods"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("Spaghetti supper")
+        XCTAssertTrue(app.buttons["food-row-Spaghetti supper"].waitForExistence(timeout: 10))
+    }
+
+    func testSingleFoodOffersCookingOilAndLogsAsFood() {
+        let app = launch(mock: "chain-caffe-latte", pro: true)
+        chooseLibraryPhoto(app)
+        openEditor(app)
+        let addOil = app.buttons["Add Cooking Oil"]
+        XCTAssertTrue(scrollInCard(to: addOil, in: app))
+        XCTAssertTrue(addOil.exists)
+        XCTAssertFalse(app.switches["Save to Meals"].exists)
+        app.buttons["Show less"].tap()
+        app.buttons["Log Meal"].tap()
+        XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Starbucks Caffè Latte"].waitForExistence(timeout: 10))
+        app.staticTexts["Starbucks Caffè Latte"].tap()
+        XCTAssertFalse(app.navigationBars["Meal Details"].waitForExistence(timeout: 3))
+    }
+
+    func testDefaultMealNameTracksFoodRemoval() {
+        let app = launch(mock: "typical-plate", pro: true)
+        chooseLibraryPhoto(app)
+        let summary = app.buttons["meal-photo-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 20))
+        XCTAssertTrue(summary.label.contains("Grilled salmon"))
+        XCTAssertTrue(summary.label.contains("Mixed salad"))
+        app.buttons["Edit foods"].tap()
+        let removedFood = app.staticTexts["Mixed salad"]
+        XCTAssertTrue(scrollInCard(to: removedFood, in: app))
+        removedFood.swipeLeft()
+        app.buttons["Remove"].firstMatch.tap()
+        app.buttons["Show less"].tap()
+        XCTAssertFalse(summary.label.contains("Mixed salad"))
+        XCTAssertTrue(summary.label.contains("Grilled salmon"))
+        XCTAssertTrue(summary.label.contains("Brown rice"))
     }
 
     func testRetakeReturnsToCameraHint() {
@@ -130,7 +249,12 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
         save(app, "meal-card-ax5")
         XCTAssertTrue(app.buttons["Log Meal"].isHittable, "Log Meal must stay reachable in the compact card")
+        let compactSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(compactSaveToggle.exists)
         app.buttons["Edit foods"].tap()
+        let editorSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
+        XCTAssertTrue(editorSaveToggle.exists)
         XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 10))
         save(app, "meal-expanded-ax5")
         XCTAssertTrue(app.buttons["Log Meal"].isHittable)
@@ -656,12 +780,14 @@ final class MealPhotoUITests: XCTestCase {
     }
 
     /// The expanded card covers the top of the screen, so a plain screen swipe would start on the camera strip below it.
-    private func scrollInCard(to element: XCUIElement, in app: XCUIApplication) -> Bool {
-        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+    private func scrollInCard(to element: XCUIElement, in app: XCUIApplication, reverse: Bool = false) -> Bool {
+        let fromY = reverse ? 0.25 : 0.6
+        let toY = reverse ? 0.6 : 0.25
+        let destination = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: toY))
         for _ in 0..<6 where !(element.exists && element.isHittable) {
-            // Holding before the release stops the list from coasting past a row that was still clipped at the bottom.
-            bottom.press(forDuration: 0.05, thenDragTo: top, withVelocity: .default, thenHoldForDuration: 0.2)
+            // Holding before release stops the list from coasting past a row clipped at the bottom.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: fromY))
+                .press(forDuration: 0.05, thenDragTo: destination, withVelocity: .default, thenHoldForDuration: 0.2)
         }
         return element.exists && element.isHittable
     }

@@ -147,7 +147,7 @@ extension LogEntryRepository {
         return loggedEntryID
     }
 
-    private func resolvedLoggedFoodDraft(
+    func resolvedLoggedFoodDraft(
         from draft: FoodDraft,
         reusableFoodPersistenceMode: ReusableFoodPersistenceMode,
         in context: ModelContext

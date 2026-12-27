@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-27 Meal photo logs one named meal
+
+Meal Photo now logs multiple reviewed foods as one meal entry with ingredient snapshots, optionally saves that meal for next time, and uses editable per-kind cooking-fat estimates instead of the oil prompt. It keeps default names in sync with review edits, handles duplicate bundled foods, and offers cooking oil for older one-food responses. Older responses still work, and one-food scans still log a food entry.
+
 ## 2026-12-27 Meal photo errors say what went wrong (1.5.1)
 
 A failed meal photo scan now says why: offline, the daily meal photo limit, too many scans, a slow scan, or an unreadable photo. Each message comes from one source (MealPhotoError.message and MealPhotoMessage), and the daily limit no longer suggests trying another photo. The unused code found in the 1.5 audit was removed in a separate commit on the same branch. Debug-only fixtures for the four new messages back the UI tests.

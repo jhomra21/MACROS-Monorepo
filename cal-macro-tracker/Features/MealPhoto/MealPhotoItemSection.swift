@@ -120,6 +120,7 @@ struct MealPhotoItemSection: View {
     }
 
     private var note: String? {
+        if let note = item.fatEstimateNote { return note }
         guard let suggestion = item.suggestion else { return nil }
         if suggestion.grams == nil, let volume = suggestion.volumeMl {
             return "About \(volume.roundedForDisplay) ml. Enter how much you had."

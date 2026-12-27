@@ -39,7 +39,10 @@ final class MealPhotoSession {
 
     private(set) var phase: Phase = .estimating
     var items: [MealPhotoItem] = []
-    var hiddenFatAnswer: MealPhotoHiddenFatAnswer?
+    var userMealName: String?
+    var saveToMeals = false
+    private var serverMealName: String?
+    private var hiddenFatWasOffered = false
 
     private var estimate: MealPhotoEstimate?
     private var didSendFeedback = false
@@ -51,6 +54,38 @@ final class MealPhotoSession {
 
     var canLog: Bool {
         phase == .review && !items.isEmpty && items.allSatisfy(\.isReadyToLog)
+    }
+
+    var effectiveMealName: String {
+        let edited = userMealName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Self.nameWithinLimit(edited.flatMap { $0.isEmpty ? nil : $0 } ?? baseMealName)
+    }
+
+    var mealNameText: String {
+        get { userMealName ?? "" }
+        set {
+            let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            userMealName = trimmed.isEmpty ? nil : String(newValue.prefix(MealPhotoResponseParser.maximumMealNameLength))
+        }
+    }
+
+    var mealNamePrompt: String {
+        Self.nameWithinLimit(baseMealName)
+    }
+
+    var hasFatItem: Bool {
+        items.contains(where: \.isFatItem)
+    }
+
+    var canAddCookingOil: Bool {
+        !hasFatItem && items.contains(where: { !$0.isFatItem })
+    }
+
+    private func hiddenFatAnswer(for items: [MealPhotoItem], logged: Bool) -> MealPhotoHiddenFatAnswer {
+        if logged && items.contains(where: \.isFatItem) {
+            return .yes
+        }
+        return hiddenFatWasOffered && !items.contains(where: \.isFatItem) ? .no : .skipped
     }
 
     func scan(_ image: UIImage, matcher: MealPhotoMatcher, onScanned: () -> Void) async {
@@ -86,7 +121,7 @@ final class MealPhotoSession {
     }
 
     func addOilItem(matcher: MealPhotoMatcher) {
-        hiddenFatAnswer = .yes
+        guard canAddCookingOil else { return }
         items.append(.oil(matching: matcher.localMatch(for: "Olive oil")))
     }
 
@@ -97,29 +132,78 @@ final class MealPhotoSession {
 
     func log(using repository: LogEntryRepository, at date: Date) throws {
         let final = items
-        for item in final {
-            guard let action = item.loggingAction else { continue }
+        if final.count >= 2 {
+            let actions = try final.map { item -> FoodDraftLoggingAction in
+                guard let action = item.loggingAction else { throw FoodDraftValidationError.invalidQuantity }
+                return action
+            }
+            try repository.logMealPhoto(
+                actions: actions, name: effectiveMealName, saveToMeals: saveToMeals, loggedAt: date
+            )
+            items.removeAll()
+        } else if let item = final.first, let action = item.loggingAction {
             try repository.logFood(action: action, loggedAt: date, operation: "Log meal photo food")
             items.removeAll { $0.id == item.id }
         }
-        sendFeedback(final: final)
+        sendFeedback(final: final, logged: true)
     }
 
     /// Reports once if the user leaves the review screen without logging.
     func finish() {
-        if phase == .review { sendFeedback(final: items) }
+        if phase == .review { sendFeedback(final: items, logged: false) }
     }
 
     private func present(_ estimate: MealPhotoEstimate, matcher: MealPhotoMatcher) {
         self.estimate = estimate
-        items = estimate.foods.map { suggestion in
-            let resolved = matcher.resolve(suggestion)
+        serverMealName = estimate.mealName
+        userMealName = nil
+        let resolvedFoods = estimate.foods.map(matcher.resolve)
+        items = zip(estimate.foods, resolvedFoods).map { suggestion, resolved in
             return .suggested(suggestion, food: resolved?.draft, servings: resolved?.servings)
+        }
+        let totals = Dictionary(
+            grouping: zip(estimate.foods, resolvedFoods).compactMap { suggestion, resolved -> (MealPhotoHiddenFat.Kind, Double)? in
+                guard let fat = suggestion.hiddenFat else { return nil }
+                if let chain = suggestion.chain, resolved?.draft.externalProductID == chain.externalProductID {
+                    return nil
+                }
+                return (fat.kind, fat.teaspoons)
+            },
+            by: { $0.0 }
+        )
+        for kind in MealPhotoHiddenFat.Kind.allCases {
+            guard let entries = totals[kind], !entries.isEmpty else { continue }
+            let teaspoons = min(6, entries.reduce(0) { $0 + $1.1 })
+            let catalogFood = matcher.localMatch(sourceIdentifier: Self.catalogIdentifier(for: kind))
+            guard let food = catalogFood ?? (kind == .oil ? MealPhotoItem.oilFallbackFood : nil) else { continue }
+            items.append(.estimatedFat(matching: food, kind: kind, teaspoons: teaspoons))
+            hiddenFatWasOffered = true
         }
         phase = .review
     }
 
-    private func sendFeedback(final: [MealPhotoItem]) {
+    private var derivedMealName: String {
+        let names = items.compactMap(\.mealNameComponent).prefix(3)
+        return Array(names).formatted(.list(type: .and, width: .narrow))
+    }
+
+    private var baseMealName: String {
+        serverMealName ?? derivedMealName
+    }
+
+    private static func nameWithinLimit(_ name: String) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(MealPhotoResponseParser.maximumMealNameLength))
+    }
+
+    private static func catalogIdentifier(for kind: MealPhotoHiddenFat.Kind) -> String {
+        switch kind {
+        case .oil: "fndds:82104000"
+        case .butter: "fndds:81101000"
+        case .dressing: "fndds:83113500"
+        }
+    }
+
+    private func sendFeedback(final: [MealPhotoItem], logged: Bool) {
         guard let estimate, !didSendFeedback else { return }
         didSendFeedback = true
         let feedback = MealPhotoFeedback.make(
@@ -127,7 +211,7 @@ final class MealPhotoSession {
             model: estimate.model,
             suggested: estimate.foods,
             final: final,
-            hiddenFatAnswer: hiddenFatAnswer ?? .skipped
+            hiddenFatAnswer: hiddenFatAnswer(for: final, logged: logged)
         )
         let client = client
         Task { await client.send(feedback) }

@@ -6,19 +6,44 @@ struct MealPhotoItem: Identifiable, Equatable {
         case suggested(MealPhotoSuggestedFood)
         case added
         case oil
+        case estimatedFat(MealPhotoHiddenFat.Kind, teaspoons: Double)
     }
 
     let id: UUID
     let origin: Origin
     var food: FoodDraft?
     /// Grams when the food has a gram weight, otherwise servings. Nil until the user confirms a quantity.
-    var amount: Double?
+    var amount: Double? {
+        didSet {
+            if estimatedFatAmount != nil && amount != oldValue { estimatedFatAmount = nil }
+        }
+    }
     /// True when the amount counts servings of a household or menu serving, even though that serving also has a gram weight.
     private(set) var countsServings = false
+    private(set) var estimatedFatAmount: Double?
+    private(set) var didReplaceSuggestedFood = false
+
+    var isFatItem: Bool {
+        switch origin {
+        case .oil, .estimatedFat(_, _): true
+        case .suggested(_), .added: false
+        }
+    }
+
+    var isUneditedFatEstimate: Bool {
+        guard case .estimatedFat(_, _) = origin, let estimatedFatAmount else { return false }
+        return amount == estimatedFatAmount
+    }
 
     var suggestion: MealPhotoSuggestedFood? {
         if case let .suggested(suggestion) = origin { return suggestion }
         return nil
+    }
+
+    var mealNameComponent: String? {
+        guard !isFatItem else { return nil }
+        if didReplaceSuggestedFood { return food?.name }
+        return suggestion?.name ?? food?.name
     }
 
     var quantityMode: QuantityMode {
@@ -69,8 +94,23 @@ struct MealPhotoItem: Identifiable, Equatable {
 
     /// A tablespoon of oil, matched like any other food. Falls back to a built-in olive oil when nothing matches.
     static func oil(matching food: FoodDraft?) -> MealPhotoItem {
-        let food = food ?? oilFallback
+        let food = food ?? oilFallbackFood
         return MealPhotoItem(id: UUID(), origin: .oil, food: food, amount: food.canLogByGrams ? oilGrams : 1)
+    }
+
+    static func estimatedFat(matching food: FoodDraft, kind: MealPhotoHiddenFat.Kind, teaspoons: Double) -> MealPhotoItem {
+        let grams = ((food.gramsPerServing ?? oilGrams) / 3 * teaspoons * 10).rounded() / 10
+        var item = MealPhotoItem(
+            id: UUID(), origin: .estimatedFat(kind, teaspoons: teaspoons), food: food, amount: grams
+        )
+        item.estimatedFatAmount = grams
+        return item
+    }
+
+    var fatEstimateNote: String? {
+        guard case let .estimatedFat(kind, teaspoons) = origin, isUneditedFatEstimate else { return nil }
+        let label = kind.summaryName
+        return "About \(teaspoons.roundedForDisplay) tsp \(label), estimated. Cooking fat is hard to see in a photo."
     }
 
     static let oilGrams = 14.0
@@ -79,6 +119,8 @@ struct MealPhotoItem: Identifiable, Equatable {
     mutating func replaceFood(with newFood: FoodDraft) {
         let previousMode = quantityMode
         let carriedGrams = gramsEaten ?? suggestion?.grams
+        if case .estimatedFat(_, _) = origin { estimatedFatAmount = nil }
+        if suggestion != nil { didReplaceSuggestedFood = true }
         countsServings = false
         food = newFood
         if quantityMode == .grams {
@@ -88,15 +130,26 @@ struct MealPhotoItem: Identifiable, Equatable {
         }
     }
 
-    // Same values as the bundled "Olive Oil" food (1 tablespoon).
-    private static let oilFallback: FoodDraft = {
+    // Same values as the bundled "Olive Oil" food (1 tablespoon); the stable ID prevents duplicate fallback rows.
+    static let oilFallbackFood: FoodDraft = {
         var draft = FoodDraft()
         draft.name = "Olive oil"
         draft.servingDescription = "1 tbsp (14 g)"
+        draft.externalProductID = "meal-photo-fallback:olive-oil"
         draft.gramsPerServing = oilGrams
         draft.caloriesPerServing = 126
         draft.fatPerServing = 14
         draft.saveAsCustomFood = false
         return draft
     }()
+}
+
+extension MealPhotoHiddenFat.Kind {
+    var summaryName: String {
+        switch self {
+        case .oil: "olive oil"
+        case .butter: "butter"
+        case .dressing: "salad dressing"
+        }
+    }
 }
