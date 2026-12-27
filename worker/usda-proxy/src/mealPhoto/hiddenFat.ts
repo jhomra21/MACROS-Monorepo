@@ -27,7 +27,7 @@ function hasAddedFat(row: GenericFoodRow): boolean {
 
   if (/\bfat free\b.*\b(?:dressing|mayonnaise)\b|\b(?:dressing|mayonnaise)\b.*\bfat free\b/.test(description)) return false
 
-  if (/\b(?:fried|french fries|home fries|hash browns?|potato tots?|onion rings?|chips|nuggets|breaded|battered|coated|tempura|sauteed|fat added|with oil|with butter|made with oil|made with butter)\b/.test(description)) {
+  if (/\b(?:fried|french fries|home fries|hash browns?|potato tots?|onion rings?|chips|nuggets|breaded|battered|coated|tempura|sauteed|fat added|with oil|with butter|with margarine|made with oil|made with butter|butter sauce|scampi|alfredo|croissant|doughnuts?|fritters?)\b/.test(description)) {
     return true
   }
 
@@ -75,8 +75,3 @@ export function directFatFoodKind(fdcId: number): HiddenFatKind | null {
 
   return null
 }
-
-export const genericFoodFatAudit = {
-  oilOrButter: addedFatFdcIds.size,
-  dressing: dressingFdcIds.size,
-} as const
