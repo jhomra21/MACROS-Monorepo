@@ -657,9 +657,11 @@ final class MealPhotoUITests: XCTestCase {
 
     /// The expanded card covers the top of the screen, so a plain screen swipe would start on the camera strip below it.
     private func scrollInCard(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
         let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
         for _ in 0..<6 where !(element.exists && element.isHittable) {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: top)
+            // Holding before the release stops the list from coasting past a row that was still clipped at the bottom.
+            bottom.press(forDuration: 0.05, thenDragTo: top, withVelocity: .default, thenHoldForDuration: 0.2)
         }
         return element.exists && element.isHittable
     }
