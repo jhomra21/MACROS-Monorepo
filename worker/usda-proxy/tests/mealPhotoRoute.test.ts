@@ -55,6 +55,7 @@ interface ModelFood {
   highGrams: null
   preparation: string | null
   hiddenFatLikely: boolean
+  hiddenFat?: unknown
   volumeMl: number | null
   foodKey: null
   count?: number
@@ -83,9 +84,11 @@ const chainEntry = z.object({
 })
 
 const responseSchema = z.object({
+  mealName: z.string().nullable(),
   foods: z.array(z.object({
     name: z.string(),
     grams: z.number().nullable(),
+    hiddenFat: z.object({ kind: z.enum(['oil', 'butter', 'dressing']), teaspoons: z.number() }).nullable(),
     count: z.number().nullable().optional(),
     match: genericMatch.nullable(),
     chain: chainEntry.optional(),
@@ -93,8 +96,8 @@ const responseSchema = z.object({
   })),
 })
 
-async function scan(foods: ModelFood[]) {
-  const upstream = JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ status: 'ok', foods, product: null }) }] } }] })
+async function scan(foods: ModelFood[], extra: Partial<{ mealName: unknown }> = {}) {
+  const upstream = JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ status: 'ok', foods, product: null, ...extra }) }] } }] })
 
   fetchSpies.push(spyOn(globalThis, 'fetch').mockResolvedValue(new Response(upstream, { headers: { 'content-type': 'application/json' } })))
 
@@ -108,8 +111,94 @@ async function scan(foods: ModelFood[]) {
 
   expect(response.status).toBe(200)
 
-  return { foods: responseSchema.parse(JSON.parse(raw)).foods, raw }
+  return { result: responseSchema.parse(JSON.parse(raw)), foods: responseSchema.parse(JSON.parse(raw)).foods, raw }
 }
+
+describe('meal name and hidden fat response fields', () => {
+  it('returns a short meal name and a rounded fat estimate for a multi-food plate', async () => {
+    const { result, foods } = await scan([
+      food('Spaghetti', 'Pasta, spaghetti, cooked', { hiddenFat: { kind: 'oil', teaspoons: 1.24 } }),
+      food('Meatballs', 'Beef, meatballs', { hiddenFat: null }),
+      food('Tomato sauce', 'Tomato sauce', { hiddenFat: null }),
+    ], { mealName: 'Spaghetti and meatballs' })
+
+    expect(result.mealName).toBe('Spaghetti and meatballs')
+    expect(foods[0]?.hiddenFat).toEqual({ kind: 'oil', teaspoons: 1 })
+  })
+
+  it('keeps old or malformed model additions valid and returns nulls', async () => {
+    const { result, foods } = await scan([
+      food('Rice', 'Rice, white, cooked', { hiddenFat: { kind: 'lard', teaspoons: 2 } }),
+      food('Beans', 'Beans, cooked', { hiddenFat: { kind: 'oil', teaspoons: 0 } }),
+    ], { mealName: 42 })
+
+    expect(result.mealName).toBeNull()
+    expect(foods.map((entry) => entry.hiddenFat)).toEqual([null, null])
+  })
+
+  it('clamps and rounds positive finite hidden-fat amounts to half teaspoons', async () => {
+    const { foods } = await scan([
+      food('Rice', 'Rice, white, cooked, no added fat', { hiddenFat: { kind: 'oil', teaspoons: 0.1 } }),
+      food('Beans', 'Beans, cooked', { hiddenFat: { kind: 'butter', teaspoons: 2.26 } }),
+      food('Potatoes', 'Potato, baked', { hiddenFat: { kind: 'oil', teaspoons: 9 } }),
+    ])
+
+    expect(foods.map((entry) => entry.hiddenFat)).toEqual([
+      { kind: 'oil', teaspoons: 0.5 },
+      { kind: 'butter', teaspoons: 2.5 },
+      { kind: 'oil', teaspoons: 6 },
+    ])
+  })
+
+  it('suppresses suggestions already represented by USDA fat wording or a visible fat food', async () => {
+    const { foods } = await scan([
+      food('Egg', 'Egg, whole, fried with oil', { hiddenFat: { kind: 'oil', teaspoons: 2 } }),
+      food('Salad', 'Mozzarella cheese, tomato, and basil, with oil and vinegar dressing', { hiddenFat: { kind: 'dressing', teaspoons: 1 } }),
+      food('Rice', 'Rice, white, cooked, no added fat', { hiddenFat: { kind: 'oil', teaspoons: 1 } }),
+      food('Pasta', 'Pasta, spaghetti, cooked, no added fat', { hiddenFat: { kind: 'dressing', teaspoons: 1 } }),
+      food('Olive oil', 'Oil, olive', { hiddenFat: null }),
+      food('Ranch dressing', 'Salad dressing, ranch', { hiddenFat: null }),
+    ])
+
+    expect(foods[0]?.hiddenFat).toBeNull()
+    expect(foods[2]?.hiddenFat).toBeNull()
+    expect(foods[3]?.hiddenFat).toBeNull()
+    expect(foods[4]?.hiddenFat).toBeNull()
+  })
+
+  it('suppresses hidden fat for chain items and only names multi-food ok plates', async () => {
+    const { result, foods } = await scan([
+      food('Chicken', 'Chicken breast, grilled', { restaurant: 'Chick-fil-A', menuItem: 'Grilled Chicken' }),
+      food('Rice', 'Rice, white, cooked'),
+    ], { mealName: 'Chicken and rice' })
+
+    expect(result.mealName).toBe('Chicken and rice')
+    expect(foods[0]?.chain).toBeUndefined()
+    expect(foods[0]?.hiddenFat).toBeNull()
+    const single = await scan([food('Rice', 'Rice, white, cooked')], { mealName: 'Rice' })
+
+    expect(single.result.mealName).toBeNull()
+  })
+
+  it('keeps non-meal statuses from returning names or foods', async () => {
+    for (const status of ['not_food', 'unclear', 'packaged'] as const) {
+      const upstream = JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ status, foods: [food('Rice', 'Rice, white, cooked')], product: null, mealName: 'Rice plate' }) }] } }] })
+      fetchSpies.push(spyOn(globalThis, 'fetch').mockResolvedValue(new Response(upstream, { headers: { 'content-type': 'application/json' } })))
+
+      const response = await app.request('https://worker.test/v1/meal-photo/estimate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'image/jpeg', 'X-MACROS-Install-ID': '00000000-0000-4000-8000-000000000001' },
+        body: new Uint8Array([0xff, 0xd8, 0xff]),
+      }, env)
+
+      const body = responseSchema.extend({ status: z.string() }).parse(await response.json())
+
+      expect(body.status).toBe(status)
+      expect(body.mealName).toBeNull()
+      expect(body.foods).toEqual([])
+    }
+  })
+})
 
 describe('Fix 1: prepared, not frozen', () => {
   it('matches cooked pancakes to the plain row', async () => {

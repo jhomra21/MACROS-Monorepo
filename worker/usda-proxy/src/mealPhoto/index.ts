@@ -13,6 +13,8 @@ const MAX_IMAGE_BYTES = 1_572_864
 
 const GEMINI_TIMEOUT_MS = 20_000
 
+const mealNameBoundarySchema = z.string().trim().transform((name) => name.slice(0, 60)).nullable().catch(null)
+
 const productBoundarySchema = z.object({
   brand: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
@@ -24,11 +26,16 @@ const estimateBoundarySchema = z.object({
   status: z.enum(['ok', 'not_food', 'unclear', 'packaged']),
   foods: z.array(z.unknown()),
   product: productBoundarySchema,
+  mealName: z.unknown().optional(),
 })
 
 const foodBoundarySchema = z.object({
   name: z.string().trim().min(1).transform((name) => name.slice(0, 120)),
   hiddenFatLikely: z.boolean(),
+  hiddenFat: z.object({
+    kind: z.enum(['oil', 'butter', 'dressing']),
+    teaspoons: z.number().finite().positive(),
+  }).strict().nullable().optional().catch(null),
   grams: z.number().finite().nonnegative().nullable().catch(null),
   lowGrams: z.number().finite().nonnegative().nullable().catch(null),
   highGrams: z.number().finite().nonnegative().nullable().catch(null),
@@ -105,8 +112,9 @@ export function registerMealPhotoRoutes(app: MealPhotoApp): void {
       const duration = Date.now() - started
       console.info(JSON.stringify({ status: 200, durationMs: duration, model: MODEL }))
       const foods = resolveFoods(result.foods)
+      const mealName = result.status === 'ok' && foods.length > 1 ? result.mealName : null
 
-      return Response.json({ requestId: crypto.randomUUID(), model: MODEL, status: result.status, foods, product: result.product }, { headers: noStore })
+      return Response.json({ requestId: crypto.randomUUID(), model: MODEL, status: result.status, mealName, foods, product: result.product }, { headers: noStore })
     } catch (error) {
       const duration = Date.now() - started
       const code = error instanceof GeminiTimeoutError ? 'upstream_timeout' : 'upstream_failed'
@@ -172,8 +180,13 @@ function resolveFoods(foods: Food[]) {
   return groupChainItems(foods).map((group) => {
     if (group.kind === 'food') {
       const { genericName: _name, restaurant: _restaurant, menuItem: _menuItem, ...visible } = group.member
+      const match = genericMatchFor(group.member)
 
-      return { ...visible, match: genericMatchFor(group.member) }
+      return {
+        ...visible,
+        hiddenFat: hiddenFatFor(group.member, match, foods),
+        match,
+      }
     }
 
     const alternates = group.members.flatMap((member) => genericMatchFor(member) ?? [])
@@ -185,6 +198,7 @@ function resolveFoods(foods: Food[]) {
       highGrams: null,
       preparation: null,
       hiddenFatLikely: false,
+      hiddenFat: null,
       volumeMl: null,
       count: null,
       unit: null,
@@ -193,6 +207,29 @@ function resolveFoods(foods: Food[]) {
       alternates: alternates.filter((match, index) => alternates.findIndex((other) => other.fdcId === match.fdcId) === index).slice(0, 8),
     }
   })
+}
+
+function hiddenFatFor(food: Food, match: ResolvedMatch | null, foods: Food[]): HiddenFat | null {
+  const estimate = food.hiddenFat
+
+  if (estimate == null || food.restaurant != null || food.menuItem != null) return null
+  const description = match?.description.toLowerCase() ?? ''
+  const includesFat = /\bfried\b|\bwith (?:oil|butter|margarine|dressing)\b|\bmade with (?:oil|butter|margarine)\b|\bns as to fat\b|\bfat added\b/.test(description)
+
+  if (includesFat) return null
+
+  const visibleFat = foods.some((candidate) => {
+    if (candidate === food) return false
+    const text = `${candidate.name} ${candidate.genericName ?? ''}`.toLowerCase()
+
+    return estimate.kind === 'oil'
+      ? /\b(?:oil|olive oil|vegetable oil|canola oil)\b/.test(text)
+      : estimate.kind === 'butter'
+        ? /\bbutter\b/.test(text)
+        : /\bdressing\b/.test(text)
+  })
+
+  return visibleFat ? null : estimate
 }
 
 async function callGemini(env: Env, image: ArrayBuffer): Promise<Estimate> {
@@ -249,7 +286,9 @@ async function callGemini(env: Env, image: ArrayBuffer): Promise<Estimate> {
   throw new Error('Gemini failed')
 }
 
-type Estimate = { status: 'ok' | 'not_food' | 'unclear' | 'packaged'; foods: Food[]; product: Product | null }
+type Estimate = { status: 'ok' | 'not_food' | 'unclear' | 'packaged'; foods: Food[]; product: Product | null; mealName: string | null }
+
+type HiddenFat = { kind: 'oil' | 'butter' | 'dressing'; teaspoons: number }
 
 type Food = {
   name: string
@@ -259,6 +298,7 @@ type Food = {
   highGrams: number | null
   preparation: string | null
   hiddenFatLikely: boolean
+  hiddenFat: HiddenFat | null
   volumeMl: number | null
   count: number | null
   unit: string | null
@@ -289,6 +329,7 @@ function sanitize(value: z.infer<typeof estimateBoundarySchema>): Estimate {
       highGrams: amount(food.highGrams, 3000),
       preparation: food.preparation,
       hiddenFatLikely: food.hiddenFatLikely,
+      hiddenFat: sanitizeHiddenFat(food.hiddenFat),
       volumeMl: amount(food.volumeMl, 10000),
       count: food.count == null ? null : Math.round(clamp(food.count, 0, 100) * 100) / 100,
       unit: food.unit,
@@ -301,7 +342,14 @@ function sanitize(value: z.infer<typeof estimateBoundarySchema>): Estimate {
     status: value.status,
     foods: value.status === 'not_food' || value.status === 'unclear' || value.status === 'packaged' ? [] : foods,
     product: sanitizeProduct(value.status, value.product),
+    mealName: mealNameBoundarySchema.parse(value.mealName),
   }
+}
+
+function sanitizeHiddenFat(value: HiddenFat | null | undefined): HiddenFat | null {
+  if (value == null) return null
+
+  return { kind: value.kind, teaspoons: Math.round(clamp(value.teaspoons, 0.5, 6) * 2) / 2 }
 }
 
 export function sanitizeProduct(status: Estimate['status'], value: ProductInput | null | undefined): Product | null {
