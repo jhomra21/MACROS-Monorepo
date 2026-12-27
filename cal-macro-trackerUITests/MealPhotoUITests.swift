@@ -657,11 +657,14 @@ final class MealPhotoUITests: XCTestCase {
 
     /// The expanded card covers the top of the screen, so a plain screen swipe would start on the camera strip below it.
     private func scrollInCard(to element: XCUIElement, in app: XCUIApplication) -> Bool {
-        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-        for _ in 0..<6 where !(element.exists && element.isHittable) {
-            // Holding before the release stops the list from coasting past a row that was still clipped at the bottom.
-            bottom.press(forDuration: 0.05, thenDragTo: top, withVelocity: .default, thenHoldForDuration: 0.2)
+        // The list coasts about 135 pt after each drag, so a step plus the coast must stay shorter than the visible list
+        // (about 416 pt on iPhone 17e), or a row clipped at one edge lands past the other.
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.425))
+        for _ in 0..<12 where !(element.exists && element.isHittable) {
+            let isAboveList = element.exists && element.frame.midY < app.frame.midY
+            let (start, end) = isAboveList ? (upper, lower) : (lower, upper)
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.2)
         }
         return element.exists && element.isHittable
     }
