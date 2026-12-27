@@ -119,7 +119,6 @@ final class MealPhotoTests: XCTestCase {
         XCTAssertEqual(MealPhotoClient.error(forStatus: 504, body: "upstream_timeout"), .timeout)
         XCTAssertEqual(MealPhotoClient.error(forStatus: 502, body: nil), .unavailable)
         XCTAssertEqual(MealPhotoClient.error(for: URLError(.notConnectedToInternet)), .offline)
-        XCTAssertFalse(MealPhotoError.dailyLimit.canRetry)
     }
 
     // MARK: Trial

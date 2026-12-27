@@ -301,6 +301,30 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Enter manually"].exists)
     }
 
+    func testOfflineScanKeepsManualLoggingAvailable() {
+        assertScanFailureKeepsManualLogging(
+            mock: "error-offline",
+            message: "You're offline. Enter foods manually, or try the photo again when you're connected.")
+    }
+
+    func testDailyLimitScanKeepsManualLoggingAvailable() {
+        assertScanFailureKeepsManualLogging(
+            mock: "error-daily-limit",
+            message: "You've reached today's meal photo limit. Enter foods manually or try again tomorrow.")
+    }
+
+    func testRateLimitedScanKeepsManualLoggingAvailable() {
+        assertScanFailureKeepsManualLogging(
+            mock: "error-rate-limited",
+            message: "Too many scans right now. Wait a minute and try again, or enter foods manually.")
+    }
+
+    func testTimeoutScanKeepsManualLoggingAvailable() {
+        assertScanFailureKeepsManualLogging(
+            mock: "error-timeout",
+            message: "The scan took too long. Try again or enter foods manually.")
+    }
+
     func testPackagedFoodSuggestsExactCameraScan() {
         let app = launch(mock: "packaged", pro: true)
         chooseLibraryPhoto(app)
@@ -575,6 +599,16 @@ final class MealPhotoUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
         return app
+    }
+
+    /// Each failure keeps manual logging and Retake. The evidence file is named after the fixture.
+    private func assertScanFailureKeepsManualLogging(mock: String, message: String) {
+        let app = launch(mock: mock, pro: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.staticTexts[message].waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.buttons["Enter manually"].exists, "Manual logging remains available")
+        XCTAssertTrue(viewportButton(app, "Retake").exists, "Retake stays available")
+        save(app, "meal-\(mock)")
     }
 
     private func chooseLibraryPhoto(_ app: XCUIApplication, expectEstimation: Bool = true) {
