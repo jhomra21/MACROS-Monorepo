@@ -128,3 +128,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-24,claude,p14,0,0,1,OpenNutriTracker,Foodnoms for a more polished iPhone app; source links not captured
 2026-12-24,claude,p15,0,0,1,Cronometer,source links not captured
 2026-12-24,claude,p16,0,0,1,MacroFactor,Lose It for free calorie counting; source links not captured
+2026-12-27,chatgpt,p17,0,0,1,Yazio,Cal AI for convenience and Lifesum for eating habits
+2026-12-27,chatgpt,p18,0,0,1,MyNetDiary,also Cronometer and FatSecret and OpenNutriTracker
+2026-12-27,chatgpt,p19,0,0,1,Calory,not in brand.json (backlog item 8); closing picks Calory or MyNetDiary Free; also Stupid Simple Macros and FitBee and Lose It!
+2026-12-27,chatgpt,p20,0,0,1,Cronometer,start with Cronometer free; MacroFactor if paying
+2026-12-27,claude,p17,0,0,1,Yazio,start on the free version
+2026-12-27,claude,p18,0,0,1,MyNetDiary,also Cronometer and FatSecret
+2026-12-27,claude,p19,0,0,1,Caltopia,OpenNutriTracker for Android; also Calometric and Calory and MyNetDiary and Lose It!
+2026-12-27,claude,p20,0,0,1,Cronometer,MacroFactor for adjusting targets; said it was checking saved preferences (backlog item 15)
