@@ -52,8 +52,8 @@ struct LoggedMealDetailScreen: View {
             loadDetail()
         }
         .toolbar {
-            if let savedMeal {
-                ToolbarItem(placement: .appTopBarTrailing) {
+            ToolbarItem(placement: .appTopBarTrailing) {
+                if let savedMeal {
                     NavigationLink("Edit Meal") {
                         MealEditorScreen(meal: savedMeal) { _ in
                             loadDetail()
@@ -61,6 +61,8 @@ struct LoggedMealDetailScreen: View {
                             self.savedMeal = nil
                         }
                     }
+                } else {
+                    Button("Save Meal", action: saveMeal)
                 }
             }
         }
@@ -89,5 +91,42 @@ struct LoggedMealDetailScreen: View {
 
     private func quantitySummary(for snapshot: LoggedMealComponentSnapshot) -> String {
         snapshot.quantityModeKind.formattedSummary(amount: snapshot.quantityAmount)
+    }
+
+    private func saveMeal() {
+        do {
+            guard let mealID = entry.mealID else { return }
+            let foodIDs = Set(snapshots.map(\.foodItemID))
+            let foods = try fetchFoods(with: foodIDs)
+            guard foods.count == foodIDs.count else {
+                throw NSError(
+                    domain: "LoggedMealDetailScreen",
+                    code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "Some foods in this meal were deleted, so it can't be saved."]
+                )
+            }
+            let components = try LoggedMealComponentMerger.merge(
+                snapshots: snapshots,
+                mealServings: entry.servingsConsumed ?? 0,
+                foodsByID: Dictionary(uniqueKeysWithValues: foods.map { ($0.id, $0) })
+            )
+            savedMeal = try MealRepository(modelContext: modelContext).saveMeal(
+                id: mealID,
+                name: entry.foodName,
+                components: components,
+                operation: "Save logged meal"
+            )
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func fetchFoods(with ids: Set<UUID>) throws -> [FoodItem] {
+        guard ids.isEmpty == false else { return [] }
+        let descriptor = FetchDescriptor<FoodItem>(
+            predicate: #Predicate { food in ids.contains(food.id) }
+        )
+        return try modelContext.fetch(descriptor)
     }
 }

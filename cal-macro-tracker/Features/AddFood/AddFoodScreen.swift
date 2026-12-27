@@ -53,6 +53,13 @@ struct AddFoodScreen: View {
                         .onSubmit(of: .search) {
                             remoteSearch.submit(query: trimmedSearchText)
                         }
+                    case .meals:
+                        SavedMealsListView(loggingDay: loggingDay, searchText: $searchText, onMealLogged: closeSheet)
+                            .searchable(
+                                text: $searchText,
+                                placement: .appNavigationDrawer,
+                                prompt: "Search meals"
+                            )
                     case .manual:
                         ManualFoodEntryScreen(
                             loggingDay: loggingDay, initialName: manualEntryName, onFoodLogged: closeSheet
@@ -66,6 +73,7 @@ struct AddFoodScreen: View {
         .inlineNavigationTitle()
         .onChange(of: selectedMode) { _, newMode in
             if newMode == .search { manualEntryName = "" }
+            searchText = ""
             resetSearchScrollTracking()
         }
         .toolbar {
@@ -96,6 +104,7 @@ struct AddFoodScreen: View {
     private var modePicker: some View {
         Picker("Mode", selection: $selectedMode.animation(.smooth(duration: 0.25))) {
             Text("Search").tag(AddFoodMode.search)
+            Text("Meals").tag(AddFoodMode.meals)
             Text("Manual").tag(AddFoodMode.manual)
         }
         .pickerStyle(.segmented)

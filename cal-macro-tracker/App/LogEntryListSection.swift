@@ -232,6 +232,7 @@ struct LogEntryListSection: View {
     private func interactiveEntryRow<Content: View>(_ content: Content, entry: LogEntry) -> some View {
         content
             .buttonStyle(.plain)
+            .accessibilityIdentifier("log-entry-\(entry.id)")
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 if let onDeleteEntry {
                     Button("Delete", systemImage: "trash", role: .destructive) {
@@ -258,6 +259,10 @@ struct LogEntryListSection: View {
 
     /// Matches Search: an entry without a confirmed amount cannot be repeated, so it keeps Edit only.
     private func canLogAgain(_ entry: LogEntry) -> Bool {
-        onLogAgain != nil && entry.isMealLog == false && entry.repeatableAmount != nil
+        guard onLogAgain != nil else { return false }
+        if entry.isMealLog {
+            return entry.servingsConsumed.map { $0.isFinite && $0 > 0 } ?? false
+        }
+        return entry.repeatableAmount != nil
     }
 }
