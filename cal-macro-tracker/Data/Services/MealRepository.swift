@@ -263,7 +263,7 @@ struct MealRepository {
         return try context.fetch(descriptor)
     }
 
-    nonisolated private static func foodsByID(for ids: [UUID], in context: ModelContext) throws -> [UUID: FoodItem] {
+    nonisolated static func foodsByID(for ids: [UUID], in context: ModelContext) throws -> [UUID: FoodItem] {
         let ids = Set(ids)
         guard ids.isEmpty == false else { return [:] }
 

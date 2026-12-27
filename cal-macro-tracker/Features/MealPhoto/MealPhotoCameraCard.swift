@@ -47,16 +47,16 @@ struct MealPhotoCameraCard: View {
 
     private var foodNames: String {
         let names = session.items.compactMap { item -> String? in
-            if case .estimatedFat = item.origin { return nil }
-            return item.suggestion?.name ?? item.food?.name
+            guard !item.isUneditedFatEstimate else { return nil }
+            return item.mealNameComponent ?? item.food?.name
         }
         return names.isEmpty ? "No foods yet" : names.formatted(.list(type: .and, width: .narrow))
     }
 
     private var fatSummary: String? {
         let fats = session.items.compactMap { item -> (String, Double)? in
-            guard case let .estimatedFat(_, teaspoons) = item.origin else { return nil }
-            return (item.food?.name.lowercased() ?? "cooking fat", teaspoons)
+            guard item.isUneditedFatEstimate, case let .estimatedFat(kind, teaspoons) = item.origin else { return nil }
+            return (kind.summaryName, teaspoons)
         }
         guard !fats.isEmpty else { return nil }
         return "Includes about " + fats.map { "\($0.1.roundedForDisplay) tsp \($0.0) (estimate)" }
@@ -155,7 +155,7 @@ struct MealPhotoCameraCard: View {
 
     private var logButton: some View {
         // The card's primary foreground would turn the label black on the accent fill in light mode.
-        Button(action: requestLog) { Text("Log Meal").frame(maxWidth: .infinity).foregroundStyle(.white) }
+        Button(action: logMeal) { Text("Log Meal").frame(maxWidth: .infinity).foregroundStyle(.white) }
             .buttonStyle(.glassProminent)
             .disabled(!session.canLog)
     }
@@ -210,7 +210,7 @@ struct MealPhotoCameraCard: View {
         List {
             if session.items.count >= 2 {
                 Section {
-                    TextField("Meal name", text: $session.mealName)
+                    TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
                         .accessibilityLabel("Meal name")
                 }
                 .listRowBackground(PlatformColors.cameraCardRowBackground)
@@ -226,10 +226,8 @@ struct MealPhotoCameraCard: View {
             }
             Section {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
-                if session.items.count >= 2 && !session.items.contains(where: { if case .estimatedFat = $0.origin { true } else { false } }) {
-                    Button("Add Cooking Oil", systemImage: "plus") {
-                        session.addOilItem(matcher: matcher)
-                    }
+                if session.canAddCookingOil {
+                    Button("Add Cooking Oil", systemImage: "plus", action: addCookingOil)
                 }
             }
             .listRowBackground(PlatformColors.cameraCardRowBackground)
@@ -243,6 +241,7 @@ struct MealPhotoCameraCard: View {
             }
             Section {
                 MealPhotoNutritionRow(nutrients: total)
+                    .accessibilityIdentifier("meal-photo-total")
             } header: {
                 Text("Total")
             } footer: {
@@ -261,8 +260,8 @@ struct MealPhotoCameraCard: View {
 
     // MARK: Logging
 
-    private func requestLog() {
-        logMeal()
+    private func addCookingOil() {
+        session.addOilItem(matcher: matcher)
     }
 
     private func logMeal() {

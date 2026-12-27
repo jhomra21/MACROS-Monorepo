@@ -21,10 +21,29 @@ struct MealPhotoItem: Identifiable, Equatable {
     /// True when the amount counts servings of a household or menu serving, even though that serving also has a gram weight.
     private(set) var countsServings = false
     private(set) var estimatedFatAmount: Double?
+    private(set) var didReplaceSuggestedFood = false
+
+    var isFatItem: Bool {
+        switch origin {
+        case .oil, .estimatedFat(_, _): true
+        case .suggested(_), .added: false
+        }
+    }
+
+    var isUneditedFatEstimate: Bool {
+        guard case .estimatedFat(_, _) = origin, let estimatedFatAmount else { return false }
+        return amount == estimatedFatAmount
+    }
 
     var suggestion: MealPhotoSuggestedFood? {
         if case let .suggested(suggestion) = origin { return suggestion }
         return nil
+    }
+
+    var mealNameComponent: String? {
+        guard !isFatItem else { return nil }
+        if didReplaceSuggestedFood { return food?.name }
+        return suggestion?.name ?? food?.name
     }
 
     var quantityMode: QuantityMode {
@@ -75,23 +94,22 @@ struct MealPhotoItem: Identifiable, Equatable {
 
     /// A tablespoon of oil, matched like any other food. Falls back to a built-in olive oil when nothing matches.
     static func oil(matching food: FoodDraft?) -> MealPhotoItem {
-        let food = food ?? oilFallback
+        let food = food ?? oilFallbackFood
         return MealPhotoItem(id: UUID(), origin: .oil, food: food, amount: food.canLogByGrams ? oilGrams : 1)
     }
 
-    static func estimatedFat(matching food: FoodDraft?, kind: MealPhotoHiddenFat.Kind, teaspoons: Double) -> MealPhotoItem {
-        let resolved = food ?? fatFallback(for: kind)
-        let grams = (resolved.gramsPerServing ?? oilGrams) / 3 * teaspoons
+    static func estimatedFat(matching food: FoodDraft, kind: MealPhotoHiddenFat.Kind, teaspoons: Double) -> MealPhotoItem {
+        let grams = ((food.gramsPerServing ?? oilGrams) / 3 * teaspoons * 10).rounded() / 10
         var item = MealPhotoItem(
-            id: UUID(), origin: .estimatedFat(kind, teaspoons: teaspoons), food: resolved, amount: grams
+            id: UUID(), origin: .estimatedFat(kind, teaspoons: teaspoons), food: food, amount: grams
         )
         item.estimatedFatAmount = grams
         return item
     }
 
     var fatEstimateNote: String? {
-        guard case let .estimatedFat(kind, teaspoons) = origin, amount == estimatedFatAmount else { return nil }
-        let label = food?.name.lowercased() ?? kind.rawValue
+        guard case let .estimatedFat(kind, teaspoons) = origin, isUneditedFatEstimate else { return nil }
+        let label = kind.summaryName
         return "About \(teaspoons.roundedForDisplay) tsp \(label), estimated. Cooking fat is hard to see in a photo."
     }
 
@@ -101,7 +119,8 @@ struct MealPhotoItem: Identifiable, Equatable {
     mutating func replaceFood(with newFood: FoodDraft) {
         let previousMode = quantityMode
         let carriedGrams = gramsEaten ?? suggestion?.grams
-        if case .estimatedFat = origin { estimatedFatAmount = nil }
+        if case .estimatedFat(_, _) = origin { estimatedFatAmount = nil }
+        if suggestion != nil { didReplaceSuggestedFood = true }
         countsServings = false
         food = newFood
         if quantityMode == .grams {
@@ -111,27 +130,26 @@ struct MealPhotoItem: Identifiable, Equatable {
         }
     }
 
-    // Same values as the bundled "Olive Oil" food (1 tablespoon).
-    private static let oilFallback: FoodDraft = {
+    // Same values as the bundled "Olive Oil" food (1 tablespoon); the stable ID prevents duplicate fallback rows.
+    static let oilFallbackFood: FoodDraft = {
         var draft = FoodDraft()
         draft.name = "Olive oil"
         draft.servingDescription = "1 tbsp (14 g)"
+        draft.externalProductID = "meal-photo-fallback:olive-oil"
         draft.gramsPerServing = oilGrams
         draft.caloriesPerServing = 126
         draft.fatPerServing = 14
         draft.saveAsCustomFood = false
         return draft
     }()
+}
 
-    private static func fatFallback(for kind: MealPhotoHiddenFat.Kind) -> FoodDraft {
-        guard kind != .oil else { return oilFallback }
-        var draft = FoodDraft()
-        draft.name = kind == .butter ? "Butter" : "Salad dressing"
-        draft.servingDescription = "1 tablespoon"
-        draft.gramsPerServing = 14
-        draft.caloriesPerServing = kind == .butter ? 102 : 80
-        draft.fatPerServing = kind == .butter ? 11.5 : 8.5
-        draft.saveAsCustomFood = false
-        return draft
+extension MealPhotoHiddenFat.Kind {
+    var summaryName: String {
+        switch self {
+        case .oil: "olive oil"
+        case .butter: "butter"
+        case .dressing: "salad dressing"
+        }
     }
 }

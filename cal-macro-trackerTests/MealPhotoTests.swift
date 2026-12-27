@@ -179,6 +179,7 @@ final class MealPhotoTests: XCTestCase {
     }
 
     func testMealPhotoPersistenceFailureRollsBackAllWrites() throws {
+        // Save-disabled configuration rejects the final save after the transaction stages every record.
         let schema = Schema([FoodItem.self, LogEntry.self, Meal.self, MealComponent.self, LoggedMealComponentSnapshot.self])
         let container = try ModelContainer(
             for: schema,
@@ -198,10 +199,52 @@ final class MealPhotoTests: XCTestCase {
                 actions: [first, second], name: "Pasta dinner", saveToMeals: true, loggedAt: .now
             )
         )
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<FoodItem>()), 0)
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<LogEntry>()), 0)
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Meal>()), 0)
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<LoggedMealComponentSnapshot>()), 0)
+        let verificationContext = ModelContext(container)
+        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<FoodItem>()), 0)
+        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<LogEntry>()), 0)
+        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<Meal>()), 0)
+        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<MealComponent>()), 0)
+        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<LoggedMealComponentSnapshot>()), 0)
+    }
+
+    func testMealPhotoOilFallbackUpsertsOnlyOneReusableFoodAcrossLogs() throws {
+        let schema = Schema([FoodItem.self, LogEntry.self, Meal.self, MealComponent.self, LoggedMealComponentSnapshot.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let context = container.mainContext
+        let banana = FoodItem(
+            name: "Banana", source: .common, sourceIdentifier: "legacy:banana",
+            servingDescription: "1 medium banana", gramsPerServing: 118,
+            caloriesPerServing: 105, proteinPerServing: 1.3, fatPerServing: 0.4, carbsPerServing: 27
+        )
+        context.insert(banana)
+        try context.save()
+        let bananaDraft = FoodDraft(foodItem: banana, saveAsCustomFood: false)
+        let bananaAction = FoodDraftLoggingAction(
+            draft: bananaDraft, quantityMode: .grams, quantityAmount: 80, reusableFoodPersistenceMode: .none
+        )
+        guard let fallbackDraft = MealPhotoItem.oil(matching: nil).food else {
+            XCTFail("Olive oil fallback missing")
+            return
+        }
+        let oilAction = FoodDraftLoggingAction(
+            draft: fallbackDraft, quantityMode: .grams, quantityAmount: 14, reusableFoodPersistenceMode: .none
+        )
+        let repository = LogEntryRepository(modelContext: context)
+        for _ in 0..<2 {
+            try repository.logMealPhoto(
+                actions: [bananaAction, oilAction], name: "Banana with oil", saveToMeals: false, loggedAt: .now
+            )
+        }
+        let fallbackID = "meal-photo-fallback:olive-oil"
+        let descriptor = FetchDescriptor<FoodItem>(
+            predicate: #Predicate { food in
+                food.externalProductID == fallbackID
+            }
+        )
+        XCTAssertEqual(try context.fetchCount(descriptor), 1)
     }
 
     func testClientMapsFailures() {

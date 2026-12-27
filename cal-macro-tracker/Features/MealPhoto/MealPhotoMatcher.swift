@@ -36,7 +36,9 @@ struct MealPhotoMatcher {
 
     func localMatch(sourceIdentifier: String) -> FoodDraft? {
         let descriptor = FetchDescriptor<FoodItem>(
-            predicate: #Predicate { $0.sourceIdentifier == sourceIdentifier }
+            predicate: #Predicate { food in
+                food.sourceIdentifier == sourceIdentifier
+            }
         )
         guard let food = try? modelContext.fetch(descriptor).first else { return nil }
         return FoodDraft(foodItem: food, saveAsCustomFood: false)
@@ -55,7 +57,7 @@ struct MealPhotoMatcher {
             }
             if let draft = serverMatch(match) { return MealPhotoResolvedFood(draft: draft, servings: nil) }
         }
-        return localMatch(for: suggestion.name).map { MealPhotoResolvedFood(draft: $0, servings: nil) }
+        return localMatch(for: suggestion.name).map { MealPhotoResolvedFood(draft: $0, servings: suggestion.count) }
     }
 
     /// The generic parts of a chain item, for Change food.
