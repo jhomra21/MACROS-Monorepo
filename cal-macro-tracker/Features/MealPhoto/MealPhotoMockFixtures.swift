@@ -2,7 +2,7 @@
 import Foundation
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
-/// `-MealPhotoMockResponse <spaghetti-meatballs|duplicate-banana-modes|typical-plate|not-food|unclear|`
+/// `-MealPhotoMockResponse <spaghetti-meatballs|typical-plate|not-food|unclear|`
 /// `packaged|packaged-with-product|packaged-store-brand|volume-only-drink|chain-egg-white-grill|`
 /// `chain-caffe-latte|pancakes-prepared|creamer-tbsp|generic-latte|everyday-foods|error|error-offline|`
 /// `error-daily-limit|error-rate-limited|error-timeout>`.
@@ -26,11 +26,6 @@ enum MealPhotoMockFixtures {
     }
 
     static let fixtures: [String: String] = [
-        "duplicate-banana-modes": """
-        {"requestId":"mock-duplicate-banana-modes","model":"gemini-3.5-flash-lite","status":"ok","mealName":"Banana plate","foods":[
-        {"name":"Banana","grams":80,"match":null},
-        {"name":"Banana","grams":null,"count":1,"unit":"banana","match":null}]}
-        """,
         "spaghetti-meatballs": """
         {"requestId":"mock-spaghetti-meatballs","model":"gemini-3.5-flash-lite","status":"ok","mealName":"Spaghetti and meatballs","foods":[
         {"name":"Spaghetti","grams":180,"match":{"source":"usdaFNDDS","fdcId":2708494,"description":"Spaghetti, cooked","per100g":{"calories":158,"protein":5.8,"carbs":30.9,"fat":0.9,"saturatedFat":0.2,"fiber":1.8,"sugars":0.6,"sodium":1}}},

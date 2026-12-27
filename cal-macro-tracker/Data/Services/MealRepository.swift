@@ -173,8 +173,8 @@ struct MealRepository {
             meal = existing
         } else {
             meal = Meal(id: id ?? UUID(), name: name)
+            context.insert(meal)
         }
-        if meal.modelContext == nil { context.insert(meal) }
         meal.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         meal.normalizeForPersistence(componentNames: components.compactMap { foodsByID[$0.foodItemID]?.name })
         for existing in try self.components(for: meal.id, in: context) { context.delete(existing) }

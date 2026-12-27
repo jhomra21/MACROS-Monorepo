@@ -57,7 +57,7 @@ struct MealPhotoMatcher {
             }
             if let draft = serverMatch(match) { return MealPhotoResolvedFood(draft: draft, servings: nil) }
         }
-        return localMatch(for: suggestion.name).map { MealPhotoResolvedFood(draft: $0, servings: suggestion.count) }
+        return localMatch(for: suggestion.name).map { MealPhotoResolvedFood(draft: $0, servings: nil) }
     }
 
     /// The generic parts of a chain item, for Change food.

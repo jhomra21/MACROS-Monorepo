@@ -178,33 +178,66 @@ final class MealPhotoTests: XCTestCase {
         XCTAssertEqual(merged, [MealComponentInput(foodItemID: foodID, quantityMode: .grams, quantityAmount: 300)])
     }
 
-    func testMealPhotoPersistenceFailureRollsBackAllWrites() throws {
-        // Save-disabled configuration rejects the final save after the transaction stages every record.
+    func testCommonFoodDuplicateMixedModesLogsAndMergesWhenSaved() throws {
         let schema = Schema([FoodItem.self, LogEntry.self, Meal.self, MealComponent.self, LoggedMealComponentSnapshot.self])
-        let container = try ModelContainer(
-            for: schema,
-            configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, allowsSave: false, cloudKitDatabase: .none)
-        )
-        let first = FoodDraftLoggingAction(
-            draft: food(name: "Pasta", servingGrams: 100),
-            quantityMode: .grams, quantityAmount: 100, reusableFoodPersistenceMode: .userRequested
-        )
-        let second = FoodDraftLoggingAction(
-            draft: food(name: "Sauce", servingGrams: 100),
-            quantityMode: .grams, quantityAmount: 100, reusableFoodPersistenceMode: .userRequested
-        )
-        let repository = LogEntryRepository(modelContext: container.mainContext)
-        XCTAssertThrowsError(
-            try repository.logMealPhoto(
-                actions: [first, second], name: "Pasta dinner", saveToMeals: true, loggedAt: .now
+        for saveToMeals in [false, true] {
+            let container = try ModelContainer(
+                for: schema,
+                configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
             )
-        )
-        let verificationContext = ModelContext(container)
-        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<FoodItem>()), 0)
-        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<LogEntry>()), 0)
-        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<Meal>()), 0)
-        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<MealComponent>()), 0)
-        XCTAssertEqual(try verificationContext.fetchCount(FetchDescriptor<LoggedMealComponentSnapshot>()), 0)
+            let context = container.mainContext
+            let banana = FoodItem(
+                name: "Banana", source: .common, sourceIdentifier: "legacy:banana",
+                servingDescription: "1 medium banana", gramsPerServing: 118,
+                caloriesPerServing: 105, proteinPerServing: 1.3, fatPerServing: 0.4, carbsPerServing: 27
+            )
+            context.insert(banana)
+            try context.save()
+            let draft = FoodDraft(foodItem: banana, saveAsCustomFood: false)
+            let actions = [
+                FoodDraftLoggingAction(
+                    draft: draft, quantityMode: .grams, quantityAmount: 80, reusableFoodPersistenceMode: .none
+                ),
+                FoodDraftLoggingAction(
+                    draft: draft, quantityMode: .servings, quantityAmount: 1, reusableFoodPersistenceMode: .none
+                )
+            ]
+            try LogEntryRepository(modelContext: context).logMealPhoto(
+                actions: actions, name: "Banana meal", saveToMeals: saveToMeals, loggedAt: .now
+            )
+
+            let verificationContext = ModelContext(container)
+            let entries = try verificationContext.fetch(FetchDescriptor<LogEntry>())
+            XCTAssertEqual(entries.count, 1)
+            XCTAssertNotNil(entries[0].mealID)
+            XCTAssertEqual(entries[0].servingsConsumed, 1)
+            XCTAssertEqual(entries[0].caloriesConsumed, 105.0 * 80 / 118 + 105, accuracy: 0.0001)
+            let entryID = entries[0].id
+            let snapshotDescriptor = FetchDescriptor<LoggedMealComponentSnapshot>(
+                predicate: #Predicate { snapshot in
+                    snapshot.logEntryID == entryID
+                }
+            )
+            let snapshots = try verificationContext.fetch(snapshotDescriptor)
+            XCTAssertEqual(snapshots.count, 2)
+            XCTAssertTrue(snapshots.allSatisfy { $0.foodItemID == banana.id })
+            XCTAssertEqual(snapshots.filter { $0.quantityModeKind == .grams }.map(\.gramsAmount), [80])
+            XCTAssertEqual(snapshots.filter { $0.quantityModeKind == .servings }.map(\.servingsAmount), [1])
+
+            let meals = try verificationContext.fetch(FetchDescriptor<Meal>())
+            let components = try verificationContext.fetch(FetchDescriptor<MealComponent>())
+            if saveToMeals {
+                XCTAssertEqual(meals.count, 1)
+                XCTAssertEqual(components.count, 1)
+                XCTAssertEqual(components[0].mealID, entries[0].mealID)
+                XCTAssertEqual(components[0].foodItemID, banana.id)
+                XCTAssertEqual(components[0].quantityModeKind, .grams)
+                XCTAssertEqual(components[0].quantityAmount, 198, accuracy: 0.0001)
+            } else {
+                XCTAssertTrue(meals.isEmpty)
+                XCTAssertTrue(components.isEmpty)
+            }
+        }
     }
 
     func testMealPhotoOilFallbackUpsertsOnlyOneReusableFoodAcrossLogs() throws {

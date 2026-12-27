@@ -53,7 +53,7 @@ final class MealPhotoSession {
     }
 
     var canLog: Bool {
-        phase == .review && items.contains(where: { !$0.isFatItem }) && items.allSatisfy(\.isReadyToLog)
+        phase == .review && !items.isEmpty && items.allSatisfy(\.isReadyToLog)
     }
 
     var effectiveMealName: String {
@@ -79,10 +79,6 @@ final class MealPhotoSession {
 
     var canAddCookingOil: Bool {
         !hasFatItem && items.contains(where: { !$0.isFatItem })
-    }
-
-    var hiddenFatAnswer: MealPhotoHiddenFatAnswer {
-        hiddenFatAnswer(for: items, logged: true)
     }
 
     private func hiddenFatAnswer(for items: [MealPhotoItem], logged: Bool) -> MealPhotoHiddenFatAnswer {
