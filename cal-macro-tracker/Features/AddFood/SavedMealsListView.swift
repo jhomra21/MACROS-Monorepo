@@ -1,6 +1,12 @@
 import SwiftData
 import SwiftUI
 
+private enum MealSummaryLoadState: Equatable {
+    case loading
+    case loaded
+    case failed
+}
+
 struct SavedMealsListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Meal.updatedAt, order: .reverse) private var meals: [Meal]
@@ -12,8 +18,7 @@ struct SavedMealsListView: View {
     @State private var selectedMeal: Meal?
     @State private var isPresentingMealEditor = false
     @State private var summariesByMealID: [UUID: MealNutritionSummary] = [:]
-    @State private var isLoadingSummaries = true
-    @State private var didFailToLoadSummaries = false
+    @State private var summaryLoadState = MealSummaryLoadState.loading
     @State private var errorMessage: String?
 
     private var matchingMeals: [Meal] {
@@ -22,23 +27,23 @@ struct SavedMealsListView: View {
         return meals.filter { MealLocalSearch.rank(for: $0, matching: query) != nil }
     }
 
-    private var summariesAreReady: Bool {
-        !isLoadingSummaries && errorMessage == nil && meals.allSatisfy { summariesByMealID[$0.id] != nil }
+    private var hasSummaryForMatchingMeal: Bool {
+        matchingMeals.contains { summariesByMealID[$0.id] != nil }
+    }
+
+    private var shouldShowLoadingRow: Bool {
+        summaryLoadState == .loading && !matchingMeals.isEmpty && !hasSummaryForMatchingMeal
     }
 
     var body: some View {
         Group {
             if meals.isEmpty {
-                if searchText.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Saved Meals", systemImage: "fork.knife")
-                    } description: {
-                        Text("Save foods you eat together and log them as one meal.")
-                    } actions: {
-                        Button("Create Meal", systemImage: "fork.knife", action: createMeal)
-                    }
-                } else {
-                    ContentUnavailableView.search(text: searchText)
+                ContentUnavailableView {
+                    Label("No Saved Meals", systemImage: "fork.knife")
+                } description: {
+                    Text("Save foods you eat together and log them as one meal.")
+                } actions: {
+                    Button("Create Meal", systemImage: "fork.knife", action: createMeal)
                 }
             } else {
                 List {
@@ -49,14 +54,14 @@ struct SavedMealsListView: View {
                     }
                     .accessibilityIdentifier("create-meal-row")
 
-                    if isLoadingSummaries || !summariesAreReady && !didFailToLoadSummaries {
+                    if shouldShowLoadingRow {
                         HStack {
                             ProgressView()
                             Text("Loading saved meals…")
                                 .foregroundStyle(.secondary)
                         }
                         .searchMessageRow()
-                    } else if !didFailToLoadSummaries {
+                    } else {
                         ForEach(matchingMeals) { meal in
                             if let summary = summariesByMealID[meal.id] {
                                 Button {
@@ -74,7 +79,7 @@ struct SavedMealsListView: View {
                 }
                 .listStyle(.plain)
                 .overlay {
-                    if summariesAreReady, matchingMeals.isEmpty, searchText.isEmpty == false {
+                    if matchingMeals.isEmpty, searchText.isEmpty == false {
                         ContentUnavailableView.search(text: searchText)
                     }
                 }
@@ -88,17 +93,16 @@ struct SavedMealsListView: View {
             LogMealScreen(meal: meal, loggingDay: loggingDay, onMealLogged: onMealLogged)
         }
         .task(id: meals.map(\.updatedAt)) {
-            isLoadingSummaries = true
-            didFailToLoadSummaries = false
+            summaryLoadState = .loading
             errorMessage = nil
-            summariesByMealID = [:]
             do {
-                summariesByMealID = try MealRepository.nutritionSummaries(for: meals, in: modelContext)
+                let refreshedSummaries = try MealRepository.nutritionSummaries(for: meals, in: modelContext)
+                summariesByMealID = refreshedSummaries
+                summaryLoadState = .loaded
             } catch {
-                didFailToLoadSummaries = true
+                summaryLoadState = .failed
                 errorMessage = error.localizedDescription
             }
-            isLoadingSummaries = false
         }
     }
 

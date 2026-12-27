@@ -23,16 +23,16 @@ final class MealsUITests: XCTestCase {
     func testEmptyMealsStateCreatesTwoFoodMealAndSearchFindsIt() {
         let app = launch()
         app.buttons["Add Food"].tap()
-        app.buttons["Meals"].tap()
+        modeSegment("Meals", in: app).tap()
         XCTAssertTrue(app.staticTexts["No Saved Meals"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Save foods you eat together and log them as one meal."].exists)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Create Meal")).count, 1)
 
         app.buttons["Create Meal"].tap()
         enterMealName("Breakfast Pair", in: app)
-        app.buttons["Add Food"].tap()
+        editorAddFood(in: app)
         selectFood("Scrambled eggs", in: app)
-        app.buttons["Add Food"].tap()
+        editorAddFood(in: app)
         selectFood("Whole wheat toast", in: app)
         app.buttons["Save Meal"].tap()
         XCTAssertTrue(app.buttons["Log Meal"].waitForExistence(timeout: 10))
@@ -40,10 +40,10 @@ final class MealsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 15))
 
         app.buttons["Add Food"].tap()
-        app.buttons["Meals"].tap()
+        modeSegment("Meals", in: app).tap()
         XCTAssertTrue(mealRow("Breakfast Pair", in: app).waitForExistence(timeout: 10))
 
-        app.buttons["Search"].tap()
+        modeSegment("Search", in: app).tap()
         searchFoods("Breakfast Pair", in: app)
         XCTAssertTrue(mealRow("Breakfast Pair", in: app).waitForExistence(timeout: 10), "Saved meals should remain in Search")
     }
@@ -52,7 +52,7 @@ final class MealsUITests: XCTestCase {
         let app = launch()
         createMeal("Searchable Meal", foods: ["Scrambled eggs"], in: app)
         app.buttons["Add Food"].tap()
-        app.buttons["Meals"].tap()
+        modeSegment("Meals", in: app).tap()
         searchMeals("Scrambled eggs", in: app)
         XCTAssertTrue(mealRow("Searchable Meal", in: app).waitForExistence(timeout: 10))
 
@@ -63,23 +63,47 @@ final class MealsUITests: XCTestCase {
         XCTAssertFalse(mealRow("Searchable Meal", in: app).exists)
     }
 
+    func testMealSummaryStaysVisibleAfterBackFromLogMeal() {
+        let app = launch()
+        createMeal("Reload Check", foods: ["Scrambled eggs", "Whole wheat toast"], in: app)
+
+        app.buttons["Add Food"].tap()
+        modeSegment("Meals", in: app).tap()
+        let row = mealRow("Reload Check", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("270 calories"), row.label)
+        XCTAssertFalse(app.staticTexts["Loading saved meals…"].exists)
+
+        row.tap()
+        XCTAssertTrue(app.buttons["Log Meal"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        let returnedRow = mealRow("Reload Check", in: app)
+        XCTAssertTrue(returnedRow.waitForExistence(timeout: 10))
+        XCTAssertTrue(returnedRow.label.contains("270 calories"), returnedRow.label)
+        XCTAssertFalse(app.staticTexts["Loading saved meals…"].exists)
+    }
+
     func testSearchTextSurvivesManualAndMealsUseIndependentSearch() {
         let app = launch()
         app.buttons["Add Food"].tap()
         searchFoods("Chicken and rice bowl", in: app)
         XCTAssertTrue(app.searchFields["Search foods"].waitForExistence(timeout: 5))
+        finishFoodSearch(in: app)
 
-        app.buttons["Manual"].tap()
+        modeSegment("Manual", in: app).tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
-        app.buttons["Search"].tap()
+        modeSegment("Search", in: app).tap()
         let foodSearch = app.searchFields["Search foods"]
         XCTAssertTrue(foodSearch.waitForExistence(timeout: 10))
         XCTAssertEqual(foodSearch.value as? String, "Chicken and rice bowl")
 
-        app.buttons["Meals"].tap()
+        modeSegment("Meals", in: app).tap()
         let mealSearch = app.searchFields["Search meals"]
         XCTAssertTrue(mealSearch.waitForExistence(timeout: 10))
-        XCTAssertEqual(mealSearch.value as? String, "")
+        let mealSearchValue = mealSearch.value as? String ?? ""
+        XCTAssertTrue(mealSearchValue.isEmpty || mealSearchValue == "Search meals")
+        XCTAssertFalse(mealSearchValue.contains("Chicken and rice bowl"))
     }
 
     func testMealRepeatCopiesSnapshotsAndDeletedSavedMealCanBeSavedAgain() {
@@ -87,15 +111,19 @@ final class MealsUITests: XCTestCase {
         createMeal("Repeatable Meal", foods: ["Scrambled eggs", "Whole wheat toast"], in: app)
 
         let original = loggedMealRow("Repeatable Meal", occurrence: 0, in: app)
-        revealLeadingSwipeAction(on: original)
-        let action = app.buttons["Log Again"]
-        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        let action = app.buttons["Log Again"].firstMatch
+        for _ in 0..<3 where !action.exists {
+            revealLeadingSwipeAction(on: original)
+            _ = action.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(action.exists, "Log Again swipe action did not appear after three tries")
         action.tap()
 
         let rows = loggedMealRows("Repeatable Meal", in: app)
-        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 10), "Log Again did not create the second Today row")
+        _ = loggedMealRow("Repeatable Meal", occurrence: 1, in: app)
         XCTAssertEqual(rows.count, 2, "Log Again should add exactly one new Today row")
-        rows.element(boundBy: 0).tap()
+        // Today uses LogEntryQuery's reverse date order, so the newly logged copy is the first row.
+        loggedMealRow("Repeatable Meal", occurrence: 0, in: app).tap()
         XCTAssertTrue(app.staticTexts["Scrambled eggs"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Whole wheat toast"].exists)
         XCTAssertTrue(app.buttons["Edit Meal"].waitForExistence(timeout: 10))
@@ -113,9 +141,9 @@ final class MealsUITests: XCTestCase {
         app.buttons["Add Food"].tap()
         let cancel = app.buttons["Cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))
-        let search = app.buttons["Search"]
-        let meals = app.buttons["Meals"]
-        let manual = app.buttons["Manual"]
+        let search = modeSegment("Search", in: app)
+        let meals = modeSegment("Meals", in: app)
+        let manual = modeSegment("Manual", in: app)
         for segment in [search, meals, manual] {
             XCTAssertTrue(segment.waitForExistence(timeout: 10))
             XCTAssertTrue(segment.isHittable, "\(segment.label) segment is not reachable at AX5")
@@ -126,7 +154,7 @@ final class MealsUITests: XCTestCase {
         meals.tap()
         app.buttons["Create Meal"].tap()
         enterMealName("Accessible Meal", in: app)
-        app.buttons["Add Food"].tap()
+        editorAddFood(in: app)
         selectFood("Scrambled eggs", in: app)
         app.buttons["Save Meal"].tap()
         XCTAssertTrue(app.buttons["Log Meal"].waitForExistence(timeout: 10))
@@ -156,11 +184,11 @@ final class MealsUITests: XCTestCase {
 
     private func createMeal(_ name: String, foods: [String], in app: XCUIApplication) {
         app.buttons["Add Food"].tap()
-        app.buttons["Meals"].tap()
+        modeSegment("Meals", in: app).tap()
         app.buttons["Create Meal"].tap()
         enterMealName(name, in: app)
         for food in foods {
-            app.buttons["Add Food"].tap()
+            editorAddFood(in: app)
             selectFood(food, in: app)
         }
         app.buttons["Save Meal"].tap()
@@ -174,6 +202,16 @@ final class MealsUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.typeText(name)
+        app.typeText(XCUIKeyboardKey.return.rawValue)
+    }
+
+    private func editorAddFood(in app: XCUIApplication) {
+        let row = app.buttons["meal-editor-add-food"]
+        for _ in 0..<12 where !row.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Meal editor Add Food row missing")
+        row.tap()
     }
 
     private func selectFood(_ name: String, in app: XCUIApplication) {
@@ -205,10 +243,21 @@ final class MealsUITests: XCTestCase {
         let field = app.searchFields["Search meals"]
         field.tap()
         let oldText = field.value as? String ?? ""
-        if oldText.isEmpty == false {
+        if oldText.isEmpty == false, oldText != "Search meals" {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: oldText.count))
         }
         field.typeText(query)
+    }
+
+    private func modeSegment(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.segmentedControls.buttons[title]
+    }
+
+    private func finishFoodSearch(in app: XCUIApplication) {
+        let searchKey = app.keyboards.buttons["Search"]
+        if searchKey.waitForExistence(timeout: 3) {
+            searchKey.tap()
+        }
     }
 
     private func mealRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
@@ -223,8 +272,16 @@ final class MealsUITests: XCTestCase {
 
     private func loggedMealRow(_ name: String, occurrence: Int, in app: XCUIApplication) -> XCUIElement {
         let rows = loggedMealRows(name, in: app)
-        XCTAssertTrue(rows.count > occurrence, "\(name) row \(occurrence) missing on Today")
-        return rows.element(boundBy: occurrence)
+        for _ in 0..<10 where rows.count <= occurrence {
+            app.swipeUp()
+        }
+        let row = rows.element(boundBy: occurrence)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) row \(occurrence) missing on Today")
+        for _ in 0..<10 where !row.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(row.isHittable, "\(name) row \(occurrence) is not reachable on Today")
+        return row
     }
 
     private func revealLeadingSwipeAction(on row: XCUIElement) {
