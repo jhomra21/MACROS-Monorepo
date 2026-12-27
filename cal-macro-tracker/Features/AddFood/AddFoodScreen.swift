@@ -12,6 +12,7 @@ struct AddFoodScreen: View {
     @AppStorage(AppStorageKeys.isFoodSuggestionsEnabled) private var isFoodSuggestionsEnabled = true
     @State private var selectedMode: AddFoodMode = .search
     @State private var searchText = ""
+    @State private var mealSearchText = ""
     @State private var remoteSearch = FoodSearchSession()
     @State private var isScanActionBarCompact = false
     @State private var searchScrollTracking = AddFoodSearchScrollTracking()
@@ -53,6 +54,13 @@ struct AddFoodScreen: View {
                         .onSubmit(of: .search) {
                             remoteSearch.submit(query: trimmedSearchText)
                         }
+                    case .meals:
+                        SavedMealsListView(loggingDay: loggingDay, searchText: mealSearchText, onMealLogged: closeSheet)
+                            .searchable(
+                                text: $mealSearchText,
+                                placement: .appNavigationDrawer,
+                                prompt: "Search meals"
+                            )
                     case .manual:
                         ManualFoodEntryScreen(
                             loggingDay: loggingDay, initialName: manualEntryName, onFoodLogged: closeSheet
@@ -96,6 +104,7 @@ struct AddFoodScreen: View {
     private var modePicker: some View {
         Picker("Mode", selection: $selectedMode.animation(.smooth(duration: 0.25))) {
             Text("Search").tag(AddFoodMode.search)
+            Text("Meals").tag(AddFoodMode.meals)
             Text("Manual").tag(AddFoodMode.manual)
         }
         .pickerStyle(.segmented)

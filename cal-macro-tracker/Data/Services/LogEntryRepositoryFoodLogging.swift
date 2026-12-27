@@ -67,10 +67,13 @@ extension LogEntryRepository {
 
     /// Logs the entry's own confirmed amount again and returns the new entry's id, so a caller can offer Undo.
     func logAgainReturningID(entry: LogEntry, loggedAt: Date = .now, operation: String) throws -> UUID? {
+        if entry.isMealLog {
+            return try logMealAgainReturningID(entry: entry, loggedAt: loggedAt, operation: operation)
+        }
+
         let draft = FoodDraft(logEntry: entry, saveAsCustomFood: false)
         let quantityMode = entry.quantityModeKind
         let quantityAmount = quantityMode == .servings ? (entry.servingsConsumed ?? 0) : (entry.gramsConsumed ?? 0)
-
         return try logFoodReturningID(
             action: FoodDraftLoggingAction(
                 draft: draft,

@@ -49,6 +49,7 @@ struct MealComponentFoodPickerScreen: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("food-row-\(food.name)")
                         .savedFoodDeleteSwipeAction(foodID: food.savedFoodID)
                     }
                 }

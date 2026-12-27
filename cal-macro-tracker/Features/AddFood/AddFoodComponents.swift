@@ -2,6 +2,7 @@ import SwiftUI
 
 enum AddFoodMode: String, CaseIterable, Identifiable {
     case search
+    case meals
     case manual
 
     var id: String { rawValue }
@@ -39,13 +40,7 @@ struct ManualFoodEntryScreen: View {
         ) {
             EmptyView()
         } footerSections: {
-            Section {
-                NavigationLink {
-                    MealEditorScreen(loggingDay: loggingDay, onMealLogged: onFoodLogged)
-                } label: {
-                    Label("Create Meal", systemImage: "fork.knife")
-                }
-            }
+            EmptyView()
         }
         .safeAreaInset(edge: .bottom) {
             BottomPinnedActionBar(

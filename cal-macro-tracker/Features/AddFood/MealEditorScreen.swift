@@ -117,6 +117,7 @@ struct MealEditorScreen: View {
                 } label: {
                     Label("Add Food", systemImage: "plus")
                 }
+                .accessibilityIdentifier("meal-editor-add-food")
             } header: {
                 Text("Foods")
             } footer: {
