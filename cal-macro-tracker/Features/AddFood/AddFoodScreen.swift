@@ -51,6 +51,7 @@ struct AddFoodScreen: View {
                             placement: .appNavigationDrawer,
                             prompt: "Search foods"
                         )
+                        .searchPresentationToolbarBehavior(.avoidHidingContent)
                         .onSubmit(of: .search) {
                             remoteSearch.submit(query: trimmedSearchText)
                         }
@@ -61,6 +62,7 @@ struct AddFoodScreen: View {
                                 placement: .appNavigationDrawer,
                                 prompt: "Search meals"
                             )
+                            .searchPresentationToolbarBehavior(.avoidHidingContent)
                     case .manual:
                         ManualFoodEntryScreen(
                             loggingDay: loggingDay, initialName: manualEntryName, onFoodLogged: closeSheet
