@@ -155,6 +155,20 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertNotEqual(total.label, beforeAnswer)
         XCTAssertTrue(scrollInCard(to: estimateNote, in: app, reverse: true))
         save(app, "oil-estimate-row")
+        app.buttons["Log Meal"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The question must not repeat")
+        XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
+    }
+
+    func testEstimatedOilAmountCanBeEditedAndCleared() {
+        let app = launch(mock: "spaghetti-meatballs", pro: true, foodSearchFixture: true)
+        chooseLibraryPhoto(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
+        app.buttons["Log Meal"].tap()
+        answerOilPrompt("Yes", adding: "about 2 tsp olive oil", in: app)
+        let estimateNote = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "estimated. Cooking fat")).firstMatch
+        let total = app.descendants(matching: .any)["meal-photo-total"]
         let amount = app.textFields.matching(NSPredicate(format: "label CONTAINS[c] %@", "oil grams")).firstMatch
         XCTAssertTrue(scrollInCard(to: total, in: app))
         let beforeEdit = total.label
@@ -201,12 +215,9 @@ final class MealPhotoUITests: XCTestCase {
         answerOilPrompt("Yes", adding: "about 2 tsp olive oil", in: app)
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["Spaghetti supper"].waitForExistence(timeout: 10))
-        XCTAssertEqual(
-            app.staticTexts.matching(NSPredicate(format: "label == %@", "Spaghetti supper")).count,
-            1
-        )
-        app.staticTexts["Spaghetti supper"].tap()
+        let supper = MealUITestSupport.loggedMealRow("Spaghetti supper", occurrence: 0, in: app)
+        XCTAssertEqual(MealUITestSupport.loggedMealRows("Spaghetti supper", in: app).count, 1)
+        supper.tap()
         XCTAssertTrue(app.navigationBars["Meal Details"].waitForExistence(timeout: 10))
         for ingredient in ["Spaghetti, cooked", "Meatballs, beef, cooked", "Tomato sauce, canned", "Olive Oil"] {
             XCTAssertTrue(app.staticTexts[ingredient].waitForExistence(timeout: 10), "Missing meal snapshot: \(ingredient)")
@@ -258,7 +269,7 @@ final class MealPhotoUITests: XCTestCase {
         logAgain.tap()
 
         let rows = MealUITestSupport.loggedMealRows(mealName, in: app)
-        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: 10), "Log Again did not add a second photo-meal row")
+        _ = MealUITestSupport.loggedMealRow(mealName, occurrence: 1, in: app)
         XCTAssertEqual(rows.count, 2, "Log Again should add exactly one photo-meal row")
         XCTAssertEqual(MealUITestSupport.calories(in: rows.element(boundBy: 0)), originalCalories)
         XCTAssertEqual(MealUITestSupport.calories(in: rows.element(boundBy: 1)), originalCalories)
@@ -276,8 +287,7 @@ final class MealPhotoUITests: XCTestCase {
         app.buttons["Log Meal"].tap()
         answerOilPrompt("Skip", adding: "a tablespoon of olive oil", in: app)
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["Starbucks Caffè Latte"].waitForExistence(timeout: 10))
-        app.staticTexts["Starbucks Caffè Latte"].tap()
+        MealUITestSupport.loggedMealRow("Starbucks Caffè Latte", occurrence: 0, in: app).tap()
         XCTAssertFalse(app.navigationBars["Meal Details"].waitForExistence(timeout: 3))
     }
 
@@ -581,6 +591,10 @@ final class MealPhotoUITests: XCTestCase {
         cameraLog.tap()
         XCTAssertTrue(app.staticTexts["Logged"].waitForExistence(timeout: 10))
         app.buttons["Close camera"].tap()
+        // Add Food is still open over Today, and swipes would only scroll its list.
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 20))
+        cancel.tap()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 20))
         XCTAssertTrue(scrollTo(app.staticTexts["Oats 'n Honey Crunchy Granola Bars"], in: app))
 
