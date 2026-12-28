@@ -15,7 +15,8 @@ extension LogEntryRepository {
         operation: String = "Log meal photo"
     ) throws {
         guard actions.count >= 2 else {
-            throw NSError(domain: "LogEntryRepository", code: 10, userInfo: [NSLocalizedDescriptionKey: "A meal photo needs at least two items."])
+            throw NSError(
+                domain: "LogEntryRepository", code: 10, userInfo: [NSLocalizedDescriptionKey: "A meal photo needs at least two items."])
         }
         for action in actions {
             if let error = action.validationError { throw error }

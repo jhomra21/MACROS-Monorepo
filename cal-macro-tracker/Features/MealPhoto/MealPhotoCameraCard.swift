@@ -59,7 +59,8 @@ struct MealPhotoCameraCard: View {
             return (kind.summaryName, teaspoons)
         }
         guard !fats.isEmpty else { return nil }
-        return "Includes about " + fats.map { "\($0.1.roundedForDisplay) tsp \($0.0) (estimate)" }
+        return "Includes about "
+            + fats.map { "\($0.1.roundedForDisplay) tsp \($0.0) (estimate)" }
             .formatted(.list(type: .and, width: .narrow))
     }
 
