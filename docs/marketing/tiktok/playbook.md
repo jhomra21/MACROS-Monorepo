@@ -51,7 +51,7 @@ Owner rule (Dec 5 2026): use real product photos, not 3D renders.
 - Packaged products: Open Food Facts images, credited "Photo: Open Food Facts contributors, CC BY-SA".
 - Restaurant items: the brand's own official product image from its own site, credited "Image: <Brand>".
 - Generic foods: Wikimedia Commons with a free license, credited with author and license.
-- Never DoorDash, Uber Eats, Grubhub, Google Images or stock sites. 3D renders only when no photo exists.
+- When those have no good photo, search Google Images, delivery apps or other image sites in the in-app browser, open the page the image comes from, and download it there (owner, 2026-12-14 and 2026-12-28). Record the image URL and source page in sources.md. Never another TikTok creator's photos. 3D renders only when no photo exists.
 - Exception (owner, Dec 6 2026): home-recipe carousels (formats.md F8) may use an AI-generated photo of the finished dish, because no real photo exists until someone cooks it. Ingredients stay real photos (Open Food Facts or Commons cut-outs). Never generate a branded or restaurant product, and never generate ingredients.
 - Brand logos (owner, Dec 6 2026): when a slide or frame names a brand (restaurant, store or packaged-food brand), show that brand's logo beside the brand or item name: on each card or beat that names it, on the hook slide or frame 1 when the hook names it, and on recap cards that name it. Generic foods (avocado, eggnog, turkey) get no logo.
   - Source: the brand's own website (the SVG or PNG from its header or press page) or the Wikimedia Commons file for that logo. Never Google Images, stock sites or delivery apps.
