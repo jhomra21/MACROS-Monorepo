@@ -155,7 +155,8 @@ function matches(parsed: ParsedQuery): MatchResult {
 
   // A bare chain name or a single generic word would flood unrelated searches.
   if (chain == null) {
-    const positions = specific.length >= 2 ? intersect(specific, undefined) : []
+    const found = specific.length >= 2 ? intersect(specific, undefined) : []
+    const positions = found.filter((position) => !records[position]!.chain.namedOnly)
 
     return { positions, directCount: positions.length }
   }

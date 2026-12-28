@@ -23,6 +23,11 @@ export interface ChainEntry {
   aliases: string[]
   /** Words that describe a built meal; they are satisfied by component rows. */
   buildWords?: string[]
+  /**
+   * Its rows answer only queries that name the chain. For a menu so large and generic ("Green Tea", "Banana Bread")
+   * that it would take over ordinary food searches.
+   */
+  namedOnly?: true
 }
 
 export const chainEntries: ChainEntry[] = [
@@ -54,5 +59,6 @@ export const chainEntries: ChainEntry[] = [
     menu: dutchBros,
     // "dutch" alone stays out: it is an ordinary word ("Dutch Cocoa", "dutch apple pie").
     aliases: ['dutchbro', 'dutchbrother', 'dutchbroscoffee', 'dutchbrocoffee', 'dutchbrotherscoffee'],
+    namedOnly: true,
   },
 ]

@@ -135,7 +135,7 @@ const chainRules = new Map<string, readonly Rule[]>([
 		['main', /(Sandwich|Cheese Wrap)$/],
 		['side', /^(Maple Waffle|Cheesy Hash Brown Duo)$/],
 		['dessert', /^(Banana Bread|Coffee Cake)$|Muffin|Cake Pop/],
-		['drink', /( (Hot|Iced|Blended|Toasted)( \(Seasonal\))?|^Plain Blended Rebel)$/],
+		['drink', /( (Hot|Iced|Blended|Toasted)|^Plain Blended Rebel)( - (Kids|Small|Medium|Large))?( \(Seasonal\))?$/],
 	]],
 ]);
 
@@ -172,6 +172,8 @@ export function label(name: string, serving: string): readonly [name: string, se
 // Size and variant spellings to drop, so one item cannot fill the list with copies of itself.
 const variants = [
 	/\s*\((?!plain)(?:[^()]|\([^()]*\))*\)/g,
+	// A " - Size" ending goes before the add-in rule, which looks for the cup type at the end of the name.
+	/ - (Kids|Small|Medium|Large)$/,
 	// Add-ins go, but the cup type stays ("Americano w/ Cream Hot" is a hot Americano), and so does a
 	// sugar-free flavor, which names a different drink.
 	/ w\/(?! Sugar Free).*?(?= (?:Hot|Iced|Blended)$|$)/,
