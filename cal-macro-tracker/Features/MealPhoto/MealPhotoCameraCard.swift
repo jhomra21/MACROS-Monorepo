@@ -33,6 +33,7 @@ struct MealPhotoCameraCard: View {
     @State private var isOilPromptPresented = false
     @State private var fatOnOffer: [MealPhotoItem] = []
     @State private var logFeedbackToken = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedItemID: UUID?
 
     private var matcher: MealPhotoMatcher { MealPhotoMatcher(modelContext: modelContext) }
@@ -235,20 +236,26 @@ struct MealPhotoCameraCard: View {
         .padding(.bottom, 8)
     }
 
+    // Not LabeledContent: it merges the label into the field's tap target, and a centre tap misses.
+    private var mealNameRow: some View {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout =
+            isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            // The field already reads as "Meal name".
+            Text("Name").accessibilityHidden(true)
+            TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
+                .multilineTextAlignment(isStacked ? .leading : .trailing)
+                .accessibilityLabel("Meal name")
+        }
+    }
+
     private var editor: some View {
         List {
             if session.items.count >= 2 {
                 Section {
-                    // Not LabeledContent: it merges the label into the field's tap target, and a centre tap misses.
-                    VStack(alignment: .leading, spacing: 4) {
-                        // The field already reads as "Meal name".
-                        Text("Name")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
-                        TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
-                            .accessibilityLabel("Meal name")
-                    }
+                    mealNameRow
                 }
                 .listRowBackground(PlatformColors.cameraCardRowBackground)
             }
