@@ -19,7 +19,9 @@ enum MealUITestSupport {
             scrollUpOneStep(in: app)
         }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) row \(occurrence) missing on Today", file: file, line: line)
-        for _ in 0..<10 where !row.isHittable {
+        // A row can count as hittable while its centre, where taps and swipes land, is still below the bottom buttons.
+        let bottomBar = app.buttons["Add Food"]
+        for _ in 0..<10 where !(row.isHittable && row.frame.midY < bottomBar.frame.minY) {
             scrollUpOneStep(in: app)
         }
         XCTAssertTrue(row.isHittable, "\(name) row \(occurrence) is not reachable on Today", file: file, line: line)
