@@ -60,12 +60,6 @@ nonisolated struct AdAttribution: Codable, Equatable, Sendable {
 nonisolated enum InstallAttributionState: Codable, Equatable, Sendable {
     case pending(firstSeen: Date, sessionsTried: Int)
     case resolved(AdAttribution, firstSeen: Date)
-
-    var firstSeen: Date {
-        switch self {
-        case let .pending(firstSeen, _), let .resolved(_, firstSeen): firstSeen
-        }
-    }
 }
 
 /// The optional onboarding answer. It stays on the phone and is only sent inside a trial or purchase event.

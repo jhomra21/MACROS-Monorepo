@@ -302,7 +302,7 @@ final class SharingReliabilityTests: XCTestCase {
         }
         await f.remote.uploadStarted()
         f.remote.releaseUpload()
-        await f.service.syncTodayIfConfigured(container: f.container)
+        try await f.service.uploadTodaySnapshot(container: f.container)
         XCTAssertEqual(f.remote.uploads.count, 3)
         XCTAssertNotNil(f.remote.committed?.foods)
     }
@@ -369,7 +369,7 @@ final class SharingReliabilityTests: XCTestCase {
         }) {
             f.remote.streams[0].send(f.remote.setScopeDashboard!)
         }
-        await f.service.syncTodayIfConfigured(container: f.container)
+        try await f.service.uploadTodaySnapshot(container: f.container)
 
         XCTAssertEqual(f.remote.uploads.count, 1)
         XCTAssertNotNil(f.remote.committed?.foods)

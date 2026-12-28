@@ -59,7 +59,7 @@ final class WeightAnalyticsTests: XCTestCase {
         ]
 
         XCTAssertEqual(
-            WeightAnalytics.changeFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar),
+            WeightAnalytics.comparisonFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar)?.changeKg,
             -1
         )
     }
@@ -72,7 +72,6 @@ final class WeightAnalyticsTests: XCTestCase {
         ]
 
         XCTAssertNil(WeightAnalytics.comparisonFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar))
-        XCTAssertNil(WeightAnalytics.changeFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar))
     }
 
     func testSevenDayChangeDoesNotUseAnArbitrarilyOldEntry() {
@@ -82,7 +81,7 @@ final class WeightAnalyticsTests: XCTestCase {
             entry(day: latestDate, recordedAt: latestDate, kg: 69)
         ]
 
-        XCTAssertNil(WeightAnalytics.changeFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar))
+        XCTAssertNil(WeightAnalytics.comparisonFromSevenDaysAgo(in: points, endingOn: latestDate, calendar: calendar)?.changeKg)
     }
 
     func testMovingAverageUsesSlidingWindowAcrossLongHistory() {

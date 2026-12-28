@@ -3,31 +3,14 @@ import SwiftUI
 import UIKit
 
 struct MealPhotoMessage: Equatable {
-    enum FallbackReason: Equatable {
-        case notFood
-        case unclear
-        case packaged
-        case other
-    }
+    let text: String
+    var isPackaged = false
+    var product: PackagedMealPhotoProduct?
 
-    let title: String
-    let detail: String
-    let fallbackReason: FallbackReason
-    let product: PackagedMealPhotoProduct?
-
-    init(title: String, detail: String, fallbackReason: FallbackReason = .other, product: PackagedMealPhotoProduct? = nil) {
-        self.title = title
-        self.detail = detail
-        self.fallbackReason = fallbackReason
-        self.product = product
-    }
-
-    static func scanFailed(_ error: MealPhotoError) -> Self {
-        Self(title: "Scan didn't work", detail: error.errorDescription ?? "")
-    }
+    static func scanFailed(_ error: MealPhotoError) -> Self { Self(text: error.message) }
 
     static func unreadablePhoto() -> Self {
-        Self(title: "Couldn't read this photo", detail: "Try another photo, or search for the foods instead.")
+        Self(text: "Couldn't read that photo. Enter foods manually or try another photo.")
     }
 
     static func forStatus(_ status: MealPhotoEstimate.Status, product: PackagedMealPhotoProduct? = nil) -> Self? {
@@ -35,24 +18,11 @@ struct MealPhotoMessage: Equatable {
         case .ok:
             nil
         case .notFood:
-            Self(
-                title: "No food found",
-                detail: "Try a photo with the meal in view, or search for the foods instead.",
-                fallbackReason: .notFood
-            )
+            Self(text: "No meal found. Enter food manually or try another photo.")
         case .unclear:
-            Self(
-                title: "Couldn't tell what's here",
-                detail: "Try a closer, brighter photo, or search for the foods instead.",
-                fallbackReason: .unclear
-            )
+            Self(text: "Couldn't identify the meal. Enter foods manually or try another photo.")
         case .packaged:
-            Self(
-                title: "This looks like packaged food",
-                detail: "Scan its barcode or nutrition label with Camera for exact values.",
-                fallbackReason: .packaged,
-                product: product
-            )
+            Self(text: "This looks packaged. Scan its barcode or nutrition label with the camera.", isPackaged: true, product: product)
         }
     }
 }

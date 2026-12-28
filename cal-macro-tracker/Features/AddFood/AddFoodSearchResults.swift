@@ -10,8 +10,6 @@ enum SearchFoodSpacing {
     static let pillMaxWidth: CGFloat = 220
     /// Room above and below the pills for the glass edge, which draws outside the button.
     static let pillRowVertical: CGFloat = 6
-    static let pillHorizontalPadding: CGFloat = 14
-    static let pillVerticalPadding: CGFloat = 8
 }
 
 extension FoodSuggestion: Hashable {

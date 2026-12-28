@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-27 Meal photo errors say what went wrong (1.5.1)
+
+A failed meal photo scan now says why: offline, the daily meal photo limit, too many scans, a slow scan, or an unreadable photo. Each message comes from one source (MealPhotoError.message and MealPhotoMessage), and the daily limit no longer suggests trying another photo. The unused code found in the 1.5 audit was removed in a separate commit on the same branch. Debug-only fixtures for the four new messages back the UI tests.
+
 ## 2026-12-23 MACROS 1.5 (78) submitted to App Review
 
 Submitted at 19:33 CST after the owner's price check on build 78 passed. Releases automatically after approval. App Privacy already listed Product Interaction, so it needed no change. The submission includes the new subtitle, secondary category, description, keywords and promotional text. Still open: the Monday recap notification on a real device (next Monday is 2026-12-28) and the Reduce Motion check. Tracker: [build 78](docs/plans/active/testflight-release-tracker.md).

@@ -2,13 +2,22 @@
 import Foundation
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
-/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|packaged-with-product|packaged-store-brand|volume-only-drink|chain-egg-white-grill|chain-caffe-latte|pancakes-prepared|creamer-tbsp|generic-latte|everyday-foods|error>`.
+/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|packaged-with-product|packaged-store-brand|volume-only-drink|chain-egg-white-grill|chain-caffe-latte|pancakes-prepared|creamer-tbsp|generic-latte|everyday-foods|error|error-offline|error-daily-limit|error-rate-limited|error-timeout>`.
 enum MealPhotoMockFixtures {
     static var requestedName: String? {
         UserDefaults.standard.string(forKey: "MealPhotoMockResponse")
     }
 
+    /// Scan failures that the Worker reports as errors. Other unknown names, including "error", throw .unavailable.
+    private static let failures: [String: MealPhotoError] = [
+        "error-offline": .offline,
+        "error-daily-limit": .dailyLimit,
+        "error-rate-limited": .rateLimited,
+        "error-timeout": .timeout
+    ]
+
     static func response(named name: String) throws -> MealPhotoEstimate {
+        if let error = failures[name] { throw error }
         guard let json = fixtures[name] else { throw MealPhotoError.unavailable }
         return try MealPhotoResponseParser.parse(Data(json.utf8))
     }

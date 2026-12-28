@@ -94,18 +94,6 @@ final class SharingSyncService {
         if localStateStore.isCredentialCleanupPending { disableLocalSharing() }
     }
 
-    func syncTodayIfConfigured(container: ModelContainer) async {
-        guard isDeviceSharingEnabled else { return }
-
-        do {
-            try await requestUpload(
-                UploadRequest(container: container, date: nil, calendar: nil)
-            ).value
-        } catch {
-            // The drain owns error/status updates, including stale-identity suppression.
-        }
-    }
-
     func syncAfterDailyTotalsChange(container: ModelContainer) {
         guard isDeviceSharingEnabled else { return }
         _ = requestUpload(UploadRequest(container: container, date: nil, calendar: nil))

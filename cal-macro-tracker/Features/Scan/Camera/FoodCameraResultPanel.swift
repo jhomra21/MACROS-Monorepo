@@ -45,9 +45,6 @@ struct FoodCameraResultPanel: View {
             case message, hint, packagedSearch, remoteFood, remoteFoodLogged, barcode, barcodeLogged, label, labelLogged, meal, error
         }
 
-        /// Packaged results and a selected match morph into each other in place, so they share one panel identity.
-        var transitionKind: Kind { kind == .packagedSearch ? .remoteFood : kind }
-
         var kind: Kind {
             switch self {
             case .message: .message

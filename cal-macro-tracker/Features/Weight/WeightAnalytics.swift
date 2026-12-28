@@ -64,14 +64,6 @@ enum WeightAnalytics {
         return (last.averageKg - first.averageKg) * 7 / Double(elapsedDays)
     }
 
-    static func changeFromSevenDaysAgo(
-        in points: [WeightAnalyticsPoint],
-        endingOn date: Date,
-        calendar: Calendar = .current
-    ) -> Double? {
-        comparisonFromSevenDaysAgo(in: points, endingOn: date, calendar: calendar)?.changeKg
-    }
-
     static func comparisonFromSevenDaysAgo(
         in points: [WeightAnalyticsPoint],
         endingOn date: Date,
