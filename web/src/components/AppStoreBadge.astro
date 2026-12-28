@@ -1,8 +1,18 @@
 ---
+import { appStoreCampaignLink } from '../data/app-store';
 import { site } from '../data/site';
+
+interface Props {
+	/** Campaign source for a page that reports its own downloads. */
+	source?: string;
+}
+
+const { source } = Astro.props;
+
+const href = source ? appStoreCampaignLink(source) : site.appStore.downloadUrl;
 ---
 {site.appStore.live && (
-	<a class="app-store-badge" href={site.appStore.downloadUrl}>
+	<a class="app-store-badge" href={href}>
 		<img src="/download-on-the-app-store.svg" width="120" height="40" alt="Download on the App Store" />
 	</a>
 )}

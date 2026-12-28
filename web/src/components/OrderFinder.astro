@@ -1,0 +1,309 @@
+---
+import { calorieChoices, defaultChoices, proteinChoices, sortOf, toQuery } from '../lib/order-finder/choices';
+import { chainData } from '../lib/order-finder/chains';
+import { view } from '../lib/order-finder/view';
+
+interface Props {
+	/** Every chain, in the order the menu lists them. */
+	chains: readonly { id: string; chain: string }[];
+}
+
+const { chains } = Astro.props;
+
+const defaults = defaultChoices();
+
+const parsed = toQuery(defaults);
+
+if ('problem' in parsed) throw new Error(parsed.problem);
+
+const results = view(chainData(defaults.chain), parsed.query);
+
+const modes = [['food', 'Food'], ['drinks', 'Drinks']] as const;
+
+const sorts = [['protein', 'Most protein'], ['calories', 'Fewest calories']] as const;
+---
+
+<div class="finder" data-finder id="finder">
+	<form class="finder__form" aria-label="Your order" novalidate>
+		<fieldset class="finder__controls" disabled>
+			<div class="finder__field finder__field--wide">
+				<label for="finder-chain">Restaurant</label>
+				<select id="finder-chain" name="chain" autocomplete="off">
+					{chains.map(({ id, chain }) => <option value={id} selected={id === defaults.chain}>{chain}</option>)}
+				</select>
+			</div>
+			<fieldset class="finder__segments finder__field--wide">
+				<legend class="sr-only">Food or drinks</legend>
+				{modes.map(([value, label]) => <label><input type="radio" name="type" value={value} checked={value === defaults.mode} autocomplete="off" /><span>{label}</span></label>)}
+			</fieldset>
+			<div class="finder__field">
+				<label for="finder-calories">Calories, at most</label>
+				<div class="finder__number">
+					<input id="finder-calories" name="calories" type="number" inputmode="numeric" min="1" max="5000" step="1" value={defaults.calories.food} autocomplete="off" />
+					{modes.map(([mode]) => <div class="finder__quick" role="group" aria-label="Common calorie limits" data-calories={mode} hidden={mode !== defaults.mode}>
+						{calorieChoices[mode].map((value) => <button type="button" data-set="calories" value={value} aria-pressed={String(value) === defaults.calories[mode] ? 'true' : 'false'}>{value}</button>)}
+					</div>)}
+				</div>
+			</div>
+			<div class="finder__field" data-protein>
+				<label for="finder-protein">Protein in grams, at least</label>
+				<div class="finder__number">
+					<input id="finder-protein" name="protein" type="number" inputmode="numeric" min="0" max="300" step="1" value={defaults.protein} autocomplete="off" />
+					<div class="finder__quick" role="group" aria-label="Common protein minimums">
+						{proteinChoices.map((value) => <button type="button" data-set="protein" value={value} aria-pressed={String(value) === defaults.protein ? 'true' : 'false'}>{value}</button>)}
+					</div>
+				</div>
+			</div>
+			<fieldset class="finder__segments finder__field--wide">
+				<legend>Sort by</legend>
+				{sorts.map(([value, label]) => <label><input type="radio" name="sort" value={value} checked={value === sortOf(defaults)} autocomplete="off" /><span>{label}</span></label>)}
+			</fieldset>
+		</fieldset>
+	</form>
+	<noscript>
+		<p class="finder__note">Choosing a restaurant and limits needs JavaScript. These orders are for Chipotle at 500 calories with 25 g of protein or more.</p>
+		<style>
+			.finder__form, .finder__show-more, .needs-script { display: none; }
+			a[data-finder-link] { color: inherit; text-decoration: none; pointer-events: none; }
+		</style>
+	</noscript>
+	<div class="finder__results" data-results set:html={results.html} />
+	<p class="sr-only" aria-live="polite" data-announce></p>
+</div>
+
+<style is:global>
+	.finder { scroll-margin-top: calc(var(--header-h) + var(--space-3)); }
+	.finder [hidden] { display: none; }
+	.finder fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+	.finder__controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+	.finder__field { display: grid; gap: var(--space-1); min-width: 0; }
+	.finder__field label, .finder__segments legend { padding: 0; font-size: var(--fs-small); font-weight: 600; }
+	.finder select, .finder input[type='number'] {
+		min-width: 0;
+		min-height: 2.75rem;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-md);
+		background: var(--bg-soft);
+		color: inherit;
+		font: inherit;
+		font-size: 1rem;
+	}
+	.finder select { width: 100%; padding: 0 var(--space-3); }
+	.finder input[type='number'] { width: 5rem; padding: 0 var(--space-3); font-variant-numeric: tabular-nums; }
+	.finder__number { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+	.finder__quick { display: flex; flex: 1 1 14rem; gap: var(--space-2); }
+	.finder__quick button {
+		flex: 1;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-pill);
+		background: transparent;
+		font-size: var(--fs-small);
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+	}
+	.finder__quick button[aria-pressed='true'] { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); color: var(--link); font-weight: 700; }
+	.finder__segments { display: flex; gap: var(--space-1); }
+	.finder__segments legend { margin-bottom: var(--space-1); }
+	.finder__segments label { position: relative; display: inline-flex; width: 50%; }
+	.finder__segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+	.finder__segments span {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		min-height: 2.75rem;
+		border: 1px solid var(--hairline);
+		border-radius: var(--radius-pill);
+		text-align: center;
+		pointer-events: none;
+	}
+	.finder__segments input:checked + span { border-color: var(--action-bg); background: var(--action-bg); color: var(--action-ink); font-weight: 600; }
+	.finder__segments input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+	.finder__results { margin-top: var(--space-5); }
+	.finder__results > * + * { margin-top: var(--space-4); }
+	.finder__results h2 { font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.015em; }
+	.finder__list { display: grid; gap: var(--space-3); }
+	.finder-order { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--bg-soft); }
+	.finder-order h3 { font-size: 1rem; line-height: 1.35; }
+	.finder-order__numbers { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); color: var(--ink-muted); }
+	.finder-order__numbers strong { color: var(--ink); font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+	.finder-order__extra, .finder-order__more, .finder-order__parts { color: var(--ink-muted); font-size: var(--fs-small); }
+	.finder-order__miss { color: var(--danger); font-weight: 600; font-size: var(--fs-small); }
+	.finder-order__parts { padding-top: var(--space-2); border-top: 1px solid var(--hairline); }
+	.finder__source, .finder__note { color: var(--ink-muted); font-size: var(--fs-small); }
+	.finder__note { margin-top: var(--space-4); }
+	@media (min-width: 44rem) {
+		.finder__controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.finder__field--wide { grid-column: 1 / -1; }
+		.finder__segments { max-width: 24rem; }
+	}
+</style>
+
+<script>
+	import { fromSearch, sortOf, toQuery, toSearch, type Choices } from '../lib/order-finder/choices';
+	import type { ChainData } from '../lib/order-finder/orders';
+	import { escapeHTML, firstPage, message, view, type View } from '../lib/order-finder/view';
+
+	function initialize(root: HTMLElement) {
+		const form = root.querySelector('form')!;
+		const controls = root.querySelector<HTMLFieldSetElement>('.finder__controls')!;
+		const select = root.querySelector('select')!;
+		const calories = root.querySelector<HTMLInputElement>('#finder-calories')!;
+		const protein = root.querySelector<HTMLInputElement>('#finder-protein')!;
+		const results = root.querySelector<HTMLElement>('[data-results]')!;
+		const announce = root.querySelector<HTMLElement>('[data-announce]')!;
+		const chains = new Set(Array.from(select.options, (option) => option.value));
+		const names = new Map(Array.from(select.options, (option) => [option.value, option.text]));
+		const files = new Map<string, Promise<ChainData>>();
+		const loaded = new Set<string>();
+		let choices: Choices = fromSearch(location.search, chains);
+		let expanded = false;
+		let latest = 0;
+
+		const load = (id: string) => {
+			let file = files.get(id);
+
+			if (!file) {
+				// The page address holds the visitor's choices, so it is not sent along.
+				file = fetch(`/menu-data/${id}.json`, { referrerPolicy: 'no-referrer' }).then(async (response) => {
+					if (!response.ok) throw new Error(`Menu request failed: ${response.status}`);
+					const data: ChainData = await response.json();
+					loaded.add(id);
+
+					return data;
+				});
+
+				files.set(id, file);
+				file.catch(() => files.delete(id));
+			}
+
+			return file;
+		};
+
+		const paint = ({ html, summary }: View, speak: boolean) => {
+			results.innerHTML = html;
+			results.querySelector<HTMLButtonElement>('[data-more]')?.removeAttribute('disabled');
+
+			if (speak) announce.textContent = summary;
+		};
+
+		// Only the newest call paints, so a slow file cannot overwrite a later choice.
+		const show = async (speak = true) => {
+			const turn = ++latest;
+			const parsed = toQuery(choices);
+			const id = choices.chain;
+
+			if ('problem' in parsed) {
+				paint(message(parsed.problem), speak);
+
+				return;
+			}
+
+			if (!loaded.has(id)) paint(message(`Loading the ${names.get(id)} menu.`), false);
+
+			try {
+				const data = await load(id);
+
+				if (turn === latest) paint(view(data, parsed.query, expanded), speak);
+			} catch {
+				if (turn !== latest) return;
+				const text = `The ${names.get(id)} menu did not load.`;
+				paint({
+					html: `<p class="finder__message">${escapeHTML(text)} Check your connection and try again.</p><button type="button" class="button" data-retry>Try again</button>`,
+					summary: text,
+				}, speak);
+			}
+		};
+
+		const syncControls = () => {
+			const { mode } = choices;
+			select.value = choices.chain;
+			calories.value = choices.calories[mode];
+			protein.value = choices.protein;
+			root.querySelector<HTMLElement>('[data-protein]')!.hidden = mode !== 'food';
+
+			for (const group of root.querySelectorAll<HTMLElement>('[data-calories]')) group.hidden = group.dataset.calories !== mode;
+
+			for (const radio of root.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+				radio.checked = radio.value === (radio.name === 'type' ? mode : sortOf(choices));
+			}
+
+			syncPressed();
+		};
+
+		const syncPressed = () => {
+			for (const button of root.querySelectorAll<HTMLButtonElement>('[data-set]')) {
+				const field = button.dataset.set === 'calories' ? calories : protein;
+				button.setAttribute('aria-pressed', String(field.value === button.value));
+			}
+		};
+
+		const changed = () => {
+			expanded = false;
+			history.replaceState(null, '', toSearch(choices) || location.pathname);
+			void show();
+		};
+
+		const read = (field: HTMLInputElement | HTMLSelectElement) => {
+			if (field.name === 'chain') choices.chain = field.value;
+			else if (field.name === 'type') choices.mode = field.value === 'drinks' ? 'drinks' : 'food';
+			else if (field.name === 'sort') choices.sort = field.value === 'calories' ? 'calories' : 'protein';
+			else if (field.name === 'calories') choices.calories[choices.mode] = field.value;
+			else choices.protein = field.value;
+
+			if (field.name === 'type') syncControls();
+			else syncPressed();
+
+			changed();
+		};
+
+		form.addEventListener('submit', (event) => event.preventDefault());
+		form.addEventListener('input', ({ target }) => {
+			if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) read(target);
+		});
+
+		root.addEventListener('click', async (event) => {
+			const button = event.target instanceof Element ? event.target.closest('button') : null;
+
+			if (!button) return;
+
+			if (button.dataset.set) {
+				const field = button.dataset.set === 'calories' ? calories : protein;
+				field.value = button.value;
+				read(field);
+			} else if (button.hasAttribute('data-retry')) {
+				void show();
+			} else if (button.hasAttribute('data-more')) {
+				expanded = true;
+				await show(false);
+				results.querySelectorAll<HTMLElement>('.finder-order')[firstPage]?.focus();
+			}
+		});
+
+		// Links elsewhere on the page pick a chain without a reload.
+		document.addEventListener('click', (event) => {
+			const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-finder-link]') : null;
+
+			if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			choices = fromSearch(link.search, chains);
+			syncControls();
+			changed();
+			root.scrollIntoView();
+			select.focus({ preventScroll: true });
+		});
+
+		syncControls();
+		controls.disabled = false;
+		results.querySelector<HTMLButtonElement>('[data-more]')?.removeAttribute('disabled');
+
+		// The prerendered results already answer the default choices.
+		if (toSearch(choices) !== '' || location.search !== '') void show(false);
+	}
+
+	const root = document.querySelector<HTMLElement>('[data-finder]');
+
+	if (root) initialize(root);
+</script>

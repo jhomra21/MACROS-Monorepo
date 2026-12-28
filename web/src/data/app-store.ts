@@ -4,7 +4,7 @@ export const appStoreProviderToken = '128881288';
 
 const appStoreCampaignBaseLink = 'https://apps.apple.com/app/apple-store/id6767565938';
 
-const campaignSources = new Set(['tiktok', 'instagram', 'reddit', 'x', 'site', 'email', 'qr']);
+const campaignSources = new Set(['tiktok', 'instagram', 'reddit', 'x', 'site', 'email', 'qr', 'orderfinder']);
 
 export function isAppStoreCampaignSource(source: string): boolean {
 	return campaignSources.has(source);

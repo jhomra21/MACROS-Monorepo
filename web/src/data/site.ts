@@ -98,6 +98,7 @@ export const site = {
 				{ href: '/guides/', label: 'Guides' },
 				{ href: '/blog/', label: 'Blog' },
 				{ href: '/tools/serving-size-calculator/', label: 'Serving size calculator' },
+				{ href: '/tools/low-calorie-high-protein-fast-food/', label: 'Fast food order finder' },
 				{ href: '/rss.xml', label: 'RSS feed' },
 			],
 		},

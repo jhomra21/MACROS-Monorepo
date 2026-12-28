@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [web archive index](../docs/history/web/README.md) for every archived heading. See [plans](../docs/plans/README.md) for current obligations.
 
+## December 28, 2026: fast food order finder page, Dutch Bros
+
+Added `/tools/low-calorie-high-protein-fast-food/` with the finder, one food order per chain at 500 calories, Starbucks and Dutch Bros drink picks, and each source with the date it was read. Its one App Store badge sits by the results with the `orderfinder` campaign source. Added Dutch Bros from its nutrition guide as the 14th chain; the app's food search shows it after the next food proxy deploy. Linked from the footer, Learn, `llms.txt`, and two guides. Build is Mac-only and was not run here, so the social image was not rendered. No deployment.
+
 ## December 28, 2026: order finder data and matching
 
 Added the data and matching logic for a fast food order finder. It reads the restaurant menu tables that food search serves, so there is no second copy of the numbers. `src/lib/order-finder/` gives each row a kind and builds Chipotle and Five Guys orders, and `/menu-data/<chain>.json` is one file per chain. A menu row with no kind fails `bun test` and the build. CI now runs the web checks when the menu data changes. No page or navigation yet. Build is Mac-only and was not run here. No deployment.

@@ -6,6 +6,9 @@ import BrandLockup from './BrandLockup.astro';
 
 const posts = await publishedEntries('blog');
 
+// These pages place the one badge themselves.
+const ownBadge = new Set(['/', '/tools/low-calorie-high-protein-fast-food/']);
+
 // The blog index and feed exist only once a post is published.
 const blogOnly = new Set(['/blog/', '/rss.xml']);
 
@@ -42,7 +45,7 @@ const groups = site.footerLinks.map(group => ({
 				}
 			</div>
 		</div>
-		{Astro.url.pathname !== '/' && <AppStoreBadge />}
+		{!ownBadge.has(Astro.url.pathname) && <AppStoreBadge />}
 		<nav aria-label="Social media">
 			<ul class="social-links">{site.socialLinks.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul>
 		</nav>
