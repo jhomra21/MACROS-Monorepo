@@ -161,11 +161,15 @@ export function registerMealPhotoRoutes(app: MealPhotoApp): void {
 
 type ResolvedMatch = GenericMatch & { portions?: Array<{ label: string; grams: number }>; portionUnitMatched?: boolean }
 
+function gramsPerItem(food: Food): number | null {
+  return food.grams == null ? null : food.grams / (food.count || 1)
+}
+
 function genericMatchFor(food: Food): ResolvedMatch | null {
   const generic = matchGenericFood({ genericName: food.genericName, name: food.name, preparation: food.preparation })
 
   if (generic == null) return null
-  const { portions, unitMatched } = selectPortions(generic.fdcId, food.unit)
+  const { portions, unitMatched } = selectPortions(generic.fdcId, food.unit, gramsPerItem(food))
 
   const resolved: ResolvedMatch = { ...generic }
 

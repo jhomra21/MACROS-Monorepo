@@ -357,6 +357,28 @@ describe('Fix 2: household portions', () => {
     expect(foods[0]?.match?.portionUnitMatched).toBe(true)
   })
 
+  it.each([
+    ['toast', 'Bread, white, toasted', 'slice', 56, 2, { label: '1 medium or regular slice', grams: 25 }],
+    ['thick toast', 'Bread, white, toasted', 'slice', 80, 2, { label: '1 large or thick slice', grams: 39 }],
+    ['toast without a weight', 'Bread, white, toasted', 'slice', null, 2, { label: '1 medium or regular slice', grams: 25 }],
+    ['bacon', 'Bacon, NS as to type of meat, cooked', 'slice', 24, 3, { label: '1 medium slice (yield after cooking)', grams: 8 }],
+    ['pie', 'Pie, NFS', 'pie', 140, 1, { label: '1 individual pie', grams: 150 }],
+    ['cheese, exact label', 'Cheese, American', 'slice', 60, 2, { label: '1 slice', grams: 21 }],
+  ])('picks the size of the unit that the photo showed: %s', async (_case, genericName, unit, grams, count, portion) => {
+    const { foods } = await scan([food('Food', genericName, { grams, count, unit })])
+
+    expect(foods[0]?.match?.description).toBe(genericName)
+    expect(foods[0]?.match?.portions?.[0]).toEqual(portion)
+    expect(foods[0]?.match?.portionUnitMatched).toBe(true)
+  })
+
+  it('keeps the photo weight when every size of the unit is far from it', async () => {
+    const { foods } = await scan([food('Cinnamon roll', 'Roll, sweet, cinnamon bun, frosted', { grams: 90, count: 1, unit: 'roll' })])
+
+    expect(foods[0]?.match?.description).toBe('Roll, sweet, cinnamon bun, frosted')
+    expect(foods[0]?.match?.portionUnitMatched).not.toBe(true)
+  })
+
   it('does not claim a unit match when the model gave no unit or the table has no such portion', async () => {
     const { foods } = await scan([
       food('Latte', 'Coffee, Latte', { grams: null, volumeMl: 350 }),
