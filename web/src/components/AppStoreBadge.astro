@@ -1,5 +1,4 @@
 ---
-import { appStoreCampaignLink } from '../data/app-store';
 import { site } from '../data/site';
 
 interface Props {
@@ -9,7 +8,8 @@ interface Props {
 
 const { source } = Astro.props;
 
-const href = source ? appStoreCampaignLink(source) : site.appStore.downloadUrl;
+// /app keeps the source and tells visitors in TikTok's own browser how to reach the App Store.
+const href = source ? `/app?src=${source}` : site.appStore.downloadUrl;
 ---
 {site.appStore.live && (
 	<a class="app-store-badge" href={href}>

@@ -220,6 +220,15 @@ describe('canonical host redirects', () => {
 		expect(ctx.assetCalls).toBe(0);
 	});
 
+	it.each(['/order', '/order/'])('sends the short address %s to the order finder with its choices', async (path) => {
+		const ctx = hostEnv();
+		const response = await worker.fetch(new Request(`https://macrosios.com${path}?chain=dutchBros&type=drinks`), ctx.env);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get('location')).toBe('https://macrosios.com/tools/low-calorie-high-protein-fast-food/?chain=dutchBros&type=drinks');
+		expect(ctx.assetCalls).toBe(0);
+	});
+
 	const mergedGuides = [
 		['/guides/iphone-calorie-tracker-no-account', '/guides/calorie-counter-no-account/'],
 		['/guides/iphone-calorie-tracker-offline', '/guides/how-macros-works-offline/'],
@@ -411,6 +420,15 @@ describe('app smart link', () => {
 		expect(page).toContain('Download on the App Store');
 		expect(page).toContain('href="https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&amp;ct=tiktok&amp;mt=8"');
 		expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+	});
+
+	it('keeps the order finder campaign in the TikTok in-app browser', async () => {
+		const response = await appRequest('/app?src=orderfinder', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 TikTok 38.0.0');
+		const page = await response.text();
+
+		expect(response.status).toBe(200);
+		expect(page).toContain('Tap •••, then Open in browser');
+		expect(page).toContain('ct=orderfinder&amp;mt=8');
 	});
 
 	it('shows the TikTok browser instructions at /tt without dropping the campaign', async () => {

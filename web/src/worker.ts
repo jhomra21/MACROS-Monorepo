@@ -226,6 +226,7 @@ async function handleWaitlistRequest(request: Request, env: WorkerEnv): Promise<
 // Keys have no trailing slash. Each also needs its slashless form in wrangler.jsonc `run_worker_first`.
 const movedPaths = new Map([
 	['/contact', '/support/'],
+	['/order', '/tools/low-calorie-high-protein-fast-food/'],
 	['/guides/iphone-calorie-tracker-no-account', '/guides/calorie-counter-no-account/'],
 	['/guides/iphone-calorie-tracker-offline', '/guides/how-macros-works-offline/'],
 	['/guides/free-barcode-and-label-scanning', '/guides/how-label-scanning-works/'],
