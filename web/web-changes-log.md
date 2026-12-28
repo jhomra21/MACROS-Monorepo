@@ -6,7 +6,7 @@ See the [web archive index](../docs/history/web/README.md) for every archived he
 
 ## December 28, 2026: fast food order finder page, Dutch Bros
 
-Added `/tools/low-calorie-high-protein-fast-food/` with the finder, one food order per chain at 500 calories, Starbucks and Dutch Bros drink picks, and each source with the date it was read. Its one App Store badge sits by the results with the `orderfinder` campaign source. Added Dutch Bros from its nutrition guide as the 14th chain; the app's food search shows it after the next food proxy deploy. Linked from the footer, Learn, `llms.txt`, and two guides. Build is Mac-only and was not run here, so the social image was not rendered. No deployment.
+Added `/tools/low-calorie-high-protein-fast-food/` with the finder, one food order per chain at 500 calories, Starbucks and Dutch Bros drink picks, and each source with the date it was read. Its one App Store badge sits by the results with the `orderfinder` campaign source. Added Dutch Bros from its nutrition guide as the 14th chain, with each drink size in its row name so the app keeps every size. Its menu answers only searches that name Dutch Bros, so other searches are unchanged. The app sees it after the next food proxy deploy. Linked from the footer, Learn, `llms.txt`, and two guides. Build is Mac-only and was not run here, so the social image was not rendered. No deployment.
 
 ## December 28, 2026: order finder data and matching
 

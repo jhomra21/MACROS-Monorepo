@@ -37,13 +37,26 @@ const more = ({ more: others, main }: Order, food: boolean) => {
 	return others === 1 ? `1 other ${kind} ${what} also fits.` : `${count(others)} other ${kind}s ${what} also fit.`;
 };
 
-// A lone item is already named by the title, so its line gives the size.
-const parts = ({ title, lines }: Order) => lines.map((line) => (
-	`<li>${line.count} × ${lines.length === 1 && line.name === title ? '' : `${escapeHTML(line.name)}, `}${escapeHTML(line.serving)}</li>`
-)).join('');
+// A lone item is already named by the title, so its line gives the size, or the count when the table has no size.
+const part = ({ count: times, name, serving }: Order['lines'][number], alone: boolean) => {
+	if (!alone) return `${times} × ${escapeHTML(name)}, ${escapeHTML(serving)}`;
+
+	if (serving === '1 item') return times === 1 ? '1 item' : `${times} items`;
+
+	if (serving === 'Size not listed') return serving;
+
+	return `${times} × ${escapeHTML(serving)}`;
+};
+
+const parts = ({ title, lines }: Order) => lines
+	.map((line) => `<li>${part(line, lines.length === 1 && line.name === title)}</li>`)
+	.join('');
+
+// A size ending such as "- Small" wraps as one piece, so no line starts with the hyphen.
+const keepSize = (title: string) => title.replace(/ - (?=(?:Kids|Small|Medium|Large)\b)/g, '\u00a0-\u00a0');
 
 const orderItem = (order: Order, fits: boolean, food: boolean) => `<li class="finder-order" tabindex="-1">
-<h3>${escapeHTML(order.title)}</h3>
+<h3>${escapeHTML(keepSize(order.title))}</h3>
 <p class="finder-order__numbers"><span><strong>${count(order.calories)}</strong> calories</span> ${
 	order.protein === null ? '<span>protein not listed</span>' : `<span><strong>${grams(order.protein)}</strong> protein</span>`
 }</p>

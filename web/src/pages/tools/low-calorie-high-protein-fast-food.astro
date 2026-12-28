@@ -17,6 +17,19 @@ const topProtein = Math.max(1, best[0]?.order.protein ?? 0);
 
 const drinkLists = [['starbucks', starbucksStyles], ['dutchBros', dutchBrosStyles]] as const;
 
+// A build's title names only its protein and format, unlike other titles, which join their parts with "+".
+const orderName = ({ title, main, lines }: (typeof best)[number]['order']) => (
+	lines.length > 1 && !title.includes(' + ')
+		? `${title} with ${lines
+			.filter(({ name }) => name !== main)
+			.map(({ name, count: times }) => (times > 1 ? `${times} × ${name}` : name))
+			.join(', ')}`
+		: title
+);
+
+// A number stays on the same line as its unit.
+const unbroken = (text: string) => text.replace(/(\d) fl oz\b/g, '$1\u00a0fl\u00a0oz');
+
 const drinks = drinkLists.map(([id, styles]) => {
 	const data = chainData(id);
 
@@ -38,12 +51,12 @@ const drinks = drinkLists.map(([id, styles]) => {
 			<AppStoreBadge source="orderfinder" />
 		</div>
 		<section aria-labelledby="most-protein">
-			<h2 id="most-protein">The most protein under 500 calories at each chain</h2>
+			<h2 id="most-protein">The most protein at each chain for 500 calories or less</h2>
 			<p>One food order per chain, 500 calories or less, with the most protein first.<span class="needs-script"> Tap a chain to see more.</span></p>
 			<ol class="order-page__rows">
 				{best.map(({ data, order }) => <li>
 					<a href={`?chain=${data.id}&protein=0#finder`} data-finder-link>{data.chain}</a>
-					<p>{order.title}</p>
+					<p>{orderName(order)}</p>
 					<p class="order-page__numbers">{order.protein === null ? <span>protein not listed</span> : <strong>{count(order.protein)} g protein</strong>} <span>{count(order.calories)} calories</span></p>
 					<span class="order-page__bar" aria-hidden="true" style={`--share: ${((order.protein ?? 0) / topProtein) * 100}%`}></span>
 				</li>)}
@@ -56,10 +69,10 @@ const drinks = drinkLists.map(([id, styles]) => {
 			{drinks.map(({ data, picks }) => <div>
 				<h3>{data.chain}</h3>
 				<ul class="order-page__rows">
-					{picks.map(({ label, drink: [name, serving, calories, protein] }) => <li>
+					{picks.map(({ label, name, serving, calories, protein }) => <li>
 						<span class="order-page__style">{label}</span>
-						<p>{name}, {serving}</p>
-						<p class="order-page__numbers"><strong>{count(calories)} calories</strong> <span>{protein === null ? 'protein not listed' : `${count(protein)} g protein`}</span></p>
+						<p>{name}, {unbroken(serving)}</p>
+						<p class="order-page__numbers"><strong>{count(calories)}&nbsp;calories</strong> <span>{protein === null ? 'protein not listed' : `${count(protein)}\u00a0g protein`}</span></p>
 					</li>)}
 				</ul>
 				<p class="needs-script"><a href={`?chain=${data.id}&type=drinks#finder`} data-finder-link>See more {data.chain} drinks</a></p>

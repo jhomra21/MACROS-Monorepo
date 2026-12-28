@@ -47,22 +47,46 @@ export const dutchBrosStyles: readonly Style[] = [
 // Drinks without a printed volume sort as the smallest.
 const ounces = ([, serving]: Item) => Number(/(\d+) fl oz/.exec(serving)?.[1] ?? 0);
 
-const extraSizes = /\(Seasonal\)/;
+const extraSizes = /\(Seasonal\)|(^| - )Kids\b/;
+
+// Some tables give each size its own name, "Mocha Iced - Small". The list shows that as "Mocha Iced, Small 16 fl oz".
+const sizedName = / - (Small|Medium|Large)$/;
+
+export interface DrinkPick {
+	label: string;
+	name: string;
+	serving: string;
+	calories: number | null;
+	protein: number | null;
+}
+
+const pick = (label: string, [name, serving, calories, protein]: Item): DrinkPick => {
+	const size = sizedName.exec(name)?.[1];
+
+	return {
+		label,
+		name: name.replace(sizedName, ''),
+		serving: size ? `${size} ${serving}` : serving,
+		calories,
+		protein,
+	};
+};
 
 /**
  * For each style, every drink of that style counts once, in its largest size at the limit or under.
  * The pick is the one with the most protein, then the fewest calories.
  */
-export function lowCalorieDrinks(data: ChainData, styles: readonly Style[]): { label: string; drink: Item }[] {
+export function lowCalorieDrinks(data: ChainData, styles: readonly Style[]): DrinkPick[] {
 	const largest = new Map<string, Item>();
 
 	for (const drink of data.drink) {
 		const [name, serving, calories] = drink;
 
-		if (calories === null || calories > drinkLimit || extraSizes.test(name) || serving.startsWith('Kids')) continue;
-		const listed = largest.get(name);
+		if (calories === null || calories > drinkLimit || extraSizes.test(name) || extraSizes.test(serving)) continue;
+		const key = name.replace(sizedName, '');
+		const listed = largest.get(key);
 
-		if (!listed || ounces(drink) > ounces(listed)) largest.set(name, drink);
+		if (!listed || ounces(drink) > ounces(listed)) largest.set(key, drink);
 	}
 
 	return styles.flatMap(([label, pattern]) => {
@@ -70,6 +94,6 @@ export function lowCalorieDrinks(data: ChainData, styles: readonly Style[]): { l
 			.filter(([name]) => pattern.test(name))
 			.sort((a, b) => (b[3] ?? -1) - (a[3] ?? -1) || (a[2] ?? 0) - (b[2] ?? 0));
 
-		return drink ? [{ label, drink }] : [];
+		return drink ? [pick(label, drink)] : [];
 	});
 }
