@@ -1,0 +1,116 @@
+---
+export const prerender = true;
+
+import AppStoreBadge from '../../components/AppStoreBadge.astro';
+import OrderFinder from '../../components/OrderFinder.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { chainData, chainIds } from '../../lib/order-finder/chains';
+import { drinkLimit, dutchBrosStyles, lowCalorieDrinks, mostProtein, starbucksStyles } from '../../lib/order-finder/highlights';
+import { count, readDate } from '../../lib/order-finder/view';
+import { orderFinderStructuredData, pages } from '../../lib/seo';
+
+const chains = chainIds.map(chainData).sort((a, b) => a.chain.localeCompare(b.chain, 'en-US'));
+
+const best = mostProtein(chains);
+
+const topProtein = Math.max(1, best[0]?.order.protein ?? 0);
+
+const drinkLists = [['starbucks', starbucksStyles], ['dutchBros', dutchBrosStyles]] as const;
+
+// A build's title names only its protein and format, unlike other titles, which join their parts with "+".
+const orderName = ({ title, main, lines }: (typeof best)[number]['order']) => (
+	lines.length > 1 && !title.includes(' + ')
+		? `${title} with ${lines
+			.filter(({ name }) => name !== main)
+			.map(({ name, count: times }) => (times > 1 ? `${times} × ${name}` : name))
+			.join(', ')}`
+		: title
+);
+
+// A number stays on the same line as its unit.
+const unbroken = (text: string) => text.replace(/(\d) fl oz\b/g, '$1\u00a0fl\u00a0oz');
+
+const drinks = drinkLists.map(([id, styles]) => {
+	const data = chainData(id);
+
+	return { data, picks: lowCalorieDrinks(data, styles) };
+});
+---
+<SiteLayout {...pages['/tools/low-calorie-high-protein-fast-food/']} structuredData={[orderFinderStructuredData]}>
+	<article class="container editorial order-page">
+		<nav class="breadcrumbs caption" aria-label="Breadcrumb">
+			<a href="/">MACROS</a><span aria-hidden="true"> / </span><a href="/learn/">Tools</a><span aria-hidden="true"> / </span><span aria-current="page">Fast food order finder</span>
+		</nav>
+		<header class="order-page__header">
+			<h1 class="headline">Low calorie, high protein fast food</h1>
+			<p>Pick a restaurant and your limits to get an order that fits.</p>
+		</header>
+		<OrderFinder chains={chains} />
+		<div class="order-page__app">
+			<p>Log your order in MACROS. Search the restaurant and each part of the order, set the portion, and add it to your day. Food search is free.</p>
+			<AppStoreBadge source="orderfinder" />
+		</div>
+		<section aria-labelledby="most-protein">
+			<h2 id="most-protein">The most protein at each chain for 500 calories or less</h2>
+			<p>One food order per chain, 500 calories or less, with the most protein first.<span class="needs-script"> Tap a chain to see more.</span></p>
+			<ol class="order-page__rows">
+				{best.map(({ data, order }) => <li>
+					<a href={`?chain=${data.id}&protein=0#finder`} data-finder-link>{data.chain}</a>
+					<p>{orderName(order)}</p>
+					<p class="order-page__numbers">{order.protein === null ? <span>protein not listed</span> : <strong>{count(order.protein)} g protein</strong>} <span>{count(order.calories)} calories</span></p>
+					<span class="order-page__bar" aria-hidden="true" style={`--share: ${((order.protein ?? 0) / topProtein) * 100}%`}></span>
+				</li>)}
+			</ol>
+		</section>
+		<section aria-labelledby="low-calorie-drinks">
+			<h2 id="low-calorie-drinks">Low calorie drinks at Starbucks and Dutch Bros</h2>
+			<p>Each drink counts in its largest size at {drinkLimit} calories or less. Each style shows the one with the most protein, or the fewest calories on a tie. Seasonal drinks and kids sizes are left out.</p>
+			<div class="order-page__drinks">
+			{drinks.map(({ data, picks }) => <div>
+				<h3>{data.chain}</h3>
+				<ul class="order-page__rows">
+					{picks.map(({ label, name, serving, calories, protein }) => <li>
+						<span class="order-page__style">{label}</span>
+						<p>{name}, {unbroken(serving)}</p>
+						<p class="order-page__numbers"><strong>{count(calories)}&nbsp;calories</strong> <span>{protein === null ? 'protein not listed' : `${count(protein)}\u00a0g protein`}</span></p>
+					</li>)}
+				</ul>
+				<p class="needs-script"><a href={`?chain=${data.id}&type=drinks#finder`} data-finder-link>See more {data.chain} drinks</a></p>
+			</div>)}
+			</div>
+		</section>
+		<section aria-labelledby="sources">
+			<h2 id="sources">Where the numbers come from</h2>
+			<p>Each number comes from a table the restaurant publishes. An order's total is its parts added together. Stores and custom changes vary, seasonal items may be gone, and some tables here cover only part of a menu. MACROS is not affiliated with these restaurants.</p>
+			<ul class="order-page__sources">
+				{chains.map((data) => <li><a href={data.sourceURL}>{data.sourceName}</a><span> read {readDate(data.retrievedAt)}</span></li>)}
+			</ul>
+		</section>
+		<p class="editorial__related">Eating from a package? Use the <a href="/tools/serving-size-calculator/">serving size calculator</a>.</p>
+	</article>
+</SiteLayout>
+
+<style>
+	/* The tool has to show on a phone without scrolling past an introduction, so the top is tighter than on articles. */
+	.order-page { padding-top: var(--space-3); }
+	.order-page .breadcrumbs { margin-bottom: var(--space-2); }
+	.order-page h1 { font-size: clamp(1.625rem, 1.1rem + 2.4vw, 2.75rem); }
+	.order-page__header { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+	.order-page__header p { color: var(--ink-muted); }
+	.order-page__app { display: grid; justify-items: start; gap: var(--space-2); margin-top: var(--space-6); }
+	.order-page__app :global(.app-store-badge) { margin-left: -10px; }
+	.order-page section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-8); }
+	.order-page h2 { font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+	.order-page h3 { margin-top: var(--space-2); font-size: var(--fs-lead); }
+	.order-page__rows { border-top: 1px solid var(--hairline); }
+	.order-page__rows li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-bottom: 1px solid var(--hairline); }
+	.order-page__rows li > a { display: inline-flex; align-items: center; justify-self: start; min-height: 2.75rem; margin-block: calc(var(--space-2) * -1); font-weight: 700; }
+	.order-page__style { color: var(--ink-muted); font-size: var(--fs-caption); font-weight: 600; }
+	.order-page__numbers { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-variant-numeric: tabular-nums; }
+	.order-page__numbers span { color: var(--ink-muted); }
+	.order-page__bar { width: var(--share); height: 0.5rem; border-radius: var(--radius-pill); background: var(--protein); }
+	.order-page__drinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); align-items: start; gap: var(--space-6) var(--space-5); }
+	.order-page__drinks > div { display: grid; gap: var(--space-3); }
+	.order-page__sources { display: grid; gap: var(--space-2); font-size: var(--fs-small); }
+	.order-page__sources span { color: var(--ink-muted); }
+</style>

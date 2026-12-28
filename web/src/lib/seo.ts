@@ -71,6 +71,10 @@ export const pages = {
 		title: 'Serving Size Calculator: Calories in the Whole Package',
 		description: 'Whole package = servings × amount per serving: 3 servings × 300 calories = 900 calories, and 8 servings × 3 g protein = 24 g. Works for carbs and fat too.',
 	},
+	'/tools/low-calorie-high-protein-fast-food/': {
+		title: 'Low Calorie, High Protein Fast Food Orders at 14 Chains',
+		description: 'Find a low calorie, high protein fast food order at 14 chains, plus low calorie Starbucks and Dutch Bros drinks. Set your calories and protein.',
+	},
 } as const;
 
 interface PublicPage {
@@ -129,6 +133,15 @@ export const servingCalculatorStructuredData: JsonObject = {
 	applicationCategory: 'HealthApplication',
 	isAccessibleForFree: true,
 	description: pages['/tools/serving-size-calculator/'].description,
+};
+
+export const orderFinderStructuredData: JsonObject = {
+	'@type': 'WebApplication',
+	name: 'Fast Food Order Finder',
+	url: absoluteURL('/tools/low-calorie-high-protein-fast-food/'),
+	applicationCategory: 'HealthApplication',
+	isAccessibleForFree: true,
+	description: pages['/tools/low-calorie-high-protein-fast-food/'].description,
 };
 
 export const organizationId = absoluteURL('/#organization');

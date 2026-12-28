@@ -13,6 +13,7 @@ export const GET: APIRoute = async () => {
 		['Privacy policy', '/privacy/'],
 		['Support', '/support/'],
 		['Learn', '/learn/'],
+		['Low calorie, high protein fast food order finder', '/tools/low-calorie-high-protein-fast-food/'],
 		...guides.map(entry => [entry.data.title, `/guides/${entry.id}/`] as const),
 		...posts.map(entry => [entry.data.title, `/blog/${entry.id}/`] as const),
 	];

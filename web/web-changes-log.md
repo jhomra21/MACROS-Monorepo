@@ -4,6 +4,14 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [web archive index](../docs/history/web/README.md) for every archived heading. See [plans](../docs/plans/README.md) for current obligations.
 
+## December 28, 2026: fast food order finder page, Dutch Bros
+
+Added `/tools/low-calorie-high-protein-fast-food/` with the finder, one food order per chain at 500 calories, Starbucks and Dutch Bros drink picks, and each source with the date it was read. Its one App Store badge sits by the results and goes through `/app?src=orderfinder`. The short address `/order` redirects to the page. Added Dutch Bros from its nutrition guide as the 14th chain, with each drink size in its row name so the app keeps every size. Its menu answers only searches that name Dutch Bros, so other searches are unchanged. The app sees it after the next food proxy deploy. Linked from the footer, Learn, `llms.txt`, and two guides. Build is Mac-only and was not run here, so the social image was not rendered. No deployment.
+
+## December 28, 2026: order finder data and matching
+
+Added the data and matching logic for a fast food order finder. It reads the restaurant menu tables that food search serves, so there is no second copy of the numbers. `src/lib/order-finder/` gives each row a kind and builds Chipotle and Five Guys orders, and `/menu-data/<chain>.json` is one file per chain. A menu row with no kind fails `bun test` and the build. CI now runs the web checks when the menu data changes. No page or navigation yet. Build is Mac-only and was not run here. No deployment.
+
 ## November 7, 2026: three blog posts published, with US units
 
 The owner approved publishing the serving size, label calories, and protein posts. Publishing turns on the Blog index, its header and footer links, the RSS feed and link, and the posts in the sitemap, and their related links now resolve. The launch announcement stays a draft. The Blog index description, its social image subtitle, and the RSS description no longer promise release news.

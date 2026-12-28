@@ -10,7 +10,7 @@ imageCaption: "The daily widget presents calorie and macro progress at a glance.
 related:
   - guides/how-to-set-macro-goals
   - guides/free-vs-paid-calorie-tracker
-  - guides/iphone-calorie-tracker-no-account
+  - guides/calorie-counter-no-account
 faqs:
   - question: "Does MACROS have a Lock Screen widget?"
     answer: "Yes. The current MACROS App Store listing says it includes Lock Screen widgets."

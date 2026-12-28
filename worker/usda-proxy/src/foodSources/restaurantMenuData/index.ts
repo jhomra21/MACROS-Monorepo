@@ -3,6 +3,7 @@ import { chickFilA } from './chickFilA'
 import { chipotle } from './chipotle'
 import { dominos } from './dominos'
 import { dunkin } from './dunkin'
+import { dutchBros } from './dutchBros'
 import { fiveGuys } from './fiveGuys'
 import { mcdonalds } from './mcdonalds'
 import { panera } from './panera'
@@ -22,6 +23,11 @@ export interface ChainEntry {
   aliases: string[]
   /** Words that describe a built meal; they are satisfied by component rows. */
   buildWords?: string[]
+  /**
+   * Its rows answer only queries that name the chain. For a menu so large and generic ("Green Tea", "Banana Bread")
+   * that it would take over ordinary food searches.
+   */
+  namedOnly?: true
 }
 
 export const chainEntries: ChainEntry[] = [
@@ -48,4 +54,11 @@ export const chainEntries: ChainEntry[] = [
   { id: 'dunkin', menu: dunkin, aliases: ['dunkindonut', 'dunkindonuts'] },
   { id: 'dominos', menu: dominos, aliases: ['domino'] },
   { id: 'panera', menu: panera, aliases: ['panerabread', 'panera'] },
+  {
+    id: 'dutchBros',
+    menu: dutchBros,
+    // "dutch" alone stays out: it is an ordinary word ("Dutch Cocoa", "dutch apple pie").
+    aliases: ['dutchbro', 'dutchbrother', 'dutchbroscoffee', 'dutchbrocoffee', 'dutchbrotherscoffee'],
+    namedOnly: true,
+  },
 ]
