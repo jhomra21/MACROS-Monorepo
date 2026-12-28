@@ -12,9 +12,9 @@ Version bb4da298 (tag meals-1c352ce1) went to 100% at 20:43:52Z. Rollback target
 - **New fields.** `mealName` for plates with more than one food, and `hiddenFat {kind, teaspoons}` per food. Metadata only; the server never adds oil or butter to the foods. 1.5.1 ignores both, 1.6 uses them.
 - **Prompt.** `prompt.ts` now carries the count, unit, restaurant and menu item instructions that were only in `prompt.md`.
 
-Before the switch, the version ran at 0% beside the live one and both answered the same 35 photos (268 calls, none failed). Logged amounts more than 2x off the photo's weight fell from 25 of 352 foods to 6 of 341. The new version was 0.12 s slower (median of paired calls; about 2 s per call, with 0.4 s of normal variation). 261 proxy tests, lint, types and runtime QA pass.
+Before the switch, the new code ran at 0% beside the live version and both answered the same photos: three runs each on 33 photos at 9eb5d169, then one run each on 35 photos at 1c352ce1 (268 calls, none failed). Logged amounts more than 2x off the photo's weight fell from 25 of 352 foods to 6 of 341. The new version was 0.12 s slower (median of paired calls; about 2 s per call, with 0.4 s of normal variation). 261 proxy tests, lint, types and runtime QA pass.
 
-Known, unchanged by this release: some food names match the wrong USDA row (roasted vegetables to honey roasted nuts, cherry tomatoes to cherries, meatballs or ground beef to beef bacon), and one Chick-fil-A photo is recognised as the wrong menu item.
+Known, in both versions: some foods match the wrong USDA row (roasted vegetables to honey roasted nuts, cherry tomatoes to cherries, ground beef to beef bacon). New with this version: a Chick-fil-A Egg White Grill photo with no logo (300 kcal) is named as another Chick-fil-A item (410 or 460 kcal); the old version listed its parts at 443 to 548 kcal.
 
 ## 2026-12-27 Meal photo errors say what went wrong (1.5.1)
 
