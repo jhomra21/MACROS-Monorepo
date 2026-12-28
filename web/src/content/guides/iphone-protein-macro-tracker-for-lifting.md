@@ -28,8 +28,8 @@ MACROS makes this page; here is how we checked. Daily protein, carbohydrate, and
 | --- | --- | --- |
 | Log calories and macros | Daily totals for calories, protein, carbs, and fat | [App listing](https://apps.apple.com/us/app/macros-nutrition-tracker/id6767565938) |
 | Set protein target | Editable daily goal and goal calculator | [Goal guide](/guides/how-to-set-macro-goals/) |
-| Add food | Search, barcode lookup, label reading, and manual entry | [Scan guide](/guides/free-barcode-and-label-scanning/) |
-| Keep tracking account-free | No account required; diary stays on the device | [Privacy guide](/guides/iphone-calorie-tracker-no-account/) |
+| Add food | Search, barcode lookup, label reading, and manual entry | [Scan guide](/guides/how-label-scanning-works/) |
+| Keep tracking account-free | No account required; diary stays on the device | [Privacy guide](/guides/calorie-counter-no-account/) |
 | Use core tracking for free | Logging, search, scans, history, and personal widgets | [Plan details](/pro/) |
 
 ## Set targets that fit your plan

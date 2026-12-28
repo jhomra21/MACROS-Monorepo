@@ -1,8 +1,8 @@
 ---
-title: "How label scanning works in MACROS"
-description: "MACROS reads nutrition-label text on your iPhone, then lets you review the values and serving amount before logging."
+title: "How barcode and label scanning work in MACROS"
+description: "MACROS looks up barcodes in Open Food Facts and reads nutrition labels on your iPhone. Check the serving and values before you log. Both are free."
 published: 2026-11-18
-updated: 2026-11-23
+updated: 2026-12-28
 draft: false
 image: ../../assets/app-images/app-scan-details.png
 imageAlt: "MACROS label-scan editor with nutrition values, serving size, and editable food details"
@@ -12,27 +12,50 @@ related:
   - guides/how-macros-works-offline
   - guides/how-to-set-macro-goals
   - blog/label-calories-4-4-9
+faqs:
+  - question: "Are barcode and nutrition-label scans free in MACROS?"
+    answer: "Yes. Both are free and need no account."
+  - question: "Does label reading work offline?"
+    answer: "Yes. Apple Vision recognizes the text on the iPhone without a network connection."
+  - question: "Does barcode lookup work offline?"
+    answer: "It does for a food already saved on your iPhone. A new barcode needs a connection."
 ---
 
-MACROS uses Apple Vision on the iPhone to recognize text on a nutrition label. It turns that text into a reviewable food entry, not an automatic log. Check the name, serving size, calories, and nutrients, edit any mistake, then choose how much you ate.
+MACROS matches a barcode to a product, or reads the text of a nutrition label with Apple Vision on your iPhone. Either way, you get a food entry to check, with its serving and the amount you ate, before anything is logged.
 
-MACROS: Nutrition Tracker is an iPhone calorie and macro tracker that needs no account.
+MACROS: Nutrition Tracker is an iPhone calorie and macro tracker for iOS 26 or later. Barcode and label scans are free.
 
-## Does the label photo leave the iPhone?
+| Scan | What it uses | Internet needed? | What is sent |
+| --- | --- | --- | --- |
+| Barcode | A saved food, or a product from Open Food Facts | Only for a new barcode | The barcode number, for a new barcode |
+| Nutrition label | The text printed on the label | No | Nothing for text recognition |
+| Meal photo | A picture of your food | Yes | A smaller copy of the photo |
 
-No. The app passes the camera image to Apple's Vision text-recognition framework on the device. The app code does not send that image to the food-search service for label recognition. Barcode lookup and online food search are separate network actions.
+## How does a barcode scan work?
+
+Point the camera at the barcode. MACROS first looks for a saved food with that number. If there is none, it sends the number to its food-search service, which requests the product from Open Food Facts. The request includes standard network details, such as your IP address, and does not include your food diary.
+
+If the lookup cannot run or finds no product, read the package label, use a saved food, or enter the food by hand.
+
+## How does label reading work?
+
+Take a photo of the label with the shutter button. The app passes the image to Apple's Vision text recognition on the device. It can read a label for a product that is missing from the online database. You can also pick a photo from your library, and MACROS looks for a barcode in it before reading the label.
+
+## When does a photo leave the iPhone?
+
+Label text recognition never sends the image. The same camera also estimates meals, though. If MACROS reads none of calories, protein, carbs, or fat from a photo, and you have Pro or a free meal scan left, it treats the picture as a meal. A smaller copy then goes through the MACROS service to Google Gemini for an estimate. MACROS does not store meal photos. If the estimate finds a packaged product, the app searches for it by its name or the words on the package, and sends those as search text. You get 5 meal photo scans without Pro, and the [Pro page](/pro/) lists what Pro adds.
+
+For a label, fill the frame with the nutrition facts and keep the text sharp.
 
 ## What should I check after a scan?
 
-Compare the scanned food name, serving description, calories, and nutrient values with the package. OCR can misread small print, symbols, or a faint image. MACROS leaves the result open for review, and you can edit the food name, serving size, calories, and nutrient values before logging.
+Compare the food name, serving description, calories, and nutrients with the package. Product records can be incomplete, and text recognition can misread small print, symbols, or a faint image. Open Edit details to correct a value or add one the scan did not read. MACROS records the values you approve.
 
 <!-- visual:scan-review -->
 
-If a number is wrong, open Edit details and correct it from the package. MACROS records the values you approve. It does not fill in an unrecognized value by guessing.
-
 ## How does MACROS scale the numbers to my portion?
 
-If the label values describe one serving, MACROS multiplies those per-serving values by the number of servings you say you ate. For gram entry, it scales the same per-serving values by grams eaten divided by the confirmed grams in one serving. When a barcode result provides nutrition per 100 g, the app uses the known serving weight to convert those values to a serving basis before logging.
+If the values describe one serving, MACROS multiplies them by the number of servings you ate. For gram entry, it multiplies them by the grams you ate divided by the confirmed grams in one serving. When a barcode result provides nutrition per 100 g, the app uses the known serving weight to convert those values to a serving before logging.
 
 For example, one and a half servings multiplies each per-serving value by 1.5. If you enter 60 g for a serving that the label defines as 40 g, the multiplier is 60 divided by 40, or 1.5. A source value of 200 calories per 100 g for a confirmed 40 g serving becomes 80 calories per serving.
 
@@ -42,8 +65,4 @@ For example, one and a half servings multiplies each per-serving value by 1.5. I
 
 The app does not invent a gram weight for a volume-only serving. Grams stays unavailable until you enter a serving weight in grams. You can still log the food by servings.
 
-## When should I use a barcode instead?
-
-Use a barcode when you want to look up a packaged product in Open Food Facts. That lookup needs a network connection. Label recognition does not need one, and can work when the product is missing from the online database. Read [what works offline](/guides/how-macros-works-offline/) for the limits of offline use.
-
-The [privacy policy](/privacy/#food-search-and-barcode-lookup) explains what gets sent for online search and barcode requests.
+Read [what works offline](/guides/how-macros-works-offline/) or the [privacy policy](/privacy/#food-search-and-barcode-lookup).

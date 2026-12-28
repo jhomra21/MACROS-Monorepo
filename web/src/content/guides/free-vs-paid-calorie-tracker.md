@@ -9,7 +9,7 @@ imageAlt: "MACROS iPhone Home Screen with personal calorie and macro widgets"
 imageCaption: "Personal widgets are part of the free tier."
 related:
   - guides/calorie-tracker-lifetime-purchase
-  - guides/iphone-calorie-tracker-no-account
+  - guides/calorie-counter-no-account
   - guides/how-to-set-macro-goals
 faqs:
   - question: "Can I use MACROS without paying?"

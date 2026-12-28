@@ -9,8 +9,8 @@ imageAlt: "MACROS scan review with serving controls and editable nutrition detai
 imageCaption: "MACROS lets you review scan details before logging."
 related:
   - guides/macros-vs-cronometer
-  - guides/iphone-calorie-tracker-no-account
-  - guides/free-barcode-and-label-scanning
+  - guides/calorie-counter-no-account
+  - guides/how-label-scanning-works
 faqs:
   - question: "Does MACROS require an account?"
     answer: "No. You can track without an account, and your food log stays on your iPhone."

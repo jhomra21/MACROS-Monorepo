@@ -9,7 +9,7 @@ imageAlt: "MACROS food search with on-device results and online search results"
 imageCaption: "MACROS keeps saved foods distinct from online lookup results."
 related:
   - guides/macros-vs-mynetdiary
-  - guides/iphone-calorie-tracker-no-account
+  - guides/calorie-counter-no-account
   - guides/free-vs-paid-calorie-tracker
 faqs:
   - question: "Does MACROS have ads or require an account?"
