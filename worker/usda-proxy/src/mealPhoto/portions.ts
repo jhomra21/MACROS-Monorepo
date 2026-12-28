@@ -14,7 +14,7 @@ export interface PortionSelection {
 
 const MAX_RETURNED = 3
 
-const EXACT_RANK = 1
+const EXACT_RANK = 0
 
 const UNIT_ALIASES = new Map([['tbsp', 'tablespoon'], ['tbs', 'tablespoon'], ['tsp', 'teaspoon'], ['oz', 'ounce'], ['pcs', 'piece']])
 
@@ -48,9 +48,9 @@ function labelRank(label: string, unit: string[]): number | null {
   if (unit.length === 0 || !unit.every((token) => tokens.has(token))) return null
   const extras = [...tokens].filter((token) => !unit.includes(token))
 
-  if (extras.length === 0) return 0
+  if (extras.length === 0) return EXACT_RANK
 
-  if (extras.every((token) => ORDINARY_SIZE.has(token))) return EXACT_RANK
+  if (extras.every((token) => ORDINARY_SIZE.has(token))) return 1
 
   return extras.some((token) => ORDINARY_SIZE.has(token)) ? 2 : 2 + extras.length
 }
