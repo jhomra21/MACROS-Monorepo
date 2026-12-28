@@ -239,8 +239,16 @@ struct MealPhotoCameraCard: View {
         List {
             if session.items.count >= 2 {
                 Section {
-                    TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
-                        .accessibilityLabel("Meal name")
+                    // Not LabeledContent: it merges the label into the field's tap target, and a centre tap misses.
+                    VStack(alignment: .leading, spacing: 4) {
+                        // The field already reads as "Meal name".
+                        Text("Name")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
+                            .accessibilityLabel("Meal name")
+                    }
                 }
                 .listRowBackground(PlatformColors.cameraCardRowBackground)
             }
