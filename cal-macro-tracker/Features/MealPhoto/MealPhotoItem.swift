@@ -79,6 +79,8 @@ struct MealPhotoItem: Identifiable, Equatable {
         // Volume-only suggestions have no grams, so the user confirms the quantity.
         var item = MealPhotoItem(id: suggestion.id, origin: .suggested(suggestion), food: nil, amount: nil)
         if let food { item.replaceFood(with: food) }
+        // The first match is not a user's replacement, so the meal name keeps the photo's own words.
+        item.didReplaceSuggestedFood = false
         if food != nil, let servings, servings.isFinite, servings > 0 {
             item.countsServings = true
             item.amount = servings
