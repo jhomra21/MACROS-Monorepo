@@ -22,6 +22,22 @@ struct MealPhotoItem: Identifiable, Equatable {
     private(set) var countsServings = false
     private(set) var estimatedFatAmount: Double?
     private(set) var didReplaceSuggestedFood = false
+    /// Set only for a fat row the oil question added, which is edited in teaspoons while grams stay the stored amount.
+    private(set) var gramsPerTeaspoon: Double?
+
+    var teaspoons: Double? {
+        get {
+            guard let gramsPerTeaspoon, let amount else { return nil }
+            return amount / gramsPerTeaspoon
+        }
+        set {
+            guard let gramsPerTeaspoon else { return }
+            let grams = newValue.map { $0 * gramsPerTeaspoon }
+            // A text field can write back the value it shows; rounding noise must not count as an edit.
+            if let grams, let amount, abs(grams - amount) < 1e-9 { return }
+            amount = grams
+        }
+    }
 
     var isFatItem: Bool {
         switch origin {
@@ -97,15 +113,20 @@ struct MealPhotoItem: Identifiable, Equatable {
     /// A tablespoon of oil, matched like any other food. Falls back to a built-in olive oil when nothing matches.
     static func oil(matching food: FoodDraft?) -> MealPhotoItem {
         let food = food ?? oilFallbackFood
-        return MealPhotoItem(id: UUID(), origin: .oil, food: food, amount: food.canLogByGrams ? oilGrams : 1)
+        var item = MealPhotoItem(id: UUID(), origin: .oil, food: food, amount: food.canLogByGrams ? oilGrams : 1)
+        if food.canLogByGrams { item.gramsPerTeaspoon = oilGrams / 3 }
+        return item
     }
 
     static func estimatedFat(matching food: FoodDraft, kind: MealPhotoHiddenFat.Kind, teaspoons: Double) -> MealPhotoItem {
-        let grams = ((food.gramsPerServing ?? oilGrams) / 3 * teaspoons * 10).rounded() / 10
+        // The catalog fats have a one-tablespoon serving.
+        let gramsPerTeaspoon = (food.gramsPerServing ?? oilGrams) / 3
+        let grams = gramsPerTeaspoon * teaspoons
         var item = MealPhotoItem(
             id: UUID(), origin: .estimatedFat(kind, teaspoons: teaspoons), food: food, amount: grams
         )
         item.estimatedFatAmount = grams
+        if food.canLogByGrams { item.gramsPerTeaspoon = gramsPerTeaspoon }
         return item
     }
 
@@ -124,6 +145,7 @@ struct MealPhotoItem: Identifiable, Equatable {
         if case .estimatedFat(_, _) = origin { estimatedFatAmount = nil }
         if suggestion != nil { didReplaceSuggestedFood = true }
         countsServings = false
+        gramsPerTeaspoon = nil
         food = newFood
         if quantityMode == .grams {
             amount = previousMode == .grams ? amount ?? carriedGrams : carriedGrams

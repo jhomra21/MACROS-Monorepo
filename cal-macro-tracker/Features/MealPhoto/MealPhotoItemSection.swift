@@ -40,7 +40,10 @@ struct MealPhotoItemSection: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Remove", onRemove)
+        .id(Self.titleRowID(item.id))
     }
+
+    static func titleRowID(_ id: UUID) -> String { "meal-photo-title-\(id.uuidString)" }
 
     private var foodRow: some View {
         Button(action: onChangeFood) {
@@ -72,32 +75,69 @@ struct MealPhotoItemSection: View {
     }
 
     private var amountRow: some View {
-        ViewThatFits(in: .horizontal) {
-            amountRow(layout: HStackLayout(spacing: 12))
-            amountRow(layout: VStackLayout(alignment: .leading, spacing: 4))
+        Group {
+            if item.gramsPerTeaspoon == nil {
+                ViewThatFits(in: .horizontal) {
+                    servingAmountRow(layout: HStackLayout(spacing: 12))
+                    servingAmountRow(layout: VStackLayout(alignment: .leading, spacing: 4))
+                }
+            } else {
+                teaspoonRow
+            }
         }
         .id(Self.amountRowID(item.id))
     }
 
     static func amountRowID(_ id: UUID) -> String { "meal-photo-amount-\(id.uuidString)" }
 
-    private func amountRow(layout: some Layout) -> some View {
+    private func servingAmountRow(layout: some Layout) -> some View {
         layout {
             Text("Amount")
             if layout is HStackLayout { Spacer(minLength: 8) }
-            HStack(spacing: 6) {
-                TextField(amountLabel, value: $item.amount, format: .number.precision(.fractionLength(0...1)))
-                    .keyboardType(.decimalPad)
-                    .focused(amountFocus, equals: item.id)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .frame(minWidth: 72)
-                    .accessibilityLabel("\(title) \(amountLabel.lowercased())")
-                Text(servingUnit)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
+            amountField(amountLabel, value: $item.amount, fractionDigits: 1, unit: servingUnit)
         }
+    }
+
+    // Not ViewThatFits: a text field's ideal width is wide enough to stack this row even at the default text size.
+    private var teaspoonRow: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text("Amount")
+            amountField("Teaspoons", value: $item.teaspoons, fractionDigits: 2, unit: "tsp")
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+                .onTapGesture { amountFocus.wrappedValue = item.id }
+            teaspoonStepper
+        }
+    }
+
+    private func amountField(_ name: String, value: Binding<Double?>, fractionDigits: Int, unit: String) -> some View {
+        HStack(spacing: 6) {
+            TextField(name, value: value, format: .number.precision(.fractionLength(0...fractionDigits)))
+                .keyboardType(.decimalPad)
+                .focused(amountFocus, equals: item.id)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .frame(minWidth: 72)
+                .accessibilityLabel("\(title) \(name.lowercased())")
+            Text(unit)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Half teaspoons down to 0.5; a smaller amount can still be typed, and swiping removes the row.
+    private var teaspoonStepper: some View {
+        let teaspoons = item.teaspoons ?? 0
+        let decrement: (() -> Void)? = teaspoons > 0.5 ? { item.teaspoons = max(0.5, teaspoons - 0.5) } : nil
+        return Stepper("\(title) amount", onIncrement: { item.teaspoons = teaspoons + 0.5 }, onDecrement: decrement)
+            .labelsHidden()
+            .accessibilityValue(
+                Measurement(value: teaspoons, unit: UnitVolume.teaspoons)
+                    .formatted(
+                        .measurement(width: .wide, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...2)))))
     }
 
     @ViewBuilder

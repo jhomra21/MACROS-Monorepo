@@ -32,6 +32,7 @@ struct MealPhotoCameraCard: View {
     @State private var actionRowHeight: CGFloat = 0
     @State private var isOilPromptPresented = false
     @State private var fatOnOffer: [MealPhotoItem] = []
+    @State private var fatRowToReveal: UUID?
     @State private var logFeedbackToken = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedItemID: UUID?
@@ -84,6 +85,7 @@ struct MealPhotoCameraCard: View {
         .alert("Did you add oil, butter or dressing?", isPresented: $isOilPromptPresented) {
             Button("Yes") {
                 session.addFat(fatOnOffer)
+                fatRowToReveal = fatOnOffer.first?.id
                 isExpanded = true
             }
             Button("No") {
@@ -200,6 +202,12 @@ struct MealPhotoCameraCard: View {
                     .onChange(of: focusedItemID) { _, id in
                         guard let id else { return }
                         withAnimation { proxy.scrollTo(MealPhotoItemSection.amountRowID(id), anchor: .center) }
+                    }
+                    // `initial` covers Yes from the compact card, where this editor is only now being created.
+                    .onChange(of: fatRowToReveal, initial: true) { _, id in
+                        guard let id else { return }
+                        proxy.scrollTo(MealPhotoItemSection.titleRowID(id), anchor: .top)
+                        fatRowToReveal = nil
                     }
             }
             // Done in the header is the only action while typing, so the button never sits above the keyboard.
