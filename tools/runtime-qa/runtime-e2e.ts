@@ -303,12 +303,17 @@ try {
   type MealPhotoOutput = {
     status: "ok" | "packaged";
     foods: { name: string; grams: number; lowGrams: number; highGrams: number; preparation: null; hiddenFatLikely: false; volumeMl: null; foodKey: null }[];
+    mealName?: unknown;
     product?: { brand: string; name: string; variant: string; size: string };
   };
 
   let mealPhotoOutput: MealPhotoOutput = {
     status: "ok",
-    foods: [{ name: "QA rice", grams: 3201, lowGrams: 100, highGrams: 200, preparation: null, hiddenFatLikely: false, volumeMl: null, foodKey: null }],
+    mealName: "Rice and beans",
+    foods: [
+      { name: "QA rice", grams: 3201, lowGrams: 100, highGrams: 200, preparation: null, hiddenFatLikely: false, volumeMl: null, foodKey: null },
+      { name: "QA beans", grams: 100, lowGrams: 50, highGrams: 150, preparation: null, hiddenFatLikely: false, volumeMl: null, foodKey: null },
+    ],
   };
 
   providers.get("https://gemini.qa.invalid").intercept({ path: /.*/, method: "POST" }).reply(() => ({
@@ -364,8 +369,10 @@ try {
   assert(Array.isArray(mealPhotoFoods));
   assert.equal(mealPhotoFoods[0]?.grams, 3000);
   assert.equal("foodKey" in mealPhotoFoods[0]!, false);
+  assert.equal(responseBody(estimate).mealName, "Rice and beans");
+  assert.equal(mealPhotoFoods[0]?.hiddenFat, null, "omitted hidden fat is normalized to null");
   assert.equal(responseBody(estimate).product, null, "product data is ignored for ordinary meal photos");
-  pass("meal photo rejects missing/unsupported input and sanitizes a mocked Gemini estimate");
+  pass("meal photo rejects missing/unsupported input and sanitizes meal name and missing hidden fat from mocked Gemini");
 
   mealPhotoOutput = {
     status: "packaged",

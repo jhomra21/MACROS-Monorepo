@@ -3,9 +3,10 @@
   "title": "Meal photo estimate",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "foods", "product"],
+  "required": ["status", "foods", "product", "mealName"],
   "properties": {
     "status": { "type": "string", "enum": ["ok", "not_food", "unclear", "packaged"] },
+    "mealName": { "type": ["string", "null"] },
     "product": {
       "type": ["object", "null"],
       "additionalProperties": false,
@@ -22,7 +23,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "grams", "lowGrams", "highGrams", "preparation", "hiddenFatLikely", "volumeMl", "foodKey", "genericName", "count", "unit", "restaurant", "menuItem"],
+        "required": ["name", "grams", "lowGrams", "highGrams", "preparation", "hiddenFatLikely", "hiddenFat", "volumeMl", "foodKey", "genericName", "count", "unit", "restaurant", "menuItem"],
         "properties": {
           "name": { "type": "string" },
           "grams": { "type": ["number", "null"] },
@@ -30,6 +31,15 @@
           "highGrams": { "type": ["number", "null"] },
           "preparation": { "type": ["string", "null"] },
           "hiddenFatLikely": { "type": "boolean" },
+          "hiddenFat": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["kind", "teaspoons"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["oil", "butter", "dressing"] },
+              "teaspoons": { "type": "number", "minimum": 0.5, "maximum": 6 }
+            }
+          },
           "volumeMl": { "type": ["number", "null"] },
           "foodKey": { "type": ["string", "null"] },
           "genericName": { "type": ["string", "null"] },
