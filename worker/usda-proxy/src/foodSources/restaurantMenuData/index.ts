@@ -3,6 +3,7 @@ import { chickFilA } from './chickFilA'
 import { chipotle } from './chipotle'
 import { dominos } from './dominos'
 import { dunkin } from './dunkin'
+import { dutchBros } from './dutchBros'
 import { fiveGuys } from './fiveGuys'
 import { mcdonalds } from './mcdonalds'
 import { panera } from './panera'
@@ -48,4 +49,10 @@ export const chainEntries: ChainEntry[] = [
   { id: 'dunkin', menu: dunkin, aliases: ['dunkindonut', 'dunkindonuts'] },
   { id: 'dominos', menu: dominos, aliases: ['domino'] },
   { id: 'panera', menu: panera, aliases: ['panerabread', 'panera'] },
+  {
+    id: 'dutchBros',
+    menu: dutchBros,
+    // "dutch" alone stays out: it is an ordinary word ("Dutch Cocoa", "dutch apple pie").
+    aliases: ['dutchbro', 'dutchbrother', 'dutchbroscoffee', 'dutchbrocoffee', 'dutchbrotherscoffee'],
+  },
 ]

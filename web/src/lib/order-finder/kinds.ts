@@ -130,6 +130,13 @@ const chainRules = new Map<string, readonly Rule[]>([
 		['side', /Bagel|Artisan Ciabatta|Focaccia$|Loaf$|Sourdough$|Baguette|Miche$|Italian Style Roll$|Lahvash$/],
 		['side', /^Side - |^Banana$|Fruit Cup|Greek Yogurt|Hard Boiled Eggs/],
 	]],
+	['dutchBros', [
+		['extra', /^(Soft Top|.+ Drizzle|.+ Espresso)$/],
+		['main', /(Sandwich|Cheese Wrap)$/],
+		['side', /^(Maple Waffle|Cheesy Hash Brown Duo)$/],
+		['dessert', /^(Banana Bread|Coffee Cake)$|Muffin|Cake Pop/],
+		['drink', /( (Hot|Iced|Blended|Toasted)( \(Seasonal\))?|^Plain Blended Rebel)$/],
+	]],
 ]);
 
 export function kindOf(chainId: string, name: string): { kind: Kind; max?: number } | undefined {
@@ -165,7 +172,9 @@ export function label(name: string, serving: string): readonly [name: string, se
 // Size and variant spellings to drop, so one item cannot fill the list with copies of itself.
 const variants = [
 	/\s*\((?!plain)(?:[^()]|\([^()]*\))*\)/g,
-	/ w\/.*$/,
+	// Add-ins go, but the cup type stays ("Americano w/ Cream Hot" is a hot Americano), and so does a
+	// sugar-free flavor, which names a different drink.
+	/ w\/(?! Sugar Free).*?(?= (?:Hot|Iced|Blended)$|$)/,
 	/^(\d+ [Cc]t |Small |Medium |Large |Cup of |Bowl of |Chick-fil-A )+/,
 	/ ?-\s*(Half|Whole|Bread Bowl|Bowl|Cup)\b.*$/,
 	/ ?-\s*(Value Menu|Beef|Chicken|Steak|Bacon|Sausage|Sausage Patty|Slow Roasted Chicken|Classic|Spicy)$/,
