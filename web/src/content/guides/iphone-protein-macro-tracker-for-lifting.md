@@ -41,3 +41,5 @@ MACROS lets you set calorie and macro goals, including protein. The app's goal c
 Search, scan, or enter a food and check the serving amount and nutrient values before logging. Do not assume a volume-only serving has a known weight; use a confirmed conversion or enter a quantity you know.
 
 Protein needs vary by person and context. This page makes no claim that one target is right for every lifter. The [protein article](/blog/protein-per-day-build-muscle/) discusses its cited sources and scope.
+
+Buying a meal out? The [fast food order finder](/tools/low-calorie-high-protein-fast-food/) lists orders at 14 chains by protein and calories.
