@@ -9,7 +9,7 @@ imageAlt: "MACROS daily food log with calorie and macro totals"
 imageCaption: "Core food logging is available in the free tier."
 related:
   - guides/free-vs-paid-calorie-tracker
-  - guides/iphone-calorie-tracker-no-account
+  - guides/calorie-counter-no-account
 faqs:
   - question: "Does MACROS have a lifetime purchase?"
     answer: "Yes. Lifetime Pro is optional. It is one purchase per Apple Account with no renewals."
