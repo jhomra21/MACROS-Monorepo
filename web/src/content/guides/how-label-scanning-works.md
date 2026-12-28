@@ -1,5 +1,5 @@
 ---
-title: "How barcode and label scanning work in MACROS"
+title: "Free barcode and nutrition label scanner for iPhone"
 description: "MACROS looks up barcodes in Open Food Facts and reads nutrition labels on your iPhone. Check the serving and values before you log. Both are free."
 published: 2026-11-18
 updated: 2026-12-28

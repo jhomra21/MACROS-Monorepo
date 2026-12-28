@@ -1,5 +1,5 @@
 ---
-title: "Does MACROS work offline on iPhone?"
+title: "Offline calorie counter for iPhone: what works in MACROS"
 description: "Yes. Log food, search saved foods, and read nutrition labels offline. Online food search, new barcode lookups, and meal photos need a connection."
 published: 2026-11-18
 updated: 2026-12-28

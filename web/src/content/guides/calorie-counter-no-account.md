@@ -1,5 +1,5 @@
 ---
-title: "Calorie counter for iPhone with no account"
+title: "Calorie counter for iPhone: no account, no sign-up"
 description: "Track calories and macros on iPhone with no account. See what stays on your phone, what food lookups and meal photos send, and what is free."
 published: 2026-11-18
 updated: 2026-12-28
