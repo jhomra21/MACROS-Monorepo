@@ -16,6 +16,11 @@ final class MealsUITests: XCTestCase {
             .appending(path: "build/evidence/2026-12-27-meals-tab", directoryHint: .isDirectory)
     }
 
+    override var executionTimeAllowance: TimeInterval {
+        get { 90 }
+        set { super.executionTimeAllowance = newValue }
+    }
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -76,7 +81,7 @@ final class MealsUITests: XCTestCase {
 
         row.tap()
         XCTAssertTrue(app.buttons["Log Meal"].waitForExistence(timeout: 10))
-        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons["BackButton"].tap()
 
         let returnedRow = mealRow("Reload Check", in: app)
         XCTAssertTrue(returnedRow.waitForExistence(timeout: 10))
@@ -89,9 +94,13 @@ final class MealsUITests: XCTestCase {
         app.buttons["Add Food"].tap()
         searchFoods("Chicken and rice bowl", in: app)
         XCTAssertTrue(app.searchFields["Search foods"].waitForExistence(timeout: 5))
-        finishFoodSearch(in: app)
+        // The mode tabs are hidden while search is active and closing it clears the text, so leave through the
+        // submitted search's own route to Manual.
+        app.searchFields["Search foods"].typeText("\n")
+        let enterManually = app.buttons["Enter manually"]
+        XCTAssertTrue(enterManually.waitForExistence(timeout: 10))
+        enterManually.tap()
 
-        modeSegment("Manual", in: app).tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
         modeSegment("Search", in: app).tap()
         let foodSearch = app.searchFields["Search foods"]
@@ -158,8 +167,8 @@ final class MealsUITests: XCTestCase {
         selectFood("Scrambled eggs", in: app)
         app.buttons["Save Meal"].tap()
         XCTAssertTrue(app.buttons["Log Meal"].waitForExistence(timeout: 10))
-        app.navigationBars.buttons.firstMatch.tap()
-        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons["BackButton"].tap()
+        app.navigationBars.buttons["BackButton"].tap()
         XCTAssertTrue(app.buttons["Create Meal"].waitForExistence(timeout: 10))
         XCTAssertTrue(mealRow("Accessible Meal", in: app).waitForExistence(timeout: 10))
         save(app, "meals-tab-ax5-list")
@@ -220,7 +229,11 @@ final class MealsUITests: XCTestCase {
         let food = app.buttons["food-row-\(name)"]
         XCTAssertTrue(food.waitForExistence(timeout: 10), "\(name) fixture food missing from component picker")
         food.tap()
-        app.buttons["Add"].tap()
+        // iOS hides the navigation bar, and Add with it, while the picker's search is active. Closing keeps the selection.
+        app.buttons["close"].tap()
+        let add = app.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Add missing after closing the picker search")
+        add.tap()
     }
 
     private func searchFoods(_ query: String, in app: XCUIApplication) {
@@ -249,13 +262,6 @@ final class MealsUITests: XCTestCase {
 
     private func modeSegment(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.segmentedControls.buttons[title]
-    }
-
-    private func finishFoodSearch(in app: XCUIApplication) {
-        let searchKey = app.keyboards.buttons["Search"]
-        if searchKey.waitForExistence(timeout: 3) {
-            searchKey.tap()
-        }
     }
 
     private func mealRow(_ name: String, in app: XCUIApplication) -> XCUIElement {

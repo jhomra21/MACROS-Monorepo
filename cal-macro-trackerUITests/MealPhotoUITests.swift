@@ -131,23 +131,20 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(total.exists)
         let beforeEdit = total.label
         XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
-        amount.tap()
-        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: (amount.value as? String ?? "").count) + "12")
+        replaceAmount(amount, with: "12", in: app)
         app.buttons["Done"].tap()
         XCTAssertFalse(estimateNote.exists)
         XCTAssertTrue(scrollInCard(to: total, in: app))
         let afterEdit = total.label
         XCTAssertNotEqual(afterEdit, beforeEdit)
         XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
-        amount.tap()
-        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: (amount.value as? String ?? "").count))
+        replaceAmount(amount, with: "", in: app)
         app.buttons["Done"].tap()
         XCTAssertFalse(estimateNote.exists)
         XCTAssertTrue(scrollInCard(to: total, in: app))
         XCTAssertNotEqual(total.label, afterEdit)
         XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
-        amount.tap()
-        amount.typeText("12")
+        replaceAmount(amount, with: "12", in: app)
         app.buttons["Done"].tap()
         XCTAssertFalse(estimateNote.exists)
         XCTAssertTrue(scrollInCard(to: total, in: app))
@@ -176,7 +173,9 @@ final class MealPhotoUITests: XCTestCase {
         let editorSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
         XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
         XCTAssertTrue(editorSaveToggle.exists)
-        editorSaveToggle.tap()
+        // A tap on the row's centre does not flip a SwiftUI switch.
+        editorSaveToggle.switches.firstMatch.tap()
+        XCTAssertEqual(editorSaveToggle.value as? String, "1", "Save to Meals did not turn on")
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Spaghetti supper"].waitForExistence(timeout: 10))
@@ -298,12 +297,13 @@ final class MealPhotoUITests: XCTestCase {
         let compactSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
         XCTAssertTrue(compactSaveToggle.exists)
         app.buttons["Edit foods"].tap()
-        let editorSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
-        XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
-        XCTAssertTrue(editorSaveToggle.exists)
         XCTAssertTrue(app.staticTexts["Grilled salmon"].waitForExistence(timeout: 10))
         save(app, "meal-expanded-ax5")
         XCTAssertTrue(app.buttons["Log Meal"].isHittable)
+        let editorSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
+        XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
+        XCTAssertTrue(editorSaveToggle.exists)
+        save(app, "meal-save-toggle-ax5")
     }
 
     func testMealCardInDarkMode() {
@@ -823,6 +823,24 @@ final class MealPhotoUITests: XCTestCase {
         // the bottom bar and never become hittable, so existence is the condition, not hittability.
         for _ in 0..<12 where !element.exists { app.swipeUp() }
         return element.exists
+    }
+
+    private func replaceAmount(_ field: XCUIElement, with text: String, in app: XCUIApplication) {
+        // A row scrolled under the card header still counts as hittable, and a tap there lands on Less.
+        let headerBottom = app.buttons["Show less"].frame.maxY
+        for _ in 0..<4 where field.frame.minY < headerBottom {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.425))
+                .press(
+                    forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)),
+                    withVelocity: .default, thenHoldForDuration: 0.2)
+        }
+        // Focusing scrolls the row, so a second tap on the settled field puts the cursor after the digits.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), "Amount field did not focus")
+        sleep(1)
+        app.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + text)
     }
 
     /// The expanded card covers the top of the screen, so a plain screen swipe would start on the camera strip below it.
