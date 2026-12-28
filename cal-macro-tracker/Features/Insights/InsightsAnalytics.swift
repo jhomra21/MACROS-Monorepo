@@ -227,20 +227,6 @@ struct InsightsGoalAdherence: Hashable {
 }
 
 enum InsightsAnalytics {
-    static func currentStreak(days: [CalendarDay], today: CalendarDay) -> Int {
-        let loggedDays = Set(days)
-        let calendar = today.resolvedCalendar
-        let yesterday = today.advanced(byDays: -1)
-        var day = loggedDays.contains(today) ? today : (yesterday ?? today)
-        var streak = 0
-        while loggedDays.contains(day) {
-            streak += 1
-            guard let previousDate = calendar.date(byAdding: .day, value: -1, to: day.startDate) else { break }
-            day = CalendarDay(date: previousDate, calendar: calendar)
-        }
-        return streak
-    }
-
     static func points(for entries: [LogEntry], days: [CalendarDay]) -> [InsightsDayPoint] {
         let snapshotsByDay = LogEntryDaySummary.snapshotsByDay(for: entries, matching: days)
         return days.map { day in
@@ -284,22 +270,6 @@ enum InsightsAnalytics {
             loggedDayCount: loggedDayCount(in: current),
             totalDayCount: current.count
         )
-    }
-
-    static func calorieAdherence(in points: [InsightsDayPoint], calorieGoal: Double) -> InsightsGoalAdherence {
-        guard calorieGoal > 0 else {
-            return InsightsGoalAdherence(successfulDays: 0, loggedDayCount: loggedDayCount(in: points))
-        }
-
-        let lowerBound = calorieGoal * 0.9
-        let upperBound = calorieGoal * 1.1
-        let loggedPoints = points.filter(\.isLogged)
-        let successfulDays = loggedPoints.filter { point in
-            let calories = point.snapshot.totals.calories
-            return calories >= lowerBound && calories <= upperBound
-        }.count
-
-        return InsightsGoalAdherence(successfulDays: successfulDays, loggedDayCount: loggedPoints.count)
     }
 
     static func proteinAdherence(in points: [InsightsDayPoint], proteinGoal: Double) -> InsightsGoalAdherence {

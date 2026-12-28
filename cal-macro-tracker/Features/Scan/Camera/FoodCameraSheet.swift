@@ -869,19 +869,6 @@ struct FoodCameraSheet: View {
         flow.phase == .readingLabel || flow.phase == .estimatingMeal
     }
 
-    private func mealPhotoFallbackCopy(_ message: MealPhotoMessage) -> String {
-        switch message.fallbackReason {
-        case .notFood:
-            "No meal found. Enter food manually or try another photo."
-        case .unclear:
-            "Couldn't identify the meal. Enter foods manually or try another photo."
-        case .packaged:
-            "This looks packaged. Scan its barcode or nutrition label with the camera."
-        case .other:
-            "Meal photo scan didn't work. Enter foods manually or try another photo."
-        }
-    }
-
     /// Searches the product's own words first, then the text Vision reads off the photo, so a readable label never dead-ends.
     @MainActor
     private func showPackagedSearch(message: MealPhotoMessage, image: UIImage, request: FoodCameraFlow.RequestID) async {
@@ -898,7 +885,7 @@ struct FoodCameraSheet: View {
             match = await firstPackagedMatches(for: textQueries)
         }
         guard !Task.isCancelled, let match else {
-            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)), request: request)
+            send(.mealEstimateUnavailable(message.text), request: request)
             return
         }
         let product = message.product
@@ -947,10 +934,10 @@ struct FoodCameraSheet: View {
             break
         case .review:
             send(.mealEstimateFinished, request: request)
-        case let .message(message) where message.fallbackReason == .packaged:
+        case let .message(message) where message.isPackaged:
             await showPackagedSearch(message: message, image: photo.full, request: request)
         case let .message(message):
-            send(.mealEstimateUnavailable(mealPhotoFallbackCopy(message)), request: request)
+            send(.mealEstimateUnavailable(message.text), request: request)
         }
     }
 

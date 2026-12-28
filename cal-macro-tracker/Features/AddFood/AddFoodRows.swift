@@ -1,21 +1,5 @@
 import SwiftUI
 
-/// The pill label inside a Today suggestion button. Add Food uses system glass buttons and `SuggestionGlassPill`.
-struct SuggestionPillLabel: View {
-    let title: String
-
-    var body: some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .foregroundStyle(.primary)
-            .padding(.horizontal, SearchFoodSpacing.pillHorizontalPadding)
-            .padding(.vertical, SearchFoodSpacing.pillVerticalPadding)
-            .frame(minHeight: 44)
-            .contentShape(Capsule())
-    }
-}
-
 /// A suggestion pill's title, exactly as stored, on one line. The system glass button style supplies the capsule.
 struct SuggestionGlassPillLabel: View {
     let title: String

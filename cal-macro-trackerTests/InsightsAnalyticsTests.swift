@@ -5,43 +5,6 @@ final class InsightsAnalyticsTests: XCTestCase {
     // Chart failure modes: 90D/1Y/All aggregation; sparse logged days collapsing
     // together; missing dates becoming zeroes; month/leap/DST offsets; and
     // incomplete nutrients being presented as zero.
-    // Streak failure cases: no entries; a gap before today; yesterday-only logging;
-    // and dates straddling UTC midnight in the app calendar's time zone.
-    func testCurrentStreakIsZeroWithoutEntries() {
-        let today = day(0)
-
-        XCTAssertEqual(InsightsAnalytics.currentStreak(days: [], today: today), 0)
-    }
-
-    func testCurrentStreakStopsAtGapBeforeToday() {
-        let today = day(0)
-        let points = [day(-2), today]
-
-        XCTAssertEqual(InsightsAnalytics.currentStreak(days: points, today: today), 1)
-    }
-
-    func testCurrentStreakIncludesYesterdayWhenTodayIsEmpty() {
-        let today = day(0)
-        let points = [today.advanced(byDays: -1)!]
-
-        XCTAssertEqual(InsightsAnalytics.currentStreak(days: points, today: today), 1)
-    }
-
-    func testCurrentStreakUsesAppCalendarTimeZoneAtDateBoundary() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: -8 * 60 * 60)!
-        let beforeLocalMidnight = CalendarDay(
-            date: date(year: 2026, month: 5, day: 7).addingTimeInterval(7.5 * 60 * 60),
-            calendar: calendar
-        )
-        let afterLocalMidnight = CalendarDay(
-            date: date(year: 2026, month: 5, day: 7).addingTimeInterval(8.5 * 60 * 60),
-            calendar: calendar
-        )
-
-        XCTAssertNotEqual(beforeLocalMidnight, afterLocalMidnight)
-        XCTAssertEqual(InsightsAnalytics.currentStreak(days: [beforeLocalMidnight, afterLocalMidnight], today: afterLocalMidnight), 2)
-    }
 
     func testMonthlyWeightNoticeDistinguishesNeverLoggedFromStale() {
         let today = CalendarDay(date: date(year: 2026, month: 5, day: 7))
@@ -342,19 +305,6 @@ final class InsightsAnalyticsTests: XCTestCase {
         XCTAssertEqual(summary.average, 10)
         XCTAssertEqual(summary.availableDayCount, 2)
         XCTAssertEqual(summary.loggedDayCount, 3)
-    }
-
-    func testCalorieAdherenceUsesTenPercentTargetRange() {
-        let points = [
-            point(dayOffset: 0, calories: 1_800, protein: 90),
-            point(dayOffset: 1, calories: 2_200, protein: 90),
-            point(dayOffset: 2, calories: 2_250, protein: 90)
-        ]
-
-        let adherence = InsightsAnalytics.calorieAdherence(in: points, calorieGoal: 2_000)
-
-        XCTAssertEqual(adherence.successfulDays, 2)
-        XCTAssertEqual(adherence.loggedDayCount, 3)
     }
 
     func testProteinAdherenceCountsAtLeastGoal() {

@@ -1,19 +1,17 @@
 import Foundation
 
-enum MealPhotoError: LocalizedError, Equatable {
+enum MealPhotoError: Error, Equatable {
     case offline, dailyLimit, rateLimited, timeout, unavailable
 
-    var errorDescription: String? {
+    var message: String {
         switch self {
-        case .offline: "You're offline. Check your connection, or search for the foods instead."
-        case .dailyLimit: "Meal scanning has reached its limit for today. Try again tomorrow, or search for the foods instead."
-        case .rateLimited: "Too many scans right now. Wait a minute and try again."
-        case .timeout: "The scan took too long. Try again, or search for the foods instead."
-        case .unavailable: "Couldn't scan this photo. Try again, or search for the foods instead."
+        case .offline: "You're offline. Enter foods manually, or try the photo again when you're connected."
+        case .dailyLimit: "You've reached today's meal photo limit. Enter foods manually or try again tomorrow."
+        case .rateLimited: "Too many scans right now. Wait a minute and try again, or enter foods manually."
+        case .timeout: "The scan took too long. Try again or enter foods manually."
+        case .unavailable: "Meal photo scan didn't work. Enter foods manually or try another photo."
         }
     }
-
-    var canRetry: Bool { self != .dailyLimit }
 }
 
 struct MealPhotoClient {
