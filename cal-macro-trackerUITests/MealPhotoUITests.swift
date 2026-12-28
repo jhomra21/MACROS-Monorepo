@@ -85,6 +85,12 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertNotEqual(summary.label, before, "The edited amount must change the summary total")
 
         app.buttons["Log Meal"].tap()
+        answerOilPrompt("Yes", adding: "a tablespoon of olive oil", in: app)
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Yes should open the editor")
+        let oilAmount = app.textFields.matching(NSPredicate(format: "label CONTAINS[c] %@", "oil grams")).firstMatch
+        XCTAssertTrue(scrollInCard(to: oilAmount, in: app), "Oil item missing")
+        XCTAssertEqual(amountValue(oilAmount), "14")
+        app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20), "Add Food did not close after logging")
         XCTAssertEqual(app.alerts.count, 0)
         let ring = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " calories")).firstMatch
@@ -115,20 +121,42 @@ final class MealPhotoUITests: XCTestCase {
     func testSpaghettiLogsAsOneNamedMealWithEditableEstimatedOil() {
         let app = launch(mock: "spaghetti-meatballs", pro: true, foodSearchFixture: true)
         chooseLibraryPhoto(app)
-        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["meal-photo-summary"].label.contains("Spaghetti and meatballs"))
-        XCTAssertTrue(app.buttons["meal-photo-summary"].label.contains("Includes about 2 tsp olive oil (estimate)"))
-        let compactSaveToggle = app.switches.matching(identifier: "Save to Meals").firstMatch
-        XCTAssertTrue(compactSaveToggle.exists)
-        app.buttons["Edit foods"].tap()
-        XCTAssertTrue(app.textFields["Meal name"].waitForExistence(timeout: 10))
+        let summary = app.buttons["meal-photo-summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 20))
+        XCTAssertTrue(summary.label.contains("Spaghetti and meatballs"))
+        XCTAssertFalse(summary.label.contains("Includes about"), summary.label)
+        XCTAssertFalse(summary.label.localizedCaseInsensitiveContains("olive oil"), summary.label)
+        // 180 g spaghetti, 100 g meatballs and 100 g sauce, with no oil.
+        XCTAssertTrue(summary.label.contains("574 kilocalories"), summary.label)
+        XCTAssertTrue(app.switches.matching(identifier: "Save to Meals").firstMatch.exists)
+        save(app, "oil-after-scan")
+
         let estimateNote = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "estimated. Cooking fat")).firstMatch
-        XCTAssertTrue(scrollInCard(to: estimateNote, in: app))
-        let amount = app.textFields.matching(NSPredicate(format: "label CONTAINS[c] %@", "oil grams")).firstMatch
         let total = app.descendants(matching: .any)["meal-photo-total"]
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(app.textFields["Meal name"].waitForExistence(timeout: 10))
         XCTAssertTrue(scrollInCard(to: total, in: app))
-        XCTAssertTrue(total.exists)
+        let beforeAnswer = total.label
+        XCTAssertTrue(beforeAnswer.contains("574 kilocalories"), beforeAnswer)
+        XCTAssertFalse(estimateNote.exists)
+        XCTAssertFalse(oilLabel(app).exists)
+
+        app.buttons["Log Meal"].tap()
+        answerOilPrompt("Yes", adding: "about 2 tsp olive oil", in: app, screenshot: "oil-question")
+        XCTAssertTrue(app.buttons["Show less"].exists, "Yes must not log yet")
+        save(app, "oil-after-yes")
+        app.buttons["Show less"].tap()
+        XCTAssertTrue(summary.waitForExistence(timeout: 10))
+        XCTAssertTrue(summary.label.contains("Includes about 2 tsp olive oil (estimate)"), summary.label)
+        save(app, "oil-after-yes-compact")
+        app.buttons["Edit foods"].tap()
+        XCTAssertTrue(scrollInCard(to: total, in: app))
+        XCTAssertNotEqual(total.label, beforeAnswer)
+        XCTAssertTrue(scrollInCard(to: estimateNote, in: app, reverse: true))
+        save(app, "oil-estimate-row")
+        let amount = app.textFields.matching(NSPredicate(format: "label CONTAINS[c] %@", "oil grams")).firstMatch
+        XCTAssertTrue(scrollInCard(to: total, in: app))
         let beforeEdit = total.label
         XCTAssertTrue(scrollInCard(to: amount, in: app, reverse: true))
         replaceAmount(amount, with: "12", in: app)
@@ -148,16 +176,9 @@ final class MealPhotoUITests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssertFalse(estimateNote.exists)
         XCTAssertTrue(scrollInCard(to: total, in: app))
-        let beforeRemove = total.label
-        let oilTitle = oilLabel(app)
-        XCTAssertTrue(scrollInCard(to: oilTitle, in: app, reverse: true))
-        oilTitle.swipeLeft()
-        app.buttons["Remove"].firstMatch.tap()
-        let addOil = app.buttons["Add Cooking Oil"]
-        XCTAssertTrue(scrollInCard(to: addOil, in: app))
-        XCTAssertTrue(addOil.exists)
-        XCTAssertTrue(scrollInCard(to: total, in: app))
-        XCTAssertNotEqual(total.label, beforeRemove)
+        app.buttons["Log Meal"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 3), "The question must not repeat")
+        XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
     }
 
     func testSpaghettiCanBeSavedForNextTime() {
@@ -176,6 +197,8 @@ final class MealPhotoUITests: XCTestCase {
         // A tap on the row's centre does not flip a SwiftUI switch.
         editorSaveToggle.switches.firstMatch.tap()
         XCTAssertEqual(editorSaveToggle.value as? String, "1", "Save to Meals did not turn on")
+        app.buttons["Log Meal"].tap()
+        answerOilPrompt("Yes", adding: "about 2 tsp olive oil", in: app)
         app.buttons["Log Meal"].tap()
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Spaghetti supper"].waitForExistence(timeout: 10))
@@ -208,6 +231,7 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(saveToMeals.exists)
         XCTAssertEqual(saveToMeals.value as? String, "0")
         app.buttons["Log Meal"].tap()
+        answerOilPrompt("No", adding: "about 2 tsp olive oil", in: app)
 
         let mealName = "Spaghetti and meatballs"
         let original = MealUITestSupport.loggedMealRow(mealName, occurrence: 0, in: app)
@@ -215,9 +239,10 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertNotNil(originalCalories, original.label)
         original.tap()
         XCTAssertTrue(app.navigationBars["Meal Details"].waitForExistence(timeout: 10))
-        for ingredient in ["Spaghetti, cooked", "Meatballs, beef, cooked", "Tomato sauce, canned", "Olive Oil"] {
+        for ingredient in ["Spaghetti, cooked", "Meatballs, beef, cooked", "Tomato sauce, canned"] {
             XCTAssertTrue(app.staticTexts[ingredient].waitForExistence(timeout: 10), "Missing meal snapshot: \(ingredient)")
         }
+        XCTAssertFalse(oilLabel(app).exists, "No must log the meal without oil")
         let saveMeal = app.buttons["Save Meal"]
         XCTAssertTrue(saveMeal.waitForExistence(timeout: 10))
         saveMeal.tap()
@@ -243,16 +268,13 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["food-row-\(mealName)"].waitForExistence(timeout: 10))
     }
 
-    func testSingleFoodOffersCookingOilAndLogsAsFood() {
+    func testSingleFoodAsksAboutOilAndLogsAsFood() {
         let app = launch(mock: "chain-caffe-latte", pro: true)
         chooseLibraryPhoto(app)
-        openEditor(app)
-        let addOil = app.buttons["Add Cooking Oil"]
-        XCTAssertTrue(scrollInCard(to: addOil, in: app))
-        XCTAssertTrue(addOil.exists)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 20))
         XCTAssertFalse(app.switches["Save to Meals"].exists)
-        app.buttons["Show less"].tap()
         app.buttons["Log Meal"].tap()
+        answerOilPrompt("Skip", adding: "a tablespoon of olive oil", in: app)
         XCTAssertTrue(app.buttons["add-food-camera"].waitForNonExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Starbucks Caffè Latte"].waitForExistence(timeout: 10))
         app.staticTexts["Starbucks Caffè Latte"].tap()
@@ -304,6 +326,10 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(scrollInCard(to: editorSaveToggle, in: app))
         XCTAssertTrue(editorSaveToggle.exists)
         save(app, "meal-save-toggle-ax5")
+        app.buttons["Log Meal"].tap()
+        answerOilPrompt("Yes", adding: "a tablespoon of olive oil", in: app, screenshot: "oil-question-ax5")
+        XCTAssertTrue(app.buttons["Show less"].waitForExistence(timeout: 10), "Yes should keep the editor open")
+        save(app, "oil-after-yes-ax5")
     }
 
     func testMealCardInDarkMode() {
@@ -731,6 +757,18 @@ final class MealPhotoUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    private func answerOilPrompt(
+        _ answer: String, adding addition: String, in app: XCUIApplication, screenshot: String? = nil
+    ) {
+        let prompt = app.alerts["Did you add oil, butter or dressing?"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5), "Oil prompt missing")
+        XCTAssertTrue(
+            prompt.staticTexts["Cooking fat is hard to see in a photo. Yes adds \(addition) you can edit."].exists,
+            prompt.debugDescription)
+        if let screenshot { save(app, screenshot) }
+        prompt.buttons[answer].tap()
+    }
 
     private func launch(
         mock: String,

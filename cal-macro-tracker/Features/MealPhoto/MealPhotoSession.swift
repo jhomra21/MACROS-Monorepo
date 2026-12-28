@@ -42,7 +42,7 @@ final class MealPhotoSession {
     var userMealName: String?
     var saveToMeals = false
     private var serverMealName: String?
-    private var hiddenFatWasOffered = false
+    private(set) var hiddenFatAnswer: MealPhotoHiddenFatAnswer?
 
     private var estimate: MealPhotoEstimate?
     private var didSendFeedback = false
@@ -73,19 +73,18 @@ final class MealPhotoSession {
         Self.nameWithinLimit(baseMealName)
     }
 
-    var hasFatItem: Bool {
-        items.contains(where: \.isFatItem)
-    }
-
-    var canAddCookingOil: Bool {
-        !hasFatItem && items.contains(where: { !$0.isFatItem })
-    }
-
-    private func hiddenFatAnswer(for items: [MealPhotoItem], logged: Bool) -> MealPhotoHiddenFatAnswer {
-        if logged && items.contains(where: \.isFatItem) {
-            return .yes
+    /// Fat the photo suggests for the foods still in the meal. Only added when the user answers Yes.
+    var fatEstimates: [MealPhotoHiddenFat] {
+        let fats = items.compactMap { item -> MealPhotoHiddenFat? in
+            guard let suggestion = item.suggestion, let fat = suggestion.hiddenFat else { return nil }
+            // A matched menu item's nutrition already includes its cooking fat.
+            if let chain = suggestion.chain, item.food?.externalProductID == chain.externalProductID { return nil }
+            return fat
         }
-        return hiddenFatWasOffered && !items.contains(where: \.isFatItem) ? .no : .skipped
+        return MealPhotoHiddenFat.Kind.allCases.compactMap { kind in
+            let teaspoons = fats.filter { $0.kind == kind }.reduce(0) { $0 + $1.teaspoons }
+            return teaspoons > 0 ? MealPhotoHiddenFat(kind: kind, teaspoons: min(6, teaspoons)) : nil
+        }
     }
 
     func scan(_ image: UIImage, matcher: MealPhotoMatcher, onScanned: () -> Void) async {
@@ -120,9 +119,23 @@ final class MealPhotoSession {
         }
     }
 
-    func addOilItem(matcher: MealPhotoMatcher) {
-        guard canAddCookingOil else { return }
-        items.append(.oil(matching: matcher.localMatch(for: "Olive oil")))
+    /// What answering Yes adds: the photo's estimates, or a tablespoon of olive oil when there are none.
+    func fatItemsToAdd(matcher: MealPhotoMatcher) -> [MealPhotoItem] {
+        let estimated = fatEstimates.compactMap { fat -> MealPhotoItem? in
+            let catalogFood = matcher.localMatch(sourceIdentifier: Self.catalogIdentifier(for: fat.kind))
+            guard let food = catalogFood ?? (fat.kind == .oil ? MealPhotoItem.oilFallbackFood : nil) else { return nil }
+            return .estimatedFat(matching: food, kind: fat.kind, teaspoons: fat.teaspoons)
+        }
+        return estimated.isEmpty ? [.oil(matching: matcher.localMatch(for: "Olive oil"))] : estimated
+    }
+
+    func addFat(_ fatItems: [MealPhotoItem]) {
+        hiddenFatAnswer = .yes
+        items.append(contentsOf: fatItems)
+    }
+
+    func declineFat(_ answer: MealPhotoHiddenFatAnswer) {
+        hiddenFatAnswer = answer
     }
 
     func replaceFood(of id: UUID, with food: FoodDraft) {
@@ -145,39 +158,22 @@ final class MealPhotoSession {
             try repository.logFood(action: action, loggedAt: date, operation: "Log meal photo food")
             items.removeAll { $0.id == item.id }
         }
-        sendFeedback(final: final, logged: true)
+        sendFeedback(final: final)
     }
 
     /// Reports once if the user leaves the review screen without logging.
     func finish() {
-        if phase == .review { sendFeedback(final: items, logged: false) }
+        if phase == .review { sendFeedback(final: items) }
     }
 
     private func present(_ estimate: MealPhotoEstimate, matcher: MealPhotoMatcher) {
         self.estimate = estimate
         serverMealName = estimate.mealName
         userMealName = nil
-        let resolvedFoods = estimate.foods.map(matcher.resolve)
-        items = zip(estimate.foods, resolvedFoods).map { suggestion, resolved in
+        hiddenFatAnswer = nil
+        items = estimate.foods.map { suggestion in
+            let resolved = matcher.resolve(suggestion)
             return .suggested(suggestion, food: resolved?.draft, servings: resolved?.servings)
-        }
-        let totals = Dictionary(
-            grouping: zip(estimate.foods, resolvedFoods).compactMap { suggestion, resolved -> (MealPhotoHiddenFat.Kind, Double)? in
-                guard let fat = suggestion.hiddenFat else { return nil }
-                if let chain = suggestion.chain, resolved?.draft.externalProductID == chain.externalProductID {
-                    return nil
-                }
-                return (fat.kind, fat.teaspoons)
-            },
-            by: { $0.0 }
-        )
-        for kind in MealPhotoHiddenFat.Kind.allCases {
-            guard let entries = totals[kind], !entries.isEmpty else { continue }
-            let teaspoons = min(6, entries.reduce(0) { $0 + $1.1 })
-            let catalogFood = matcher.localMatch(sourceIdentifier: Self.catalogIdentifier(for: kind))
-            guard let food = catalogFood ?? (kind == .oil ? MealPhotoItem.oilFallbackFood : nil) else { continue }
-            items.append(.estimatedFat(matching: food, kind: kind, teaspoons: teaspoons))
-            hiddenFatWasOffered = true
         }
         phase = .review
     }
@@ -204,7 +200,7 @@ final class MealPhotoSession {
         }
     }
 
-    private func sendFeedback(final: [MealPhotoItem], logged: Bool) {
+    private func sendFeedback(final: [MealPhotoItem]) {
         guard let estimate, !didSendFeedback else { return }
         didSendFeedback = true
         let feedback = MealPhotoFeedback.make(
@@ -212,7 +208,7 @@ final class MealPhotoSession {
             model: estimate.model,
             suggested: estimate.foods,
             final: final,
-            hiddenFatAnswer: hiddenFatAnswer(for: final, logged: logged)
+            hiddenFatAnswer: hiddenFatAnswer ?? .skipped
         )
         let client = client
         Task { await client.send(feedback) }

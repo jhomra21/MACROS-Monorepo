@@ -30,6 +30,8 @@ struct MealPhotoCameraCard: View {
     @Namespace private var morph
     @State private var summaryHeight: CGFloat = 0
     @State private var actionRowHeight: CGFloat = 0
+    @State private var isOilPromptPresented = false
+    @State private var fatOnOffer: [MealPhotoItem] = []
     @State private var logFeedbackToken = 0
     @FocusState private var focusedItemID: UUID?
 
@@ -64,9 +66,35 @@ struct MealPhotoCameraCard: View {
             .formatted(.list(type: .and, width: .narrow))
     }
 
+    private var oilPromptMessage: String {
+        let amounts = fatOnOffer.compactMap { item -> String? in
+            guard case let .estimatedFat(kind, teaspoons) = item.origin else { return nil }
+            return "\(teaspoons.roundedForDisplay) tsp \(kind.summaryName)"
+        }
+        let addition =
+            amounts.isEmpty ? "a tablespoon of olive oil" : "about \(amounts.formatted(.list(type: .and)))"
+        return "Cooking fat is hard to see in a photo. Yes adds \(addition) you can edit."
+    }
+
     var body: some View {
         Group {
             if isExpanded { expanded } else { compact }
+        }
+        .alert("Did you add oil, butter or dressing?", isPresented: $isOilPromptPresented) {
+            Button("Yes") {
+                session.addFat(fatOnOffer)
+                isExpanded = true
+            }
+            Button("No") {
+                session.declineFat(.no)
+                logMeal()
+            }
+            Button("Skip") {
+                session.declineFat(.skipped)
+                logMeal()
+            }
+        } message: {
+            Text(oilPromptMessage)
         }
         .sensoryFeedback(.success, trigger: logFeedbackToken)
         .onChange(of: isExpanded) { _, expanded in
@@ -156,7 +184,7 @@ struct MealPhotoCameraCard: View {
 
     private var logButton: some View {
         // The card's primary foreground would turn the label black on the accent fill in light mode.
-        Button(action: logMeal) { Text("Log Meal").frame(maxWidth: .infinity).foregroundStyle(.white) }
+        Button(action: requestLog) { Text("Log Meal").frame(maxWidth: .infinity).foregroundStyle(.white) }
             .buttonStyle(.glassProminent)
             .disabled(!session.canLog)
     }
@@ -227,9 +255,6 @@ struct MealPhotoCameraCard: View {
             }
             Section {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
-                if session.canAddCookingOil {
-                    Button("Add Cooking Oil", systemImage: "plus", action: addCookingOil)
-                }
             }
             .listRowBackground(PlatformColors.cameraCardRowBackground)
             if session.items.count >= 2 {
@@ -261,8 +286,13 @@ struct MealPhotoCameraCard: View {
 
     // MARK: Logging
 
-    private func addCookingOil() {
-        session.addOilItem(matcher: matcher)
+    private func requestLog() {
+        if session.hiddenFatAnswer == nil {
+            fatOnOffer = session.fatItemsToAdd(matcher: matcher)
+            isOilPromptPresented = true
+        } else {
+            logMeal()
+        }
     }
 
     private func logMeal() {
