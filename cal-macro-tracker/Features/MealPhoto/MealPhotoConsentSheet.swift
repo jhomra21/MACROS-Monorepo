@@ -32,6 +32,8 @@ struct MealPhotoConsentSheet: View {
                 }
         }
         .presentationDetents([detent])
+        // The default see-through sheet lets a bright photo wash out the grey text and the link.
+        .presentationBackground(PlatformColors.cardBackground)
         // The sheet has one height, and a visible grabber would be VoiceOver's first element instead of the title.
         .presentationDragIndicator(.hidden)
     }
