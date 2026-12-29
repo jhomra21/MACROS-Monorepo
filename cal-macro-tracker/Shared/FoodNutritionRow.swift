@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct FoodNutritionRow<Title: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let title: Title
     let subtitle: String?
     let calories: Double
@@ -8,7 +10,6 @@ struct FoodNutritionRow<Title: View>: View {
     let carbs: Double
     let fat: Double
     var verticalPadding: CGFloat = 16
-    var isStacked: Bool = false
     /// Read-only logged totals show whole numbers. Editors and search results keep their decimals.
     var showsWholeNumbers = false
     private var leadingView: AnyView?
@@ -20,7 +21,6 @@ struct FoodNutritionRow<Title: View>: View {
         carbs: Double,
         fat: Double,
         verticalPadding: CGFloat = 16,
-        isStacked: Bool = false,
         @ViewBuilder title: () -> Title
     ) {
         self.title = title()
@@ -30,10 +30,9 @@ struct FoodNutritionRow<Title: View>: View {
         self.carbs = carbs
         self.fat = fat
         self.verticalPadding = verticalPadding
-        self.isStacked = isStacked
     }
 
-    /// Adds a view before the name, such as a thumbnail. It stays beside the name when the row stacks.
+    /// Adds a view before the name, such as a thumbnail. It moves above the name when the row stacks, so long words get the full width.
     func leading<Leading: View>(@ViewBuilder _ content: () -> Leading) -> Self {
         var row = self
         row.leadingView = AnyView(content())
@@ -47,8 +46,13 @@ struct FoodNutritionRow<Title: View>: View {
         return row
     }
 
+    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(alignment: isStacked ? .top : .center, spacing: 12) {
+        let layout =
+            isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             leadingView
             rowContent
         }
@@ -120,8 +124,7 @@ extension FoodNutritionRow where Title == Text {
         protein: Double,
         carbs: Double,
         fat: Double,
-        verticalPadding: CGFloat = 16,
-        isStacked: Bool = false
+        verticalPadding: CGFloat = 16
     ) {
         self.init(
             subtitle: subtitle,
@@ -129,8 +132,7 @@ extension FoodNutritionRow where Title == Text {
             protein: protein,
             carbs: carbs,
             fat: fat,
-            verticalPadding: verticalPadding,
-            isStacked: isStacked
+            verticalPadding: verticalPadding
         ) {
             Text(name)
         }

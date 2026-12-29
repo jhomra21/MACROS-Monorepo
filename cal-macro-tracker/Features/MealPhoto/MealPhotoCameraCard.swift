@@ -31,7 +31,10 @@ struct MealPhotoCameraCard: View {
     @State private var summaryHeight: CGFloat = 0
     @State private var actionRowHeight: CGFloat = 0
     @State private var isOilPromptPresented = false
+    @State private var fatOnOffer: [MealPhotoItem] = []
+    @State private var fatRowToReveal: UUID?
     @State private var logFeedbackToken = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var focusedItemID: UUID?
 
     private var matcher: MealPhotoMatcher { MealPhotoMatcher(modelContext: modelContext) }
@@ -47,8 +50,32 @@ struct MealPhotoCameraCard: View {
     }
 
     private var foodNames: String {
-        let names = session.items.compactMap { $0.suggestion?.name ?? $0.food?.name }
+        let names = session.items.compactMap { item -> String? in
+            guard !item.isUneditedFatEstimate else { return nil }
+            return item.mealNameComponent ?? item.food?.name
+        }
         return names.isEmpty ? "No foods yet" : names.formatted(.list(type: .and, width: .narrow))
+    }
+
+    private var fatSummary: String? {
+        let fats = session.items.compactMap { item -> (String, Double)? in
+            guard item.isUneditedFatEstimate, case let .estimatedFat(kind, teaspoons) = item.origin else { return nil }
+            return (kind.summaryName, teaspoons)
+        }
+        guard !fats.isEmpty else { return nil }
+        return "Includes about "
+            + fats.map { "\($0.1.roundedForDisplay) tsp \($0.0) (estimate)" }
+            .formatted(.list(type: .and, width: .narrow))
+    }
+
+    private var oilPromptMessage: String {
+        let amounts = fatOnOffer.compactMap { item -> String? in
+            guard case let .estimatedFat(kind, teaspoons) = item.origin else { return nil }
+            return "\(teaspoons.roundedForDisplay) tsp \(kind.summaryName)"
+        }
+        let addition =
+            amounts.isEmpty ? "a tablespoon of olive oil" : "about \(amounts.formatted(.list(type: .and)))"
+        return "Cooking fat is hard to see in a photo. Yes adds \(addition) you can edit."
     }
 
     var body: some View {
@@ -57,19 +84,20 @@ struct MealPhotoCameraCard: View {
         }
         .alert("Did you add oil, butter or dressing?", isPresented: $isOilPromptPresented) {
             Button("Yes") {
-                session.addOilItem(matcher: matcher)
+                session.addFat(fatOnOffer)
+                fatRowToReveal = fatOnOffer.first?.id
                 isExpanded = true
             }
             Button("No") {
-                session.hiddenFatAnswer = .no
+                session.declineFat(.no)
                 logMeal()
             }
             Button("Skip") {
-                session.hiddenFatAnswer = .skipped
+                session.declineFat(.skipped)
                 logMeal()
             }
         } message: {
-            Text("Cooking fat is hard to see in a photo. Yes adds a tablespoon of olive oil you can edit.")
+            Text(oilPromptMessage)
         }
         .sensoryFeedback(.success, trigger: logFeedbackToken)
         .onChange(of: isExpanded) { _, expanded in
@@ -88,12 +116,22 @@ struct MealPhotoCameraCard: View {
                         isExpanded = true
                     } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(foodNames)
+                            Text(session.items.count >= 2 ? session.effectiveMealName : foodNames)
                                 .font(.headline)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                                 .matchedGeometryEffect(id: "title", in: morph)
                             MealPhotoNutritionRow(nutrients: total)
+                            if session.items.count >= 2 {
+                                Text(foodNames)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                if let fatSummary {
+                                    Text(fatSummary)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -105,6 +143,9 @@ struct MealPhotoCameraCard: View {
                         Text("Edit foods to choose an amount for each item.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                    }
+                    if session.items.count >= 2 {
+                        Toggle("Save to Meals", isOn: $session.saveToMeals)
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) {
@@ -162,6 +203,12 @@ struct MealPhotoCameraCard: View {
                         guard let id else { return }
                         withAnimation { proxy.scrollTo(MealPhotoItemSection.amountRowID(id), anchor: .center) }
                     }
+                    // `initial` covers Yes from the compact card, where this editor is only now being created.
+                    .onChange(of: fatRowToReveal, initial: true) { _, id in
+                        guard let id else { return }
+                        proxy.scrollTo(MealPhotoItemSection.titleRowID(id), anchor: .top)
+                        fatRowToReveal = nil
+                    }
             }
             // Done in the header is the only action while typing, so the button never sits above the keyboard.
             if focusedItemID == nil {
@@ -197,8 +244,29 @@ struct MealPhotoCameraCard: View {
         .padding(.bottom, 8)
     }
 
+    // Not LabeledContent: it merges the label into the field's tap target, and a centre tap misses.
+    private var mealNameRow: some View {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout =
+            isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            // The field already reads as "Meal name".
+            Text("Name").accessibilityHidden(true)
+            TextField("Meal name", text: $session.mealNameText, prompt: Text(session.mealNamePrompt))
+                .multilineTextAlignment(isStacked ? .leading : .trailing)
+                .accessibilityLabel("Meal name")
+        }
+    }
+
     private var editor: some View {
         List {
+            if session.items.count >= 2 {
+                Section {
+                    mealNameRow
+                }
+                .listRowBackground(PlatformColors.cameraCardRowBackground)
+            }
             ForEach($session.items) { $item in
                 let id = item.id
                 MealPhotoItemSection(
@@ -212,8 +280,17 @@ struct MealPhotoCameraCard: View {
                 Button("Add Food", systemImage: "plus") { onPickFood(.add) }
             }
             .listRowBackground(PlatformColors.cameraCardRowBackground)
+            if session.items.count >= 2 {
+                Section {
+                    Toggle("Save to Meals", isOn: $session.saveToMeals)
+                } footer: {
+                    Text("Find it in Add Food under Meals.")
+                }
+                .listRowBackground(PlatformColors.cameraCardRowBackground)
+            }
             Section {
                 MealPhotoNutritionRow(nutrients: total)
+                    .accessibilityIdentifier("meal-photo-total")
             } header: {
                 Text("Total")
             } footer: {
@@ -234,6 +311,7 @@ struct MealPhotoCameraCard: View {
 
     private func requestLog() {
         if session.hiddenFatAnswer == nil {
+            fatOnOffer = session.fatItemsToAdd(matcher: matcher)
             isOilPromptPresented = true
         } else {
             logMeal()

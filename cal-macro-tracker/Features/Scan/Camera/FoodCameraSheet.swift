@@ -25,6 +25,7 @@ struct FoodCameraSheet: View {
     @Environment(AppEntitlements.self) private var entitlements
     @Query private var goals: [DailyGoals]
     @AppStorage(AppStorageKeys.mealPhotoTrialScansUsed) private var trialScansUsed = 0
+    @AppStorage(AppStorageKeys.mealPhotoEstimatesAllowed) private var allowsMealPhotoEstimates = false
 
     let loggingDay: CalendarDay?
     let onFoodLogged: () -> Void
@@ -44,6 +45,7 @@ struct FoodCameraSheet: View {
     @State var processingTask: Task<Void, Never>?
     @State var barcodeCaptureTask: Task<Void, Never>?
     @State var useStillCamera = false
+    @State private var stillCameraImage: UIImage?
     @State var captureImageData: Data?
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
@@ -129,13 +131,12 @@ struct FoodCameraSheet: View {
                         }
                 }
             }
-            .sheet(isPresented: $useStillCamera) {
+            .sheet(isPresented: $useStillCamera, onDismiss: finishStillCamera) {
                 CameraImagePicker(onImagePicked: { image in
+                    stillCameraImage = image
                     useStillCamera = false
-                    send(.imagePicked(FoodCameraFlow.Photo(image)))
                 }) {
                     useStillCamera = false
-                    resumeScanning()
                 }
                 .ignoresSafeArea()
             }
@@ -183,6 +184,12 @@ struct FoodCameraSheet: View {
             .photosPicker(isPresented: $showingLibraryPicker, selection: $selectedPhoto, matching: .images)
             .sheet(isPresented: $isMealPhotoPaywallPresented) {
                 ProPaywallSheet(context: .mealPhoto)
+            }
+            .sheet(item: mealPhotoConsentPrompt) { prompt in
+                MealPhotoConsentSheet(
+                    onContinue: { allowMealPhotoEstimates(request: prompt.id) },
+                    onNotNow: { declineMealPhotoEstimate(request: prompt.id) }
+                )
             }
         }
         .background { Color.black.ignoresSafeArea() }
@@ -251,7 +258,7 @@ struct FoodCameraSheet: View {
             )
             .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
             .cameraResultCard(opaque: true)
-        } else if isProcessingPhoto {
+        } else if isProcessingPhoto || flow.phase == .askingMealPhotoConsent {
             // The loading overlay on the photo is the only status while a photo is read or estimated.
             EmptyView()
         } else {
@@ -525,7 +532,7 @@ struct FoodCameraSheet: View {
     private var isResultFrozen: Bool {
         switch result.kind {
         case .barcode, .barcodeLogged, .label, .labelLogged, .remoteFood, .remoteFoodLogged, .meal, .packagedSearch: true
-        case .message, .hint, .error: isProcessingPhoto
+        case .message, .hint, .error: isProcessingPhoto || flow.phase == .askingMealPhotoConsent
         }
     }
 
@@ -534,7 +541,7 @@ struct FoodCameraSheet: View {
             switch result.kind {
             case _ where isProcessingPhoto: "Cancel"
             case .label, .meal: "Retake"
-            case .error where mealSession != nil: "Retake"
+            case .error where mealSession != nil || result == .error(MealPhotoConsentSheet.declinedMessage): "Retake"
             default: "Scan again"
             }
         return Button {
@@ -627,6 +634,14 @@ struct FoodCameraSheet: View {
 
     private func requestExit(_ exit: CameraDetailsExit) {
         if detailsEditor?.isDirty == true { pendingExit = exit } else if exit == .close { closeCamera() } else { resumeScanning() }
+    }
+
+    /// Runs once the system camera has finished closing, so the permission sheet never opens over it.
+    private func finishStillCamera() {
+        let image = stillCameraImage
+        stillCameraImage = nil
+        guard flow.phase != .dismissed else { return }
+        if let image { send(.imagePicked(FoodCameraFlow.Photo(image))) } else { resumeScanning() }
     }
 
     private func closeCamera() {
@@ -828,10 +843,39 @@ struct FoodCameraSheet: View {
                     ))
                 return
             }
+            // The only place a meal photo is sent from, so nothing leaves the device without permission.
+            guard allowsMealPhotoEstimates else {
+                send(.mealPhotoConsentNeeded(photo))
+                return
+            }
             startProcessing { await estimateMeal(photo, request: $0) }
         case .log(let servings):
             logBarcode(servings: servings)
         }
+    }
+
+    private struct MealPhotoConsentPrompt: Identifiable {
+        let id: FoodCameraFlow.RequestID
+    }
+
+    private var mealPhotoConsentPrompt: Binding<MealPhotoConsentPrompt?> {
+        Binding(
+            get: { flow.mealPhotoConsentRequest.map(MealPhotoConsentPrompt.init) },
+            set: { prompt in
+                // SwiftUI writes nil when the sheet is swiped away. After an answer the flow has moved on and ignores it.
+                if prompt == nil, let request = flow.mealPhotoConsentRequest { declineMealPhotoEstimate(request: request) }
+            }
+        )
+    }
+
+    private func allowMealPhotoEstimates(request: FoodCameraFlow.RequestID) {
+        guard flow.mealPhotoConsentRequest == request else { return }
+        allowsMealPhotoEstimates = true
+        send(.mealPhotoConsentGiven, request: request)
+    }
+
+    private func declineMealPhotoEstimate(request: FoodCameraFlow.RequestID) {
+        send(.mealEstimateUnavailable(MealPhotoConsentSheet.declinedMessage), request: request)
     }
 
     private var preview: some View {

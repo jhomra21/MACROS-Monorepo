@@ -14,6 +14,7 @@ nonisolated struct MealPhotoEstimate: Equatable, Sendable {
     let status: Status
     let foods: [MealPhotoSuggestedFood]
     let product: PackagedMealPhotoProduct?
+    let mealName: String?
 }
 
 nonisolated struct PackagedMealPhotoProduct: Decodable, Equatable, Sendable {
@@ -61,6 +62,7 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
     let grams: Double?
     let preparation: String?
     let hiddenFatLikely: Bool
+    let hiddenFat: MealPhotoHiddenFat?
     let volumeMl: Double?
     let match: MealPhotoFoodMatch?
     /// Countable items the photo showed (3 pancakes) and the household unit they were counted in.
@@ -73,7 +75,8 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
 
     init(
         id: UUID = UUID(), name: String, grams: Double?, preparation: String? = nil,
-        hiddenFatLikely: Bool = false, volumeMl: Double? = nil, match: MealPhotoFoodMatch? = nil,
+        hiddenFatLikely: Bool = false, hiddenFat: MealPhotoHiddenFat? = nil,
+        volumeMl: Double? = nil, match: MealPhotoFoodMatch? = nil,
         count: Double? = nil, unit: String? = nil, chain: RemoteSearchResult? = nil, alternates: [MealPhotoFoodMatch] = []
     ) {
         self.id = id
@@ -81,6 +84,7 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
         self.grams = grams
         self.preparation = preparation
         self.hiddenFatLikely = hiddenFatLikely
+        self.hiddenFat = hiddenFat
         self.volumeMl = volumeMl
         self.match = match
         self.count = count
@@ -90,12 +94,19 @@ nonisolated struct MealPhotoSuggestedFood: Equatable, Identifiable, Sendable {
     }
 }
 
+nonisolated struct MealPhotoHiddenFat: Decodable, Equatable, Sendable {
+    enum Kind: String, Decodable, CaseIterable, Sendable { case oil, butter, dressing }
+    let kind: Kind
+    let teaspoons: Double
+}
+
 /// Parses and sanitizes the Worker response. Malformed foods are dropped instead of failing the whole scan.
 nonisolated enum MealPhotoResponseParser {
     static let maximumFoods = 15
     static let maximumGrams = 3_000.0
     static let maximumNameLength = 80
     static let maximumCount = 100.0
+    static let maximumMealNameLength = 60
 
     enum ParseError: Error { case invalidResponse }
 
@@ -105,6 +116,19 @@ nonisolated enum MealPhotoResponseParser {
         let status: String?
         let foods: [RawFood]?
         let product: PackagedMealPhotoProduct?
+        let mealName: String?
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: Key.self)
+            requestId = try? container.decode(String.self, forKey: .requestId)
+            model = try? container.decode(String.self, forKey: .model)
+            status = try? container.decode(String.self, forKey: .status)
+            foods = try? container.decode([RawFood].self, forKey: .foods)
+            product = try? container.decodeIfPresent(PackagedMealPhotoProduct.self, forKey: .product)
+            mealName = try? container.decode(String.self, forKey: .mealName)
+        }
+
+        private enum Key: String, CodingKey { case requestId, model, status, foods, product, mealName }
     }
 
     private struct RawFood: Decodable {
@@ -118,6 +142,7 @@ nonisolated enum MealPhotoResponseParser {
         let unit: String?
         let chain: RemoteSearchResult?
         let alternates: [MealPhotoFoodMatch]?
+        let hiddenFat: RawHiddenFat?
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: Key.self)
@@ -131,11 +156,25 @@ nonisolated enum MealPhotoResponseParser {
             unit = try? container.decode(String.self, forKey: .unit)
             chain = try? container.decodeIfPresent(RemoteSearchResult.self, forKey: .chain)
             alternates = try? container.decodeIfPresent([MealPhotoFoodMatch].self, forKey: .alternates)
+            hiddenFat = try? container.decodeIfPresent(RawHiddenFat.self, forKey: .hiddenFat)
         }
 
         private enum Key: String, CodingKey {
-            case name, grams, preparation, hiddenFatLikely, volumeMl, match, count, unit, chain, alternates
+            case name, grams, preparation, hiddenFatLikely, hiddenFat, volumeMl, match, count, unit, chain, alternates
         }
+    }
+
+    private struct RawHiddenFat: Decodable {
+        let kind: String?
+        let teaspoons: Double?
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: Key.self)
+            kind = try? container.decode(String.self, forKey: .kind)
+            teaspoons = try? container.decode(Double.self, forKey: .teaspoons)
+        }
+
+        private enum Key: String, CodingKey { case kind, teaspoons }
     }
 
     static func parse(_ data: Data) throws -> MealPhotoEstimate {
@@ -150,7 +189,8 @@ nonisolated enum MealPhotoResponseParser {
             model: model,
             status: status,
             foods: Array(foods),
-            product: status == .packaged ? raw.product : nil
+            product: status == .packaged ? raw.product : nil,
+            mealName: status == .ok ? raw.mealName.flatMap(sanitizedMealName) : nil
         )
     }
 
@@ -166,6 +206,7 @@ nonisolated enum MealPhotoResponseParser {
             grams: grams,
             preparation: raw.preparation.flatMap(TextNormalization.trimmedNonEmpty),
             hiddenFatLikely: raw.hiddenFatLikely ?? false,
+            hiddenFat: sanitized(raw.hiddenFat),
             volumeMl: volumeMl,
             match: raw.match,
             count: raw.count.flatMap { $0.isFinite && $0 > 0 ? min($0, maximumCount) : nil },
@@ -173,5 +214,17 @@ nonisolated enum MealPhotoResponseParser {
             chain: raw.chain,
             alternates: raw.alternates ?? []
         )
+    }
+
+    private static func sanitizedMealName(_ value: String) -> String? {
+        let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !name.isEmpty && name.count <= maximumMealNameLength ? name : nil
+    }
+
+    private static func sanitized(_ raw: RawHiddenFat?) -> MealPhotoHiddenFat? {
+        guard let raw, let kind = raw.kind.flatMap(MealPhotoHiddenFat.Kind.init(rawValue:)),
+            let teaspoons = raw.teaspoons, teaspoons.isFinite, teaspoons > 0
+        else { return nil }
+        return MealPhotoHiddenFat(kind: kind, teaspoons: min(6, max(0.5, teaspoons)))
     }
 }

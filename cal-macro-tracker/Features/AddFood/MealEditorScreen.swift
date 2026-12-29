@@ -73,7 +73,7 @@ struct MealEditorScreen: View {
             Section("Nutrition") {
                 FoodNutritionRow(
                     name: "Meal Total",
-                    subtitle: "\(components.count) foods",
+                    subtitle: components.count == 1 ? "1 food" : "\(components.count) foods",
                     calories: aggregateNutrients.calories,
                     protein: aggregateNutrients.protein,
                     carbs: aggregateNutrients.carbs,
@@ -117,6 +117,7 @@ struct MealEditorScreen: View {
                 } label: {
                     Label("Add Food", systemImage: "plus")
                 }
+                .accessibilityIdentifier("meal-editor-add-food")
             } header: {
                 Text("Foods")
             } footer: {

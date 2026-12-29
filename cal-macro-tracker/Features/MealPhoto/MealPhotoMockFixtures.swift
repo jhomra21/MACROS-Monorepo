@@ -2,7 +2,10 @@
 import Foundation
 
 /// Stand-ins for the Worker while it is not deployed. Active only with the launch argument
-/// `-MealPhotoMockResponse <typical-plate|not-food|unclear|packaged|packaged-with-product|packaged-store-brand|volume-only-drink|chain-egg-white-grill|chain-caffe-latte|pancakes-prepared|creamer-tbsp|generic-latte|everyday-foods|error|error-offline|error-daily-limit|error-rate-limited|error-timeout>`.
+/// `-MealPhotoMockResponse <spaghetti-meatballs|typical-plate|not-food|unclear|`
+/// `packaged|packaged-with-product|packaged-store-brand|volume-only-drink|chain-egg-white-grill|`
+/// `chain-caffe-latte|pancakes-prepared|creamer-tbsp|generic-latte|everyday-foods|error|error-offline|`
+/// `error-daily-limit|error-rate-limited|error-timeout>`.
 enum MealPhotoMockFixtures {
     static var requestedName: String? {
         UserDefaults.standard.string(forKey: "MealPhotoMockResponse")
@@ -23,6 +26,12 @@ enum MealPhotoMockFixtures {
     }
 
     static let fixtures: [String: String] = [
+        "spaghetti-meatballs": """
+        {"requestId":"mock-spaghetti-meatballs","model":"gemini-3.5-flash-lite","status":"ok","mealName":"Spaghetti and meatballs","foods":[
+        {"name":"Spaghetti","grams":180,"match":{"source":"usdaFNDDS","fdcId":2708494,"description":"Spaghetti, cooked","per100g":{"calories":158,"protein":5.8,"carbs":30.9,"fat":0.9,"saturatedFat":0.2,"fiber":1.8,"sugars":0.6,"sodium":1}}},
+        {"name":"Meatballs","grams":100,"match":{"source":"usdaFNDDS","fdcId":2706185,"description":"Meatballs, beef, cooked","per100g":{"calories":250,"protein":14.2,"carbs":8.1,"fat":17.4,"saturatedFat":6.8,"fiber":0.4,"sugars":1.2,"sodium":520}}},
+        {"name":"Tomato sauce","grams":100,"hiddenFat":{"kind":"oil","teaspoons":2},"match":{"source":"usdaFNDDS","fdcId":2708613,"description":"Tomato sauce, canned","per100g":{"calories":40,"protein":1.5,"carbs":7.6,"fat":0.5,"fiber":1.5,"sugars":5.2,"sodium":400}}}]}
+        """,
         "typical-plate": """
         {"requestId":"mock-typical","model":"gemini-3.5-flash-lite","status":"ok","foods":[
         {"name":"Grilled salmon","grams":120,"lowGrams":100,"highGrams":140,"preparation":"grilled","hiddenFatLikely":true,"volumeMl":null,"match":{"source":"usdaFNDDS","fdcId":175167,"description":"Fish, salmon, Atlantic, farmed, cooked","per100g":{"calories":206,"protein":22.1,"carbs":0,"fat":12.4,"saturatedFat":2.4,"fiber":0,"sugars":0,"sodium":61,"cholesterol":63}}},

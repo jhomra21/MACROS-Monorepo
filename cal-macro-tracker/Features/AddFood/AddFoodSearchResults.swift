@@ -6,6 +6,12 @@ enum SearchFoodSpacing {
     static let contentMargin: CGFloat = 16
     static let rowSpacing: CGFloat = 12
     static let rowVertical: CGFloat = 10
+    static let foodRowInsets = EdgeInsets(
+        top: 0,
+        leading: SearchFoodSpacing.contentMargin,
+        bottom: 0,
+        trailing: SearchFoodSpacing.contentMargin
+    )
     static let pillSpacing: CGFloat = 8
     static let pillMaxWidth: CGFloat = 220
     /// Room above and below the pills for the glass edge, which draws outside the button.
@@ -126,7 +132,7 @@ struct SearchFoodListView: View {
                     ForEach(localResults) { result in
                         localResultLink(for: result)
                             .environment(\.defaultMinListRowHeight, 0)
-                            .listRowInsets(foodRowInsets)
+                            .listRowInsets(SearchFoodSpacing.foodRowInsets)
                     }
                 }
             } header: {
@@ -189,15 +195,6 @@ struct SearchFoodListView: View {
                 onFoodLogged: onFoodLogged
             )
         }
-    }
-
-    private var foodRowInsets: EdgeInsets {
-        EdgeInsets(
-            top: 0,
-            leading: SearchFoodSpacing.contentMargin,
-            bottom: 0,
-            trailing: SearchFoodSpacing.contentMargin
-        )
     }
 
     private var suggestionPillRow: some View {

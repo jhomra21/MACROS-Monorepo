@@ -30,6 +30,9 @@ struct MealPhotoClient {
     func estimate(jpeg: Data) async throws -> MealPhotoEstimate {
         #if DEBUG
         if let fixture = MealPhotoMockFixtures.requestedName {
+            // Lets UI tests catch a photo sent without permission even when its result is dropped.
+            precondition(
+                defaults.bool(forKey: AppStorageKeys.mealPhotoEstimatesAllowed), "Meal photo sent without permission")
             let delay = UserDefaults.standard.integer(forKey: "MealPhotoMockDelayMilliseconds")
             // A bounded fixture-only delay lets UI tests capture the estimating state deterministically.
             if delay > 0 { try await Task.sleep(for: .milliseconds(delay)) }

@@ -84,6 +84,53 @@ final class MealPhotoTests: XCTestCase {
         XCTAssertNil(ordinary.product)
     }
 
+    func testMealNameAndHiddenFatAreSanitizedWithoutRejectingFoods() throws {
+        let parsed = try MealPhotoResponseParser.parse(
+            Data(
+                #"""
+                {"requestId":"r1","model":"m","status":"ok","mealName":"  Pasta night  ","foods":[
+                {"name":"Pasta","grams":100,"hiddenFat":{"kind":"oil","teaspoons":2}},
+                {"name":"Invalid fat","grams":50,"hiddenFat":{"kind":"unknown","teaspoons":2}},
+                {"name":"Invalid type","grams":50,"hiddenFat":{"kind":"butter","teaspoons":"2"}},
+                {"name":"Non-finite","grams":50,"hiddenFat":{"kind":"oil","teaspoons":1e999}}
+                ]}
+                """#.utf8
+            )
+        )
+        XCTAssertEqual(parsed.mealName, "Pasta night")
+        XCTAssertEqual(parsed.foods[0].hiddenFat?.kind, .oil)
+        XCTAssertEqual(parsed.foods[0].hiddenFat?.teaspoons, 2)
+        XCTAssertNil(parsed.foods[1].hiddenFat)
+        XCTAssertNil(parsed.foods[2].hiddenFat)
+        XCTAssertNil(parsed.foods[3].hiddenFat)
+    }
+
+    func testMealNameTooLongOrWrongTypeIsIgnored() throws {
+        for value in [String(repeating: "x", count: 61), ""] {
+            let parsed = try MealPhotoResponseParser.parse(
+                Data(#"{"requestId":"r1","model":"m","status":"ok","mealName":"\#(value)","foods":[]}"#.utf8)
+            )
+            XCTAssertNil(parsed.mealName)
+        }
+        let parsed = try MealPhotoResponseParser.parse(
+            Data(#"{"requestId":"r1","model":"m","status":"ok","mealName":42,"foods":[]}"#.utf8)
+        )
+        XCTAssertNil(parsed.mealName)
+    }
+
+    func testHiddenFatTeaspoonsClampToSupportedRange() throws {
+        let parsed = try MealPhotoResponseParser.parse(
+            Data(
+                #"""
+                {"requestId":"r1","model":"m","status":"ok","foods":[
+                {"name":"Small","grams":10,"hiddenFat":{"kind":"oil","teaspoons":0.1}},
+                {"name":"Large","grams":10,"hiddenFat":{"kind":"butter","teaspoons":9}}]}
+                """#.utf8
+            )
+        )
+        XCTAssertEqual(parsed.foods.map { $0.hiddenFat?.teaspoons }, [0.5, 6])
+    }
+
     func testPackagedPhotoSearchQueryCleansAndDeduplicatesOCRText() {
         XCTAssertEqual(
             PackagedPhotoSearchQuery.fromVisibleText([
@@ -106,11 +153,150 @@ final class MealPhotoTests: XCTestCase {
 
     func testDebugFixturesParse() throws {
         XCTAssertEqual(try MealPhotoMockFixtures.response(named: "typical-plate").foods.count, 3)
+        XCTAssertEqual(try MealPhotoMockFixtures.response(named: "spaghetti-meatballs").mealName, "Spaghetti and meatballs")
         XCTAssertEqual(try MealPhotoMockFixtures.response(named: "not-food").status, .notFood)
         let drink = try MealPhotoMockFixtures.response(named: "volume-only-drink")
         XCTAssertNil(drink.foods[0].grams)
         XCTAssertEqual(drink.foods[0].volumeMl, 250)
         XCTAssertThrowsError(try MealPhotoMockFixtures.response(named: "error"))
+    }
+
+    func testDerivedMealNameUsesFatNamesWhenNoFoodRowsRemain() {
+        let oil = FoodItem(
+            name: "Olive oil", source: .custom, servingDescription: "1 tsp", gramsPerServing: 4.5,
+            caloriesPerServing: 40, proteinPerServing: 0, fatPerServing: 4.5, carbsPerServing: 0
+        )
+        let butter = FoodItem(
+            name: "Butter", source: .custom, servingDescription: "1 tsp", gramsPerServing: 4.7,
+            caloriesPerServing: 34, proteinPerServing: 0, fatPerServing: 3.8, carbsPerServing: 0
+        )
+        let session = MealPhotoSession()
+        session.items = [
+            .oil(matching: FoodDraft(foodItem: oil)),
+            .estimatedFat(matching: FoodDraft(foodItem: butter), kind: .butter, teaspoons: 1)
+        ]
+
+        XCTAssertTrue(session.mealNamePrompt.contains("Olive oil"))
+        XCTAssertTrue(session.mealNamePrompt.contains("Butter"))
+    }
+
+    func testDuplicateMealComponentsMergeAmountsAndConvertMixedModes() throws {
+        let foodID = UUID()
+        let item = FoodItem(
+            id: foodID, name: "Rice", source: .custom, servingDescription: "1 cup", gramsPerServing: 150,
+            caloriesPerServing: 200, proteinPerServing: 4, fatPerServing: 1, carbsPerServing: 40
+        )
+        let merged = try MealComponentInput.mergingDuplicates(
+            [
+                MealComponentInput(foodItemID: foodID, quantityMode: .servings, quantityAmount: 1),
+                MealComponentInput(foodItemID: foodID, quantityMode: .grams, quantityAmount: 75),
+                MealComponentInput(foodItemID: foodID, quantityMode: .servings, quantityAmount: 0.5)
+            ],
+            foodsByID: [foodID: item]
+        )
+        XCTAssertEqual(merged, [MealComponentInput(foodItemID: foodID, quantityMode: .grams, quantityAmount: 300)])
+    }
+
+    func testCommonFoodDuplicateMixedModesLogsAndMergesWhenSaved() throws {
+        let schema = Schema([FoodItem.self, LogEntry.self, Meal.self, MealComponent.self, LoggedMealComponentSnapshot.self])
+        for saveToMeals in [false, true] {
+            let container = try ModelContainer(
+                for: schema,
+                configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            )
+            let context = container.mainContext
+            let banana = FoodItem(
+                name: "Banana", source: .common, sourceIdentifier: "legacy:banana",
+                servingDescription: "1 medium banana", gramsPerServing: 118,
+                caloriesPerServing: 105, proteinPerServing: 1.3, fatPerServing: 0.4, carbsPerServing: 27
+            )
+            context.insert(banana)
+            try context.save()
+            let draft = FoodDraft(foodItem: banana, saveAsCustomFood: false)
+            let actions = [
+                FoodDraftLoggingAction(
+                    draft: draft, quantityMode: .grams, quantityAmount: 80, reusableFoodPersistenceMode: .none
+                ),
+                FoodDraftLoggingAction(
+                    draft: draft, quantityMode: .servings, quantityAmount: 1, reusableFoodPersistenceMode: .none
+                )
+            ]
+            try LogEntryRepository(modelContext: context).logMealPhoto(
+                actions: actions, name: "Banana meal", saveToMeals: saveToMeals, loggedAt: .now
+            )
+
+            let verificationContext = ModelContext(container)
+            let entries = try verificationContext.fetch(FetchDescriptor<LogEntry>())
+            XCTAssertEqual(entries.count, 1)
+            XCTAssertNotNil(entries[0].mealID)
+            XCTAssertEqual(entries[0].servingsConsumed, 1)
+            XCTAssertEqual(entries[0].caloriesConsumed, 105.0 * 80 / 118 + 105, accuracy: 0.0001)
+            let entryID = entries[0].id
+            let snapshotDescriptor = FetchDescriptor<LoggedMealComponentSnapshot>(
+                predicate: #Predicate { snapshot in
+                    snapshot.logEntryID == entryID
+                }
+            )
+            let snapshots = try verificationContext.fetch(snapshotDescriptor)
+            XCTAssertEqual(snapshots.count, 2)
+            XCTAssertTrue(snapshots.allSatisfy { $0.foodItemID == banana.id })
+            XCTAssertEqual(snapshots.filter { $0.quantityModeKind == .grams }.map(\.gramsAmount), [80])
+            XCTAssertEqual(snapshots.filter { $0.quantityModeKind == .servings }.map(\.servingsAmount), [1])
+
+            let meals = try verificationContext.fetch(FetchDescriptor<Meal>())
+            let components = try verificationContext.fetch(FetchDescriptor<MealComponent>())
+            if saveToMeals {
+                XCTAssertEqual(meals.count, 1)
+                XCTAssertEqual(components.count, 1)
+                XCTAssertEqual(components[0].mealID, entries[0].mealID)
+                XCTAssertEqual(components[0].foodItemID, banana.id)
+                XCTAssertEqual(components[0].quantityModeKind, .grams)
+                XCTAssertEqual(components[0].quantityAmount, 198, accuracy: 0.0001)
+            } else {
+                XCTAssertTrue(meals.isEmpty)
+                XCTAssertTrue(components.isEmpty)
+            }
+        }
+    }
+
+    func testMealPhotoOilFallbackUpsertsOnlyOneReusableFoodAcrossLogs() throws {
+        let schema = Schema([FoodItem.self, LogEntry.self, Meal.self, MealComponent.self, LoggedMealComponentSnapshot.self])
+        let container = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let context = container.mainContext
+        let banana = FoodItem(
+            name: "Banana", source: .common, sourceIdentifier: "legacy:banana",
+            servingDescription: "1 medium banana", gramsPerServing: 118,
+            caloriesPerServing: 105, proteinPerServing: 1.3, fatPerServing: 0.4, carbsPerServing: 27
+        )
+        context.insert(banana)
+        try context.save()
+        let bananaDraft = FoodDraft(foodItem: banana, saveAsCustomFood: false)
+        let bananaAction = FoodDraftLoggingAction(
+            draft: bananaDraft, quantityMode: .grams, quantityAmount: 80, reusableFoodPersistenceMode: .none
+        )
+        guard let fallbackDraft = MealPhotoItem.oil(matching: nil).food else {
+            XCTFail("Olive oil fallback missing")
+            return
+        }
+        let oilAction = FoodDraftLoggingAction(
+            draft: fallbackDraft, quantityMode: .grams, quantityAmount: 14, reusableFoodPersistenceMode: .none
+        )
+        let repository = LogEntryRepository(modelContext: context)
+        for _ in 0..<2 {
+            try repository.logMealPhoto(
+                actions: [bananaAction, oilAction], name: "Banana with oil", saveToMeals: false, loggedAt: .now
+            )
+        }
+        let fallbackID = "meal-photo-fallback:olive-oil"
+        let descriptor = FetchDescriptor<FoodItem>(
+            predicate: #Predicate { food in
+                food.externalProductID == fallbackID
+            }
+        )
+        XCTAssertEqual(try context.fetchCount(descriptor), 1)
     }
 
     func testClientMapsFailures() {

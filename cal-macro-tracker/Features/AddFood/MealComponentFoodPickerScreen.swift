@@ -49,6 +49,7 @@ struct MealComponentFoodPickerScreen: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("food-row-\(food.name)")
                         .savedFoodDeleteSwipeAction(foodID: food.savedFoodID)
                     }
                 }
@@ -81,6 +82,7 @@ struct MealComponentFoodPickerScreen: View {
             }
         }
         .searchable(text: $searchText, prompt: "Search foods")
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
         .onSubmit(of: .search) {
             remoteSearch.submit(query: searchText)
         }

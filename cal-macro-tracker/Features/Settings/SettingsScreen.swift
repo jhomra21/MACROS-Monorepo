@@ -10,6 +10,7 @@ struct SettingsScreen: View {
     @AppStorage(AppStorageKeys.isFoodSuggestionsEnabled) private var isFoodSuggestionsEnabled = true
     @AppStorage(AppStorageKeys.hasCompletedDashboardTutorial) private var hasCompletedDashboardTutorial = false
     @AppStorage(AppStorageKeys.celebrationSoundsEnabled) private var celebrationSoundsEnabled = false
+    @AppStorage(AppStorageKeys.mealPhotoEstimatesAllowed) private var allowsMealPhotoEstimates = false
     @AppStorage(AppStorageKeys.customProteinRingColor, store: .macroRingColors) private var customProteinRingColor =
         MacroRingColorStorage.defaultProteinHex
     @AppStorage(AppStorageKeys.customCarbRingColor, store: .macroRingColors) private var customCarbRingColor =
@@ -87,6 +88,14 @@ struct SettingsScreen: View {
             )
 
             BackupSettingsSection()
+
+            #if os(iOS)
+            Section {
+                Toggle("Meal photo estimates", isOn: $allowsMealPhotoEstimates)
+            } footer: {
+                Text("Sends meal photos to Google Gemini to identify foods.")
+            }
+            #endif
 
             Section {
                 if whatsNewRelease != nil {

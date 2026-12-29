@@ -682,6 +682,9 @@ final class FoodCameraFlowTests: XCTestCase {
         case .estimatingMeal:
             flow = self.makeFlow(in: .readingLabel)
             _ = flow.reduce(.ocrFailed(photo))
+        case .askingMealPhotoConsent:
+            flow = self.makeFlow(in: .estimatingMeal)
+            _ = flow.reduce(.mealPhotoConsentNeeded(photo))
         case .showingMealPhoto:
             flow = self.makeFlow(in: .estimatingMeal)
             _ = flow.reduce(.mealEstimateFinished)
@@ -699,7 +702,7 @@ private extension FoodCameraFlow.Phase {
     static var allTestPhases: [Self] {
         [
             .scanning, .lookingUp, .capturing, .readingLabel, .library, .showingBarcode, .showingLabel,
-            .estimatingMeal, .showingMealPhoto, .recovering, .dismissed
+            .askingMealPhotoConsent, .estimatingMeal, .showingMealPhoto, .recovering, .dismissed
         ]
     }
 }

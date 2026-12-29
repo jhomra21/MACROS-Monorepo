@@ -45,7 +45,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan barcodes and capture nutrition labels to log food.</string>
+	<string>Scan barcodes and nutrition labels, and take meal photos to log food. Meal photos are sent to Google Gemini only if you allow it.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Import your body weight from Apple Health when you enable weight sync.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -53,7 +53,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MACROS saves share images you choose to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Import nutrition label photos to extract calories and macros.</string>
+	<string>Choose photos of barcodes, nutrition labels or meals to log food. Meal photos are sent to Google Gemini only if you allow it.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

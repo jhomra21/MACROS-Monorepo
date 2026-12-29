@@ -83,7 +83,7 @@ struct WhatsNewRelease {
     ]
 
     /// Releases that intentionally ship without a card. The release guard accepts these ("major.minor" or full version).
-    static let silentVersions: Set<String> = []
+    static let silentVersions: Set<String> = ["1.6"]
 
     /// The card the app shows by itself for `appVersion`: an exact entry, else the "major.minor" entry, else nothing.
     static func automatic(

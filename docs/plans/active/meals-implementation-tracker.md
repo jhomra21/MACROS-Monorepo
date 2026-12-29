@@ -6,7 +6,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 
 - Goal: Let users save a named meal made from multiple existing foods, such as eggs, ham, and butter.
 - Product intent: Meals total calories, macros, and secondary nutrients from their components, appear in Add Food search like normal on-device foods, and open a meal-specific review UI that shows the component foods before logging.
-- First complete loop: create a meal from `Add Food → Manual`, add saved/on-device foods as components with quantities, save it, find it in On Device search, review component breakdown plus totals, and log it as one meal row with a serving multiplier.
+- First complete loop: create a meal from the Add Food Meals tab, add saved/on-device foods as components with quantities, save it, review component breakdown plus totals, and log it as one meal row with a serving multiplier.
 - Architecture: Keep meals native Swift/SwiftUI, local-first, and backed by SwiftData records. No backend, Worker, Convex, account, remote sync, paywall, or entitlement changes are part of this feature.
 - Scope discipline: Preserve the existing manual custom-food flow, avoid broad food/log refactors, and keep historical logged meals snapshot-based so past rows do not change when saved meals or linked foods change.
 
@@ -16,12 +16,13 @@ Working tracker for the saved meals feature. Update this file as implementation 
 
 - Logged meals should appear as one row named after the meal in Dashboard and History.
 - Meals should support an overall serving multiplier, such as 0.5x, 1x, or 2x the saved meal.
-- Meal creation should start in Add Food under Manual.
+- Meal creation starts in the Add Food Meals tab (replaces the former Manual-link entry point).
 - Meal creation should support both saved/on-device foods and online packaged-food results; online results must be resolved into saved `FoodItem` records before they become linked meal components.
 - Online meal components should use the existing review/resolve flow before attaching, but should only block when calories or primary macros are missing. Missing secondary nutrients should not block meal creation or logging.
-- Creating meals from already logged Dashboard/History entries is deferred; first-version components are added through the meal editor's search/select flow only.
+- Creating meals from already logged Dashboard/History entries remains deferred, except `Save Meal` on a logged meal detail, which recreates that meal from its component snapshots.
 - Meals are local SwiftData records only; no backend, Worker, Convex, account, or sync changes are part of this feature.
 - Meals are free and should not be behind a paywall or entitlement.
+- Logged meals can be logged again from Today and saved as a meal from logged detail. A logged meal may reference a meal ID whose saved `Meal` no longer exists; repeat and save flows use the logged row and snapshots without requiring that saved model.
 
 ### Data and Persistence
 
@@ -62,7 +63,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 - Failed online component resolution should not save partial invalid components; keep the unsaved meal draft in memory, show the error, and allow saving only after every component is a valid linked `FoodItem`.
 - Meal-level logging should be servings-only in the first version, such as `0.5 meal`, `1 meal`, or `2 meals`; grams remain available only at the component level when supported by the linked food.
 - Logged meals should reuse `QuantityMode.servings` with `servingDescription = "1 meal"` and explicit meal identity/routing fields, not a new quantity mode.
-- `Add Food → Manual → Create Meal` should push `MealEditorScreen` onto the existing Add Food navigation stack, not open a separate modal sheet.
+- `Add Food → Meals → Create Meal` pushes `MealEditorScreen` onto the existing Add Food navigation stack, not a separate modal sheet. This replaces the former Manual link.
 - In component-picking mode, users should be able to select multiple local saved foods in one picker session, confirm with a native check action, and then edit quantities from the meal editor if needed.
 - The multi-select confirm action should be a native circular `.borderedProminent` toolbar button tinted with the app accent color, containing only a `checkmark` icon. Do not draw custom nested circles or glass/backgrounds inside the label.
 - Online component selection should run review/resolve, save as `FoodItem`, then open component quantity editing before returning to `MealEditorScreen`.
@@ -70,7 +71,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 - `Save Meal` should use native disabled button behavior until both a non-empty meal name and at least one component food are present.
 - Saving edits to an existing meal should return to the same `LogMealScreen` with refreshed live totals, not pop back to search.
 - Deleting a saved meal from `MealEditorScreen` while opened from `LogMealScreen` should pop back to Add Food search or the previous screen and must not leave a stale log screen.
-- The existing Manual custom-food flow should stay intact; add `Create Meal` as an additional Manual action instead of replacing Manual with a choice screen.
+- The existing Manual custom-food flow stays intact; meal creation is a separate segmented tab.
 - Meal search rows and logged meal rows should include simple accessibility labels that identify them as meals and include core nutrition context.
 - Meal names do not need to be unique; meal IDs are the source of truth, and duplicate names can be distinguished by component preview or updated date where needed.
 - The meal editor can suggest a generated name from components, but should not keep auto-mutating the field after the user edits it.
@@ -230,6 +231,38 @@ Extend logged data so a logged meal can remain one Dashboard/History row:
 
 Each milestone should be reviewable independently and should pass validators before moving to the next milestone.
 
+## Meal photo permission (1.6)
+
+A one-time permission sheet before the first meal photo goes to Google Gemini (App Review 5.1.2(i) and 5.1.1(ii)). Written before the code.
+
+Ways this can fail:
+
+1. A photo leaves the device before Continue (including a second upload path, or a barcode or label read asking).
+2. Not Now leaves the camera stuck: spinner, hidden shutter or no way out of the card.
+3. Swiping the sheet away is not treated as Not Now.
+4. A stale photo is sent: Continue answered after Retake, a new photo or closing the camera.
+5. The app goes to the background while the sheet is up (also by tapping Privacy Policy) and the photo is sent or lost.
+6. Asked again after Continue, or consent stored after Not Now.
+7. Someone with no scans left is asked for permission instead of seeing the paywall.
+8. Not Now uses up a free scan.
+9. The loading overlay or "Estimating your meal…" shows or is announced while the question is open.
+10. The sheet collides with the closing photo picker or system camera and never appears, leaving the flow waiting.
+11. The Settings switch and the camera read different values.
+12. At the largest text size a button cannot be reached, or VoiceOver starts somewhere other than the title.
+13. Existing photo UI tests stop on the new sheet.
+
+Built and tested on the iPhone 17e simulator; the final checks and what is untested are listed at the end of this section:
+
+- The gate is in `FoodCameraSheet`'s `.estimateMeal` effect, after the Pro or free-scan check. Barcode and label reading never reach it.
+- New flow phase `askingMealPhotoConsent`, so the loading overlay cannot show under the question. Continue stores `mealPhotoEstimatesAllowed` and sends the same photo. Not Now or a swipe shows the recovery card with Retake, Search and Enter manually.
+- Settings has a "Meal photo estimates" switch above About. Off asks again.
+- iOS camera and photo library purpose strings mention meal photos and Google Gemini.
+- UI tests are in `MealPhotoUITests`. Fixtures allow meal photos unless `MACROS_FIXTURE_MEAL_PHOTO_CONSENT=ask`.
+- Checked 2026-12-29: the sheet appears after the real Photos picker closes (UI test passed 5 of 5 in the simulator). Debug builds stop on a `precondition` if the photo mock is reached without permission.
+- Checked 2026-12-29: the sheet stays open across the Home Screen with nothing sent (UI test).
+- Untested: the sheet after the system camera (the picked photo is now used from the camera sheet's `onDismiss`, but the simulator has no camera), VoiceOver order, a real device.
+- Final checks on `24ea0afd` (1.6 build 80, iPhone 17e simulator): format check, builds, unit tests 688/688, 160 UI tests including all 48 in `MealPhotoUITests`.
+
 ## Explicitly Deferred From First Version
 
 - Backend, Worker, Convex, account, or remote sync changes.
@@ -250,12 +283,12 @@ Each milestone should be reviewable independently and should pass validators bef
 - Build the iOS simulator target.
 - Validate that existing local SwiftData stores open after registering the new meal models.
 - Manually validate creating a meal, finding it in search, opening the meal review UI, logging 0.5x/1x/2x, and confirming Dashboard/History totals.
-- Do not add a new test target as part of this feature; keep pure logic testable for future test infrastructure.
+- Use the existing XCTest and UI-test targets for the Meals tab, logged-meal repeat transaction, and duplicate component merging.
 
 ## Progress Log
 
 - Phase 1 model/math foundation is implemented and validated: meal models, repository scaffolding, aggregate nutrition helpers, local meal search ranking, and model-container registration.
-- Phase 2 meal creation is implemented for saved/on-device foods and validated: Manual now exposes `Create Meal`, `MealEditorScreen` supports naming, generated-name suggestion, live aggregate calories/macros, component deletion, save/delete repository calls, `MealComponentFoodPickerScreen` supports multi-select saved-food picking while excluding duplicates, and `MealComponentQuantityScreen` reuses `FoodQuantitySection` for serving/gram quantities.
+- Phase 2 meal creation was initially implemented from Manual; that entry point is replaced by the Meals tab. `MealEditorScreen` supports naming, generated-name suggestion, live aggregate calories/macros, component deletion, save/delete repository calls, `MealComponentFoodPickerScreen` supports multi-select saved-food picking while excluding duplicates, and `MealComponentQuantityScreen` reuses `FoodQuantitySection` for serving/gram quantities.
 - Phase 3 meal logging foundation is implemented and validated: saved new meals route to `LogMealScreen`, meal logging writes one aggregate `LogEntry` with `mealID`, uses servings-only `1 meal` semantics, records component snapshots at log time in `LoggedMealComponentSnapshot`, reloads widgets, and cleans up snapshots when log entries are deleted.
 - Phase 4 Add Food search integration is implemented and validated: On Device results now include both foods and meals, empty search shows recent meals alongside recent foods, meal rows use the existing nutrition row with `Meal • components` subtitles and accessibility labels, and tapping a meal opens `LogMealScreen`.
 - Phase 5 referenced-food safety is implemented and validated: reusable food deletion is blocked when a food is used by saved meals, the food editor warns that edits affect future meal totals but not past logged meals, and saving referenced foods refreshes searchable text for meals that include them.
@@ -269,7 +302,10 @@ Each milestone should be reviewable independently and should pass validators bef
 - Post-implementation defensive-code review completed and validated: removed the redundant disabled check from filtered meal component picker rows; kept persistence, remote payload, snapshot, and missing-data guards intact.
 - Second post-implementation review pass completed and validated: meal search now batches nutrition summaries for local search rows, referenced-food searchable-text refresh batches affected meals/components/foods, remote search cached-food lookup is shared, meal search normalization uses `TextNormalization`, repeated quantity summary formatting uses `QuantityMode.formattedSummary`, and unused meal model helpers were removed.
 - Second defensive-code review completed and validated: simplified single-meal summary lookup, made new/existing meal save branching explicit, removed an unreachable local meal search optional fallback, and kept log serving validation at the repository boundary while UI gating depends only on loaded summary state.
-- Final repeated simplify and defensive-code review passes returned LGTM after cleanup: `NutritionMath.summedNutrients` now uses a single-pass accumulator, meal rows hide `Log Again` until meal re-logging can preserve meal metadata/snapshots, validated component-name mapping no longer silently drops missing foods, and `LogEntry.quantitySummary` reuses shared quantity formatting for non-meal rows.
+- Final repeated simplify and defensive-code review passes returned LGTM after cleanup: `NutritionMath.summedNutrients` now uses a single-pass accumulator, validated component-name mapping no longer silently drops missing foods, and `LogEntry.quantitySummary` reuses shared quantity formatting for non-meal rows. The earlier decision to hide `Log Again` for meals is replaced: Today now repeats meal metadata and copies component snapshots, even after the saved meal is deleted.
+- 2026-12-27: Added the Meals tab, independent meal search, batched saved-meal nutrition, and logged-meal repeat/save paths. Meal Photo logs multiple reviewed foods as one named meal with ingredient snapshots and optional save-to-meals; a logged photo meal keeps its `mealID` even if no saved `Meal` exists, so its detail can save it later and Log Again can copy its snapshots. First compiled and tested on 2026-12-27; see the next entry for the results on the final code.
+- 2026-12-28: Owner decision: keep asking about oil, butter and dressing as 1.5.1 does, and add nothing before the answer. The automatic estimate rows and the Add Cooking Oil button are removed; Yes adds the photo's estimates (at most 6 tsp per kind) or a tablespoon of olive oil. An added row is edited in teaspoons (typed, or a stepper in halves) while grams stay the stored amount, and the editor opens scrolled to it. Results on the iPhone 17e simulator are in the next entry.
+- 2026-12-28: The Search, Meals and Manual tabs and the picker's Add button stay visible while searching (`.searchPresentationToolbarBehavior(.avoidHidingContent)`), the meal total says "1 food", and the photo editor's name field has a "Name" label. Results on the iPhone 17e simulator at `95c24d0a`: format check and build pass, unit tests 688/688, `MealsUITests` 6/6, `MealPhotoUITests` 35/35, `LoggingSpeedUITests` 22/22, `FirstRunUITests` 11/11. Open: at the largest text size the compact photo card truncates the meal name and clips the macro line, the oil question needs scrolling, and meal editor food rows wrap mid-word; no speed comparison yet; nothing was run on a device.
 
 ## Open Risks
 
