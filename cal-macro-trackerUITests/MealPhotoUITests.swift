@@ -920,6 +920,22 @@ final class MealPhotoUITests: XCTestCase {
             extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
     }
 
+    /// The other tests skip the system picker, so only this one shows the sheet can follow the picker's dismissal.
+    func testPermissionSheetAppearsAfterTheRealPhotosPickerCloses() {
+        let app = launch(mock: "typical-plate", pro: true, askConsent: true, usesPhotosPicker: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        // The picker's grid cells; the simulator's own sample photos have no barcode or label.
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 20), app.debugDescription)
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 30), "Permission sheet missing after the picker")
+        XCTAssertTrue(app.buttons["Continue"].isHittable)
+        save(app, "meal-consent-after-picker")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Continue must send the picked photo")
+    }
+
     // MARK: Helpers
 
     private func assertPermissionSheetIsUsable(named name: String, extraArguments: [String]) {
@@ -1005,7 +1021,8 @@ final class MealPhotoUITests: XCTestCase {
         searchPage: String = "packaged-search-page.json",
         exactSearch: Bool = false,
         captureStill: Bool = false,
-        askConsent: Bool = false
+        askConsent: Bool = false,
+        usesPhotosPicker: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
@@ -1016,7 +1033,9 @@ final class MealPhotoUITests: XCTestCase {
         app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = pro ? "1" : "0"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = String(trialUsed)
-        app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = photoPath(packaged: foodSearchFixture)
+        if !usesPhotosPicker {
+            app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = photoPath(packaged: foodSearchFixture)
+        }
         if askConsent {
             app.launchEnvironment["MACROS_FIXTURE_MEAL_PHOTO_CONSENT"] = "ask"
         }
