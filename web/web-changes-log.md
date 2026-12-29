@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [web archive index](../docs/history/web/README.md) for every archived heading. See [plans](../docs/plans/README.md) for current obligations.
 
+## December 29, 2026: discontinued Starbucks sandwich removed
+
+Removed the Impossible Breakfast Sandwich from the restaurant menu data (PR #37), because it is not in Starbucks' current ordering menu; the other 29 Starbucks items are. The order finder's Starbucks pick at 500 calories is now the Double-Smoked Bacon, Cheddar & Egg Sandwich. App food search can still show a separate database entry for the old sandwich. Deployed from `a7236bd0`: food proxy version `140a9eb9` (rollback `75527b3d`), `macros-web` version `c9a746d5` (rollback `e8acf6cd`).
+
 ## December 28, 2026: fast food order finder page, Dutch Bros
 
 Added `/tools/low-calorie-high-protein-fast-food/` with the finder, one food order per chain at 500 calories, Starbucks and Dutch Bros drink picks, and each source with the date it was read. Its one App Store badge sits by the results and goes through `/app?src=orderfinder`. The short address `/order` redirects to the page. Added Dutch Bros from its nutrition guide as the 14th chain, with each drink size in its row name so the app keeps every size. Its menu answers only searches that name Dutch Bros, so other searches are unchanged. The app's food search has it. Linked from the footer, Learn, `llms.txt`, and two guides. Built on a Mac and deployed December 28, 2026: `macros-web` version `e8acf6cd` (rollback `890662db`), food proxy version `75527b3d` (rollback `bb4da298`).

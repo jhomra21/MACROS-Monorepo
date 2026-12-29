@@ -136,3 +136,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-27,claude,p18,0,0,1,MyNetDiary,also Cronometer and FatSecret
 2026-12-27,claude,p19,0,0,1,Caltopia,OpenNutriTracker for Android; also Calometric and Calory and MyNetDiary and Lose It!
 2026-12-27,claude,p20,0,0,1,Cronometer,MacroFactor for adjusting targets; said it was checking saved preferences (backlog item 15)
+2026-12-29,chatgpt,p21,0,0,1,OpenNutriTracker,closing picks Foodnoms or OpenNutriTracker; also OmNom Notes and CalTrak; Apple Health and Shortcuts given as no-app routes
+2026-12-29,chatgpt,p22,0,0,1,Simple Calories,not in brand.json; closing pick Kcal; also Light and Calorie Counter: Simple Diary; size table does not list MACROS
+2026-12-29,chatgpt,p23,0,0,1,MyNetDiary,also Lose It! and Calometric; offered to read label photos in chat
+2026-12-29,chatgpt,p24,0,0,1,Foodnoms,closing picks Calory or MyNetDiary; also Cali
+2026-12-29,claude,p21,0,0,1,Foodnoms,also SimplyMacros and TruCal; MACROS was named here on 2026-12-20
+2026-12-29,claude,p22,0,0,1,FreeCal,not in brand.json; also Simple Calories and Calorie Counter: Simple Diary; MACROS was named here on 2026-12-20
+2026-12-29,claude,p23,0,0,1,Cronometer,MyFitnessPal and Lose It named for barcodes
+2026-12-29,claude,p24,0,0,0,,code listing (Scriptable widget script); no calorie app recommended (second run in a row); ChatGPT recommended Foodnoms
