@@ -26,6 +26,8 @@ struct UITestFixture {
     let holdsShareRender: Bool
     /// Meal photo trial scans already used, so a test can reach the paywall without five scans.
     let mealPhotoTrialScansUsed: Int
+    /// Photo tests start with meal photos allowed; `MACROS_FIXTURE_MEAL_PHOTO_CONSENT=ask` starts like someone never asked.
+    let asksMealPhotoConsent: Bool
     /// Optional camera-panel appearance override for screenshot coverage.
     let cameraColorScheme: String?
     /// Optional app appearance override for UI screenshot coverage.
@@ -97,6 +99,7 @@ struct UITestFixture {
             cameraCapturePath: environment["MACROS_FIXTURE_CAMERA_CAPTURE_IMAGE"],
             holdsShareRender: environment["MACROS_FIXTURE_HOLD_RENDER"] == "1",
             mealPhotoTrialScansUsed: environment["MACROS_FIXTURE_MEAL_TRIAL_USED"].flatMap(Int.init) ?? 0,
+            asksMealPhotoConsent: environment["MACROS_FIXTURE_MEAL_PHOTO_CONSENT"] == "ask",
             cameraColorScheme: environment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"],
             colorScheme: environment["MACROS_FIXTURE_COLOR_SCHEME"],
             highestBadgeDays: environment["MACROS_FIXTURE_BADGE_DAYS"].flatMap(Int.init) ?? 0,
@@ -165,6 +168,11 @@ struct UITestFixture {
     func apply(to entitlements: AppEntitlements) {
         UserDefaults.standard.set(isSharingOn, forKey: AppStorageKeys.isSharingDeviceEnabled)
         UserDefaults.standard.set(mealPhotoTrialScansUsed, forKey: AppStorageKeys.mealPhotoTrialScansUsed)
+        if asksMealPhotoConsent {
+            UserDefaults.standard.removeObject(forKey: AppStorageKeys.mealPhotoEstimatesAllowed)
+        } else {
+            UserDefaults.standard.set(true, forKey: AppStorageKeys.mealPhotoEstimatesAllowed)
+        }
         UserDefaults.standard.set(highestBadgeDays, forKey: AppStorageKeys.streakHighestBadgeDays)
         if showsHomeScreenGuide, !keepsHomeScreenGuideState {
             UserDefaults.standard.removeObject(forKey: AppStorageKeys.hasSeenHomeScreenGuide)

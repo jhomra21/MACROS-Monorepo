@@ -842,7 +842,110 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Free trial should permit an estimate")
     }
 
+    func testContinueSendsThePhotoAndNeverAsksAgain() {
+        let app = launch(mock: "typical-plate", pro: true, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
+        XCTAssertFalse(loadingOverlay(app).exists, "Nothing is being sent while the question is open")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Continue must send the same photo")
+
+        viewportButton(app, "Retake").tap()
+        choosePhotoFromCamera(app)
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Second photo should estimate directly")
+        XCTAssertFalse(consentTitle(app).exists, "Continue is asked once")
+    }
+
+    func testNotNowSendsNothingKeepsTheFreeScanAndAsksAgain() {
+        let app = launch(mock: "typical-plate", pro: false, trialUsed: 4, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
+        app.buttons["Not Now"].tap()
+        assertPhotoNotSent(app)
+        save(app, "meal-consent-not-now")
+
+        // With one free scan left, a paywall here would mean Not Now used it.
+        viewportButton(app, "Retake").tap()
+        choosePhotoFromCamera(app)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Not Now must ask again")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "The last free scan should still work")
+    }
+
+    func testSwipingAwayThePermissionSheetActsLikeNotNow() {
+        let app = launch(mock: "typical-plate", pro: true, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
+        consentTitle(app).swipeDown(velocity: .fast)
+        assertPhotoNotSent(app)
+
+        viewportButton(app, "Retake").tap()
+        choosePhotoFromCamera(app)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "A swipe must not count as permission")
+    }
+
+    func testExhaustedTrialShowsPaywallWithoutAskingPermission() {
+        let app = launch(mock: "typical-plate", pro: false, trialUsed: 5, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(app.buttons["Meal Photo with Pro"].waitForExistence(timeout: 30), "Paywall offer missing")
+        XCTAssertFalse(consentTitle(app).exists, "Someone who cannot scan is not asked")
+    }
+
+    func testTurningMealPhotoEstimatesOffAsksAgain() {
+        let app = launch(mock: "typical-plate", pro: true)
+        app.buttons["Open settings"].firstMatch.tap()
+        let toggle = app.switches["Meal photo estimates"]
+        for _ in 0..<12 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        XCTAssertEqual(toggle.value as? String, "1")
+        toggle.switches.firstMatch.tap()
+        XCTAssertEqual(toggle.value as? String, "0")
+        save(app, "meal-consent-settings-off")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Off must ask before the next photo")
+    }
+
+    func testPermissionSheetAtDefaultTextSize() {
+        assertPermissionSheetIsUsable(named: "meal-consent", extraArguments: [])
+    }
+
+    func testPermissionSheetScrollsAtLargestAccessibilityTextSize() {
+        assertPermissionSheetIsUsable(
+            named: "meal-consent-ax5",
+            extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+    }
+
     // MARK: Helpers
+
+    private func assertPermissionSheetIsUsable(named name: String, extraArguments: [String]) {
+        let app = launch(mock: "typical-plate", pro: true, extraArguments: extraArguments, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
+        XCTAssertTrue(app.buttons["Continue"].isHittable)
+        XCTAssertTrue(app.buttons["Not Now"].isHittable)
+        save(app, name)
+        let link = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Privacy Policy'")).firstMatch
+        for _ in 0..<4 where !link.isHittable { app.swipeUp() }
+        XCTAssertTrue(link.isHittable, "The text must scroll to the Privacy Policy link")
+    }
+
+    private func consentTitle(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts["Send meal photos to Google?"]
+    }
+
+    private func assertPhotoNotSent(_ app: XCUIApplication) {
+        XCTAssertTrue(
+            app.staticTexts["Photo not sent. You can enter foods manually, or scan a barcode or label."]
+                .waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(consentTitle(app).exists)
+        XCTAssertFalse(loadingOverlay(app).exists)
+        XCTAssertFalse(app.buttons["meal-photo-summary"].exists)
+        XCTAssertFalse(app.buttons["Meal Photo with Pro"].exists)
+        XCTAssertTrue(app.buttons["Search"].exists)
+        XCTAssertTrue(app.buttons["Enter manually"].exists)
+        XCTAssertTrue(viewportButton(app, "Retake").exists)
+    }
 
     private func answerOilPrompt(
         _ answer: String, adding addition: String, in app: XCUIApplication, screenshot: String? = nil
@@ -894,7 +997,8 @@ final class MealPhotoUITests: XCTestCase {
         foodSearchFixture: Bool = false,
         searchPage: String = "packaged-search-page.json",
         exactSearch: Bool = false,
-        captureStill: Bool = false
+        captureStill: Bool = false,
+        askConsent: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
@@ -906,6 +1010,9 @@ final class MealPhotoUITests: XCTestCase {
         app.launchEnvironment["MACROS_FIXTURE_PRO"] = pro ? "1" : "0"
         app.launchEnvironment["MACROS_FIXTURE_MEAL_TRIAL_USED"] = String(trialUsed)
         app.launchEnvironment["MACROS_FIXTURE_CAMERA_IMAGE"] = photoPath(packaged: foodSearchFixture)
+        if askConsent {
+            app.launchEnvironment["MACROS_FIXTURE_MEAL_PHOTO_CONSENT"] = "ask"
+        }
         if extraArguments.contains("dark") {
             app.launchEnvironment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"] = "dark"
         }
@@ -946,15 +1053,19 @@ final class MealPhotoUITests: XCTestCase {
             "Camera hint missing"
         )
         save(app, "camera-hint")
+        choosePhotoFromCamera(app)
+        if expectEstimation {
+            save(app, "estimating-meal")
+        }
+    }
+
+    private func choosePhotoFromCamera(_ app: XCUIApplication) {
         let more = app.buttons["More camera options"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "Camera options missing")
         more.tap()
         let photo = app.buttons["Choose a Photo"]
         XCTAssertTrue(photo.waitForExistence(timeout: 10), "Camera library option missing")
         photo.tap()
-        if expectEstimation {
-            save(app, "estimating-meal")
-        }
     }
 
     private func loadingOverlay(_ app: XCUIApplication) -> XCUIElement {
