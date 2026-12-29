@@ -23,6 +23,7 @@ enum AppStorageKeys {
     static let whatsNewLastSeenVersion = "whatsNewLastSeenVersion"
     static let mealPhotoTrialScansUsed = "mealPhotoTrialScansUsed"
     static let mealPhotoInstallID = "mealPhotoInstallID"
+    static let mealPhotoEstimatesAllowed = "mealPhotoEstimatesAllowed"
     static let isProPaywallPresented = "isProPaywallPresented"
     static let streakFlexDays = "streakFlexDays"
     static let streakHighestBadgeDays = "streakHighestBadgeDays"

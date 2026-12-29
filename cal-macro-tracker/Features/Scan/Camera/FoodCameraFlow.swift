@@ -40,6 +40,8 @@ struct FoodCameraFlow {
         case library
         case showingBarcode
         case showingLabel
+        /// A meal photo is held on the device until the person allows sending it, or declines.
+        case askingMealPhotoConsent
         case estimatingMeal
         case showingMealPhoto
         case recovering
@@ -79,6 +81,8 @@ struct FoodCameraFlow {
         case ocrFailed(Photo)
         case mealEstimateUnavailable(String, offersPaywall: Bool = false)
         case mealEstimateFinished
+        case mealPhotoConsentNeeded(Photo)
+        case mealPhotoConsentGiven
         case remoteResultSelected
         case remoteResultsShown
         case photoCaptured(Photo)
@@ -123,6 +127,8 @@ struct FoodCameraFlow {
     private(set) var recoveryDestination: BarcodeScanLogFoodDestination?
     private(set) var offersMealPhotoPaywall = false
     private(set) var cameraAccessDenied = false
+    /// The photo waiting for the permission answer.
+    private var consentPhoto: Photo?
     private(set) var isInactive = false
     private(set) var isSaving = false
     private(set) var servings = 1.0
@@ -134,8 +140,12 @@ struct FoodCameraFlow {
     private var pendingCaptureRequest: RequestID?
 
     var isInFlight: Bool {
-        phase == .lookingUp || phase == .capturing || phase == .readingLabel || phase == .estimatingMeal
+        phase == .lookingUp || phase == .capturing || phase == .readingLabel || phase == .askingMealPhotoConsent
+            || phase == .estimatingMeal
     }
+
+    /// The request an open permission question belongs to. Its answer must be sent with this id.
+    var mealPhotoConsentRequest: RequestID? { phase == .askingMealPhotoConsent ? request : nil }
 
     var isBusy: Bool { isInFlight || phase == .library || isSaving }
 
@@ -279,7 +289,7 @@ struct FoodCameraFlow {
             return [.estimateMeal(photo)]
         case .ocrFailed:
             return []
-        case let .mealEstimateUnavailable(message, offersPaywall) where phase == .estimatingMeal:
+        case let .mealEstimateUnavailable(message, offersPaywall) where phase == .estimatingMeal || phase == .askingMealPhotoConsent:
             phase = .recovering
             recoveryDestination = nil
             setContent(.error(message))
@@ -292,6 +302,19 @@ struct FoodCameraFlow {
             setContent(.meal)
             return []
         case .mealEstimateFinished:
+            return []
+        case .mealPhotoConsentNeeded(let photo) where phase == .estimatingMeal:
+            phase = .askingMealPhotoConsent
+            consentPhoto = photo
+            return []
+        case .mealPhotoConsentNeeded:
+            return []
+        case .mealPhotoConsentGiven where phase == .askingMealPhotoConsent:
+            guard let photo = consentPhoto else { return [] }
+            phase = .estimatingMeal
+            startRequest("Estimating your meal…")
+            return [.estimateMeal(photo)]
+        case .mealPhotoConsentGiven:
             return []
         case .remoteResultsShown where phase == .estimatingMeal || phase == .showingBarcode:
             phase = .showingMealPhoto
@@ -370,7 +393,7 @@ struct FoodCameraFlow {
             if didNavigateAway && isInFlight {
                 didNavigateAway = false
                 let message =
-                    phase == .estimatingMeal
+                    phase == .estimatingMeal || phase == .askingMealPhotoConsent
                     ? "Meal scan stopped. Enter foods manually or try another photo." : Self.interruptedMessage
                 setContent(.error(message))
                 phase = .recovering
@@ -385,6 +408,7 @@ struct FoodCameraFlow {
             return [.stopScanning, .cancelWork, .torchOff]
         case .dismissed:
             phase = .dismissed
+            consentPhoto = nil
             isSaving = false
             still = nil
             request += 1
@@ -404,7 +428,7 @@ struct FoodCameraFlow {
             return [.label, .labelLogged, .error].contains(kind)
         case .showingMealPhoto:
             return kind == .packagedSearch
-        case .lookingUp, .capturing, .readingLabel, .library, .estimatingMeal, .recovering, .dismissed:
+        case .lookingUp, .capturing, .readingLabel, .library, .askingMealPhotoConsent, .estimatingMeal, .recovering, .dismissed:
             return false
         }
     }
@@ -412,6 +436,7 @@ struct FoodCameraFlow {
     private mutating func setContent(_ newContent: FoodCameraResultPanel.Content) {
         content = newContent
         offersMealPhotoPaywall = false
+        consentPhoto = nil
     }
 
     private mutating func startRequest(_ message: String) {
