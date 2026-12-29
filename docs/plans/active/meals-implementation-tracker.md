@@ -251,7 +251,7 @@ Ways this can fail:
 12. At the largest text size a button cannot be reached, or VoiceOver starts somewhere other than the title.
 13. Existing photo UI tests stop on the new sheet.
 
-Built (not compiled or tested yet):
+Built. Format check, the app and test builds and the seven new permission tests pass on the iPhone 17e simulator; the full suites and the speed check have not run:
 
 - The gate is in `FoodCameraSheet`'s `.estimateMeal` effect, after the Pro or free-scan check. Barcode and label reading never reach it.
 - New flow phase `askingMealPhotoConsent`, so the loading overlay cannot show under the question. Continue stores `mealPhotoEstimatesAllowed` and sends the same photo. Not Now or a swipe shows the recovery card with Retake, Search and Enter manually.

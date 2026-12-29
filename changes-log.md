@@ -4,7 +4,7 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
-## 2026-12-29 Permission before a meal photo is sent to Google (1.6, not compiled or tested yet)
+## 2026-12-29 Permission before a meal photo is sent to Google (1.6, new tests pass, full suites not run yet)
 
 Before the first meal photo goes to Google Gemini, a sheet says so and asks: Continue sends that photo and never asks again; Not Now or swiping the sheet away sends nothing, uses no free scan and asks again next time. Everyone is asked once, including Pro users and people who already used meal photos. Settings has a "Meal photo estimates" switch to withdraw it, and the camera and photo library purpose strings now mention meal photos. Barcode and label scans are unaffected. Tracker: [meals](docs/plans/active/meals-implementation-tracker.md).
 
