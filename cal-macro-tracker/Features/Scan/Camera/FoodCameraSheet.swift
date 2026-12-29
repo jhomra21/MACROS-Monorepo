@@ -587,7 +587,7 @@ struct FoodCameraSheet: View {
 
             Color.clear.overlay {
                 if isProcessingPhoto {
-                    MealPhotoLoadingOverlay().transition(.opacity)
+                    MealPhotoLoadingOverlay(isEstimating: flow.phase == .estimatingMeal).transition(.opacity)
                 }
             }
             .animation(fadeAnimation, value: isProcessingPhoto)

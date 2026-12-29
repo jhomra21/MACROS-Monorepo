@@ -331,8 +331,11 @@ struct MealPhotoCameraCard: View {
     }
 }
 
-/// Covers the frozen meal photo while the estimate runs, so the camera never goes blank.
+/// Covers the frozen photo while it is checked on the phone and then estimated, so the camera never goes blank.
 struct MealPhotoLoadingOverlay: View {
+    /// False while only the phone is looking at the photo: the text must not suggest it has been sent.
+    let isEstimating: Bool
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sweeping = false
 
@@ -342,7 +345,7 @@ struct MealPhotoLoadingOverlay: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
-                Text("Finding foods in your photo…")
+                Text(message + "…")
                     .font(.headline)
                     .multilineTextAlignment(.center)
             }
@@ -351,8 +354,10 @@ struct MealPhotoLoadingOverlay: View {
             .padding(24)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Finding foods in your photo")
+        .accessibilityLabel(message)
     }
+
+    private var message: String { isEstimating ? "Finding foods in your photo" : "Reading photo" }
 
     // A single state-driven sweep; it stops when the overlay leaves the hierarchy.
     private var shimmer: some View {
