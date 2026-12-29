@@ -16,6 +16,26 @@ struct WhatsNewRelease {
     /// Every card, newest first. `tools/release/whats_new_check.py` reads the `version:` literals below.
     static let all: [WhatsNewRelease] = [
         WhatsNewRelease(
+            version: "1.6",
+            items: [
+                WhatsNewItem(
+                    symbol: "camera",
+                    title: "One photo, one meal",
+                    detail: "Log a meal photo as one meal, then change any food or amount."
+                ),
+                WhatsNewItem(
+                    symbol: "fork.knife",
+                    title: "Save meals you repeat",
+                    detail: "Keep a meal and log it again from the new Meals tab in Add Food."
+                ),
+                WhatsNewItem(
+                    symbol: "hand.raised",
+                    title: "Your photo, your choice",
+                    detail: "MACROS asks before sending a meal photo to Google. Change it in Settings."
+                )
+            ]
+        ),
+        WhatsNewRelease(
             version: "1.5",
             items: [
                 WhatsNewItem(
@@ -83,7 +103,7 @@ struct WhatsNewRelease {
     ]
 
     /// Releases that intentionally ship without a card. The release guard accepts these ("major.minor" or full version).
-    static let silentVersions: Set<String> = ["1.6"]
+    static let silentVersions: Set<String> = []
 
     /// The card the app shows by itself for `appVersion`: an exact entry, else the "major.minor" entry, else nothing.
     static func automatic(

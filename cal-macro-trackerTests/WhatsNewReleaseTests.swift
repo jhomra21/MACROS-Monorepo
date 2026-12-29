@@ -19,7 +19,9 @@ final class WhatsNewReleaseTests: XCTestCase {
     }
 
     func testUnknownAndSilentVersionsShowNothingAutomatically() {
-        XCTAssertNil(WhatsNewRelease.automatic(for: "1.6"))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.7"))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.6", silentVersions: ["1.6"]))
+        XCTAssertNil(WhatsNewRelease.automatic(for: "1.6.1", silentVersions: ["1.6"]))
         XCTAssertNil(WhatsNewRelease.automatic(for: ""))
         XCTAssertNil(WhatsNewRelease.automatic(for: "1.4", silentVersions: ["1.4"]))
         XCTAssertNil(WhatsNewRelease.automatic(for: "1.4.1", silentVersions: ["1.4"]))
@@ -28,10 +30,14 @@ final class WhatsNewReleaseTests: XCTestCase {
     func testSettingsFallsBackToNewestEntryAtOrBelowVersion() {
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.4")?.version, "1.4")
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5")?.version, "1.5")
-        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.6")?.version, "1.5")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.6")?.version, "1.6")
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.5", silentVersions: ["1.5"])?.version, "1.5")
         XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.3.5")?.version, "1.3")
-        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.10")?.version, "1.5")
+        XCTAssertEqual(WhatsNewRelease.forSettings(appVersion: "1.10")?.version, "1.6")
+        let without16 = WhatsNewRelease.all.filter { $0.version != "1.6" }
+        XCTAssertEqual(
+            WhatsNewRelease.forSettings(appVersion: "1.6", releases: without16, silentVersions: ["1.6"])?.version,
+            "1.5")
         XCTAssertNil(WhatsNewRelease.forSettings(appVersion: "1.2"))
         XCTAssertNil(WhatsNewRelease.forSettings(appVersion: ""))
     }
@@ -68,6 +74,19 @@ final class WhatsNewReleaseTests: XCTestCase {
         XCTAssertEqual(
             titles,
             ["Log again in one tap", "See what's left today", "Insights free for 7 days", "Level up your streak"]
+        )
+    }
+
+    func testCard16HasTheApprovedRowsInOrder() {
+        XCTAssertEqual(WhatsNewRelease.automatic(for: "1.6.1")?.version, "1.6")
+        let rows = WhatsNewRelease.automatic(for: "1.6")?.items.map { [$0.title, $0.detail] }
+        XCTAssertEqual(
+            rows,
+            [
+                ["One photo, one meal", "Log a meal photo as one meal, then change any food or amount."],
+                ["Save meals you repeat", "Keep a meal and log it again from the new Meals tab in Add Food."],
+                ["Your photo, your choice", "MACROS asks before sending a meal photo to Google. Change it in Settings."],
+            ]
         )
     }
 
