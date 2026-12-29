@@ -251,7 +251,7 @@ Ways this can fail:
 12. At the largest text size a button cannot be reached, or VoiceOver starts somewhere other than the title.
 13. Existing photo UI tests stop on the new sheet.
 
-Built. Format check, the app and test builds and the seven new permission tests pass on the iPhone 17e simulator; the full suites and the speed check have not run:
+Built and tested on the iPhone 17e simulator; the final checks and what is untested are listed at the end of this section:
 
 - The gate is in `FoodCameraSheet`'s `.estimateMeal` effect, after the Pro or free-scan check. Barcode and label reading never reach it.
 - New flow phase `askingMealPhotoConsent`, so the loading overlay cannot show under the question. Continue stores `mealPhotoEstimatesAllowed` and sends the same photo. Not Now or a swipe shows the recovery card with Retake, Search and Enter manually.
@@ -259,7 +259,9 @@ Built. Format check, the app and test builds and the seven new permission tests 
 - iOS camera and photo library purpose strings mention meal photos and Google Gemini.
 - UI tests are in `MealPhotoUITests`. Fixtures allow meal photos unless `MACROS_FIXTURE_MEAL_PHOTO_CONSENT=ask`.
 - Checked 2026-12-29: the sheet appears after the real Photos picker closes (UI test passed 5 of 5 in the simulator). Debug builds stop on a `precondition` if the photo mock is reached without permission.
-- Still to check: the sheet after the system camera (no camera in the simulator), and the app going to the background with the sheet open (no UI test).
+- Checked 2026-12-29: the sheet stays open across the Home Screen with nothing sent (UI test).
+- Untested: the sheet after the system camera (the picked photo is now used from the camera sheet's `onDismiss`, but the simulator has no camera), VoiceOver order, a real device.
+- Final checks on `24ea0afd` (1.6 build 80, iPhone 17e simulator): format check, builds, unit tests 688/688, 160 UI tests including all 48 in `MealPhotoUITests`.
 
 ## Explicitly Deferred From First Version
 
