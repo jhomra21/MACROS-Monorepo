@@ -345,7 +345,10 @@ struct MealPhotoLoadingOverlay: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
-                Text(message + "…")
+                // The hidden longer text sizes the card, so it keeps one size when the message changes.
+                Text(Self.estimatingMessage + "…")
+                    .hidden()
+                    .overlay { Text(message + "…") }
                     .font(.headline)
                     .multilineTextAlignment(.center)
             }
@@ -357,7 +360,8 @@ struct MealPhotoLoadingOverlay: View {
         .accessibilityLabel(message)
     }
 
-    private var message: String { isEstimating ? "Finding foods in your photo" : "Reading photo" }
+    private static let estimatingMessage = "Finding foods in your photo"
+    private var message: String { isEstimating ? Self.estimatingMessage : "Reading photo" }
 
     // A single state-driven sweep; it stops when the overlay leaves the hierarchy.
     private var shimmer: some View {
