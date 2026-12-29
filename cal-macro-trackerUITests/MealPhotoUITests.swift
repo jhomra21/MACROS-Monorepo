@@ -876,7 +876,11 @@ final class MealPhotoUITests: XCTestCase {
         let app = launch(mock: "typical-plate", pro: true, askConsent: true)
         chooseLibraryPhoto(app, expectEstimation: false)
         XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
-        consentTitle(app).swipeDown(velocity: .fast)
+        // A swipe on the one-line title travels too little to dismiss, so drag from it to the bottom of the screen.
+        consentTitle(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(
+                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)),
+                withVelocity: .fast, thenHoldForDuration: 0)
         assertPhotoNotSent(app)
 
         viewportButton(app, "Retake").tap()
@@ -926,8 +930,11 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Not Now"].isHittable)
         save(app, name)
         let link = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Privacy Policy'")).firstMatch
-        for _ in 0..<4 where !link.isHittable { app.swipeUp() }
+        let continueTop = app.buttons["Continue"].frame.minY
+        for _ in 0..<8 where !(link.isHittable && link.frame.maxY <= continueTop) { app.swipeUp() }
         XCTAssertTrue(link.isHittable, "The text must scroll to the Privacy Policy link")
+        XCTAssertLessThanOrEqual(link.frame.maxY, continueTop, "The buttons must not cover the text")
+        save(app, "\(name)-end")
     }
 
     private func consentTitle(_ app: XCUIApplication) -> XCUIElement {
