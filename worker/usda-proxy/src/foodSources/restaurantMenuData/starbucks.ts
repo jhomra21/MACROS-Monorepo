@@ -28,7 +28,6 @@ export const starbucks: ChainMenu = {
   ["Egg White & Roasted Red Pepper Egg Bites","1 Serving 130 g",130,170,12,11,8,5,0,3,470,25,"https://www.starbucks.com/menu/product/2122117/single/nutrition"],
   ["Butter Croissant","1 Serving 62 g",62,250,5,26,14,8,1,4,300,45,"https://www.starbucks.com/menu/product/1033/single/nutrition"],
   ["Double-Smoked Bacon, Cheddar & Egg Sandwich","1 Serving 148 g",148,500,21,43,27,13,2,8,960,225,"https://www.starbucks.com/menu/product/2121219/single/nutrition"],
-  ["Impossible Breakfast Sandwich","1 Serving 150 g",150,420,21,36,22,8,3,4,800,190,"https://www.starbucks.com/menu/product/2123236/single/nutrition"],
   ["Turkey Bacon, Cheddar & Egg White Sandwich","1 Serving 142 g",142,260,17,30,9,3.5,2,2,600,25,"https://www.starbucks.com/menu/product/368/single/nutrition"],
   ["Blueberry Streusel Muffin","1 Serving 105 g",105,370,5,47,18,4,1,27,330,50,"https://www.starbucks.com/menu/product/2123882/single/nutrition"],
   ["Chocolate Croissant","1 Serving 80 g",80,300,5,34,18,10,2,11,300,50,"https://www.starbucks.com/menu/product/1028/single/nutrition"],
