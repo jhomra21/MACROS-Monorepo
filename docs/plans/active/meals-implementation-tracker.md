@@ -231,6 +231,35 @@ Extend logged data so a logged meal can remain one Dashboard/History row:
 
 Each milestone should be reviewable independently and should pass validators before moving to the next milestone.
 
+## Meal photo permission (1.6)
+
+A one-time permission sheet before the first meal photo goes to Google Gemini (App Review 5.1.2(i) and 5.1.1(ii)). Written before the code.
+
+Ways this can fail:
+
+1. A photo leaves the device before Continue (including a second upload path, or a barcode or label read asking).
+2. Not Now leaves the camera stuck: spinner, hidden shutter or no way out of the card.
+3. Swiping the sheet away is not treated as Not Now.
+4. A stale photo is sent: Continue answered after Retake, a new photo or closing the camera.
+5. The app goes to the background while the sheet is up (also by tapping Privacy Policy) and the photo is sent or lost.
+6. Asked again after Continue, or consent stored after Not Now.
+7. Someone with no scans left is asked for permission instead of seeing the paywall.
+8. Not Now uses up a free scan.
+9. The loading overlay or "Estimating your meal…" shows or is announced while the question is open.
+10. The sheet collides with the closing photo picker or system camera and never appears, leaving the flow waiting.
+11. The Settings switch and the camera read different values.
+12. At the largest text size a button cannot be reached, or VoiceOver starts somewhere other than the title.
+13. Existing photo UI tests stop on the new sheet.
+
+Built (not compiled or tested yet):
+
+- The gate is in `FoodCameraSheet`'s `.estimateMeal` effect, after the Pro or free-scan check. Barcode and label reading never reach it.
+- New flow phase `askingMealPhotoConsent`, so the loading overlay cannot show under the question. Continue stores `mealPhotoEstimatesAllowed` and sends the same photo. Not Now or a swipe shows the recovery card with Retake, Search and Enter manually.
+- Settings has a "Meal photo estimates" switch above About. Off asks again.
+- iOS camera and photo library purpose strings mention meal photos and Google Gemini.
+- UI tests are in `MealPhotoUITests`. Fixtures allow meal photos unless `MACROS_FIXTURE_MEAL_PHOTO_CONSENT=ask`.
+- Still to check: that the sheet appears right after the system camera and the Photos picker close (the UI tests bypass both), and the app going to the background with the sheet open (no UI test).
+
 ## Explicitly Deferred From First Version
 
 - Backend, Worker, Convex, account, or remote sync changes.

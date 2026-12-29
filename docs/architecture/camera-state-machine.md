@@ -94,6 +94,9 @@ stateDiagram-v2
     ShowingLabel --> Scanning: Retake
     ShowingMealPhoto --> Scanning: Retake
     EstimatingMeal --> Scanning: Cancel
+    EstimatingMeal --> AskingConsent: meal photos not yet allowed (nothing sent)
+    AskingConsent --> EstimatingMeal: Continue (same photo)
+    AskingConsent --> Recovering: Not Now or swipe (nothing sent)
     ReadingLabel --> Scanning: Cancel
     Scanning --> Scanning: app backgrounded, then active (restart)
     Scanning --> Pushed: Search / Enter manually
@@ -108,6 +111,7 @@ Cross-cutting rules (all phases):
 - **Background / foreground**: `sceneInactive` stops the scanner and torch but lets a request finish (Flow 229). `sceneActive` restarts only in `.scanning` (Flow 240).
 - **Sheet dismissed mid-request**: `.dismissed` stops the scanner, cancels `processingTask`, turns the torch off (Flow 245). It also calls `mealSession.finish()` (Sheet 255). A reopened sheet is a new `FoodCameraSheet` with fresh state.
 - **No live scanner** (simulator, or access denied): `canLiveScan == false`. The preview is empty; the shutter opens the system camera (`useStillCamera`) or fails (Actions 133-145).
+- **Meal photo permission (1.6)**: the sheet asks in the `.estimateMeal` effect, after the Pro or free-scan check and before anything is sent. `askingMealPhotoConsent` holds the photo, shows no loading overlay and counts as in flight. The answer carries `mealPhotoConsentRequest`; Continue starts a new request, so a late answer or the dismissal that follows it changes nothing. Background and foreground leave the question open.
 - **Keyboard / details**: layout only (`isKeyboardVisible`, `detailsExpanded`). Opening details on a barcode/label/packaged result also releases the scanner (Actions 305).
 - **Rapid taps**: shutter (Flow 113 plus `.disabled(busy)`), Log (Flow 206), Scan again/Retake (idempotent, `resumeScanning` runs twice harmlessly), packaged morph (Actions 41).
 
