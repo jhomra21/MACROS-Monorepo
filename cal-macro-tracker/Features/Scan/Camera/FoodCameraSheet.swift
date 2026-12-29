@@ -45,6 +45,7 @@ struct FoodCameraSheet: View {
     @State var processingTask: Task<Void, Never>?
     @State var barcodeCaptureTask: Task<Void, Never>?
     @State var useStillCamera = false
+    @State private var stillCameraImage: UIImage?
     @State var captureImageData: Data?
     @State var detailsEditor: FoodLogEditorState?
     @State var detailsExpanded = false
@@ -130,13 +131,12 @@ struct FoodCameraSheet: View {
                         }
                 }
             }
-            .sheet(isPresented: $useStillCamera) {
+            .sheet(isPresented: $useStillCamera, onDismiss: finishStillCamera) {
                 CameraImagePicker(onImagePicked: { image in
+                    stillCameraImage = image
                     useStillCamera = false
-                    send(.imagePicked(FoodCameraFlow.Photo(image)))
                 }) {
                     useStillCamera = false
-                    resumeScanning()
                 }
                 .ignoresSafeArea()
             }
@@ -634,6 +634,14 @@ struct FoodCameraSheet: View {
 
     private func requestExit(_ exit: CameraDetailsExit) {
         if detailsEditor?.isDirty == true { pendingExit = exit } else if exit == .close { closeCamera() } else { resumeScanning() }
+    }
+
+    /// Runs once the system camera has finished closing, so the permission sheet never opens over it.
+    private func finishStillCamera() {
+        let image = stillCameraImage
+        stillCameraImage = nil
+        guard flow.phase != .dismissed else { return }
+        if let image { send(.imagePicked(FoodCameraFlow.Photo(image))) } else { resumeScanning() }
     }
 
     private func closeCamera() {
