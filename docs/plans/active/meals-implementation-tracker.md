@@ -258,7 +258,8 @@ Built. Format check, the app and test builds and the seven new permission tests 
 - Settings has a "Meal photo estimates" switch above About. Off asks again.
 - iOS camera and photo library purpose strings mention meal photos and Google Gemini.
 - UI tests are in `MealPhotoUITests`. Fixtures allow meal photos unless `MACROS_FIXTURE_MEAL_PHOTO_CONSENT=ask`.
-- Still to check: that the sheet appears right after the system camera and the Photos picker close (the UI tests bypass both), and the app going to the background with the sheet open (no UI test).
+- Checked 2026-12-29: the sheet appears after the real Photos picker closes (UI test passed 5 of 5 in the simulator). Debug builds stop on a `precondition` if the photo mock is reached without permission.
+- Still to check: the sheet after the system camera (no camera in the simulator), and the app going to the background with the sheet open (no UI test).
 
 ## Explicitly Deferred From First Version
 
