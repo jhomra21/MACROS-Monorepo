@@ -223,20 +223,31 @@ async function handleWaitlistRequest(request: Request, env: WorkerEnv): Promise<
 	}
 }
 
+// Keys have no trailing slash. Each also needs its slashless form in wrangler.jsonc `run_worker_first`.
+const movedPaths = new Map([
+	['/contact', '/support/'],
+	['/order', '/tools/low-calorie-high-protein-fast-food/'],
+	['/guides/iphone-calorie-tracker-no-account', '/guides/calorie-counter-no-account/'],
+	['/guides/iphone-calorie-tracker-offline', '/guides/how-macros-works-offline/'],
+	['/guides/free-barcode-and-label-scanning', '/guides/how-label-scanning-works/'],
+]);
+
 function canonicalRedirect(request: Request): Response | null {
 	const url = new URL(request.url);
+	const isRead = request.method === 'GET' || request.method === 'HEAD';
+	const movedTo = movedPaths.get(url.pathname.replace(/\/$/, ''));
 
-	if ((url.pathname === '/contact' || url.pathname === '/contact/') && (request.method === 'GET' || request.method === 'HEAD')) {
+	if (movedTo != null && isRead) {
 		return new Response(null, {
 			status: 301,
-			headers: { Location: new URL(`/support/${url.search}`, siteOrigin).href },
+			headers: { Location: new URL(movedTo + url.search, siteOrigin).href },
 		});
 	}
 
 	if (!redirectHosts.has(url.hostname)) return null;
 
 	// 308 keeps a form POST a POST; 301 is the conventional signal for page moves.
-	const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+	const status = isRead ? 301 : 308;
 
 	return new Response(null, {
 		status,

@@ -81,3 +81,17 @@ TikTok search, Photo tab, signed in as @macrosios, 18 searches (style.md trend-w
 | [@marteeilifts](https://www.tiktok.com/@marteeilifts/photo/7719093159158009110) | Dec 14 | 65.1K | 1,996 | 28.8K followers, usual posts about 1.5K views | High protein meals: one big real meal photo per slide |
 
 Saves are not shown on the web post page. The same structure (one full-frame meal photo per slide) is rising on 2 unrelated accounts, so it gets a trial post within 3 days: Dec 23 18:30 "high protein meals" in that layout (an F8 variant with our cal and protein line per meal).
+
+## 2026-12-28 Rising
+
+TikTok search, Photo tab, signed in as @macrosios, 22 searches (style.md trend-watch terms, the saved searches above except the retired "why am i only finding this now" and "holiday calories", plus fast food swaps and Starbucks drinks). Post dates come from the post id. Depth was 36 to 120 carousels per search, but only 12 for "starbucks drinks low calorie" and "high protein breakfast fast food". No carousel posted since Dec 14 reached 20K likes. TikTok then answered "Access Denied" on a post page, so the search stopped before any account's usual level could be read: **no post is confirmed as rising**, and no trial post is due.
+
+| Post | Date | Likes | Saves | Shares | Structure | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| [@jam_w_sammie](https://www.tiktok.com/@jam_w_sammie/photo/7719626577037856007) | Dec 15 | 11.9K | 6,351 | 551 | Low calorie snacks: one plated homemade snack per slide on white, "125 kcal, 3 g protein" under the name, ingredient photos with grams below | Watch; followers and usual level not read. Saves are 53% of likes. Her Dec 27 chia pudding post had 1,669 likes after a day |
+| [@trinnnn_](https://www.tiktok.com/@trinnnn_/photo/7722217503102930207) | Dec 22 | 11.3K | 4,155 | 427 | Meal prep: real phone photos of the filled containers, one meal per slide, small label, no numbers | Watch; followers not read. Two older posts shown beside it had 141 and 389 likes |
+| [@cleancloe](https://www.tiktok.com/@cleancloe/photo/7720284894458465567) | Dec 17 | 5,510 | 1,947 | 137 | Meal inspo: a dish with its ingredients on one slide | Watch; 13.4K followers, usual level not read |
+| [@tonewithzinaa](https://www.tiktok.com/@tonewithzinaa/photo/7719260987463044375) | Dec 14 | 6,352 | not read | not read | Post not opened; names another app in its caption | Watch |
+| [@mealprepinspoo](https://www.tiktok.com/@mealprepinspoo/photo/7723970336626199822) | Dec 27 | 5,919 | not read | not read | Post not opened; the account had last week's 95.2K meal photo post | Watch |
+
+Pattern to test next: @jam_w_sammie and @cleancloe both show a dish with its ingredients on the same slide. Our Jan 3 8:00 lunches post already uses that layout. Next Monday, read follower counts and usual likes for these five accounts first, before the searches.

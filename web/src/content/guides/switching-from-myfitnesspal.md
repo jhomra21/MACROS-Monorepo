@@ -8,7 +8,7 @@ image: ../../assets/app-images/app-scan-review.png
 imageAlt: "MACROS label scan review with serving controls and editable food details"
 imageCaption: "Review barcode and label scan results before logging."
 related:
-  - guides/free-barcode-and-label-scanning
+  - guides/how-label-scanning-works
   - guides/calorie-tracker-app-size-iphone
 faqs:
   - question: "Are barcode and label scans free in MACROS?"

@@ -4,6 +4,18 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-28 Meal photo server: portion sizes, meal names and cooking fat (live)
+
+Version bb4da298 (tag meals-1c352ce1) went to 100% at 20:43:52Z. Rollback target: 923751a9.
+
+- **Portion sizes.** A bare unit such as "slice" could select a snack-size or miniature portion, so toast counted as 9 g a slice. When the table only has sizes of the unit, the photo's weight per item now picks one, or stays in charge when no size is within 2x.
+- **New fields.** `mealName` for plates with more than one food, and `hiddenFat {kind, teaspoons}` per food. Metadata only; the server never adds oil or butter to the foods. 1.5.1 ignores both, 1.6 uses them.
+- **Prompt.** `prompt.ts` now carries the count, unit, restaurant and menu item instructions that were only in `prompt.md`.
+
+Before the switch, the new code ran at 0% beside the live version and both answered the same photos: three runs each on 33 photos at 9eb5d169, then one run each on 35 photos at 1c352ce1 (268 calls, none failed). Logged amounts more than 2x off the photo's weight fell from 25 of 352 foods to 6 of 341. The new version was 0.12 s slower (median of paired calls; about 2 s per call, with 0.4 s of normal variation). 261 proxy tests, lint, types and runtime QA pass.
+
+Known, in both versions: some foods match the wrong USDA row (roasted vegetables to honey roasted nuts, cherry tomatoes to cherries, ground beef to beef bacon). New with this version: a Chick-fil-A Egg White Grill photo with no logo (300 kcal) is named as another Chick-fil-A item (410 or 460 kcal); the old version listed its parts at 443 to 548 kcal.
+
 ## 2026-12-27 Meals tab and photo-meal integration
 
 The Meals tab lets people create, search, edit and log saved meals. Logged meals keep ingredient snapshots, support Log Again and can be saved for next time, including when their original saved meal no longer exists. Meal Photo logs multiple reviewed foods as one named meal entry, optionally saves it for next time, and still asks "Did you add oil, butter or dressing?" before logging, as in 1.5.1. Yes adds an editable row from the photo's per-kind cooking-fat estimates, or a tablespoon of olive oil when there are none; nothing is added or counted before the answer. The editor opens at that row, which is edited in teaspoons (typed, or a stepper in halves) and still stored in grams. It keeps default names in sync with review edits and handles duplicate bundled foods. Older responses still work, and one-food scans still log a food entry. Tested on the iPhone 17e simulator: unit tests 688/688, and the Meals (6), Meal Photo (35), Logging Speed (22) and First Run (11) UI classes all pass. Not run on a device. The Search, Meals and Manual tabs, and the food picker's Add button, stay visible while searching. The photo meal editor labels its name field.

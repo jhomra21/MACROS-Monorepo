@@ -120,6 +120,8 @@ Check the macro balance and targets before applying them. These calculator scree
 
 <!-- visual:review -->
 
+To spend part of a daily goal at a restaurant, enter the calories and protein for that meal in the [fast food order finder](/tools/low-calorie-high-protein-fast-food/).
+
 Revisit your targets with a professional if they do not fit your needs. A macro total alone does not tell you whether your diet provides enough fiber, vitamins, or minerals.
 
 Read [how MACROS handles your food diary data](/privacy/) or [contact MACROS support for app help](/support/). The [MACROS calorie counter and food diary homepage](/) lists the app's features.

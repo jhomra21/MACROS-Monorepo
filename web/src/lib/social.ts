@@ -21,6 +21,7 @@ const screens = {
 	'/guides/': ['app-calculator-review.png', 'Macro tracking guides'],
 	'/blog/': ['app-home.png', 'The MACROS blog'],
 	'/learn/': ['app-calculator-review.png', 'Guides and the MACROS blog'],
+	'/tools/low-calorie-high-protein-fast-food/': ['app-add-food.png', 'Fast food order finder'],
 } as const;
 
 export interface SocialInput {

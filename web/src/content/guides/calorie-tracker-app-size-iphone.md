@@ -10,7 +10,7 @@ imageCaption: "MACROS is a 16.3 MB download in the US App Store."
 related:
   - guides/macros-vs-mynetdiary
   - guides/macros-vs-cronometer
-  - guides/iphone-calorie-tracker-no-account
+  - guides/calorie-counter-no-account
   - guides/switching-from-myfitnesspal
 faqs:
   - question: "How large is MACROS on the App Store?"

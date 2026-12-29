@@ -1,8 +1,8 @@
 ---
-title: "Calorie counter with no account: what that means in MACROS"
-description: "MACROS needs no account to track food. See what stays on your iPhone, what the app sends for food lookups, and how optional export works."
+title: "Calorie counter for iPhone: no account, no sign-up"
+description: "Track calories and macros on iPhone with no account. See what stays on your phone, what food lookups and meal photos send, and what is free."
 published: 2026-11-18
-updated: 2026-11-23
+updated: 2026-12-28
 draft: false
 image: ../../assets/app-images/app-home.png
 imageAlt: "MACROS food diary with daily calorie and macro totals above the logged foods"
@@ -12,24 +12,44 @@ related:
   - guides/how-label-scanning-works
   - guides/how-to-set-macro-goals
   - blog/serving-size-vs-whole-package
+faqs:
+  - question: "Does MACROS require an account to track food?"
+    answer: "No. You can log food without creating an account or signing in."
+  - question: "Does MACROS send my food diary when I search?"
+    answer: "No. A text search sends what you type, and a barcode lookup sends the barcode number. Neither request includes your food diary."
+  - question: "Can I use MACROS without internet?"
+    answer: "Yes, for logging by hand, saved and bundled foods, and label reading. Online food search, new barcode lookups, and meal photo estimates need a connection."
 ---
 
-MACROS: Nutrition Tracker is an iPhone calorie counter that does not require an account. Your food log stays in the app on your device; online searches and barcode lookups send only the query or barcode to MACROS's food-search service.
+MACROS is a calorie and macro tracker for iPhone that needs no account. You can start logging without signing in, and your food diary stays on your iPhone.
 
-## Does MACROS require an account to track?
+It is called MACROS: Nutrition Tracker and requires iOS 26 or later.
 
-No. You can log food without creating an account or signing in. The food diary, saved foods and meals, goals, body profile, and weight entries stay in the app's protected container on the iPhone.
+## What stays on the iPhone and what is sent?
 
-Optional sharing is separate from tracking and starts off. When you turn it on, the app creates a device-generated sharing profile. You choose whether each connected person sees no details, daily totals, or daily totals and today's foods. Sharing needs a network connection. The [privacy policy](/privacy/#optional-sharing-circle) lists the fields sent and how to stop sharing.
+| Information | Where it goes |
+| --- | --- |
+| Food logs, saved foods and meals, goals, body profile, and weight entries | They stay in the app's protected container on the iPhone |
+| Food search text | To the MACROS food-search service, which queries Open Food Facts and USDA FoodData Central |
+| Barcode number of a food not yet saved | To the same service, which queries Open Food Facts |
+| Nutrition label text | Recognized on the iPhone |
+| Meal photo | A smaller copy goes through the MACROS service to Google Gemini for an estimate. MACROS does not store meal photos |
+| Display name, optional goals, today's totals, and today's foods if you choose | To people you choose, only if you turn on sharing |
 
-## What information leaves the iPhone for food lookups?
+Search and barcode requests include standard network details, such as your IP address. The app also sends anonymous counts, such as for purchases. The [privacy policy](/privacy/) describes each of these.
 
-When you search online, the app sends the search term to the MACROS Cloudflare Worker, which requests food results from USDA FoodData Central. A barcode lookup sends the barcode number to the Worker, which requests product data from Open Food Facts. These requests include standard network metadata, including your IP address. The food diary is not sent with a lookup.
+The camera that reads labels also estimates meals. The [scanning guide](/guides/how-label-scanning-works/#when-does-a-photo-leave-the-iphone) explains when a photo is sent.
 
-The app also searches saved foods and a bundled common-food list on the device. Nutrition-label text recognition runs on the iPhone with Apple Vision; the label image is not uploaded for recognition. Read [what works offline](/guides/how-macros-works-offline/) for which actions need a connection.
+## How does optional sharing work?
+
+Sharing is separate from tracking and starts off. When you turn it on, the app creates a sharing profile on your device instead of an account. For each person, you choose Nothing, Macros, or Macros + Foods. Sharing needs a network connection. The [privacy policy](/privacy/#optional-sharing-circle) lists the fields sent and how to stop.
+
+## What is free without an account?
+
+Food logging, search, barcode and label scans, history, and personal widgets are free. You also get 5 meal photo scans without Pro. [See what is free and what Pro adds](/pro/).
 
 ## Can I export the food diary?
 
-Backup export, CSV log export, and backup import require MACROS Pro. The app creates a file that you choose to save or share through iOS. Export is not an automatic upload to a MACROS account.
+Backup export, CSV log export, and backup import are MACROS Pro features. The app creates a file that you save or share through iOS. Export does not upload anything to a MACROS account.
 
-See [the full MACROS product facts](/what-is-macros/).
+Read [what works offline](/guides/how-macros-works-offline/) or [the full MACROS product facts](/what-is-macros/).
