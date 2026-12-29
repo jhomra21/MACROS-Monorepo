@@ -936,10 +936,32 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "Continue must send the picked photo")
     }
 
+    func testPermissionSheetStaysAfterLeavingForTheHomeScreen() {
+        let app = launch(mock: "typical-plate", pro: false, trialUsed: 4, askConsent: true)
+        chooseLibraryPhoto(app, expectEstimation: false)
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10), "The app did not leave the screen")
+        app.activate()
+
+        // A send without permission stops a debug build, so a running app with the question still open sent nothing.
+        XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 10), "The question must still be open")
+        XCTAssertFalse(loadingOverlay(app).exists)
+        XCTAssertFalse(app.buttons["meal-photo-summary"].exists)
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["meal-photo-summary"].waitForExistence(timeout: 30), "The last free scan should still work")
+    }
+
+    func testPermissionSheetInDarkMode() {
+        assertPermissionSheetIsUsable(named: "meal-consent-dark", extraArguments: [], colorScheme: "dark")
+    }
+
     // MARK: Helpers
 
-    private func assertPermissionSheetIsUsable(named name: String, extraArguments: [String]) {
-        let app = launch(mock: "typical-plate", pro: true, extraArguments: extraArguments, askConsent: true)
+    private func assertPermissionSheetIsUsable(named name: String, extraArguments: [String], colorScheme: String? = nil) {
+        let app = launch(
+            mock: "typical-plate", pro: true, extraArguments: extraArguments, askConsent: true, colorScheme: colorScheme)
         chooseLibraryPhoto(app, expectEstimation: false)
         XCTAssertTrue(consentTitle(app).waitForExistence(timeout: 20), "Permission sheet missing")
         XCTAssertTrue(app.buttons["Continue"].isHittable)
@@ -1022,7 +1044,8 @@ final class MealPhotoUITests: XCTestCase {
         exactSearch: Bool = false,
         captureStill: Bool = false,
         askConsent: Bool = false,
-        usesPhotosPicker: Bool = false
+        usesPhotosPicker: Bool = false,
+        colorScheme: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments +=
@@ -1038,6 +1061,9 @@ final class MealPhotoUITests: XCTestCase {
         }
         if askConsent {
             app.launchEnvironment["MACROS_FIXTURE_MEAL_PHOTO_CONSENT"] = "ask"
+        }
+        if let colorScheme {
+            app.launchEnvironment["MACROS_FIXTURE_COLOR_SCHEME"] = colorScheme
         }
         if extraArguments.contains("dark") {
             app.launchEnvironment["MACROS_FIXTURE_CAMERA_COLOR_SCHEME"] = "dark"
