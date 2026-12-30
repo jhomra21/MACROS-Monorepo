@@ -25,7 +25,7 @@ From @julscales (1.2M views on slideshows, $5k app revenue in 45 days) and the s
 
    The app moment shows the camera reading real food, the way users log: a barcode scan, a nutrition label scan, or Meal Photo on a real photo, landing on the logged result. Packaged foods use barcode or label scans; restaurant items use Meal Photo on the brand's own product image and land on the chain's entry. Manual search is the fallback only when no camera path can show the sourced number, and the post's sources.md says why (owner, 2026-12-12).
 4. Slides 4 to 6: the real value (the list, the numbers, the swaps), one idea per slide.
-5. Last slide: soft recap. No hard sell, never a price.
+5. Last slide: soft recap, then the MACROS icon and App Store badge row described in [style.md](style.md). Nothing else that sells, never a price.
 
 Rules that carry over: one idea per slide, 10 words max per slide, screenshots that look like the phone and not like an ad, test new hooks before new formats.
 

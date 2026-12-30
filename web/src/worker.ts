@@ -255,6 +255,25 @@ function canonicalRedirect(request: Request): Response | null {
 	});
 }
 
+function isTikTokBrowser(userAgent: string): boolean {
+	return /tiktok|musical_ly|bytedancewebview/i.test(userAgent);
+}
+
+// The TikTok bio shows plain macrosios.com, so the visitor's browser, not the URL, identifies the visit.
+// /app then explains how to leave TikTok's browser and keeps the TikTok source.
+function withTikTokDownloads(request: Request, response: Response): Response {
+	if (!isTikTokBrowser(request.headers.get('user-agent') ?? '')
+		|| !(response.headers.get('content-type') ?? '').startsWith('text/html')) return response;
+
+	return new HTMLRewriter()
+		.on('a[href*="ct=site"]', {
+			element(link) {
+				link.setAttribute('href', '/app?src=tiktok');
+			},
+		})
+		.transform(response);
+}
+
 export function appLinkResponse(
 	userAgent: string,
 	campaignSource: string | null = null,
@@ -263,7 +282,7 @@ export function appLinkResponse(
 	const storeLink = appStoreCampaignLink(campaignSource, providerToken);
 	const lowerCaseAgent = userAgent.toLowerCase();
 	const inAppBrowser = /tiktok|musical_ly|bytedancewebview|instagram|fban|fbav/.test(lowerCaseAgent);
-	const isTikTok = /tiktok|musical_ly|bytedancewebview/.test(lowerCaseAgent);
+	const isTikTok = isTikTokBrowser(userAgent);
 
 	const isIOSBrowser = /iphone|ipad|ipod/.test(lowerCaseAgent)
 		&& lowerCaseAgent.includes('safari')
@@ -384,7 +403,7 @@ export default {
 			return handleWaitlistRequest(request, env);
 		}
 
-		const asset = await serveAsset(request, env);
+		const asset = withTikTokDownloads(request, await serveAsset(request, env));
 
 		return url.pathname.startsWith('/media/') ? withByteRange(request, asset) : asset;
 	},
