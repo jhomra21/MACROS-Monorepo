@@ -235,6 +235,8 @@ try {
       if (/^\d+$/.test(mode)) return { statusCode: Number(mode), data: "private-provider-detail" };
       const barcode = options.path.includes("/product/");
 
+      if (barcode && mode === "notfound-404") return { statusCode: 404, data: JSON.stringify({ code: "4099999999991", status: 0, status_verbose: "product not found" }), responseOptions: { headers: { "content-type": "application/json" } } };
+
       const data = mode === "invalid-collections"
         ? { foods: {}, hits: {}, products: {}, totalHits: 100, page_count: 1, count: 1 }
         : mode === "null-collections"
@@ -646,6 +648,18 @@ try {
   const barcodeCalls = upstreamCalls; await request(usda.url, "/v1/packaged-foods/barcodes/1234567890123"); assert.equal(upstreamCalls, barcodeCalls);
   mode = "notfound"; assert.deepEqual(responseBody(await request(usda.url, "/v1/packaged-foods/barcodes/9999999999999")), { product: null });
   pass("barcode product, real cache and not-found null");
+  mode = "notfound-404";
+  const unknownCalls = upstreamCalls;
+  const unknownBarcode = await request(usda.url, "/v1/packaged-foods/barcodes/4099999999991");
+  assert.equal(unknownBarcode.status, 200); assert.deepEqual(responseBody(unknownBarcode), { product: null });
+  assert(upstreamCalls > unknownCalls);
+  const repeatedUnknownCalls = upstreamCalls;
+  assert.deepEqual(responseBody(await request(usda.url, "/v1/packaged-foods/barcodes/4099999999991")), { product: null });
+  assert.equal(upstreamCalls, repeatedUnknownCalls);
+  const unknownSearch = await request(usda.url, "/v2/foods/search?q=4099999999991");
+  assert.equal(unknownSearch.status, 200);
+  assert(!(unknownSearch.headers.get("X-MACROS-Skipped-Sources") ?? "").includes("openFoodFacts"));
+  pass("OFF real 404 not-found answers null, caches it, and does not degrade v2 barcode search");
   mode = "500";
   assert.equal((await request(usda.url, "/v1/packaged-foods/barcodes/8888888888888")).status, 503);
   mode = "success";

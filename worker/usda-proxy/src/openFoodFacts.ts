@@ -108,6 +108,11 @@ const productResponseSchema = z.object({
   product: rawProductSchema.optional().catch(undefined),
 })
 
+const productNotFoundSchema = z.object({
+  status: z.literal(0),
+  product: z.null().optional(),
+})
+
 type OpenFoodFactsRawProduct = z.infer<typeof rawProductSchema>
 
 export class OpenFoodFactsClientError extends Error {
@@ -186,7 +191,6 @@ export async function fetchOpenFoodFactsProduct(
   fetcher: HTTPFetcher = fetch,
 ): Promise<OpenFoodFactsProxyProduct> {
   let lastRetryableError: OpenFoodFactsClientError | null = null
-  let sawProductResponse = false
 
   for (const barcodeAlias of options.singleRequest ? [barcode] : barcodeAliases(barcode)) {
     for (const productURL of options.singleRequest ? OPEN_FOOD_FACTS_PRODUCT_URLS.slice(0, 1) : OPEN_FOOD_FACTS_PRODUCT_URLS) {
@@ -196,6 +200,11 @@ export async function fetchOpenFoodFactsProduct(
         response = await fetcher(`${productURL}/${barcodeAlias}.json`, {
           headers: openFoodFactsHeaders(options),
         })
+
+        if (await isOpenFoodFactsProductNotFound(response)) {
+          break
+        }
+
         assertOpenFoodFactsResponseOK(response)
       } catch (error) {
         const normalizedError = normalizeOpenFoodFactsError(error)
@@ -208,7 +217,6 @@ export async function fetchOpenFoodFactsProduct(
         throw error
       }
 
-      sawProductResponse = true
       const decoded = productResponseSchema.parse(await response.json())
 
       if (decoded.product != null) {
@@ -219,7 +227,7 @@ export async function fetchOpenFoodFactsProduct(
     }
   }
 
-  if (sawProductResponse === false && lastRetryableError != null) {
+  if (lastRetryableError != null) {
     throw lastRetryableError
   }
 
@@ -377,6 +385,20 @@ export function normalizeOpenFoodFactsError(cause: unknown): OpenFoodFactsClient
   }
 
   return null
+}
+
+async function isOpenFoodFactsProductNotFound(response: Response): Promise<boolean> {
+  if (response.status !== 404) {
+    return false
+  }
+
+  const body = await response.text()
+
+  try {
+    return productNotFoundSchema.safeParse(JSON.parse(body)).success
+  } catch {
+    return false
+  }
 }
 
 function openFoodFactsHeaders(options: OpenFoodFactsRequestOptions): HeadersInit {
