@@ -430,6 +430,122 @@ describe('food image route', () => {
   })
 })
 
+describe('photo is sent before it is saved (W26-W31)', () => {
+  const outcomes = (logged: string[]) => logged.map((line) => JSON.parse(line).outcome)
+
+  function gatedWrites() {
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => { release = resolve })
+    const written = new Map<string, Uint8Array>()
+
+    const put: FoodImageBucket['put'] = async (key, value) => {
+      await gate
+      written.set(key, new Uint8Array(value))
+
+      return { key }
+    }
+
+    return { put, release, written }
+  }
+
+  it('answers while the R2 write is still pending, then stores and logs once (W26, W27, W29)', async () => {
+    const { put, release, written } = gatedWrites()
+    const { request, backgroundPromises } = harness({ clientTimeoutMs: 300 }, { put })
+
+    const logged = await captureLogs(async () => {
+      const response = await request(`detail/${KEY}`)
+
+      expect(response.status).toBe(200)
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
+      expect(written.size).toBe(0)
+      expect(backgroundPromises).toHaveLength(1)
+
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      release()
+      await backgroundPromises[0]
+    })
+
+    expect(written.get(DETAIL_OBJECT_KEY)).toEqual(JPEG)
+    expect(outcomes(logged)).toEqual(['upstream-ok'])
+    expect(JSON.parse(logged[0] ?? '{}').ms).toBeLessThan(150)
+  })
+
+  it('keeps the response and logs one r2-error when the write fails after it (W28)', async () => {
+    const failures: FoodImageBucket['put'][] = [
+      async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        throw new Error('r2 down')
+      },
+      () => { throw new Error('r2 threw') },
+    ]
+
+    for (const put of failures) {
+      const { request, backgroundPromises } = harness({}, { put })
+
+      const logged = await captureLogs(async () => {
+        const response = await request(`detail/${KEY}`)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable')
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
+
+        const settled = await Promise.allSettled(backgroundPromises)
+        expect(settled.map((result) => result.status)).toEqual(['fulfilled'])
+      })
+
+      expect(outcomes(logged)).toEqual(['r2-error'])
+    }
+  })
+
+  it('stores and logs once when the photo arrives after the client deadline (W27, W29)', async () => {
+    for (const standIn of [false, true]) {
+      let resolveUpstream: (response: Response) => void = () => undefined
+
+      const { request, objects, backgroundPromises } = harness({
+        clientTimeoutMs: 10,
+        timeoutMs: 1_000,
+        fetcher: () => new Promise<Response>((resolve) => { resolveUpstream = resolve }),
+      })
+
+      if (standIn) objects.set(`off/thumb/${KEY}.jpg`, { bytes: WEBP, contentType: 'image/webp' })
+
+      const logged = await captureLogs(async () => {
+        const response = await request(`detail/${KEY}`)
+
+        expect(response.status).toBe(standIn ? 200 : 503)
+        expect(response.headers.get('Cache-Control')).toBe(standIn ? 'public, max-age=300' : 'public, max-age=20')
+
+        resolveUpstream(new Response(JPEG))
+        await Promise.all(backgroundPromises)
+      })
+
+      expect(objects.get(DETAIL_OBJECT_KEY)?.bytes).toEqual(JPEG)
+      expect(outcomes(logged)).toEqual(['upstream-ok'])
+    }
+  })
+
+  it('answers concurrent misses in full before either write ends (W31)', async () => {
+    const { put, release, written } = gatedWrites()
+    const { request, backgroundPromises } = harness({ clientTimeoutMs: 300 }, { put })
+
+    const logged = await captureLogs(async () => {
+      const responses = await Promise.all([request(`detail/${KEY}`), request(`detail/${KEY}`)])
+
+      for (const response of responses) {
+        expect(response.status).toBe(200)
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(JPEG)
+      }
+
+      expect(written.size).toBe(0)
+      release()
+      await Promise.all(backgroundPromises)
+    })
+
+    expect(written.get(DETAIL_OBJECT_KEY)).toEqual(JPEG)
+    expect(outcomes(logged)).toEqual(['upstream-ok', 'upstream-ok'])
+  })
+})
+
 describe('imageKey from upstream payloads (W7)', () => {
   const base = 'https://images.openfoodfacts.org/images/products/000/000/000/0000/front_en.4'
 

@@ -46,13 +46,19 @@ Worker (W):
 - W16. OFF 404: 404 `public, max-age=86400`; nothing in R2.
 - W17. R2 get or put throws: the request is still served from OFF; one `r2-error` line is logged.
 - W18. Search, barcode, USDA and meal photo routes are never cached by Workers Cache (default entrypoint cache off).
-- W19. Hedged backup: on an R2 miss the OFF CDN fetch starts as before. If it has no valid image after 2.5 s, or fails earlier with anything but 404, the backup starts in parallel: product JSON on `world.openfoodfacts.org` (key's barcode, `images[front_<lang>]`, `rev` must equal the key's rev) then `openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/<folder>/<imgid>.400.jpg` (400 for both sizes; no 200 exists). Same 2 MB cap and magic-byte sniff, `redirect: 'manual'`, 5 s each. First valid image wins, the loser is aborted. No backup after an OFF 404. A CDN deadline (no response in 28 s) does not start a backup.
+- W19. Hedged backup: on an R2 miss the OFF CDN fetch starts as before. If it has no complete valid image after 1.2 s, or fails earlier with anything but 404, the backup starts in parallel: product JSON on `world.openfoodfacts.org` (key's barcode, `images[front_<lang>]`, `rev` must equal the key's rev) then `openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/<folder>/<imgid>.400.jpg` (400 for both sizes; no 200 exists). Same 2 MB cap and magic-byte sniff, `redirect: 'manual'`, 5 s each. First valid image wins, the loser is aborted. No backup after an OFF 404. A CDN deadline (no response in 28 s) does not start a backup. 2026-12-30: 2.5 s became 1.2 s because production CDN headers took 517 ms p50 and 937 ms at most, plus about 240 ms for the body, while photos from the backup took 3.6 to 4.7 s. Not lower: Open Food Facts allows 15 product reads a minute per IP.
 - W20. Rev mismatch, missing `images` entry, non numeric image id, JSON or S3 failure: no backup image, existing outcome stands (timeout 503 cached 20 s, hard failure 503 cached 300 s).
 - W21. CDN image stored as before (immutable). Backup image stored under the requested size key with customMetadata `{source: 'aws-backup'}`, served `public, max-age=86400`.
 - W22. R2 hit marked `aws-backup`: served with max-age=86400 and, in `waitUntil`, one OFF CDN attempt (8 s). Success overwrites the object without the marker; failure only logs. No rate limiter on the hit path.
 - W23. Neither source gives an image (CDN failed or timed out, not 404) and R2 holds the other size: serve it with `max-age=300`, never copy it to the requested key. Also served at the 8 s client deadline while the fill continues.
-- W24. Client answer inside the existing 8 s wait, fill inside the 28 s budget (2.5 s + 2 x 5 s), at most 2 backup requests per fill.
+- W24. Client answer inside the existing 8 s wait, fill inside the 28 s budget (1.2 s + 2 x 5 s), at most 2 backup requests per fill.
 - W25. New log outcomes `backup-ok`, `backup-failed` (backup tried, no image, not a 404), `stand-in`, `upgrade-ok`, `upgrade-failed`; same one-line shape, no key, barcode or client. An R2 hit that upgrades logs `r2-hit` then the upgrade line.
+- W26. Slow or hanging R2 write: the photo is sent as soon as it is resolved. The write never delays it, on the CDN or the backup path.
+- W27. Write lost after the response: resolve plus write are in `waitUntil` from the start, so R2 holds the object once that promise settles, also when the client deadline passed first.
+- W28. R2 write rejects or throws after the response: the response is intact, nothing is unhandled, and the one line is `r2-error`.
+- W29. Double or missing log line: each fill logs once, after the write, also after the client deadline and with a stand-in served there. `ms` stops when the answer is ready, before the write.
+- W30. Same bytes used twice: the response and the R2 object are both complete and equal in workerd (runtime QA).
+- W31. Concurrent misses before the first write ends: each request gets a full photo and logs one line; the writes hold the same photo.
 
 App (A):
 - A1. Search works and rows render placeholders when the image client fails or is offline.
