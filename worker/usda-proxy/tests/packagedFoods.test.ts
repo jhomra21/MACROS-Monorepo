@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { z } from 'zod'
 
-import { fetchOpenFoodFactsProduct } from '../src/openFoodFacts'
+import { fetchOpenFoodFactsProduct, OpenFoodFactsClientError } from '../src/openFoodFacts'
 import { cacheReadOrder, cacheWritePlan, usdaFoodCacheKey, usdaSearchCacheKey } from '../src/packagedFoodSearchCache'
 import { searchPackagedFoods } from '../src/packagedFoods'
 import { isRestaurantLikeQuery } from '../src/restaurantSearch'
@@ -793,7 +793,132 @@ describe('fetchOpenFoodFactsProduct', () => {
       'https://world.openfoodfacts.net/api/v2/product/123456789012.json',
     ])
   })
+
+  it('tries the next barcode alias after an Open Food Facts not-found answer', async () => {
+    const requestedURLs: string[] = []
+
+    const product = await fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async (input) => {
+        requestedURLs.push(requestURL(input))
+
+        return requestedURLs.length === 1
+          ? notFoundResponse()
+          : Response.json({ product: openFoodFactsPayload().products[0] })
+      },
+    )
+
+    expect(product.product_name).toBe('Protein Bar')
+    expect(requestedURLs).toEqual([
+      'https://world.openfoodfacts.org/api/v2/product/123456789012.json',
+      'https://world.openfoodfacts.org/api/v2/product/0123456789012.json',
+    ])
+  })
+
+  it('reports not found only after every alias is missing on the production host', async () => {
+    const requestedURLs: string[] = []
+
+    const error = await rejectionOf(fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async (input) => {
+        requestedURLs.push(requestURL(input))
+
+        return notFoundResponse()
+      },
+    ))
+
+    expect(error).toBeInstanceOf(OpenFoodFactsClientError)
+    expect(error).toMatchObject({ status: 404, retryable: false })
+    expect(requestedURLs).toEqual([
+      'https://world.openfoodfacts.org/api/v2/product/123456789012.json',
+      'https://world.openfoodfacts.org/api/v2/product/0123456789012.json',
+    ])
+  })
+
+  it('keeps an HTML 404 unavailable instead of reporting not found', async () => {
+    const error = await rejectionOf(fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async () => new Response('<html>Not Found</html>', { status: 404, headers: { 'Content-Type': 'text/html' } }),
+    ))
+
+    expect(error).toMatchObject({ status: 503 })
+  })
+
+  it('keeps a retryable outage after an earlier not-found alias', async () => {
+    const requestedURLs: string[] = []
+
+    const error = await rejectionOf(fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async (input) => {
+        requestedURLs.push(requestURL(input))
+
+        return requestedURLs.length === 1
+          ? notFoundResponse()
+          : new Response('busy', { status: 500 })
+      },
+    ))
+
+    expect(error).toMatchObject({ status: 503, retryable: true })
+  })
+
+  it('does not report not found when a later alias could not be checked', async () => {
+    const requestedURLs: string[] = []
+
+    const error = await rejectionOf(fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async (input) => {
+        requestedURLs.push(requestURL(input))
+
+        return requestedURLs.length === 1
+          ? Response.json({})
+          : new Response('busy', { status: 500 })
+      },
+    ))
+
+    expect(error).toMatchObject({ status: 503, retryable: true })
+  })
+
+  it('reports unavailable when production failed before a staging not-found answer', async () => {
+    const requestedURLs: string[] = []
+
+    const error = await rejectionOf(fetchOpenFoodFactsProduct(
+      '123456789012',
+      { userAgent: 'cal-macro-tracker/1.0 (test@example.com)' },
+      async (input) => {
+        requestedURLs.push(requestURL(input))
+
+        return requestedURLs.length === 1
+          ? new Response('SSL handshake failed', { status: 525 })
+          : notFoundResponse()
+      },
+    ))
+
+    expect(error).toMatchObject({ status: 503, retryable: true })
+  })
 })
+
+function notFoundResponse(): Response {
+  return Response.json({ code: '123456789012', status: 0, status_verbose: 'product not found' }, { status: 404 })
+}
+
+async function rejectionOf(promise: Promise<unknown>): Promise<OpenFoodFactsClientError> {
+  try {
+    await promise
+  } catch (error) {
+    if (error instanceof OpenFoodFactsClientError) {
+      return error
+    }
+
+    throw error
+  }
+
+  throw new Error('expected the promise to reject')
+}
 
 describe('fetchUSDAFood', () => {
   it('sends USDA API keys in headers instead of traced URLs', async () => {

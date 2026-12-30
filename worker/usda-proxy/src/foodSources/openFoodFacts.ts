@@ -1,5 +1,6 @@
 import {
   fetchOpenFoodFactsProduct,
+  OpenFoodFactsClientError,
   searchOpenFoodFactsLegacyRestaurantFoods,
   searchOpenFoodFactsSearchALiciousFoods,
 } from '../openFoodFacts'
@@ -45,11 +46,19 @@ export function createOpenFoodFactsSource(options: {
       const requestOptions = { userAgent: options.userAgent, singleRequest: true }
 
       if (/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(query)) {
-        const item = normalizeOpenFoodFactsFood(
-          await fetchOpenFoodFactsProduct(query, requestOptions, fetcher),
-        )
+        try {
+          const item = normalizeOpenFoodFactsFood(
+            await fetchOpenFoodFactsProduct(query, requestOptions, fetcher),
+          )
 
-        return { items: item == null ? [] : [item], nextCursor: null }
+          return { items: item == null ? [] : [item], nextCursor: null }
+        } catch (error) {
+          if (error instanceof OpenFoodFactsClientError && error.status === 404) {
+            return { items: [], nextCursor: null }
+          }
+
+          throw error
+        }
       }
 
       const page = parseSourcePage(cursor)

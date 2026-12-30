@@ -421,6 +421,32 @@ describe('adapters and budgets', () => {
     expect(urls[0]).toContain('/api/v2/product/')
   })
 
+  it('answers an unknown barcode with no items and no degraded source', async () => {
+    const off = createOpenFoodFactsSource({
+      userAgent: 'test',
+      allowRequest: async () => true,
+      fetcher: async () => Response.json({ code: '4099999999991', status: 0, status_verbose: 'product not found' }, { status: 404 }),
+    })
+
+    expect(await off.search('4099999999991', null, deadline())).toEqual({ items: [], nextCursor: null })
+
+    const result = await searchUnifiedFoods({ query: '4099999999991' }, { sources: [off, terminal('ok')], deadline: deadline() })
+    expect(result.degradedSources).toEqual([])
+  })
+
+  it('still degrades an unknown-barcode source during an outage', async () => {
+    const off = createOpenFoodFactsSource({
+      userAgent: 'test',
+      allowRequest: async () => true,
+      fetcher: async () => new Response('busy', { status: 500 }),
+    })
+
+    await expect(off.search('4099999999991', null, deadline())).rejects.toThrow('Open Food Facts is unavailable right now.')
+
+    const result = await searchUnifiedFoods({ query: '4099999999991' }, { sources: [off, terminal('ok')], deadline: deadline() })
+    expect(result.degradedSources).toEqual(['openFoodFacts'])
+  })
+
   it('enforces rolling 8/min and cooldown, without mutating input state', () => {
     const timestamps = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000]
     expect(decideFoodSearchBudget(timestamps, 0, 60000).allowed).toBe(false)
