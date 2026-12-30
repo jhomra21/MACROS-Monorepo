@@ -2,7 +2,7 @@
 
 - Device: iPhone 17 simulator, iOS 27.0, UDID 918D29B9-97D3-42C0-9C47-00605E01E8DB
 - Size: 1206x2622 raw PNG from `xcrun simctl io screenshot`, not edited
-- App: MACROS 1.6 (80), Debug build of commit c6d2139f (app source matches origin/main at push time)
+- App: MACROS 1.6 (80), Debug build of commit c6d2139f (same app code as origin/main at push time; only the build number differs)
 - Data: UI test fixture (MACROS_UI_FIXTURE=1, in-memory store, no account, not Pro). The ingredients were added as custom foods
   and saved as meals by a seed step added only to a /tmp copy of the source. A UI test (also /tmp only) opened each meal.
   Nothing was logged. No product UI changed.
