@@ -120,7 +120,7 @@ final class WhatsNewUITests: XCTestCase {
     func testSettingsRowFallsBackToNewestEarlierCardForUnknownVersion() {
         let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true, appVersion: "9.9")
         openSettingsWhatsNewRow(in: app).tap()
-        XCTAssertTrue(app.staticTexts["Version 1.5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Version 1.6"].waitForExistence(timeout: 5))
     }
 
     func testSettingsAboutScreenshots() {
@@ -135,6 +135,41 @@ final class WhatsNewUITests: XCTestCase {
     func testFreshUserDoesNotSeeWhatsNew() {
         let app = launch(whatsNewMode: "fresh", resetWhatsNewVersion: true)
         XCTAssertTrue(app.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(app.staticTexts["What's new in MACROS"].exists)
+    }
+
+    func testUpdatingFrom151ShowsThe16CardOnce() {
+        let before = launch(whatsNewMode: "existing", resetWhatsNewVersion: true, appVersion: "1.5.1")
+        XCTAssertTrue(before.staticTexts["Version 1.5"].waitForExistence(timeout: 15))
+        before.buttons["whats-new-continue"].tap()
+        XCTAssertTrue(waitUntilDismissed(before))
+        before.terminate()
+
+        let updated = launch(whatsNewMode: "existing", appVersion: "1.6")
+        XCTAssertTrue(updated.staticTexts["Version 1.6"].waitForExistence(timeout: 15))
+        for title in ["One photo, one meal", "Save meals you repeat", "Your photo, your choice"] {
+            XCTAssertTrue(updated.staticTexts[title].exists, "Missing What's New title \(title)")
+        }
+        updated.buttons["whats-new-continue"].tap()
+        XCTAssertTrue(waitUntilDismissed(updated))
+        updated.terminate()
+
+        let relaunched = launch(whatsNewMode: "existing", appVersion: "1.6")
+        XCTAssertTrue(relaunched.buttons["Share daily summary"].waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(relaunched.staticTexts["What's new in MACROS"].exists)
+    }
+
+    func testNewUserInOnboardingDoesNotSeeWhatsNew() {
+        let app = XCUIApplication()
+        app.launchEnvironment["MACROS_UI_FIXTURE"] = "1"
+        app.launchEnvironment["MACROS_FIXTURE_FRESH_INSTALL"] = "1"
+        // Neither "existing" nor "fresh": the app decides from its own stored state, as a release build does.
+        app.launchEnvironment["MACROS_FIXTURE_WHATS_NEW"] = "stored"
+        app.launchEnvironment["MACROS_FIXTURE_APP_VERSION"] = "1.6"
+        app.launch()
+        XCTAssertTrue(app.buttons["Get Started"].waitForExistence(timeout: 15), app.debugDescription)
         Thread.sleep(forTimeInterval: 2)
         XCTAssertFalse(app.staticTexts["What's new in MACROS"].exists)
     }

@@ -28,7 +28,7 @@ final class MealPhotoUITests: XCTestCase {
         let app = launch(mock: "typical-plate", pro: true, delayMilliseconds: 6000)
         chooseLibraryPhoto(app)
 
-        XCTAssertTrue(loadingOverlay(app).waitForExistence(timeout: 10), "Loading overlay missing")
+        XCTAssertTrue(estimatingOverlay(app).waitForExistence(timeout: 10), "Loading overlay missing")
         XCTAssertTrue(viewportButton(app, "Cancel").exists, "Cancel must stay available while estimating")
         XCTAssertFalse(app.staticTexts["Scan a Meal"].exists, "The camera stays in front; no full-screen page replaces it")
         XCTAssertFalse(app.staticTexts["Estimating your meal…"].exists, "The overlay is the only loading message")
@@ -1120,7 +1120,13 @@ final class MealPhotoUITests: XCTestCase {
         photo.tap()
     }
 
+    /// Either message: the photo being checked on the phone, or the estimate running.
     private func loadingOverlay(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label IN {'Reading photo', 'Finding foods in your photo'}")).firstMatch
+    }
+
+    private func estimatingOverlay(_ app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Finding foods in your photo'")).firstMatch
     }
 
