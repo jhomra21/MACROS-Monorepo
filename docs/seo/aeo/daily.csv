@@ -144,3 +144,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-29,claude,p22,0,0,1,FreeCal,not in brand.json; also Simple Calories and Calorie Counter: Simple Diary; MACROS was named here on 2026-12-20
 2026-12-29,claude,p23,0,0,1,Cronometer,MyFitnessPal and Lose It named for barcodes
 2026-12-29,claude,p24,0,0,0,,code listing (Scriptable widget script); no calorie app recommended (second run in a row); ChatGPT recommended Foodnoms
+2026-12-30,chatgpt,p01,0,0,1,MacroFactor,closing picks MacroFactor and Foodnoms; also Cronometer and MyFitnessPal and MacrosFirst (a different app) and Lose It!
+2026-12-30,chatgpt,p02,0,0,1,MyNetDiary,closing picks MyNetDiary or Foodnoms; also Cronometer and MacroFactor and Lose It! and MyFitnessPal
+2026-12-30,chatgpt,p03,0,0,1,MyNetDiary,also Cronometer and MacroFactor and FatSecret
+2026-12-30,chatgpt,p04,0,0,1,MyNetDiary,closing pick Pensum (backlog item 8); also Macro Champ and Waistline
+2026-12-30,claude,p01,0,0,1,MacroFactor,if paying; would start with Cronometer free; also Lose It! and MyFitnessPal
+2026-12-30,claude,p02,0,0,1,Cronometer,also MyFitnessPal and Lose It! and MacroFactor
+2026-12-30,claude,p03,0,0,1,Cronometer,also MyNetDiary and MacroFactor and Yazio
+2026-12-30,claude,p04,0,0,1,OpenNutriTracker,MyNetDiary as the backup
