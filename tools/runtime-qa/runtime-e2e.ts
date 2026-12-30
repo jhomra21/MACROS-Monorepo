@@ -76,6 +76,11 @@ function fixtureResponse(data: FixturePayload, phase: FixturePhase, delayMs = 36
   return new Response(new ReadableStream({ start(controller) { timer = later(() => { controller.enqueue(new TextEncoder().encode(text)); controller.close(); }); }, cancel() { clearTimeout(timer); fixtureTimers.delete(timer); } }), { headers: { "content-type": "application/json" } });
 }
 
+interface PhotoBucket {
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<object>;
+}
+
 const checks: { label: string; transport: string }[] = [];
 
 const findings: string[] = [];
@@ -777,6 +782,52 @@ try {
     assert.equal((await request(authDeadline.url, "/v1/token", post({ profileKey, profileSecret: raw }))).status, 200);
     pass(`bootstrap ${phase} deadline and recovery`);
   }
+
+  const photo = new Uint8Array(200 * 1024).map((_, index) => index % 251);
+  photo.set([0xff, 0xd8, 0xff]);
+  const imageKey = "000/000/000/0000/front_en.4";
+  let imageUpstreamCalls = 0;
+
+  const images = await runtime("worker/usda-proxy/src/index.ts", {
+    bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    r2Buckets: ["FOOD_IMAGES"],
+    outboundService: (req: Request) => {
+      assert.equal(req.url, `https://images.openfoodfacts.org/images/products/${imageKey}.400.jpg`);
+      imageUpstreamCalls++;
+
+      return new Response(photo, { headers: { "content-type": "image/jpeg" } });
+    },
+  });
+
+  const fetchPhoto = async () => {
+    httpRequests++;
+    const response = await fetch(`${images.url}/v2/foods/images/detail/${imageKey}`, { signal: AbortSignal.timeout(12000) });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
+
+    return Buffer.from(await response.arrayBuffer());
+  };
+
+  assert((await fetchPhoto()).equals(photo), "first photo response has the full image");
+  const { FOOD_IMAGES: imageBucket } = await images.mf.getBindings<{ FOOD_IMAGES: PhotoBucket }>();
+  const objectKey = `off/detail/${imageKey}.jpg`;
+  let storedPhoto = await imageBucket.get(objectKey);
+
+  // The write runs in waitUntil after the response, so allow it up to 2 s to finish.
+  for (let attempt = 0; storedPhoto == null && attempt < 40; attempt++) {
+    await new Promise(done => setTimeout(done, 50));
+    storedPhoto = await imageBucket.get(objectKey);
+  }
+
+  assert(storedPhoto != null, "photo is stored in R2 after the response");
+  assert(Buffer.from(await storedPhoto.arrayBuffer()).equals(photo), "R2 holds the same bytes as the response");
+
+  // Different bytes in R2 prove that the second answer is read from R2, not from Workers Cache.
+  const replacedPhoto = photo.slice().reverse();
+  await imageBucket.put(objectKey, replacedPhoto, { httpMetadata: { contentType: "image/jpeg" } });
+  assert((await fetchPhoto()).equals(replacedPhoto), "second photo response comes from R2");
+  assert.equal(imageUpstreamCalls, 1);
+  pass("food image answers in full, stores the same bytes in R2 after the response and then serves from R2 without upstream");
 
   const web = await runtime("web/src/worker.ts", {
     d1Databases: { SUPPORT_DB: "qa-isolated" },

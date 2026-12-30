@@ -463,7 +463,7 @@ describe('budgets (W24)', () => {
   it('keeps the whole backup path inside the background fill budget', async () => {
     const route = await import('../src/foodImageRoute')
 
-    expect(route.FOOD_IMAGE_BACKUP_DELAY_MS).toBe(2_500)
+    expect(route.FOOD_IMAGE_BACKUP_DELAY_MS).toBe(1_200)
     expect(route.FOOD_IMAGE_BACKUP_TIMEOUT_MS).toBe(5_000)
     expect(route.FOOD_IMAGE_UPGRADE_TIMEOUT_MS).toBe(8_000)
     expect(route.FOOD_IMAGE_BACKUP_DELAY_MS + 2 * route.FOOD_IMAGE_BACKUP_TIMEOUT_MS).toBeLessThanOrEqual(route.FOOD_IMAGE_UPSTREAM_TIMEOUT_MS)
