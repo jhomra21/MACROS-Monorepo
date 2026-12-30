@@ -4,6 +4,17 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-30 Food server: unknown barcodes and faster food photos (live)
+
+Version 94c5574a (tag photos-47ab5c68) is at 100%. Rollback: 53c29af8 (barcode fix only), 140a9eb9 (neither change). No app update needed.
+
+- **Unknown barcodes.** A barcode missing from Open Food Facts answered 503, so the app said the service was down. It now tries the other form of the barcode, then answers "no product" and caches that for a day. If any form could not be checked, the answer stays 503 and is not cached. Typing an unknown barcode into food search no longer counts Open Food Facts as failed. All 12 of the server's 5xx responses in the 7 days before were this. ([PR #41](https://github.com/jhomra21/MACROS-Monorepo/pull/41))
+- **Food photos.** The photo is sent before our R2 copy is saved, and the backup source starts after 1.2 s instead of 2.5 s. ([PR #42](https://github.com/jhomra21/MACROS-Monorepo/pull/42)) Before release, the new version ran at 0% beside the old one and each loaded 25 photos not saved yet, in turn: median 4.02 s to 2.51 s, p90 4.84 s to 5.13 s, worst 7.40 s to 8.72 s. The photo source was slow that day (30 of 50 loads used the backup). One new-version load answered 503 because neither source delivered; the old version handles that case the same way.
+
+Known, not changed: food search v2 asks Open Food Facts at most 8 times a minute for all users together. Above that it leaves Open Food Facts out of the results. In 2 of 22 sampled searches in the 7 days before, Open Food Facts was skipped and the search returned nothing.
+
+Validation: 276 proxy tests pass (one line-ending test fails on Windows only and passes in CI), lint, types and runtime QA pass.
+
 ## 2026-12-29 Permission before a meal photo is sent to Google, and 1.6 build 80 (tested in the simulator, not on a device)
 
 Before the first meal photo goes to Google Gemini, a sheet says so and asks: Continue sends that photo and never asks again; Not Now or swiping the sheet away sends nothing, uses no free scan and asks again next time. Everyone is asked once, including Pro users and people who already used meal photos. Settings has a "Meal photo estimates" switch to withdraw it, and the camera and photo library purpose strings now mention meal photos. Barcode and label scans are unaffected. The sheet has a solid background, and the system camera's photo is now used only after that camera has closed. Version 1.6, build 80, has no What's New card; Settings there still opens the 1.5 card. The owner then approved a 1.6 card (one meal per photo, saved meals, the permission question), which ships in build 81 with the "Reading photo…" message (uploaded on 2026-12-29 from `d8ad4926` and available to the internal group `MACROS Beta`; not yet tested on a device). Build 81 was submitted to App Review on 2026-12-29 at 21:57 CST, and 1.6 went live on the App Store on 2026-12-30 at 08:20 CST. The App Store description now says Google keeps meal photos for 55 days, instead of "Photos are not stored."
