@@ -4,6 +4,10 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-30 One search for foods and meals (1.6.1, on a branch, not released)
+
+Add Food has two tabs, Search and Manual. The Meals tab and its separate search are gone: Search, now "Search foods and meals", already listed saved meals and matches them by name and ingredient. Create Meal moved to the top of Manual. The 1.6 What's New card no longer mentions the Meals tab. Search ranking is unchanged, so a meal that only matches by ingredient sits below foods named after the query.
+
 ## 2026-12-29 Permission before a meal photo is sent to Google, and 1.6 build 80 (tested in the simulator, not on a device)
 
 Before the first meal photo goes to Google Gemini, a sheet says so and asks: Continue sends that photo and never asks again; Not Now or swiping the sheet away sends nothing, uses no free scan and asks again next time. Everyone is asked once, including Pro users and people who already used meal photos. Settings has a "Meal photo estimates" switch to withdraw it, and the camera and photo library purpose strings now mention meal photos. Barcode and label scans are unaffected. The sheet has a solid background, and the system camera's photo is now used only after that camera has closed. Version 1.6, build 80, has no What's New card; Settings there still opens the 1.5 card. The owner then approved a 1.6 card (one meal per photo, saved meals, the permission question), which ships in build 81 with the "Reading photo…" message (uploaded on 2026-12-29 from `d8ad4926` and available to the internal group `MACROS Beta`; not yet tested on a device). Build 81 was submitted to App Review on 2026-12-29 at 21:57 CST, and 1.6 went live on the App Store on 2026-12-30 at 08:20 CST. The App Store description now says Google keeps meal photos for 55 days, instead of "Photos are not stored."

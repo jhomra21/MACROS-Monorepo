@@ -6,7 +6,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 
 - Goal: Let users save a named meal made from multiple existing foods, such as eggs, ham, and butter.
 - Product intent: Meals total calories, macros, and secondary nutrients from their components, appear in Add Food search like normal on-device foods, and open a meal-specific review UI that shows the component foods before logging.
-- First complete loop: create a meal from the Add Food Meals tab, add saved/on-device foods as components with quantities, save it, review component breakdown plus totals, and log it as one meal row with a serving multiplier.
+- First complete loop: create a meal from Create Meal at the top of Add Food Manual, add saved/on-device foods as components with quantities, save it, review component breakdown plus totals, and log it as one meal row with a serving multiplier.
 - Architecture: Keep meals native Swift/SwiftUI, local-first, and backed by SwiftData records. No backend, Worker, Convex, account, remote sync, paywall, or entitlement changes are part of this feature.
 - Scope discipline: Preserve the existing manual custom-food flow, avoid broad food/log refactors, and keep historical logged meals snapshot-based so past rows do not change when saved meals or linked foods change.
 
@@ -16,7 +16,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 
 - Logged meals should appear as one row named after the meal in Dashboard and History.
 - Meals should support an overall serving multiplier, such as 0.5x, 1x, or 2x the saved meal.
-- Meal creation starts in the Add Food Meals tab (replaces the former Manual-link entry point).
+- Meal creation starts in Create Meal at the top of the Add Food Manual tab (1.6.1). Add Food has two tabs, Search and Manual, and Search is the one search for foods and meals. This replaces the 1.6 Meals tab.
 - Meal creation should support both saved/on-device foods and online packaged-food results; online results must be resolved into saved `FoodItem` records before they become linked meal components.
 - Online meal components should use the existing review/resolve flow before attaching, but should only block when calories or primary macros are missing. Missing secondary nutrients should not block meal creation or logging.
 - Creating meals from already logged Dashboard/History entries remains deferred, except `Save Meal` on a logged meal detail, which recreates that meal from its component snapshots.
@@ -63,7 +63,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 - Failed online component resolution should not save partial invalid components; keep the unsaved meal draft in memory, show the error, and allow saving only after every component is a valid linked `FoodItem`.
 - Meal-level logging should be servings-only in the first version, such as `0.5 meal`, `1 meal`, or `2 meals`; grams remain available only at the component level when supported by the linked food.
 - Logged meals should reuse `QuantityMode.servings` with `servingDescription = "1 meal"` and explicit meal identity/routing fields, not a new quantity mode.
-- `Add Food → Meals → Create Meal` pushes `MealEditorScreen` onto the existing Add Food navigation stack, not a separate modal sheet. This replaces the former Manual link.
+- `Add Food → Manual → Create Meal` pushes `MealEditorScreen` onto the existing Add Food navigation stack, not a separate modal sheet.
 - In component-picking mode, users should be able to select multiple local saved foods in one picker session, confirm with a native check action, and then edit quantities from the meal editor if needed.
 - The multi-select confirm action should be a native circular `.borderedProminent` toolbar button tinted with the app accent color, containing only a `checkmark` icon. Do not draw custom nested circles or glass/backgrounds inside the label.
 - Online component selection should run review/resolve, save as `FoodItem`, then open component quantity editing before returning to `MealEditorScreen`.
@@ -71,7 +71,7 @@ Working tracker for the saved meals feature. Update this file as implementation 
 - `Save Meal` should use native disabled button behavior until both a non-empty meal name and at least one component food are present.
 - Saving edits to an existing meal should return to the same `LogMealScreen` with refreshed live totals, not pop back to search.
 - Deleting a saved meal from `MealEditorScreen` while opened from `LogMealScreen` should pop back to Add Food search or the previous screen and must not leave a stale log screen.
-- The existing Manual custom-food flow stays intact; meal creation is a separate segmented tab.
+- The existing Manual custom-food flow stays intact; Create Meal is its own row above the food form.
 - Meal search rows and logged meal rows should include simple accessibility labels that identify them as meals and include core nutrition context.
 - Meal names do not need to be unique; meal IDs are the source of truth, and duplicate names can be distinguished by component preview or updated date where needed.
 - The meal editor can suggest a generated name from components, but should not keep auto-mutating the field after the user edits it.
@@ -283,12 +283,12 @@ Built and tested on the iPhone 17e simulator; the final checks and what is untes
 - Build the iOS simulator target.
 - Validate that existing local SwiftData stores open after registering the new meal models.
 - Manually validate creating a meal, finding it in search, opening the meal review UI, logging 0.5x/1x/2x, and confirming Dashboard/History totals.
-- Use the existing XCTest and UI-test targets for the Meals tab, logged-meal repeat transaction, and duplicate component merging.
+- Use the existing XCTest and UI-test targets for meal creation and search, logged-meal repeat transaction, and duplicate component merging.
 
 ## Progress Log
 
 - Phase 1 model/math foundation is implemented and validated: meal models, repository scaffolding, aggregate nutrition helpers, local meal search ranking, and model-container registration.
-- Phase 2 meal creation was initially implemented from Manual; that entry point is replaced by the Meals tab. `MealEditorScreen` supports naming, generated-name suggestion, live aggregate calories/macros, component deletion, save/delete repository calls, `MealComponentFoodPickerScreen` supports multi-select saved-food picking while excluding duplicates, and `MealComponentQuantityScreen` reuses `FoodQuantitySection` for serving/gram quantities.
+- Phase 2 meal creation was initially implemented from Manual; the 1.6 Meals tab replaced that entry point, and 1.6.1 moved it back to the top of Manual. `MealEditorScreen` supports naming, generated-name suggestion, live aggregate calories/macros, component deletion, save/delete repository calls, `MealComponentFoodPickerScreen` supports multi-select saved-food picking while excluding duplicates, and `MealComponentQuantityScreen` reuses `FoodQuantitySection` for serving/gram quantities.
 - Phase 3 meal logging foundation is implemented and validated: saved new meals route to `LogMealScreen`, meal logging writes one aggregate `LogEntry` with `mealID`, uses servings-only `1 meal` semantics, records component snapshots at log time in `LoggedMealComponentSnapshot`, reloads widgets, and cleans up snapshots when log entries are deleted.
 - Phase 4 Add Food search integration is implemented and validated: On Device results now include both foods and meals, empty search shows recent meals alongside recent foods, meal rows use the existing nutrition row with `Meal • components` subtitles and accessibility labels, and tapping a meal opens `LogMealScreen`.
 - Phase 5 referenced-food safety is implemented and validated: reusable food deletion is blocked when a food is used by saved meals, the food editor warns that edits affect future meal totals but not past logged meals, and saving referenced foods refreshes searchable text for meals that include them.

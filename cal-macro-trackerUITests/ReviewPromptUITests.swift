@@ -122,7 +122,7 @@ final class ReviewPromptUITests: XCTestCase {
 
     private func logChickenBowl(in app: XCUIApplication, sheetIsOpen: Bool = false) {
         if !sheetIsOpen { app.buttons["Add Food"].tap() }
-        let search = app.searchFields["Search foods"]
+        let search = app.searchFields["Search foods and meals"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Chicken and rice")

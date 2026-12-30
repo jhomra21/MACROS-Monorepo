@@ -168,7 +168,7 @@ final class AppPerformanceUITests: XCTestCase {
             app.buttons["Add Food"].tap()
             let decoy = app.buttons["food-row-Almonds"]
             XCTAssertTrue(decoy.waitForExistence(timeout: 20))
-            let field = app.searchFields["Search foods"]
+            let field = app.searchFields["Search foods and meals"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             field.tap()
             let query = Array("chicken ri")
@@ -187,7 +187,7 @@ final class AppPerformanceUITests: XCTestCase {
         let app = launchWithFullDay(searchRoute: try packagedRoute(query: "spinach fe"))
         measure(metrics: [XCTClockMetric()], options: manualIterations) {
             app.buttons["Add Food"].tap()
-            let field = app.searchFields["Search foods"]
+            let field = app.searchFields["Search foods and meals"]
             XCTAssertTrue(field.waitForExistence(timeout: 20))
             field.tap()
             let query = Array("spinach fe")
@@ -211,7 +211,7 @@ final class AppPerformanceUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30))
         app.buttons["Add Food"].tap()
-        let field = app.searchFields["Search foods"]
+        let field = app.searchFields["Search foods and meals"]
         XCTAssertTrue(field.waitForExistence(timeout: 20))
         var lines: [String] = []
         func rows() -> String {

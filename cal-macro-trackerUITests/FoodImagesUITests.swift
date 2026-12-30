@@ -168,7 +168,7 @@ final class FoodImagesUITests: XCTestCase {
 
     private func search(_ app: XCUIApplication, _ query: String) {
         app.buttons["Add Food"].tap()
-        let field = app.searchFields["Search foods"]
+        let field = app.searchFields["Search foods and meals"]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "Search field missing")
         field.tap()
         field.typeText(query + "\n")
