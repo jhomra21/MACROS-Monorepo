@@ -452,6 +452,46 @@ describe('app smart link', () => {
 	});
 });
 
+// TikTok visit failure list (the bio shows plain macrosios.com, so pages, not URLs, carry the source):
+// - A page opened inside TikTok keeps a ct=site button, so its downloads count as ordinary site downloads.
+// - The button skips /app, so the visitor never sees how to leave TikTok's browser.
+// - Other visitors get the TikTok link, or other App Store links and the order finder's own source change.
+// - Non-HTML files, status codes, or headers change.
+describe('visits from the TikTok in-app browser', () => {
+	const tiktokAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 musical_ly_38.0.0 BytedanceWebview';
+	const safariAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+
+	const html = '<a href="https://apps.apple.com/app/apple-store/id6767565938?pt=128881288&amp;ct=site&amp;mt=8">Download</a>'
+		+ '<a href="/app?src=orderfinder">Order finder</a><a href="https://apps.apple.com/app/id6767565938">Listing</a>';
+
+	function pageRequest(userAgent: string, contentType = 'text/html; charset=utf-8', status = 200) {
+		return worker.fetch(new Request('https://macrosios.com/', { headers: { 'user-agent': userAgent } }), {
+			ASSETS: { fetch: async () => new Response(html, { status, headers: { 'content-type': contentType, 'x-kept': 'yes' } }) },
+			SUPPORT_DB: fakeDatabase(),
+		});
+	}
+
+	it('sends site download buttons through the TikTok link', async () => {
+		const response = await pageRequest(tiktokAgent);
+		const page = await response.text();
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get('x-kept')).toBe('yes');
+		expect(page).toContain('<a href="/app?src=tiktok">Download</a>');
+		expect(page).not.toContain('ct=site');
+		expect(page).toContain('<a href="/app?src=orderfinder">Order finder</a>');
+		expect(page).toContain('<a href="https://apps.apple.com/app/id6767565938">Listing</a>');
+	});
+
+	it('leaves pages unchanged for other browsers', async () => {
+		expect(await (await pageRequest(safariAgent)).text()).toBe(html);
+	});
+
+	it('leaves files that are not HTML unchanged', async () => {
+		expect(await (await pageRequest(tiktokAgent, 'text/plain; charset=utf-8')).text()).toBe(html);
+	});
+});
+
 // Byte-range failure list for /media/ (Safari plays MP4 only after a 206 to its bytes=0-1 probe):
 // - Window: first-bytes, middle, open-ended, suffix, clamped, and single-byte ranges return exactly
 //   those bytes with Content-Range, whatever the upstream chunk size (one byte, mid-window, larger than the file).
