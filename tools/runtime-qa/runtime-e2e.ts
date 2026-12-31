@@ -574,12 +574,49 @@ try {
   const failOpenBudget = await runtime("tools/runtime-qa/usda-budget-failing-worker.mjs", {
     fetchMock: providers,
     bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    ratelimits: { FOOD_SEARCH_BACKUP_LIMITER: { namespace_id: "9941", simple: { limit: 4, period: 60 } } },
   });
 
   const failOpenResponse = await request(failOpenBudget.url, "/v1/usda/search?q=QA%20cereal&page=7");
   assert.equal(failOpenResponse.status, 200);
   assert.equal(responseResults(failOpenResponse).length, 1);
   pass("throwing shared-budget binding fails open to USDA");
+
+  for (let index = 1; index <= 5; index += 1) {
+    const callsBefore = upstreamCalls;
+    const response = await request(failOpenBudget.url, `/v2/foods/search?q=QA%20cereal${"%20cereal".repeat(index)}`);
+
+    if (index <= 4) {
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("X-MACROS-Skipped-Sources"), null);
+      assert.equal(upstreamCalls - callsBefore, 2);
+    } else {
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+      assert.deepEqual(responseBody(response), { error: "Try again" });
+      assert.equal(upstreamCalls, callsBefore);
+    }
+  }
+
+  pass("v2 search asks the backup limiter when the shared one is slow or throws, four times per upstream, then answers 503");
+
+  const endpointBudgets = await runtime("worker/usda-proxy/src/index.ts", {
+    fetchMock: providers,
+    bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    durableObjects: { USDA_BUDGET: { className: "UsdaBudget", useSQLite: true } },
+  });
+
+  // No fixture matches the legacy queries, so a skipped OFF leaves an empty list and the route answers 503.
+  const skippedOFF = async (query: string) => {
+    const response = await request(endpointBudgets.url, `/v2/foods/search?q=${encodeURIComponent(query)}`);
+
+    return response.status === 503 || (response.headers.get("X-MACROS-Skipped-Sources") ?? "").includes("openFoodFacts");
+  };
+
+  for (let index = 1; index <= 9; index += 1) assert.equal(await skippedOFF(`wingstop wings ${index}`), index === 9);
+  assert.equal(await skippedOFF("QA cereal"), false);
+  assert.equal(await skippedOFF("1234567890123"), false);
+  pass("SQLite Durable Object keeps separate budgets: eight legacy searches leave typed search and barcode reads open");
   const detailsMock = providers.get("https://api.nal.usda.gov");
   detailsMock.intercept({ path: "/fdc/v1/food/42", method: "GET" }).reply(200, JSON.stringify({
     ...usdaFood, foodNutrients: usdaFood.foodNutrients.map(n => ({ nutrient: { id: n.nutrientId }, amount: n.value })),

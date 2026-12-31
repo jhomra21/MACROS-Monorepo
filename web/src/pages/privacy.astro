@@ -22,7 +22,7 @@ import { pages } from '../lib/seo';
 	<section>
 		<h2>Food search and barcode lookup</h2>
 		<p>As you type a food search, the app sends search text to our Cloudflare Worker to fetch results alongside your on-device matches. Barcode lookup sends the barcode. These requests include standard metadata, including your IP address. The Worker queries Open Food Facts and USDA FoodData Central. No account is required, and the app sends no account identifier with these requests.</p>
-		<p>The Worker caches search results by normalized query, source, and page: USDA results for up to 24 hours, Open Food Facts results for up to one hour, and empty results for up to five minutes. Barcode responses may be cached for up to 24 hours. The service’s search summary logs record result counts, source contributions, and skipped sources, not the search text.</p>
+		<p>The Worker caches search results by normalized query, source, and page: USDA results for up to 24 hours, Open Food Facts results for up to one hour, and empty results for up to five minutes. Barcode responses may be cached for up to 24 hours. The service’s search summary logs record result counts, source contributions, skipped sources and why they were skipped, and how long the search took, not the search text.</p>
 		<p>The food-search service also keeps sampled operational logs for about 10% of requests. These logs can include the request URL (the search text or barcode), the IP address, and a coarse location derived from that IP address. We keep them for up to 7 days, for reliability and abuse prevention. These logs are not linked to any sharing profile.</p>
 	</section>
 

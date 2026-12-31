@@ -68,6 +68,7 @@ function makeEnv(options: { cap?: boolean; limiterOpen?: boolean; ledger?: boole
     USDA_SEARCH_LIMITER: { limit: async () => ({ success: true }) },
     MEAL_PHOTO_LIMITER: { limit: async () => ({ success: true }) },
     FOOD_IMAGE_LIMITER: { limit: async () => ({ success: true }) },
+    FOOD_SEARCH_BACKUP_LIMITER: { limit: async () => ({ success: true }) },
     ATTRIBUTION_LIMITER: {
       limit: async ({ key }) => {
         calls.limiterKeys.push(key)
