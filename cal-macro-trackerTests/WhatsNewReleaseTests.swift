@@ -84,7 +84,7 @@ final class WhatsNewReleaseTests: XCTestCase {
             rows,
             [
                 ["One photo, one meal", "Log a meal photo as one meal, then change any food or amount."],
-                ["Save meals you repeat", "Keep a meal and log it again from the new Meals tab in Add Food."],
+                ["Save meals you repeat", "Keep a meal, then find it in Add Food search to log it again."],
                 ["Your photo, your choice", "MACROS asks before sending a meal photo to Google. Change it in Settings."],
             ]
         )

@@ -422,7 +422,7 @@ final class LoggingSpeedUITests: XCTestCase {
     }
 
     private func search(_ app: XCUIApplication, _ query: String) {
-        let field = app.searchFields["Search foods"]
+        let field = app.searchFields["Search foods and meals"]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "Search field missing")
         field.tap()
         field.typeText(query + "\n")

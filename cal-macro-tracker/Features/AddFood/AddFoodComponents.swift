@@ -2,7 +2,6 @@ import SwiftUI
 
 enum AddFoodMode: String, CaseIterable, Identifiable {
     case search
-    case meals
     case manual
 
     var id: String { rawValue }
@@ -36,12 +35,16 @@ struct ManualFoodEntryScreen: View {
                 brandPrompt: "Brand (optional)",
                 gramsPrompt: "Grams per serving (optional)"
             ),
-            focusedField: $focusedField
+            focusedField: $focusedField,
+            leadingSections: AnyView(createMealSection)
         ) {
             EmptyView()
         } footerSections: {
             EmptyView()
         }
+        // Keeps "Show More" above the Continue bar on small iPhones despite the Create Meal section.
+        .listSectionSpacing(.compact)
+        .contentMargins(.top, 8, for: .scrollContent)
         .safeAreaInset(edge: .bottom) {
             BottomPinnedActionBar(
                 title: "Continue",
@@ -57,6 +60,17 @@ struct ManualFoodEntryScreen: View {
                 loggingDay: loggingDay,
                 onFoodLogged: onFoodLogged
             )
+        }
+    }
+
+    private var createMealSection: some View {
+        Section {
+            NavigationLink {
+                MealEditorScreen(loggingDay: loggingDay, onMealLogged: onFoodLogged)
+            } label: {
+                Label("Create Meal", systemImage: "fork.knife")
+            }
+            .accessibilityIdentifier("create-meal-row")
         }
     }
 

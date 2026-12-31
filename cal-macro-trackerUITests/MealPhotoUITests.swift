@@ -293,10 +293,8 @@ final class MealPhotoUITests: XCTestCase {
         }
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Add Food"].tap()
-        app.segmentedControls.buttons["Meals"].tap()
         XCTAssertTrue(app.buttons["food-row-Spaghetti supper"].waitForExistence(timeout: 10))
-        app.segmentedControls.buttons["Search"].tap()
-        let search = app.searchFields["Search foods"]
+        let search = app.searchFields["Search foods and meals"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Spaghetti supper")
@@ -344,7 +342,6 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertEqual(MealUITestSupport.calories(in: rows.element(boundBy: 1)), originalCalories)
 
         app.buttons["Add Food"].tap()
-        app.segmentedControls.buttons["Meals"].tap()
         XCTAssertTrue(app.buttons["food-row-\(mealName)"].waitForExistence(timeout: 10))
     }
 
@@ -569,6 +566,16 @@ final class MealPhotoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Enter manually"].exists, "Manual logging remains available")
         app.buttons["Enter manually"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10), "Manual entry remains available")
+        let createMeal = app.buttons["create-meal-row"]
+        XCTAssertTrue(createMeal.waitForExistence(timeout: 10), "Manual opened from the camera lacks Create Meal")
+        let name = app.textFields["Name"]
+        name.tap()
+        name.typeText("Camera soup")
+        createMeal.tap()
+        XCTAssertTrue(app.textFields["Meal name"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(createMeal.waitForExistence(timeout: 10))
+        XCTAssertEqual(name.value as? String, "Camera soup")
     }
 
     func testErrorKeepsManualLoggingAvailable() {

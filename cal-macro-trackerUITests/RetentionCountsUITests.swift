@@ -127,7 +127,7 @@ final class RetentionCountsUITests: XCTestCase {
 
     private func logChickenBowl(in app: XCUIApplication) {
         app.buttons["Add Food"].tap()
-        let search = app.searchFields["Search foods"]
+        let search = app.searchFields["Search foods and meals"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Chicken and rice")

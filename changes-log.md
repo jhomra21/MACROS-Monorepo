@@ -20,6 +20,10 @@ Next, approved but waiting for the Workers Paid plan (the account has none): a C
 
 Validation: 306 proxy tests pass (the line-ending test fails on Windows only and passes in CI), lint, types, web checks and runtime QA pass.
 
+## 2026-12-30 One search for foods and meals (1.6.1, on a branch, not released)
+
+Add Food has two tabs, Search and Manual. The Meals tab and its separate search are gone: Search, now "Search foods and meals", already listed saved meals and matches them by name and ingredient. Create Meal moved to the top of Manual. The 1.6 What's New card no longer mentions the Meals tab. Search ranking is unchanged, so a meal that only matches by ingredient sits below foods named after the query.
+
 ## 2026-12-30 Food server: unknown barcodes and faster food photos (live)
 
 Version 94c5574a (tag photos-47ab5c68) is at 100%. Rollback: 53c29af8 (barcode fix only), 140a9eb9 (neither change). No app update needed.

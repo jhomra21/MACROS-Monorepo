@@ -26,7 +26,7 @@ struct WhatsNewRelease {
                 WhatsNewItem(
                     symbol: "fork.knife",
                     title: "Save meals you repeat",
-                    detail: "Keep a meal and log it again from the new Meals tab in Add Food."
+                    detail: "Keep a meal, then find it in Add Food search to log it again."
                 ),
                 WhatsNewItem(
                     symbol: "hand.raised",

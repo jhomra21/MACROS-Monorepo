@@ -332,7 +332,7 @@ final class TodayMomentsUITests: XCTestCase {
 
     private func logFood(search query: String, row name: String, in app: XCUIApplication) {
         app.buttons["Add Food"].tap()
-        let search = app.searchFields["Search foods"]
+        let search = app.searchFields["Search foods and meals"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText(query)
