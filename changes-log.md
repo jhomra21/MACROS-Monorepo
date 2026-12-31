@@ -4,6 +4,22 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-30 Food search: no false "No results found" when a source is skipped (live)
+
+Version 848d24ad (tag search-7de9ac9f) is at 100%. Rollback: 94c5574a. No app update needed. ([PR #43](https://github.com/jhomra21/MACROS-Monorepo/pull/43))
+
+- **Empty results.** When nothing was found and Open Food Facts or USDA had been skipped, the server now answers 503, so released apps show "Can't reach online search right now" with "Try again" instead of "No results found".
+- **Slow limiter.** If our shared limiter takes over 500 ms or fails, a backup limiter decides (4 a minute per source and Cloudflare location). Before, the source was dropped. An explicit refusal is still final.
+- **Separate budgets.** Typed search 8, restaurant search 8 and barcode search 12 a minute; they used to share 8.
+- **Log.** Each sampled search line says why a source was skipped and how long each one took, never the search text. The privacy page sentence about this is merged but not published; it goes out with the next website release, which must be built on the Mac.
+- **Dropped searches.** `enable_request_signal` lets the server stop when the app drops a search. Confirmed live: a search dropped after 0.35 s ended as `cancelled` for both sources.
+
+Live check after the deploy: 12 searches answered 200 with no source skipped. Eight new typed searches had a median of 1.02 s, against 1.22 s for eight different ones just before. These are different words and a small sample, so this is not evidence of a speed-up, only that searches did not get slower. Not seen live: a real skipped source or the backup limiter, which are covered by tests and runtime QA.
+
+Next, approved but waiting for the Workers Paid plan (the account has none): a Cloudflare test, then our own copy of US Open Food Facts and USDA data for searches and barcodes. Plan: `build/evidence/2026-12-30-food-search-research/` on the Windows PC.
+
+Validation: 306 proxy tests pass (the line-ending test fails on Windows only and passes in CI), lint, types, web checks and runtime QA pass.
+
 ## 2026-12-30 Food server: unknown barcodes and faster food photos (live)
 
 Version 94c5574a (tag photos-47ab5c68) is at 100%. Rollback: 53c29af8 (barcode fix only), 140a9eb9 (neither change). No app update needed.
