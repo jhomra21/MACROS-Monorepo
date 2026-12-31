@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-31",
+  "engine": "chatgpt",
+  "mode": "temporary chat, model label Medium, page shows Personalized; new address per question; composer checked before sending; blank lines collapsed",
+  "answers": {
+    "p05": {
+      "question": "calorie tracker that works offline",
+      "attempt": "p05-1231",
+      "answer": "If you're looking for a calorie tracker that works without an internet connection, preferably without requiring an account or subscription, these are some good options.\nBest offline calorie trackers\nApp\nPlatform\nOffline support\nPrice\nOpenNutriTracker\niOS, Android\nLocal food logging\nFree, open source\nMacroBandit\nAndroid\nOffline-first tracking\nFree, open source\nCalories!\nAndroid\nBuilt-in offline food database\nFree / paid\nMyNetDiary\niOS, Android\nOffline logging and later syncing\nFree / premium\n1. OpenNutriTracker — best for privacy\nCompletely free and open source.\nNo account required.\nEncrypted, on-device storage.\nTracks calories, protein, carbohydrates and fat.\nCustom foods, meals and weight tracking.\nImport and export your data.\nInternet is required to search external food databases and look up new barcodes. \nGitHub\n+1\nGitHub and documentation\n2. Calca — best fully offline option for iPhone\nOver 300,000 searchable offline foods.\nOffline barcode lookup.\nCalorie and macronutrient tracking.\nLocal file backups.\nOptional one-time purchase instead of a subscription. \nApp Store\nDownload for iOS\n3. MacroBandit — best lightweight Android option\nOffline-first architecture.\nNo accounts, advertisements or subscriptions.\nCustom foods and reusable meal templates.\nAll personal data stored locally.\nOptional online food searches. \nf-droid.org\nDownload from F-Droid\n4. Calories! — best offline food database for Android\n1,900+ built-in offline foods.\nOptional upgrade with 170,000+ additional foods.\nCustom serving sizes.\nBarcode scanning with paid upgrade. \nApps on Google Play\nDownload from Google Play\n5. MyNetDiary — best mainstream option\nOver 2 million foods in its overall database.\nFree calorie and macro tracking.\nNo account required.\nOffline food logging.\nOptional cloud synchronization. \nMyNetDiary\n+1\nDownload for iOS | Download for Android\nI'd personally start with OpenNutriTracker or Calca. There's an important difference between offline calorie logging and having an entire searchable food database available offline.\nI've checked the developers' documentation and store listings, but haven't independently tested these apps in airplane mode.\nAre you using iPhone or Android? And do you want the entire food database available offline too, or just the ability to log calories without internet?",
+      "links": [
+        "https://github.com/simonoppowa/OpenNutriTracker?utm_source=chatgpt.com",
+        "https://apps.apple.com/us/app/calca-offline-calorie-counter/id6838797480?utm_source=chatgpt.com",
+        "https://f-droid.org/en/packages/at.macrobandit.app/?utm_source=chatgpt.com",
+        "https://play.google.com/store/apps/details?id=org.digitalcure.ccnf.app&utm_source=chatgpt.com",
+        "https://apps.apple.com/us/app/calorie-counter-mynetdiary/id287529757?utm_source=chatgpt.com",
+        "https://play.google.com/store/apps/details?id=com.fourtechnologies.mynetdiary.ad&utm_source=chatgpt.com"
+      ]
+    },
+    "p06": {
+      "question": "food tracker that keeps my data on my phone and doesnt sell it",
+      "attempt": "p06-1231",
+      "answer": "If you're looking for a food and calorie tracker that stores your data locally, doesn't sell your personal information, and doesn't require an account, there are some pretty good alternatives to MyFitnessPal and Lose It.\nI'd particularly look at local-first and open-source apps.\nBest privacy-focused food trackers\nFood You — Android\nFree · Open source\nLocal data storage\nNo account required\nCalories, macros, vitamins and minerals\nCustom recipes and nutrition goals\nGitHub and downloads \nGitHub\nWaistline — Android\nFree · Open source\nAll personal data stored locally\nNo cloud storage required\nBarcode scanner\nCalorie and weight tracking\nData import and export\nGoogle Play · F-Droid \nApps on Google Play\n+1\nPlateLog — iPhone\nNo subscriptions or ads\nNo data collected, according to its App Store disclosure\nNo account required\nBuilt-in offline food database\nCalorie and macro tracking\nCustom foods\nApple App Store \nApp Store\nEnergize — Android\nFree · Open source\nMacronutrient and micronutrient tracking\nUSDA food database\nOpen Food Facts integration\nEncrypted local backups\nCustom food entries\nF-Droid \nf-droid.org\nQuick comparison\nFeature\nFood You\nWaistline\nPlateLog\nEnergize\nLocal storage\nYes\nYes\nYes\nYes\nOpen source\nYes\nYes\nNot verified\nYes\nCalorie tracking\nYes\nYes\nYes\nYes\nMacro tracking\nYes\nYes\nYes\nYes\nMicronutrient tracking\nYes\nLimited\nNot verified\nYes\nAndroid\nYes\nYes\nNo\nYes\niPhone\nNo\nNo\nYes\nNo\nMy recommendation\nI'd prioritize Food You for Android or PlateLog for iPhone.\nOne important distinction: storing data locally doesn't necessarily mean an app never communicates with external servers. Barcode scanning and online food searches can send queries to external food databases without uploading your personal food diary.\nI've checked the developers' published privacy and storage claims, but haven't independently audited their network traffic.\nAre you on iPhone or Android? I can narrow this down to the best options for your phone, particularly ones that collect absolutely no personal data and work entirely offline.",
+      "links": [
+        "https://github.com/maksimowiczm/FoodYou?utm_source=chatgpt.com",
+        "https://play.google.com/store/apps/details?id=com.waist.line&utm_source=chatgpt.com",
+        "https://f-droid.org/en/packages/com.waist.line/?utm_source=chatgpt.com",
+        "https://apps.apple.com/us/app/platelog-calorie-tracker/id6810720179?utm_source=chatgpt.com",
+        "https://f-droid.org/en/packages/com.flasskamp.energize/?utm_source=chatgpt.com"
+      ]
+    },
+    "p07": {
+      "question": "calorie tracking app for lifting, i just need to hit protein every day",
+      "attempt": "p07-1231",
+      "answer": "If you're lifting and your main goal is hitting your daily protein target, I'd go with a simple macro tracker rather than an app focused on weight loss, dieting, or meal plans.\nIdeally, you want something that lets you set a custom protein goal, scan food barcodes, save frequently eaten meals, and quickly see how many grams of protein you have left for the day.\nBest apps for your use case\nApp\nBest for\nPrice\nMacrosFirst\nLifting and macro tracking\nFree / optional premium\nProtein Pal\nTracking just protein\nFree / optional premium\nMyNetDiary\nProtein and calorie tracking\nFree / optional premium\nCronometer\nAccurate nutritional information\nFree / optional premium\nMacroFactor\nSerious bulking and cutting\n$71.99/year\nMy top two picks\n1. MacrosFirst — Best overall for lifting\nFree barcode and nutrition label scanner.\nCustom daily protein targets in grams.\nLarge verified food database.\nTracks calories, protein, carbs and fats.\nNo ads on the free plan.\nAvailable on iOS and Android. \nMacrosFirst\n+1\n2. Protein Pal — Best for simplicity\nSpecifically designed for tracking protein.\nCustom daily protein goals.\nQuick manual logging.\nDaily reminders and streaks.\nAvailable on iOS and Android.\nThe downside is that barcode scanning and food database searches require Pro. \nproteinpalapp.com\n+1\nHow much protein should you aim for?\nFor building muscle through resistance training, a reasonable daily target is 0.73–1 gram of protein per pound of body weight.\nDaily protein calculator\nYour body weight (lbs)\nRecommended range\n131–180 g\nPractical daily target\n153 g\nDaily target split across four meals\n38 g\nBreakfast\n38 g\nLunch\n38 g\nDinner\n38 g\nSnack\nI'd personally go with MacrosFirst's free version. You can scan whatever you're eating, keep an eye on your calories, and prioritize hitting your protein goal without paying for a subscription. There's no real need for something as advanced as MacroFactor unless you also want to optimize your bulk or cut.",
+      "links": [
+        "https://www.macrosfirst.com/?utm_source=chatgpt.com",
+        "https://www.proteinpalapp.com/?utm_source=chatgpt.com",
+        "https://www.mynetdiary.com/?utm_source=chatgpt.com",
+        "https://cronometer.com/?utm_source=chatgpt.com",
+        "https://macrofactor.com/?utm_source=chatgpt.com"
+      ]
+    },
+    "p08": {
+      "question": "simple calorie counter for someone who hates logging food",
+      "attempt": "p08-1231",
+      "answer": "If you hate logging food, I'd go with a calorie counter that prioritizes speed over precision. No weighing every ingredient, searching through food databases, or manually entering macros.\nIdeally, you'd just take a picture of your meal or type something like “3 chicken tacos and a Coke,” and let the app estimate everything.\nBest calorie counters for lazy logging\nApp\nHow you log food\nPricing\nSnapCalorie\nPhoto or voice\nFree tier + premium\nLifesum\nPhoto, text or voice\nFree tier + premium\nFatSecret\nFood search, barcode or photo\nFree tier + premium\nLose It!\nQuick entries, saved meals or photo\nFree tier + premium\nPhoto and AI logging limits vary by subscription. \nApp Store\n+3\nI'd try SnapCalorie first.\nOr just use ChatGPT\nYou could also use a regular ChatGPT conversation as your calorie counter. Send me pictures, short descriptions or even voice messages about what you ate.\nYour daily tracker could look something like this:\nExample daily calorie tracker\nConsumed\n1,450\nRemaining\n750\nDaily goal\n2,200\n66% of daily calorie goal\nBreakfast tacos (2)\n500 kcal\nCoffee with cream\n100 kcal\nChicken burrito\n700 kcal\nChips\n150 kcal\nProtein\n75 g\nCarbs\n148 g\nFat\n62 g\nThat's an illustrative goal and meal log, not a personalized recommendation.\nThe lazy approach to calorie counting\nEstimate portions rather than weighing everything.\nSave frequently eaten meals.\nRound calorie estimates to the nearest 50.\nRemember drinks, sauces and cooking oils.\nFocus on weekly averages rather than perfect daily numbers.\nAI photo estimates aren't perfectly accurate, particularly with hidden ingredients, but approximate and consistent tracking is more practical than abandoning tracking altogether.",
+      "links": [
+        "https://www.snapcalorie.com/?utm_source=chatgpt.com",
+        "https://lifesum.com/?utm_source=chatgpt.com",
+        "https://www.fatsecret.com/?utm_source=chatgpt.com",
+        "https://www.loseit.com/?utm_source=chatgpt.com"
+      ]
+    }
+  }
+}
