@@ -6,7 +6,7 @@ Never erase, reset, or seed `9843E820-3A2A-4599-9206-D224B3035A47`, the owner's 
 
 Keep exactly one simulator per device model per iOS version. Reuse existing devices; do not create a simulator for QA or tests. Creation is only for an owner-approved new model/runtime replacing an old device. Clean-install checks use the iPad runner or an available empty iPhone, not private owner state. Authorized tasks may erase/reinstall/change settings/seed those disposable fixtures and must leave them usable.
 
-Acquire `/tmp/macros-sim-locks/<UDID>` with atomic `mkdir` before device use. An existing lock means claimed, not stale by assumption. Record task ownership, do not steal locks, and release only your own lock with `rmdir` after cleanup. If no suitable device is free, report the blocker. Do not use shutdown-all, erase-all, or runtime removal as troubleshooting shortcuts.
+Acquire `/tmp/macros-sim-locks/<UDID>` with atomic `mkdir` before device use. An existing lock means claimed, not stale by assumption. Record task ownership, do not steal locks, and release only your own lock with `rmdir` after cleanup. If no suitable device is free, message the thread that holds the lock and agree on a time; never ask the owner about locks. Do not use shutdown-all, erase-all, or runtime removal as troubleshooting shortcuts.
 
 The media iPhone 18 Pro Max and owner fixture stay stock. The iPad runner, iPhone 17, 17e, and Air use simslim with [macros-slim.json](../../tools/sim/macros-slim.json). Verify a booted device with `simslim verify <UDID> --profile tools/sim/macros-slim.json`; authorized repair uses `simslim on` with the same profile. Install with `brew install mobai-app/tap/simslim` if needed. Do not boot just to update documentation.
 

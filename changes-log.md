@@ -4,9 +4,36 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
+## 2026-12-30 Food search: no false "No results found" when a source is skipped (live)
+
+Version 848d24ad (tag search-7de9ac9f) is at 100%. Rollback: 94c5574a. No app update needed. ([PR #43](https://github.com/jhomra21/MACROS-Monorepo/pull/43))
+
+- **Empty results.** When nothing was found and Open Food Facts or USDA had been skipped, the server now answers 503, so released apps show "Can't reach online search right now" with "Try again" instead of "No results found".
+- **Slow limiter.** If our shared limiter takes over 500 ms or fails, a backup limiter decides (4 a minute per source and Cloudflare location). Before, the source was dropped. An explicit refusal is still final.
+- **Separate budgets.** Typed search 8, restaurant search 8 and barcode search 12 a minute; they used to share 8.
+- **Log.** Each sampled search line says why a source was skipped and how long each one took, never the search text. The privacy page sentence about this is merged but not published; it goes out with the next website release, which must be built on the Mac.
+- **Dropped searches.** `enable_request_signal` lets the server stop when the app drops a search. Confirmed live: a search dropped after 0.35 s ended as `cancelled` for both sources.
+
+Live check after the deploy: 12 searches answered 200 with no source skipped. Eight new typed searches had a median of 1.02 s, against 1.22 s for eight different ones just before. These are different words and a small sample, so this is not evidence of a speed-up, only that searches did not get slower. Not seen live: a real skipped source or the backup limiter, which are covered by tests and runtime QA.
+
+Next, approved but waiting for the Workers Paid plan (the account has none): a Cloudflare test, then our own copy of US Open Food Facts and USDA data for searches and barcodes. Plan: `build/evidence/2026-12-30-food-search-research/` on the Windows PC.
+
+Validation: 306 proxy tests pass (the line-ending test fails on Windows only and passes in CI), lint, types, web checks and runtime QA pass.
+
 ## 2026-12-30 One search for foods and meals (1.6.1, on a branch, not released)
 
 Add Food has two tabs, Search and Manual. The Meals tab and its separate search are gone: Search, now "Search foods and meals", already listed saved meals and matches them by name and ingredient. Create Meal moved to the top of Manual. The 1.6 What's New card no longer mentions the Meals tab. Search ranking is unchanged, so a meal that only matches by ingredient sits below foods named after the query.
+
+## 2026-12-30 Food server: unknown barcodes and faster food photos (live)
+
+Version 94c5574a (tag photos-47ab5c68) is at 100%. Rollback: 53c29af8 (barcode fix only), 140a9eb9 (neither change). No app update needed.
+
+- **Unknown barcodes.** A barcode missing from Open Food Facts answered 503, so the app said the service was down. It now tries the other form of the barcode, then answers "no product" and caches that for a day. If any form could not be checked, the answer stays 503 and is not cached. Typing an unknown barcode into food search no longer counts Open Food Facts as failed. All 12 of the server's 5xx responses in the 7 days before were this. ([PR #41](https://github.com/jhomra21/MACROS-Monorepo/pull/41))
+- **Food photos.** The photo is sent before our R2 copy is saved, and the backup source starts after 1.2 s instead of 2.5 s. ([PR #42](https://github.com/jhomra21/MACROS-Monorepo/pull/42)) Before release, the new version ran at 0% beside the old one and each loaded 25 photos not saved yet, in turn: median 4.02 s to 2.51 s, p90 4.84 s to 5.13 s, worst 7.40 s to 8.72 s. The photo source was slow that day (30 of 50 loads used the backup). One new-version load answered 503 because neither source delivered; the old version handles that case the same way.
+
+Known, not changed: food search v2 asks Open Food Facts at most 8 times a minute for all users together. Above that it leaves Open Food Facts out of the results. In 2 of 22 sampled searches in the 7 days before, Open Food Facts was skipped and the search returned nothing.
+
+Validation: 276 proxy tests pass (one line-ending test fails on Windows only and passes in CI), lint, types and runtime QA pass.
 
 ## 2026-12-29 Permission before a meal photo is sent to Google, and 1.6 build 80 (tested in the simulator, not on a device)
 

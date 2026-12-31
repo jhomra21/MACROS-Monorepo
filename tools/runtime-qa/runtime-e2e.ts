@@ -76,6 +76,11 @@ function fixtureResponse(data: FixturePayload, phase: FixturePhase, delayMs = 36
   return new Response(new ReadableStream({ start(controller) { timer = later(() => { controller.enqueue(new TextEncoder().encode(text)); controller.close(); }); }, cancel() { clearTimeout(timer); fixtureTimers.delete(timer); } }), { headers: { "content-type": "application/json" } });
 }
 
+interface PhotoBucket {
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<object>;
+}
+
 const checks: { label: string; transport: string }[] = [];
 
 const findings: string[] = [];
@@ -234,6 +239,8 @@ try {
 
       if (/^\d+$/.test(mode)) return { statusCode: Number(mode), data: "private-provider-detail" };
       const barcode = options.path.includes("/product/");
+
+      if (barcode && mode === "notfound-404") return { statusCode: 404, data: JSON.stringify({ code: "4099999999991", status: 0, status_verbose: "product not found" }), responseOptions: { headers: { "content-type": "application/json" } } };
 
       const data = mode === "invalid-collections"
         ? { foods: {}, hits: {}, products: {}, totalHits: 100, page_count: 1, count: 1 }
@@ -567,12 +574,49 @@ try {
   const failOpenBudget = await runtime("tools/runtime-qa/usda-budget-failing-worker.mjs", {
     fetchMock: providers,
     bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    ratelimits: { FOOD_SEARCH_BACKUP_LIMITER: { namespace_id: "9941", simple: { limit: 4, period: 60 } } },
   });
 
   const failOpenResponse = await request(failOpenBudget.url, "/v1/usda/search?q=QA%20cereal&page=7");
   assert.equal(failOpenResponse.status, 200);
   assert.equal(responseResults(failOpenResponse).length, 1);
   pass("throwing shared-budget binding fails open to USDA");
+
+  for (let index = 1; index <= 5; index += 1) {
+    const callsBefore = upstreamCalls;
+    const response = await request(failOpenBudget.url, `/v2/foods/search?q=QA%20cereal${"%20cereal".repeat(index)}`);
+
+    if (index <= 4) {
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("X-MACROS-Skipped-Sources"), null);
+      assert.equal(upstreamCalls - callsBefore, 2);
+    } else {
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+      assert.deepEqual(responseBody(response), { error: "Try again" });
+      assert.equal(upstreamCalls, callsBefore);
+    }
+  }
+
+  pass("v2 search asks the backup limiter when the shared one is slow or throws, four times per upstream, then answers 503");
+
+  const endpointBudgets = await runtime("worker/usda-proxy/src/index.ts", {
+    fetchMock: providers,
+    bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    durableObjects: { USDA_BUDGET: { className: "UsdaBudget", useSQLite: true } },
+  });
+
+  // No fixture matches the legacy queries, so a skipped OFF leaves an empty list and the route answers 503.
+  const skippedOFF = async (query: string) => {
+    const response = await request(endpointBudgets.url, `/v2/foods/search?q=${encodeURIComponent(query)}`);
+
+    return response.status === 503 || (response.headers.get("X-MACROS-Skipped-Sources") ?? "").includes("openFoodFacts");
+  };
+
+  for (let index = 1; index <= 9; index += 1) assert.equal(await skippedOFF(`wingstop wings ${index}`), index === 9);
+  assert.equal(await skippedOFF("QA cereal"), false);
+  assert.equal(await skippedOFF("1234567890123"), false);
+  pass("SQLite Durable Object keeps separate budgets: eight legacy searches leave typed search and barcode reads open");
   const detailsMock = providers.get("https://api.nal.usda.gov");
   detailsMock.intercept({ path: "/fdc/v1/food/42", method: "GET" }).reply(200, JSON.stringify({
     ...usdaFood, foodNutrients: usdaFood.foodNutrients.map(n => ({ nutrient: { id: n.nutrientId }, amount: n.value })),
@@ -646,6 +690,18 @@ try {
   const barcodeCalls = upstreamCalls; await request(usda.url, "/v1/packaged-foods/barcodes/1234567890123"); assert.equal(upstreamCalls, barcodeCalls);
   mode = "notfound"; assert.deepEqual(responseBody(await request(usda.url, "/v1/packaged-foods/barcodes/9999999999999")), { product: null });
   pass("barcode product, real cache and not-found null");
+  mode = "notfound-404";
+  const unknownCalls = upstreamCalls;
+  const unknownBarcode = await request(usda.url, "/v1/packaged-foods/barcodes/4099999999991");
+  assert.equal(unknownBarcode.status, 200); assert.deepEqual(responseBody(unknownBarcode), { product: null });
+  assert(upstreamCalls > unknownCalls);
+  const repeatedUnknownCalls = upstreamCalls;
+  assert.deepEqual(responseBody(await request(usda.url, "/v1/packaged-foods/barcodes/4099999999991")), { product: null });
+  assert.equal(upstreamCalls, repeatedUnknownCalls);
+  const unknownSearch = await request(usda.url, "/v2/foods/search?q=4099999999991");
+  assert.equal(unknownSearch.status, 200);
+  assert(!(unknownSearch.headers.get("X-MACROS-Skipped-Sources") ?? "").includes("openFoodFacts"));
+  pass("OFF real 404 not-found answers null, caches it, and does not degrade v2 barcode search");
   mode = "500";
   assert.equal((await request(usda.url, "/v1/packaged-foods/barcodes/8888888888888")).status, 503);
   mode = "success";
@@ -777,6 +833,52 @@ try {
     assert.equal((await request(authDeadline.url, "/v1/token", post({ profileKey, profileSecret: raw }))).status, 200);
     pass(`bootstrap ${phase} deadline and recovery`);
   }
+
+  const photo = new Uint8Array(200 * 1024).map((_, index) => index % 251);
+  photo.set([0xff, 0xd8, 0xff]);
+  const imageKey = "000/000/000/0000/front_en.4";
+  let imageUpstreamCalls = 0;
+
+  const images = await runtime("worker/usda-proxy/src/index.ts", {
+    bindings: { USDA_API_KEY: "qa-only", OPEN_FOOD_FACTS_USER_AGENT: "QA-local" },
+    r2Buckets: ["FOOD_IMAGES"],
+    outboundService: (req: Request) => {
+      assert.equal(req.url, `https://images.openfoodfacts.org/images/products/${imageKey}.400.jpg`);
+      imageUpstreamCalls++;
+
+      return new Response(photo, { headers: { "content-type": "image/jpeg" } });
+    },
+  });
+
+  const fetchPhoto = async () => {
+    httpRequests++;
+    const response = await fetch(`${images.url}/v2/foods/images/detail/${imageKey}`, { signal: AbortSignal.timeout(12000) });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=31536000, immutable");
+
+    return Buffer.from(await response.arrayBuffer());
+  };
+
+  assert((await fetchPhoto()).equals(photo), "first photo response has the full image");
+  const { FOOD_IMAGES: imageBucket } = await images.mf.getBindings<{ FOOD_IMAGES: PhotoBucket }>();
+  const objectKey = `off/detail/${imageKey}.jpg`;
+  let storedPhoto = await imageBucket.get(objectKey);
+
+  // The write runs in waitUntil after the response, so allow it up to 2 s to finish.
+  for (let attempt = 0; storedPhoto == null && attempt < 40; attempt++) {
+    await new Promise(done => setTimeout(done, 50));
+    storedPhoto = await imageBucket.get(objectKey);
+  }
+
+  assert(storedPhoto != null, "photo is stored in R2 after the response");
+  assert(Buffer.from(await storedPhoto.arrayBuffer()).equals(photo), "R2 holds the same bytes as the response");
+
+  // Different bytes in R2 prove that the second answer is read from R2, not from Workers Cache.
+  const replacedPhoto = photo.slice().reverse();
+  await imageBucket.put(objectKey, replacedPhoto, { httpMetadata: { contentType: "image/jpeg" } });
+  assert((await fetchPhoto()).equals(replacedPhoto), "second photo response comes from R2");
+  assert.equal(imageUpstreamCalls, 1);
+  pass("food image answers in full, stores the same bytes in R2 after the response and then serves from R2 without upstream");
 
   const web = await runtime("web/src/worker.ts", {
     d1Databases: { SUPPORT_DB: "qa-isolated" },

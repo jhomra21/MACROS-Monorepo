@@ -1,22 +1,27 @@
 import { DurableObject } from 'cloudflare:workers'
 import { decideUsdaBudget, parseUsdaBudgetPerMinute } from './usdaBudgetLogic'
-import { decideFoodSearchBudget } from './foodSearchBudgetLogic'
+import { decideFoodSearchBudget, FOOD_SEARCH_BUDGETS } from './foodSearchBudgetLogic'
+import type { OpenFoodFactsEndpoint } from './foodSearchTypes'
 
 export class UsdaBudget extends DurableObject<Env> {
   // V2 OFF uses a separate object name and table; the v1 acquire RPC is unchanged.
-  async acquireFoodSearch(): Promise<{ allowed: boolean }> {
+  // The default endpoint serves a previous Worker version calling this object during a gradual rollout.
+  async acquireFoodSearch(endpoint: OpenFoodFactsEndpoint = 'search'): Promise<{ allowed: boolean }> {
+    const { rowID, limit } = FOOD_SEARCH_BUDGETS[endpoint]
+
     return this.ctx.storage.transactionSync(() => {
       this.initializeFoodSearchBudget()
 
       const record = this.ctx.storage.sql
-        .exec<{ timestamps: string; cooldown_until: number }>('SELECT timestamps, cooldown_until FROM food_search_budget WHERE id = 1')
+        .exec<{ timestamps: string; cooldown_until: number }>('SELECT timestamps, cooldown_until FROM food_search_budget WHERE id = ?', rowID)
         .toArray()[0]
 
       const timestamps: number[] = record == null ? [] : JSON.parse(record.timestamps)
-      const decision = decideFoodSearchBudget(timestamps, record?.cooldown_until ?? 0, Date.now())
+      const decision = decideFoodSearchBudget(timestamps, record?.cooldown_until ?? 0, Date.now(), limit)
       this.ctx.storage.sql.exec(
-        `INSERT INTO food_search_budget (id, timestamps, cooldown_until) VALUES (1, ?, 0)
+        `INSERT INTO food_search_budget (id, timestamps, cooldown_until) VALUES (?, ?, 0)
          ON CONFLICT(id) DO UPDATE SET timestamps = excluded.timestamps`,
+        rowID,
         JSON.stringify(decision.timestamps),
       )
 
@@ -24,12 +29,13 @@ export class UsdaBudget extends DurableObject<Env> {
     })
   }
 
-  async cooldownFoodSearch(milliseconds: number): Promise<void> {
+  async cooldownFoodSearch(milliseconds: number, endpoint: OpenFoodFactsEndpoint = 'search'): Promise<void> {
     if (!Number.isFinite(milliseconds) || milliseconds <= 0) return
     this.initializeFoodSearchBudget()
     this.ctx.storage.sql.exec(
-      `INSERT INTO food_search_budget (id, timestamps, cooldown_until) VALUES (1, '[]', ?)
+      `INSERT INTO food_search_budget (id, timestamps, cooldown_until) VALUES (?, '[]', ?)
        ON CONFLICT(id) DO UPDATE SET cooldown_until = MAX(cooldown_until, excluded.cooldown_until)`,
+      FOOD_SEARCH_BUDGETS[endpoint].rowID,
       Date.now() + milliseconds,
     )
   }

@@ -35,11 +35,42 @@ export interface SourcePage {
   nextCursor: string | null
 }
 
+export type OpenFoodFactsEndpoint = 'search' | 'legacy' | 'product'
+
+export type LimiterFailure = 'limiter-timeout' | 'limiter-error'
+
+export type SourceOutcome =
+  | 'cache'
+  | 'fetched'
+  | 'budget'
+  | LimiterFailure
+  | 'backup-refused'
+  | 'upstream'
+  | 'deadline'
+  | 'cancelled'
+
+/** Mutable on purpose: a source abandoned at the deadline returns nothing, but the log still needs its timings. */
+export interface SourceTrace {
+  outcome?: SourceOutcome
+  ms?: number
+  endpoint?: OpenFoodFactsEndpoint
+  limiterMs?: number
+  limiterFailure?: LimiterFailure
+  backup?: 'allowed' | 'refused' | 'error'
+}
+
+export type SourceTraces = Record<string, SourceTrace>
+
 export interface FoodSource {
   id: string
   /** False for sources answered from bundled data: a cached page could only serve stale results. */
   cacheable?: boolean
-  search(query: string, cursor: string | null, deadline: SearchDeadline): Promise<SourcePage>
+  search(
+    query: string,
+    cursor: string | null,
+    deadline: SearchDeadline,
+    trace?: SourceTrace,
+  ): Promise<SourcePage>
 }
 
 export interface SourcePageCache {

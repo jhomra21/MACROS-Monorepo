@@ -30,8 +30,9 @@ export const FOOD_IMAGE_UPSTREAM_TIMEOUT_MS = 28_000
 
 export const FOOD_IMAGE_CLIENT_TIMEOUT_MS = 8_000
 
-// The backup starts this long after the CDN request if the CDN has not produced an image; two 5 s requests fit the fill budget.
-export const FOOD_IMAGE_BACKUP_DELAY_MS = 2_500
+// The backup starts this long after the CDN request if the CDN has not produced a complete image; two 5 s requests fit the fill budget.
+// Healthy CDN photos normally finish sooner. Do not go lower: Open Food Facts allows 15 product reads a minute per IP.
+export const FOOD_IMAGE_BACKUP_DELAY_MS = 1_200
 
 export const FOOD_IMAGE_BACKUP_TIMEOUT_MS = 5_000
 
@@ -76,6 +77,12 @@ interface Filled {
   backupTried: boolean
 }
 
+interface Answer {
+  filled: Filled
+  response: Response
+  outcome: FoodImageOutcome
+}
+
 class UpstreamImageError extends Error {}
 
 // The key is validated before it reaches R2 or upstream, and it is never logged,
@@ -110,7 +117,7 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
   const stored = await readStored(deps.bucket, objectKey)
 
   if (stored.kind === 'hit') {
-    logOutcome('r2-hit', startedAt)
+    logOutcome('r2-hit', Date.now() - startedAt)
 
     // A backup copy is served as is; the CDN gets one background attempt per request to replace it.
     if (stored.backup) deps.waitUntil(upgradeFromCDN(objectKey, upstreamURLForImageKey(key, size), deps))
@@ -122,20 +129,17 @@ async function serveFoodImage(size: FoodImageSize, key: string, deps: FoodImageD
 
   if (limited != null) return limited
 
-  const fill = fillFromUpstream(objectKey, size, key, deps, stored.r2Failed, startedAt)
-  deps.waitUntil(fill)
+  const answer = answerFromUpstream(size, key, deps)
+  deps.waitUntil(storeAndLog(answer, objectKey, deps, stored.r2Failed, startedAt))
 
   // A separate timeout bounds only this response; the upstream fill remains registered with waitUntil.
   const clientSignal = AbortSignal.timeout(deps.clientTimeoutMs ?? FOOD_IMAGE_CLIENT_TIMEOUT_MS)
 
   try {
-    return await awaitWithAbort(fill, clientSignal)
+    return (await awaitWithAbort(answer, clientSignal)).response
   } catch {
-    const standIn = await readStandIn(size, key, deps)
-
-    if (standIn != null) logOutcome('stand-in', startedAt)
-
-    return standIn ?? resultResponse({ kind: 'timeout' })
+    // The fill logs this request when it ends.
+    return (await readStandIn(size, key, deps)) ?? resultResponse({ kind: 'timeout' })
   }
 }
 
@@ -159,31 +163,35 @@ async function readStandIn(size: FoodImageSize, key: string, deps: FoodImageDepe
   return stored.kind === 'hit' ? imageResponse(stored.body, stored.type, STAND_IN_CACHE_CONTROL) : undefined
 }
 
-async function fillFromUpstream(
+async function answerFromUpstream(size: FoodImageSize, key: string, deps: FoodImageDependencies): Promise<Answer> {
+  const filled = await resolveImage(size, key, deps)
+  const { result, source, backupTried } = filled
+
+  if (result.kind === 'image') {
+    return { filled, response: imageResponse(result.bytes, result.type, imageCacheControl(source)), outcome: fillOutcome(result, source, backupTried) }
+  }
+
+  const standIn = result.kind === 'missing' ? undefined : await readStandIn(size, key, deps)
+
+  return standIn == null
+    ? { filled, response: resultResponse(result), outcome: fillOutcome(result, source, backupTried) }
+    : { filled, response: standIn, outcome: 'stand-in' }
+}
+
+// Runs in waitUntil: the client already has its answer, so the write only decides the logged outcome, not the logged time.
+async function storeAndLog(
+  answer: Promise<Answer>,
   objectKey: string,
-  size: FoodImageSize,
-  key: string,
   deps: FoodImageDependencies,
   r2ReadFailed: boolean,
   startedAt: number,
-): Promise<Response> {
-  const filled = await resolveImage(size, key, deps)
-  const { result } = filled
+): Promise<void> {
+  const { filled, outcome } = await answer
+  const ms = Date.now() - startedAt
   const metadata = filled.source === 'backup' ? backupObjectMetadata() : undefined
-  const stored = result.kind === 'image' ? await storeImage(deps.bucket, objectKey, result, metadata) : true
-  const r2Failed = !stored || r2ReadFailed
+  const stored = filled.result.kind === 'image' ? await storeImage(deps.bucket, objectKey, filled.result, metadata) : true
 
-  const standIn = result.kind === 'failed' || result.kind === 'timeout' ? await readStandIn(size, key, deps) : undefined
-
-  if (standIn != null) {
-    logOutcome(r2Failed ? 'r2-error' : 'stand-in', startedAt)
-
-    return standIn
-  }
-
-  logOutcome(r2Failed ? 'r2-error' : fillOutcome(result, filled.source, filled.backupTried), startedAt)
-
-  return result.kind === 'image' ? imageResponse(result.bytes, result.type, imageCacheControl(filled.source)) : resultResponse(result)
+  logOutcome(!stored || r2ReadFailed ? 'r2-error' : outcome, ms)
 }
 
 async function storeImage(
@@ -283,7 +291,7 @@ async function upgradeFromCDN(objectKey: string, url: string, deps: FoodImageDep
   const result = await fetchUpstreamImage(url, deps, AbortSignal.timeout(deps.upgradeTimeoutMs ?? FOOD_IMAGE_UPGRADE_TIMEOUT_MS))
   const upgraded = result.kind === 'image' && (await storeImage(deps.bucket, objectKey, result))
 
-  logOutcome(upgraded ? 'upgrade-ok' : 'upgrade-failed', startedAt)
+  logOutcome(upgraded ? 'upgrade-ok' : 'upgrade-failed', Date.now() - startedAt)
 }
 
 async function fetchUpstreamImage(url: string, deps: FoodImageDependencies, signal: AbortSignal): Promise<UpstreamResult> {
@@ -375,8 +383,8 @@ function imageResponse(body: ReadableStream | ArrayBuffer, type: ImageType, cach
 const INFO_OUTCOMES: readonly FoodImageOutcome[] = ['r2-hit', 'upstream-ok', 'upstream-404', 'backup-ok', 'upgrade-ok']
 
 // One line per request that reaches this code; the key and the client are never logged.
-function logOutcome(outcome: FoodImageOutcome, startedAt: number): void {
-  const line = JSON.stringify({ phase: 'food-image', outcome, ms: Date.now() - startedAt })
+function logOutcome(outcome: FoodImageOutcome, ms: number): void {
+  const line = JSON.stringify({ phase: 'food-image', outcome, ms })
 
   if (INFO_OUTCOMES.includes(outcome)) console.info(line)
   else console.warn(line)

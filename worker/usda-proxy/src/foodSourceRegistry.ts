@@ -3,13 +3,14 @@ import type { FoodSearchDependencies, SourcePage } from './foodSearchTypes'
 import { createOpenFoodFactsSource } from './foodSources/openFoodFacts'
 import { createRestaurantMenusSource } from './foodSources/restaurantMenus'
 import { createUSDASource } from './foodSources/usda'
-import { awaitWithAbort } from './http'
+import { allowSourceRequest, withinLimiterTimeout } from './foodSearchLimiter'
 import type { HTTPFetcher } from './types'
 
 export async function foodSearchDependencies(
   c: Context<{ Bindings: Env }>,
 ): Promise<FoodSearchDependencies> {
   const milliseconds = Number.parseInt(c.env.REQUEST_DEADLINE_MS, 10) || 8000
+  // The request signal fires on a disconnect only with the enable_request_signal compatibility flag.
   const signal = AbortSignal.any([AbortSignal.timeout(milliseconds), c.req.raw.signal])
   const deadline = { signal, expiresAt: Date.now() + milliseconds }
   const cache = await caches.open('food-search-v3')
@@ -25,15 +26,10 @@ export async function foodSearchDependencies(
       return fetch(input, init)
     }
 
-  const coordinate = async (operation: () => Promise<{ allowed: boolean }>) => {
-    try {
-      return (
-        await awaitWithAbort(operation(), AbortSignal.any([signal, AbortSignal.timeout(500)]))
-      ).allowed
-    } catch {
-      return false
-    }
-  }
+  const offBudget = () => budget.get(budget.idFromName('food-search-off-v2'))
+
+  const askBackup = (upstream: 'off' | 'usda') => () =>
+    c.env.FOOD_SEARCH_BACKUP_LIMITER.limit({ key: upstream })
 
   return {
     deadline,
@@ -43,19 +39,31 @@ export async function foodSearchDependencies(
       createOpenFoodFactsSource({
         userAgent: c.env.OPEN_FOOD_FACTS_USER_AGENT,
         fetcher: sourceFetcher('openFoodFacts'),
-        allowRequest: () =>
-          coordinate(() => budget.get(budget.idFromName('food-search-off-v2')).acquireFoodSearch()),
-        cooldown: async (ms) => {
-          await awaitWithAbort(
-            budget.get(budget.idFromName('food-search-off-v2')).cooldownFoodSearch(ms),
+        allowRequest: (endpoint, trace) =>
+          allowSourceRequest(
+            trace,
             signal,
-          )
+            () => offBudget().acquireFoodSearch(endpoint),
+            askBackup('off'),
+          ),
+        cooldown: async (ms, endpoint) => {
+          try {
+            await withinLimiterTimeout(() => offBudget().cooldownFoodSearch(ms, endpoint), signal)
+          } catch {
+            // The upstream already refused; a broken limiter must not hold the search until its deadline.
+          }
         },
       }),
       createUSDASource({
         apiKey: c.env.USDA_API_KEY,
         fetcher: sourceFetcher('usda'),
-        allowRequest: () => coordinate(() => budget.get(budget.idFromName('usda')).acquire()),
+        allowRequest: (trace) =>
+          allowSourceRequest(
+            trace,
+            signal,
+            () => budget.get(budget.idFromName('usda')).acquire(),
+            askBackup('usda'),
+          ),
       }),
     ],
     cache: {
