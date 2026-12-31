@@ -134,9 +134,10 @@ describe('unified food search failures, written before implementation', () => {
     expect(retry.nextCursor).toBeNull()
   })
 
-  it('fails only when every source fails, not for successful empty sources', async () => {
+  it('fails when nothing came back and a source was skipped, not for successful empty sources', async () => {
     await expect(run([failed('a'), failed('b')])).rejects.toBeInstanceOf(UnifiedSearchError)
-    expect((await run([failed('a'), terminal('empty', [])])).results).toEqual([])
+    await expect(run([failed('a'), terminal('empty', [])])).rejects.toMatchObject({ status: 503 })
+    expect((await run([terminal('empty', [])])).results).toEqual([])
   })
 
   it('deduplicates GTIN aliases and preserves conflicting GTINs', async () => {

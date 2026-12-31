@@ -1,4 +1,4 @@
-import type { FoodSource } from '../foodSearchTypes'
+import type { FoodSource, SourceTrace } from '../foodSearchTypes'
 import type { HTTPFetcher } from '../types'
 import { normalizeUSDAFood } from '../normalizedFood'
 import { fetchUSDASearchRecords, usdaSourceFood } from '../usda'
@@ -8,15 +8,15 @@ import { parseSourcePage } from '../foodSearchCursor'
 
 export function createUSDASource(options: {
   apiKey: string
-  allowRequest: () => Promise<boolean>
+  allowRequest: (trace: SourceTrace) => Promise<boolean>
   fetcher?: HTTPFetcher
 }): FoodSource {
   return {
     id: 'usda',
-    async search(query, cursor, deadline) {
+    async search(query, cursor, deadline, trace = {}) {
       const page = parseSourcePage(cursor)
 
-      if (!(await options.allowRequest())) throw new Error('USDA budget exhausted')
+      if (!(await options.allowRequest(trace))) throw new Error('USDA budget exhausted')
 
       const response = await fetchUSDASearchRecords(
         { query, page, pageSize: 12 },

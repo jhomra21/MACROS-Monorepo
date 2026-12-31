@@ -68,6 +68,7 @@ describe('service hardening failure cases', () => {
       MEAL_PHOTO_LIMITER: { limit: async () => ({ success: true }) },
       FOOD_IMAGE_LIMITER: { limit: async () => ({ success: true }) },
       ATTRIBUTION_LIMITER: { limit: async () => ({ success: true }) },
+      FOOD_SEARCH_BACKUP_LIMITER: { limit: async () => ({ success: true }) },
       ATTRIBUTION_REPORT_TOKEN: 'test',
       // SAFETY: These requests never reach the attribution ledger.
       ATTRIBUTION_LEDGER: {} as never,

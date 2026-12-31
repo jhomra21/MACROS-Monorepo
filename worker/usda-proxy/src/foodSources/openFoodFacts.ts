@@ -6,21 +6,24 @@ import {
 } from '../openFoodFacts'
 import { normalizeOpenFoodFactsFood } from '../normalizedFood'
 import { isNamedRestaurantQuery } from '../restaurantSearch'
-import type { FoodSource } from '../foodSearchTypes'
+import type { FoodSource, OpenFoodFactsEndpoint, SourceTrace } from '../foodSearchTypes'
 import type { HTTPFetcher } from '../types'
 import { withTimeout } from '../http'
 import { parseSourcePage } from '../foodSearchCursor'
 
 export function createOpenFoodFactsSource(options: {
   userAgent: string
-  allowRequest: () => Promise<boolean>
-  cooldown?: (milliseconds: number) => Promise<void>
+  allowRequest: (endpoint: OpenFoodFactsEndpoint, trace: SourceTrace) => Promise<boolean>
+  cooldown?: (milliseconds: number, endpoint: OpenFoodFactsEndpoint) => Promise<void>
   fetcher?: HTTPFetcher
 }): FoodSource {
   return {
     id: 'openFoodFacts',
-    async search(query, cursor, deadline) {
-      if (!(await options.allowRequest())) throw new Error('OFF budget exhausted')
+    async search(query, cursor, deadline, trace = {}) {
+      const endpoint = openFoodFactsEndpoint(query)
+      trace.endpoint = endpoint
+
+      if (!(await options.allowRequest(endpoint, trace))) throw new Error('OFF budget exhausted')
 
       const fetcher = withTimeout(
         async (input, init) => {
@@ -34,7 +37,7 @@ export function createOpenFoodFactsSource(options: {
               ? seconds * 1000
               : Date.parse(retryAfter) - Date.now()
 
-            if (Number.isFinite(ms) && ms > 0) await options.cooldown?.(ms)
+            if (Number.isFinite(ms) && ms > 0) await options.cooldown?.(ms, endpoint)
           }
 
           return response
@@ -45,7 +48,7 @@ export function createOpenFoodFactsSource(options: {
 
       const requestOptions = { userAgent: options.userAgent, singleRequest: true }
 
-      if (/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(query)) {
+      if (endpoint === 'product') {
         try {
           const item = normalizeOpenFoodFactsFood(
             await fetchOpenFoodFactsProduct(query, requestOptions, fetcher),
@@ -63,7 +66,7 @@ export function createOpenFoodFactsSource(options: {
 
       const page = parseSourcePage(cursor)
 
-      const searcher = isNamedRestaurantQuery(query)
+      const searcher = endpoint === 'legacy'
         ? searchOpenFoodFactsLegacyRestaurantFoods
         : searchOpenFoodFactsSearchALiciousFoods
 
@@ -79,4 +82,10 @@ export function createOpenFoodFactsSource(options: {
       }
     },
   }
+}
+
+function openFoodFactsEndpoint(query: string): OpenFoodFactsEndpoint {
+  if (/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(query)) return 'product'
+
+  return isNamedRestaurantQuery(query) ? 'legacy' : 'search'
 }
