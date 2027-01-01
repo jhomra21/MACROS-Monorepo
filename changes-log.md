@@ -11,7 +11,7 @@ See the [app archive index](docs/history/app/README.md) for every archived headi
 
 Known, not changed: the food picker inside the meal editor still flashes its own on-device list on every letter. No test covers VoiceOver activation of old rows.
 
-Validation: 701 unit tests, 8 new UI checks and 29 existing search and meal UI tests pass. Performance against 1.6.1 (82), three Debug runs each on the iPhone 17 simulator, is worse in two places: about 3 MB (5%) more memory after repeated searches, with a 3.8% higher peak, and a 25% longer first drag in the list (0.167 s against 0.134 s). It is better in two: frames over 20 ms while dragging fell from 9.9% to 2.4%, and search CPU time by 3.5%. The owner accepted the worse results for build 83 on 2027-01-01. Not checked on a real device or in a Release build.
+Validation: 701 unit tests, 8 new UI checks and 29 existing search and meal UI tests pass. Performance against 1.6.1 (82), three Debug runs each on the iPhone 17 simulator, is worse in two places: about 3 MB (5%) more memory after repeated searches, with a 3.8% higher peak, and a 25% longer first drag in the list (0.167 s against 0.134 s). It is better in two: frames over 20 ms while dragging fell from 9.9% to 2.4%, and search CPU time by 3.5%. The owner accepted the worse results for build 83 on 2027-01-01. Not checked on a real device or in a Release build. Build 83 (`f1ee8f52`) was uploaded on 2027-01-01 and is in the internal TestFlight group `MACROS Beta`; it is not submitted to App Review.
 
 ## 2026-12-30 Food search: no false "No results found" when a source is skipped (live)
 
