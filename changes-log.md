@@ -4,14 +4,14 @@ Current history. Older records retain their original wording and dated limitatio
 
 See the [app archive index](docs/history/app/README.md) for every archived heading. See [plans](docs/plans/README.md) for current obligations.
 
-## 2026-12-31 Add Food: steady Camera button and search list (on a branch, not released)
+## 2026-12-31 Add Food: steady Camera button and search list (1.6.1, not released)
 
 - **Camera button.** It shrank and grew again and again during one upward scroll. As rows appear, the list replaces their estimated heights with real ones, which moves the scroll position down by 30 pt without any finger movement, and any downward move shrank the button. Those corrections no longer count. It now shrinks after 24 pt of downward scrolling and still expands after 192 pt upward or at the top.
 - **Search list.** Every letter replaced the list with "Searching on-device foods and meals…" for a few frames. The previous rows, or the previous message, now stay until the new answer arrives, for on-device and online results. Until then they do not respond to taps, swipes, long presses or VoiceOver. A new answer starts at the top of the list. While old online results are kept, a small spinner in the Search Results header replaces the "Searching…" row.
 
 Known, not changed: the food picker inside the meal editor still flashes its own on-device list on every letter. No test covers VoiceOver activation of old rows.
 
-Validation: 701 unit tests, 8 new UI checks and 29 existing search and meal UI tests pass. Performance against 1.6.1 (82), three Debug runs each on the iPhone 17 simulator, is worse in two places: about 3 MB (5%) more memory after repeated searches, with a 3.8% higher peak, and a 25% longer first drag in the list (0.167 s against 0.134 s). It is better in two: frames over 20 ms while dragging fell from 9.9% to 2.4%, and search CPU time by 3.5%. The owner has not accepted the worse results yet, so this is not cleared to merge. Not checked on a real device.
+Validation: 701 unit tests, 8 new UI checks and 29 existing search and meal UI tests pass. Performance against 1.6.1 (82), three Debug runs each on the iPhone 17 simulator, is worse in two places: about 3 MB (5%) more memory after repeated searches, with a 3.8% higher peak, and a 25% longer first drag in the list (0.167 s against 0.134 s). It is better in two: frames over 20 ms while dragging fell from 9.9% to 2.4%, and search CPU time by 3.5%. The owner accepted the worse results for build 83 on 2027-01-01. Not checked on a real device or in a Release build.
 
 ## 2026-12-30 Food search: no false "No results found" when a source is skipped (live)
 
@@ -29,7 +29,7 @@ Next, approved but waiting for the Workers Paid plan (the account has none): a C
 
 Validation: 306 proxy tests pass (the line-ending test fails on Windows only and passes in CI), lint, types, web checks and runtime QA pass.
 
-## 2026-12-30 One search for foods and meals (1.6.1, on a branch, not released)
+## 2026-12-30 One search for foods and meals (1.6.1, not released)
 
 Add Food has two tabs, Search and Manual. The Meals tab and its separate search are gone: Search, now "Search foods and meals", already listed saved meals and matches them by name and ingredient. Create Meal moved to the top of Manual. The 1.6 What's New card no longer mentions the Meals tab. Search ranking is unchanged, so a meal that only matches by ingredient sits below foods named after the query.
 
