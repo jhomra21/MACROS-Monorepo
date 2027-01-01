@@ -91,16 +91,16 @@ final class LocalAddFoodSearchCancellationTests: XCTestCase {
             for _ in 0..<20 {
                 for query in queries {
                     // Each pass checks for cancellation on its own; the loop does not.
-                    let rows = LocalAddFoodSearch.results(matching: query, in: ModelContext(container))
-                    if Task.isCancelled { return (ContinuousClock.now - start, rows.isEmpty) }
+                    _ = LocalAddFoodSearch.results(matching: query, in: ModelContext(container))
+                    if Task.isCancelled { return ContinuousClock.now - start }
                 }
             }
-            return (ContinuousClock.now - start, false)
+            return ContinuousClock.now - start
         }
         try await Task.sleep(for: fullRun / 10)
         task.cancel()
-        let (elapsed, lastWasEmpty) = await task.value
+        let elapsed = await task.value
         XCTAssertLessThan(elapsed, fullRun / 2, "cancelled after a tenth of the full run, finished at \(elapsed) of \(fullRun)")
-        XCTAssertTrue(lastWasEmpty, "the search that saw the cancellation returned no rows")
+        // No check on the rows: a cancel after the search's last check still returns them, and callers drop them.
     }
 }

@@ -84,28 +84,50 @@ nonisolated struct LocalMealSearchResult: Identifiable, Sendable {
 struct SearchFoodListView: View {
     @Environment(\.modelContext) private var modelContext
 
+    private static let suggestionRowID = "suggestions"
+
     let loggingDay: CalendarDay?
-    let suggestions: [FoodSuggestion]
+    /// Only asked for while the recent rows are on screen.
+    let suggestions: () -> [FoodSuggestion]
     let remoteSearch: FoodSearchSession
     let searchText: String
     /// The latest logged entry per saved food, so a recent row can repeat the amount the user confirmed.
     let lastEntryByFoodID: [UUID: LogEntry]
     let onFoodLogged: () -> Void
-    let onScrollOffsetChange: (CGFloat) -> Void
+    let onScrollPositionChange: (AddFoodScrollPosition) -> Void
+    let onUserScrollingChange: (Bool) -> Void
     let onEnterManually: (String) -> Void
     let onScanInstead: () -> Void
 
     @State private var localSearch = LocalSearchState<LocalAddFoodSearchResult>()
+    @State private var isScrolledDown = false
     @State private var selectedLocalFoodDraft: FoodDraft?
     @State private var selectedMeal: Meal?
     @State private var selectedRemoteResult: RemoteSearchResult?
     @State private var selectedSuggestion: FoodSuggestion?
 
     var body: some View {
+        ScrollViewReader { proxy in
+            resultsList
+                .onChange(of: localSearch.onScreen?.query) { oldQuery, _ in
+                    // A new answer starts at the top, however far down the previous rows were scrolled.
+                    guard isScrolledDown, oldQuery != nil, let first = localSearch.onScreen?.rows.first else { return }
+                    if visibleSuggestions.isEmpty {
+                        proxy.scrollTo(first.id, anchor: .top)
+                    } else {
+                        proxy.scrollTo(Self.suggestionRowID, anchor: .top)
+                    }
+                }
+        }
+    }
+
+    private var resultsList: some View {
         List {
-            if suggestions.isEmpty == false {
+            let pills = visibleSuggestions
+            if pills.isEmpty == false {
                 Section {
-                    suggestionPillRow
+                    suggestionPillRow(pills)
+                        .id(Self.suggestionRowID)
                         .listRowInsets(
                             EdgeInsets(
                                 top: SearchFoodSpacing.pillRowVertical, leading: 0, bottom: SearchFoodSpacing.pillRowVertical, trailing: 0)
@@ -117,23 +139,24 @@ struct SearchFoodListView: View {
             }
 
             Section {
-                if localResults.isEmpty {
-                    if isLocalSearchLoading {
-                        HStack {
-                            ProgressView()
-                            Text("Searching on-device foods and meals…")
-                        }
-                        .searchMessageRow()
-                    } else {
-                        Text(localEmptyMessage)
+                if let onScreen = localSearch.onScreen {
+                    if onScreen.rows.isEmpty {
+                        Text(localEmptyMessage(forQuery: onScreen.query))
                             .searchMessageRow()
+                    } else {
+                        ForEach(onScreen.rows) { placed in
+                            localResultLink(for: placed.row)
+                                .respondsToUser(showsLocalAnswer)
+                                .environment(\.defaultMinListRowHeight, 0)
+                                .listRowInsets(SearchFoodSpacing.foodRowInsets)
+                        }
                     }
                 } else {
-                    ForEach(localResults) { result in
-                        localResultLink(for: result)
-                            .environment(\.defaultMinListRowHeight, 0)
-                            .listRowInsets(SearchFoodSpacing.foodRowInsets)
+                    HStack {
+                        ProgressView()
+                        Text("Searching on-device foods and meals…")
                     }
+                    .searchMessageRow()
                 }
             } header: {
                 Text("On Device")
@@ -163,10 +186,19 @@ struct SearchFoodListView: View {
         } onRestored: { _ in
             localSearch.invalidate(visibleFor: trimmedQuery)
         }
-        .onScrollGeometryChange(for: CGFloat.self) { scrollGeometry in
-            max(0, scrollGeometry.contentOffset.y)
-        } action: { _, newOffset in
-            onScrollOffsetChange(newOffset)
+        .onScrollGeometryChange(for: AddFoodScrollPosition.self) { scrollGeometry in
+            AddFoodScrollPosition(
+                offset: max(0, scrollGeometry.contentOffset.y), contentHeight: scrollGeometry.contentSize.height)
+        } action: { _, newPosition in
+            onScrollPositionChange(newPosition)
+        }
+        .onScrollGeometryChange(for: Bool.self) { scrollGeometry in
+            scrollGeometry.contentOffset.y + scrollGeometry.contentInsets.top > 1
+        } action: { _, newValue in
+            isScrolledDown = newValue
+        }
+        .onScrollPhaseChange { _, newPhase in
+            onUserScrollingChange(newPhase == .tracking || newPhase == .interacting || newPhase == .decelerating)
         }
         .task(id: FoodSearchRequest(query: searchText, revision: localSearch.revision)) {
             await updateLocalFoods(for: trimmedQuery, revision: localSearch.revision)
@@ -197,7 +229,7 @@ struct SearchFoodListView: View {
         }
     }
 
-    private var suggestionPillRow: some View {
+    private func suggestionPillRow(_ suggestions: [FoodSuggestion]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             GlassEffectContainer(spacing: SearchFoodSpacing.pillSpacing) {
                 HStack(spacing: SearchFoodSpacing.pillSpacing) {
@@ -213,13 +245,14 @@ struct SearchFoodListView: View {
 
     private func suggestionLink(for suggestion: FoodSuggestion) -> some View {
         Button {
-            selectedSuggestion = suggestion
+            if trimmedQuery.isEmpty { selectedSuggestion = suggestion }
         } label: {
             SuggestionGlassPillLabel(title: suggestion.foodName)
                 .contentShape(.contextMenuPreview, Capsule())
-                .repeatLogActions(suggestion.repeatEntry, offersSwipe: false)
+                .repeatLogActions(suggestion.repeatEntry, offersSwipe: false, isEnabled: trimmedQuery.isEmpty)
         }
         .buttonStyle(.glass)
+        .respondsToUser(trimmedQuery.isEmpty)
         .accessibilityIdentifier("suggestion-pill-\(suggestion.foodName)")
     }
 
@@ -243,17 +276,17 @@ struct SearchFoodListView: View {
         switch result {
         case let .food(food):
             Button {
-                selectedLocalFoodDraft = localFoodDraft(for: food.id)
+                if showsLocalAnswer { selectedLocalFoodDraft = localFoodDraft(for: food.id) }
             } label: {
                 SearchFoodRow(food: food)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("food-row-\(food.name)")
-            .repeatLogActions(lastEntryByFoodID[food.id], offersSwipe: true)
-            .savedFoodDeleteSwipeAction(foodID: food.savedFoodID)
+            .repeatLogActions(lastEntryByFoodID[food.id], offersSwipe: true, isEnabled: showsLocalAnswer)
+            .savedFoodDeleteSwipeAction(foodID: showsLocalAnswer ? food.savedFoodID : nil)
         case let .meal(meal):
             Button {
-                selectedMeal = localMeal(for: meal.id)
+                if showsLocalAnswer { selectedMeal = localMeal(for: meal.id) }
             } label: {
                 SearchFoodRow(meal: meal)
             }
@@ -264,13 +297,16 @@ struct SearchFoodListView: View {
 
     private var trimmedQuery: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var localResults: [LocalAddFoodSearchResult] { localSearch.results(forQuery: trimmedQuery) ?? [] }
+    /// The suggestions belong to the recent rows, so they come and go together with them.
+    private var visibleSuggestions: [FoodSuggestion] {
+        (localSearch.onScreen?.query ?? trimmedQuery).isEmpty ? suggestions() : []
+    }
 
-    /// True until a search for what is typed now has finished, so rows for an earlier query never show.
-    private var isLocalSearchLoading: Bool { localSearch.results(forQuery: trimmedQuery) == nil }
+    /// False while the rows on screen still answer an earlier query, so they must not respond.
+    private var showsLocalAnswer: Bool { localSearch.answers(trimmedQuery) }
 
-    private var localEmptyMessage: String {
-        if searchText.isEmpty {
+    private func localEmptyMessage(forQuery query: String) -> String {
+        if query.isEmpty {
             return "No saved foods or meals available on device yet."
         }
 
@@ -278,14 +314,17 @@ struct SearchFoodListView: View {
     }
 
     private var localResultsFooter: String? {
-        if searchText.isEmpty {
-            return localResults.isEmpty ? nil : "\(localResults.count) recent on-device items shown"
-        }
-
-        return localResults.isEmpty ? nil : "\(localResults.count) on-device matches shown"
+        guard let onScreen = localSearch.onScreen, onScreen.rows.isEmpty == false else { return nil }
+        return onScreen.query.isEmpty
+            ? "\(onScreen.rows.count) recent on-device items shown"
+            : "\(onScreen.rows.count) on-device matches shown"
     }
 
     private func updateLocalFoods(for trimmedQuery: String, revision: Int) async {
+        #if DEBUG
+        await UITestFixture.current?.holdSearch()
+        guard !Task.isCancelled else { return }
+        #endif
         // The context is made inside the detached task so every model object stays on that task's thread. Only
         // value results come back.
         let container = modelContext.container
@@ -532,6 +571,11 @@ extension View {
             .listRowInsets(searchRowInsets)
     }
 
+    /// Turns a search row's touches and VoiceOver activation off without the dimming `disabled` adds.
+    func respondsToUser(_ responds: Bool) -> some View {
+        allowsHitTesting(responds)
+            .accessibilityRespondsToUserInteraction(responds)
+    }
 }
 
 /// A standard full-width secondary button row (system bordered style) with the same inset as the food rows.

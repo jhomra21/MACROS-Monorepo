@@ -33,9 +33,9 @@ extension View {
 
     /// Context menu, VoiceOver action and, for list rows, a leading swipe action that log a food's last confirmed amount.
     /// Nothing is added when `entry` is nil or has no amount to repeat. Pills sit outside the list's row, so they pass
-    /// `offersSwipe: false`.
-    func repeatLogActions(_ entry: LogEntry?, offersSwipe: Bool) -> some View {
-        modifier(RepeatLogActions(entry: entry, offersSwipe: offersSwipe))
+    /// `offersSwipe: false`. `isEnabled: false` takes the actions away without rebuilding the row.
+    func repeatLogActions(_ entry: LogEntry?, offersSwipe: Bool, isEnabled: Bool = true) -> some View {
+        modifier(RepeatLogActions(entry: entry, offersSwipe: offersSwipe, isEnabled: isEnabled))
     }
 }
 
@@ -43,21 +43,26 @@ private struct RepeatLogActions: ViewModifier {
     @Environment(\.repeatLogAction) private var action
     let entry: LogEntry?
     let offersSwipe: Bool
+    let isEnabled: Bool
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if let action, let entry, let amount = entry.repeatAmountDescription {
-            let perform = { action.perform(entry) }
+            let perform = { if isEnabled { action.perform(entry) } }
             let base =
                 content
                 .contextMenu {
-                    Button("Log Again (\(amount))", systemImage: "arrow.clockwise", action: perform)
+                    if isEnabled {
+                        Button("Log Again (\(amount))", systemImage: "arrow.clockwise", action: perform)
+                    }
                 }
                 .accessibilityAction(named: "Log again, \(amount)", perform)
             if offersSwipe {
                 base.swipeActions(edge: .leading, allowsFullSwipe: true) {
-                    Button("Log Again", systemImage: "arrow.clockwise", action: perform)
-                        .tint(.accentColor)
+                    if isEnabled {
+                        Button("Log Again", systemImage: "arrow.clockwise", action: perform)
+                            .tint(.accentColor)
+                    }
                 }
             } else {
                 base

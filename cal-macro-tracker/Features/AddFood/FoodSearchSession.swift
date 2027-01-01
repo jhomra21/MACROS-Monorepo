@@ -13,7 +13,10 @@ final class FoodSearchSession {
     static let typingPause: Duration = .milliseconds(400)
 
     private(set) var query = ""
+    /// The last answer. It stays while the next query is searched, so check `answeredQuery` before acting on a row.
     private(set) var results: [RemoteSearchResult] = []
+    /// The query `results` answers, or nil when there is no answer to keep.
+    private(set) var answeredQuery: String?
     private(set) var nextCursor: String?
     private(set) var isLoading = false
     private(set) var didFail = false
@@ -66,19 +69,23 @@ final class FoodSearchSession {
         generation = requestID
         query = normalizedQuery
         failedCursor = cursor
-        didFail = false
+        // Typing keeps the last outcome on screen, a failure too, until the next one; an explicit request starts over.
+        if immediate { didFail = false }
         if cursor == nil {
-            results = []
             nextCursor = nil
             hasSearched = false
         }
         guard normalizedQuery.count >= FoodSearchClient.minimumQueryLength else {
+            dropAnswer()
+            didFail = false
             isLoading = false
             return
         }
         isLoading = true
         defer {
-            if generation == requestID { isLoading = false }
+            // A cancelled new query is always searched again, so it keeps its loading state for the search replacing it. A
+            // cancelled next page may not be.
+            if generation == requestID, cursor != nil || !Task.isCancelled { isLoading = false }
         }
         do {
             if debounce && !immediate {
@@ -92,13 +99,21 @@ final class FoodSearchSession {
                 results += page.results.filter { seen.insert($0.id).inserted }
             } else {
                 results = page.results
+                answeredQuery = normalizedQuery
             }
             nextCursor = page.nextCursor
             hasSearched = true
+            didFail = false
         } catch {
             guard !Task.isCancelled, generation == requestID else { return }
             ReviewPromptSession.recordProblem("food search failed")
+            if cursor == nil { dropAnswer() }
             didFail = true
         }
+    }
+
+    private func dropAnswer() {
+        results = []
+        answeredQuery = nil
     }
 }

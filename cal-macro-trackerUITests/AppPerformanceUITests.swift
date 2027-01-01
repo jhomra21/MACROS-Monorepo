@@ -154,6 +154,40 @@ final class AppPerformanceUITests: XCTestCase {
         }
     }
 
+    func testAddFoodScroll() {
+        let app = launchWithFullDay()
+        app.buttons["Add Food"].tap()
+        XCTAssertTrue(app.buttons["food-row-\(chicken)"].waitForExistence(timeout: 20), "First row missing")
+        measure(
+            metrics: [
+                XCTOSSignpostMetric.scrollDecelerationMetric, XCTOSSignpostMetric.scrollDraggingMetric,
+                XCTHitchMetric(application: app)
+            ], options: fiveIterations
+        ) {
+            app.swipeUp(velocity: .fast)
+            app.swipeUp(velocity: .fast)
+            app.swipeDown(velocity: .fast)
+            app.swipeDown(velocity: .fast)
+        }
+    }
+
+    /// Memory and CPU of typing and clearing the same words again and again; the peak must not grow from one iteration to the next.
+    func testRepeatedSearchMemory() {
+        let app = configuredApp()
+        app.launch()
+        XCTAssertTrue(app.buttons["Add Food"].waitForExistence(timeout: 30), "Home did not load")
+        app.buttons["Add Food"].tap()
+        let field = app.searchFields["Search foods and meals"]
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        field.tap()
+        measure(metrics: [XCTMemoryMetric(application: app), XCTCPUMetric(application: app)], options: fiveIterations) {
+            for word in ["meal", "chicken", "rice", "salad"] {
+                for letter in word { field.typeText(String(letter)) }
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: word.count))
+            }
+        }
+    }
+
     /// Time from the last keystroke until a row that did not match the query has left the list. The 400 ms typing pause is part of it.
     func testSearchSavedFoodLastKeystroke() {
         searchSavedFoodMeasurement(historyDays: nil)
