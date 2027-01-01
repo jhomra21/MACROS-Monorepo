@@ -1,0 +1,92 @@
+Final performance series p3: Debug build, iPhone 17 simulator, order base fix base fix base fix.
+Base f2e1a287, fix app diff 820c6401; both sides carry the same temporary frame probe.
+Only valid runs; discarded runs (more than 10% of load samples busy) were repeated.
+'separate' = no fix run overlaps any base run.
+
+vmmap footprint, MB
+  base run medians [61.2, 61.5, 60.6]  median 61.200
+  fix  run medians [64.2, 63.2, 65.1]  median 64.200, change +4.9%, separate
+vmmap footprint peak, MB
+  base run medians [63.1, 63.3, 62.9]  median 63.100
+  fix  run medians [65.5, 65.5, 66.3]  median 65.500, change +3.8%, separate
+testAddFoodScroll | Duration (Scroll_Deceleration), s
+  base run medians [2.417, 2.44, 2.438]  median 2.438
+  fix  run medians [2.445, 2.444, 2.434]  median 2.444, change +0.3%, overlap
+    base 1 values [2.417, 2.417, 2.417, 2.417, 2.433]
+    base 2 values [2.416, 2.416, 2.449, 2.445, 2.44]
+    base 3 values [2.438, 2.433, 2.449, 2.45, 2.433]
+    fix 1 values [2.434, 2.464, 2.445, 2.433, 2.445]
+    fix 2 values [2.448, 2.438, 2.444, 2.438, 2.464]
+    fix 3 values [2.432, 2.434, 2.433, 2.444, 2.443]
+testAddFoodScroll | Duration (Scroll_Dragging), s
+  base run medians [0.134, 0.131, 0.134]  median 0.134
+  fix  run medians [0.167, 0.172, 0.167]  median 0.167, change +25.4%, separate
+    base 1 values [0.133, 0.134, 0.134, 0.134, 0.134]
+    base 2 values [0.131, 0.134, 0.131, 0.137, 0.125]
+    base 3 values [0.126, 0.134, 0.134, 0.134, 0.134]
+    fix 1 values [0.167, 0.153, 0.171, 0.167, 0.172]
+    fix 2 values [0.168, 0.178, 0.172, 0.178, 0.169]
+    fix 3 values [0.167, 0.167, 0.167, 0.172, 0.173]
+testRepeatedSearchMemory | CPU Time (cal-macro-tracker), s
+  base run medians [5.604, 5.587, 5.601]  median 5.601
+  fix  run medians [5.375, 5.423, 5.406]  median 5.406, change -3.5%, separate
+    base 1 values [5.604, 5.635, 5.726, 5.602, 5.602]
+    base 2 values [5.587, 5.572, 5.612, 5.62, 5.583]
+    base 3 values [5.596, 5.668, 5.601, 5.636, 5.539]
+    fix 1 values [5.367, 5.375, 5.431, 5.326, 5.386]
+    fix 2 values [5.424, 5.392, 5.406, 5.444, 5.423]
+    fix 3 values [5.389, 5.427, 5.371, 5.406, 5.472]
+testRepeatedSearchMemory | Memory Peak Physical (cal-macro-tracker), kB
+  base run medians [65391.232, 65653.4, 64948.888]  median 65391.232
+  fix  run medians [68373.144, 68356.76, 68881.072]  median 68373.144, change +4.6%, separate
+    base 1 values [65555.072, 65555.072, 65342.08, 65276.544, 65391.232]
+    base 2 values [65833.624, 65784.472, 65620.632, 65538.712, 65653.4]
+    base 3 values [65505.944, 65030.808, 64948.888, 64916.12, 64785.048]
+    fix 1 values [68373.144, 68340.376, 68389.528, 68438.68, 68209.304]
+    fix 2 values [68274.84, 68356.76, 68356.76, 68356.76, 68143.768]
+    fix 3 values [68881.072, 68864.688, 68815.536, 69061.296, 69061.296]
+testRepeatedSearchMemory | Memory Physical (cal-macro-tracker), kB
+  base run medians [-49.152, 0.0, -147.456]  median -49.152
+  fix  run medians [-16.384, -32.768, -32.768]  median -32.768, overlap
+    base 1 values [-16.384, -229.376, -49.152, 131.072, -49.152]
+    base 2 values [0.0, -81.92, -229.376, 0.0, 0.0]
+    base 3 values [-311.296, -147.456, 0.0, -32.768, -212.992]
+    fix 1 values [-16.384, 65.536, 16.384, -180.224, -49.152]
+    fix 2 values [-147.456, -32.768, -65.536, 81.92, -32.768]
+    fix 3 values [-32.768, -65.536, 114.688, -65.536, 81.92]
+testRepeatedSearchMemory | Absolute Memory Physical (cal-macro-tracker), kB
+  base run medians [64244.352, 64506.52, 63900.312]  median 64244.352
+  fix  run medians [67472.024, 67537.56, 68225.712]  median 67537.560, change +5.1%, separate
+    base 1 values [64440.96, 64211.584, 64162.432, 64293.504, 64244.352]
+    base 2 values [64817.816, 64735.896, 64506.52, 64506.52, 64506.52]
+    base 3 values [64047.768, 63900.312, 63900.312, 63867.544, 63654.552]
+    fix 1 values [67472.024, 67537.56, 67553.944, 67373.72, 67324.568]
+    fix 2 values [67570.328, 67537.56, 67472.024, 67553.944, 67521.176]
+    fix 3 values [68225.712, 68160.176, 68274.864, 68209.328, 68291.248]
+testRepeatedSearchMemory | CPU Instructions Retired (cal-macro-tracker), kI
+  base run medians [60502606.717, 60426939.849, 60569911.975]  median 60502606.717
+  fix  run medians [59247569.358, 59361739.929, 59422329.046]  median 59361739.929, change -1.9%, separate
+    base 1 values [60425003.276, 60383385.003, 61086313.829, 60502606.717, 60556348.563]
+    base 2 values [60758651.824, 60150768.55, 60584710.303, 60426939.849, 60024758.047]
+    base 3 values [60492557.183, 61067955.579, 60569911.975, 60871131.861, 59929509.806]
+    fix 1 values [59247569.358, 59019345.314, 59595740.675, 58494752.619, 59399880.13]
+    fix 2 values [59361739.929, 59111533.223, 59426593.029, 59556622.873, 59322043.916]
+    fix 3 values [58938215.858, 59422329.046, 58854642.922, 59854472.963, 60002502.731]
+testRepeatedSearchMemory | CPU Cycles (cal-macro-tracker), kC
+  base run medians [20429730.099, 20395153.869, 20485299.955]  median 20429730.099
+  fix  run medians [19509360.267, 19596305.762, 19607172.772]  median 19596305.762, change -4.1%, separate
+    base 1 values [20381017.355, 20500430.466, 20916090.701, 20397684.63, 20429730.099]
+    base 2 values [20452253.618, 20417753.974, 20395153.869, 20360555.673, 20229843.51]
+    base 3 values [20478824.447, 20718335.08, 20485299.955, 20667241.757, 20241425.488]
+    fix 1 values [19569014.469, 19439431.302, 19649301.723, 19291676.163, 19509360.267]
+    fix 2 values [19593179.71, 19607145.783, 19591462.624, 19664654.971, 19596305.762]
+    fix 3 values [19435122.499, 19607172.772, 19470700.679, 19703823.055, 19898558.093]
+testSearchSavedFoodLastKeystroke | Clock Monotonic Time, s
+  base run medians [1.555, 1.539, 1.555]  median 1.555
+  fix  run medians [1.537, 1.55, 1.545]  median 1.545, change -0.7%, overlap
+    base 1 values [1.52, 1.553, 1.555, 1.582, 1.587]
+    base 2 values [1.537, 1.532, 1.577, 1.539, 1.548]
+    base 3 values [1.534, 1.517, 1.582, 1.555, 1.578]
+    fix 1 values [1.537, 1.516, 1.582, 1.564, 1.537]
+    fix 2 values [1.546, 1.567, 1.538, 1.55, 1.595]
+    fix 3 values [1.536, 1.537, 1.576, 1.569, 1.545]

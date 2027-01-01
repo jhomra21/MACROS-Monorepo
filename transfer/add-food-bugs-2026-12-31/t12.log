@@ -1,0 +1,55 @@
+820c6401f7f9731d2b6aac647867b88e2465948c  -
+241248dd wip(add-food): fix a compile error in the version 2 unit test
+
+== full-unit 21:08:18
+	 Executed 32 tests, with 0 failures (0 unexpected) in 0.018 (0.029) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.014 (0.018) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+	 Executed 701 tests, with 0 failures (0 unexpected) in 39.044 (39.278) seconds
+	 Executed 701 tests, with 0 failures (0 unexpected) in 39.044 (39.279) seconds
+** TEST SUCCEEDED **
+== new-ui 21:09:34
+** TEST BUILD SUCCEEDED **
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' passed (20.571 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileDraggingUp]' passed (47.420 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileFlingingUp]' passed (50.544 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' passed (19.957 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testOnlineRowsStayInertUntilTheNextAnswer]' passed (33.957 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testRowsForTheOldQueryDoNotRespond]' passed (52.416 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTheNextAnswerStartsAtTheTopOfTheList]' passed (48.281 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTypingKeepsTheRowsOnScreenUntilTheNextAnswer]' passed (21.328 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 294.474 (294.482) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 294.474 (294.489) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 294.474 (294.491) seconds
+** TEST EXECUTE SUCCEEDED **
+== base-delete 21:14:36
+** TEST BUILD SUCCEEDED **
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' passed (18.335 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' passed (20.246 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 38.581 (38.584) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 38.581 (38.585) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 38.581 (38.587) seconds
+** TEST EXECUTE SUCCEEDED **
+== recordings 21:15:24
+~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/build/evidence/2026-12-31-add-food-bugs/rec3-fix-Scroll.mov
+     0.00s frame     0 none
+     7.80s frame   124 wide
+    10.66s frame   164 none
+    10.87s frame   173 wide
+    13.16s frame   251 circle
+    28.06s frame  1135 wide
+    43.90s frame  1980 none
+   19.728s f 235 changed=  685 dark=  975
+   19.738s f 236 changed=  512 dark=  993
+   19.748s f 237 changed=  475 dark=  999
+   22.872s f 342 changed= 3417 dark=  551
+   23.810s f 369 changed= 1326 dark=  674
+   24.803s f 381 changed=  701 dark=  822
+   25.818s f 396 changed= 1931 dark= 1389
+   28.003s f 421 changed=32162 dark=16293

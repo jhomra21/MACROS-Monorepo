@@ -1,0 +1,31 @@
+820c6401f7f9731d2b6aac647867b88e2465948c  -
+quality-build exit 0
+
+== full-unit 19:16:34
+~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/cal-macro-trackerTests/LocalSearchStateTests.swift:93:9: error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+    |         `- error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/cal-macro-trackerTests/LocalSearchStateTests.swift:95:9: error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+    |         `- error: failed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)
+** TEST FAILED **
+== new-ui 19:16:52
+** TEST BUILD SUCCEEDED **
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' passed (21.091 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileDraggingUp]' passed (50.310 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileFlingingUp]' passed (52.552 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' passed (20.550 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testOnlineRowsStayInertUntilTheNextAnswer]' passed (34.663 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testRowsForTheOldQueryDoNotRespond]' passed (53.142 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTheNextAnswerStartsAtTheTopOfTheList]' passed (49.630 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTypingKeepsTheRowsOnScreenUntilTheNextAnswer]' passed (22.028 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.971) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.974) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.975) seconds
+** TEST EXECUTE SUCCEEDED **
+== base-delete 19:22:10
+** TEST BUILD SUCCEEDED **
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' passed (19.878 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' passed (22.798 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.676 (42.680) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.676 (42.685) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 42.676 (42.687) seconds
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,85 @@
+Frame times from the temporary CADisplayLink probe in testAddFoodScroll, p3 series (24 swipes per run).
+Interval = time between callbacks, 60 Hz display, so 16.7 ms is one frame.
+
+interacting  base 1  n   141  p50 16.8  p95 33.5  p99 70.5  worst 101.6 ms  over 20 ms 9.9%
+interacting  base 2  n   144  p50 16.8  p95 34.0  p99 50.1  worst 103.8 ms  over 20 ms 9.7%
+interacting  base 3  n   134  p50 16.8  p95 33.6  p99 54.7  worst 76.5 ms  over 20 ms 11.9%
+interacting  fix  1  n   164  p50 16.7  p95 17.5  p99 50.3  worst 68.2 ms  over 20 ms 2.4%
+interacting  fix  2  n   157  p50 16.7  p95 18.2  p99 33.6  worst 75.8 ms  over 20 ms 3.2%
+interacting  fix  3  n   151  p50 16.7  p95 17.4  p99 50.2  worst 50.4 ms  over 20 ms 2.0%
+interacting  base median of runs: p50 16.8  p95 33.6  p99 54.7  worst 101.6  over20% 9.9
+interacting  fix  median of runs: p50 16.7  p95 17.5  p99 50.2  worst 68.2  over20% 2.4
+
+decelerating base 1  n  3430  p50 16.7  p95 16.7  p99 31.8  worst 83.4 ms  over 20 ms 1.3%
+decelerating base 2  n  3180  p50 16.7  p95 16.7  p99 32.5  worst 83.4 ms  over 20 ms 1.8%
+decelerating base 3  n  3286  p50 16.7  p95 16.7  p99 32.8  worst 99.9 ms  over 20 ms 1.8%
+decelerating fix  1  n  3325  p50 16.7  p95 16.7  p99 17.6  worst 83.4 ms  over 20 ms 0.6%
+decelerating fix  2  n  3312  p50 16.7  p95 16.7  p99 17.2  worst 83.3 ms  over 20 ms 0.6%
+decelerating fix  3  n  3328  p50 16.7  p95 16.7  p99 17.2  worst 66.7 ms  over 20 ms 0.6%
+decelerating base median of runs: p50 16.7  p95 16.7  p99 32.5  worst 83.4  over20% 1.8
+decelerating fix  median of runs: p50 16.7  p95 16.7  p99 17.2  worst 83.3  over20% 0.6
+
+First swipe of each round (the only one the XCTest drag metric records), ms from drag start.
+shrink = button turned compact, stall = longest gap between callbacks, end = drag ended
+p3-frames-base-1.log
+   shrink [101]  stall 83-185  end 185
+   shrink [17]  stall 0-50  end 134
+   shrink [17]  stall 0-50  end 134
+   shrink [17]  stall 0-49  end 134
+   shrink [17]  stall 0-49  end 134
+   shrink [84]  stall 83-117  end 134
+p3-frames-base-2.log
+   shrink [117]  stall 99-203  end 203
+   shrink [101]  stall 101-135  end 135
+   shrink [102]  stall 0-34  end 134
+   shrink [102]  stall 101-135  end 135
+   shrink [101]  stall 101-139  end 139
+   shrink [101]  stall 0-34  end 128
+p3-frames-base-3.log
+   shrink [100]  stall 100-177  end 177
+   shrink [101]  stall 0-34  end 130
+   shrink [101]  stall 101-135  end 135
+   shrink [84]  stall 0-33  end 135
+   shrink [101]  stall 0-34  end 134
+   shrink [101]  stall 100-134  end 134
+p3-frames-fix-1.log
+   shrink [117]  stall 117-185  end 185
+   shrink [118]  stall 118-167  end 168
+   shrink [101]  stall 101-154  end 154
+   shrink [117]  stall 117-172  end 172
+   shrink [117]  stall 117-167  end 168
+   shrink [117]  stall 117-173  end 173
+p3-frames-fix-2.log
+   shrink [117]  stall 117-192  end 193
+   shrink [118]  stall 117-169  end 169
+   shrink [117]  stall 117-179  end 179
+   shrink [117]  stall 117-173  end 173
+   shrink [117]  stall 117-179  end 179
+   shrink [118]  stall 117-169  end 169
+p3-frames-fix-3.log
+   shrink [117]  stall 117-189  end 189
+   shrink [117]  stall 117-168  end 168
+   shrink [117]  stall 117-167  end 167
+   shrink [117]  stall 117-167  end 168
+   shrink [117]  stall 117-173  end 173
+   shrink [118]  stall 118-174  end 174
+
+Same fix code, earlier series p2 (two fix runs). Here the button shrank at different moments, so the effect of its timing is visible.
+First swipe of each round (the only one the XCTest drag metric records), ms from drag start.
+shrink = button turned compact, stall = longest gap between callbacks, end = drag ended
+p2-frames-fix-1.log
+   shrink [175]  stall 100-205  end 205
+   shrink [117]  stall 117-168  end 168
+   shrink [83]  stall 83-138  end 138
+   shrink [50]  stall 50-117  end 134
+   shrink [33]  stall 33-100  end 134
+   shrink [33]  stall 33-99  end 134
+p2-frames-fix-2.log
+   shrink [100]  stall 100-191  end 191
+   shrink [84]  stall 83-136  end 136
+   shrink [84]  stall 83-137  end 137
+   shrink [67]  stall 67-134  end 134
+   shrink [34]  stall 33-83  end 134
+   shrink [33]  stall 33-83  end 134
+XCTest drag values: [0.167267, 0.138045, 0.133608, 0.133495, 0.133561]
+XCTest drag values: [0.136358, 0.137083, 0.133635, 0.133671, 0.133531]

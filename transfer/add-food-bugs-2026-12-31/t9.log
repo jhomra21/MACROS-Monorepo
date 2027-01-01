@@ -1,0 +1,49 @@
+820c6401f7f9731d2b6aac647867b88e2465948c  -
+
+** TEST BUILD SUCCEEDED **
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testBannerLeavesAfterFiveSecondsAndKeepsTheEntry]' passed (26.911 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCameraCardAcceptsTypedServings]' passed (22.511 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureScreenshots]' passed (83.602 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSearchPolishEvidenceAX5]' passed (86.232 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSearchPolishEvidenceDark]' passed (64.585 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSearchPolishEvidenceLight]' passed (63.956 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSpinachFetaWrapAX5]' passed (25.994 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSpinachFetaWrapDark]' passed (23.872 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testCaptureSpinachFetaWrapLight]' passed (23.919 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testContextMenuOnPillLogsLastAmount]' passed (14.910 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testContextMenuOnRowLogsLastAmount]' passed (14.832 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testFullSwipeLogsAndUndoRemovesTheEntry]' passed (19.546 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testInvalidAmountIsRefusedAndExplained]' passed (26.146 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testNoInlinePlusRemains]' passed (11.283 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testNoResultsOffersManualEntryPrefilledAndVolumeOnlyNeedsGramsFirst]' passed (30.847 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testRecentRowsHaveEqualHeights]' passed (12.629 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testScanInsteadOpensTheCamera]' passed (14.581 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testSearchResultRowsHaveEqualHeights]' passed (24.067 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testSwipeRightRevealsLogAgainAndTheLogStays]' passed (20.286 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testTapOnPillOpensLogFood]' passed (12.173 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testTapOnRowOpensLogFood]' passed (11.688 seconds).
+Test Case '-[cal_macro_trackerUITests.LoggingSpeedUITests testTypedServingsThenStepperThenGramsKeepsMath]' passed (28.532 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 663.101 (663.133) seconds
+Test Case '-[cal_macro_trackerUITests.MealsUITests testAddFoodHasOnlySearchAndManualTabs]' passed (10.489 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testLargestAccessibilitySizeShowsBothSegmentsAndCreateMeal]' passed (41.363 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testManualEntryLinkShowsCreateMealAndKeepsTypedText]' passed (21.605 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testMealCreatedFromManualIsLoggedAndFoundByNameAndIngredient]' passed (88.475 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testMealRepeatCopiesSnapshotsAndDeletedSavedMealCanBeSavedAgain]' passed (86.893 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testMealSummaryStaysVisibleAfterBackFromLogMeal]' passed (43.158 seconds).
+Test Case '-[cal_macro_trackerUITests.MealsUITests testSearchTextAndManualTextSurviveTabAndCreateMealSwitches]' passed (27.611 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 319.595 (319.603) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 982.696 (982.749) seconds
+	 Executed 29 tests, with 0 failures (0 unexpected) in 982.696 (982.751) seconds
+** TEST EXECUTE SUCCEEDED **
+== recordings 20:03:42
+** TEST BUILD SUCCEEDED **
+== rec-Typing 20:03:55
+Test Case '-[cal_macro_trackerUITests.AddFoodRecordingUITests testRecordTyping]' passed (16.568 seconds).
+Recording completed. Writing to disk.
+
+Wrote video to: ~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/build/evidence/2026-12-31-add-food-bugs/rec3-fix-Typing.mov
+== rec-Scroll 20:04:24
+Test Case '-[cal_macro_trackerUITests.AddFoodRecordingUITests testRecordScroll]' passed (40.218 seconds).
+Recording completed. Writing to disk.
+
+Wrote video to: ~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/build/evidence/2026-12-31-add-food-bugs/rec3-fix-Scroll.mov

@@ -1,0 +1,1111 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project cal-macro-tracker.xcodeproj -scheme cal-macro-trackerUITests -destination "platform=iOS Simulator,id=918D29B9-97D3-42C0-9C47-00605E01E8DB" -derivedDataPath build/dd -parallel-testing-enabled NO -collect-test-diagnostics never "-only-testing:cal-macro-trackerUITests/AddFoodSearchStabilityUITests" test-without-building
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ConvexMobile: https://github.com/get-convex/convex-swift @ 0.8.2
+
+2026-12-31 19:17:03.348808-0600 cal-macro-trackerUITests-Runner[90888:66376047] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 19:17:05.920.
+Test Suite 'cal-macro-trackerUITests.xctest' started at 2026-12-31 19:17:05.921.
+Test Suite 'AddFoodSearchStabilityUITests' started at 2026-12-31 19:17:05.921.
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' started.
+    t =     0.00s Start Test at 2026-12-31 19:17:05.924
+    t =     0.21s Set Up
+    t =     0.21s Open juan-test.cal-macro-tracker
+    t =     0.21s     Launch juan-test.cal-macro-tracker
+objc[90888]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_24A434/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x109710398) and /Library/Developer/CoreSimulator/Volumes/iOS_24A434/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109c28310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-31 19:17:06.442 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:17:06.443 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.36s         Setting up automation session
+    t =     3.75s         Wait for juan-test.cal-macro-tracker to idle
+    t =     7.08s Waiting 30.0s for "Add Food" Button to exist
+    t =     8.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     8.15s         Checking existence of `"Add Food" Button`
+    t =     8.40s Tap "Add Food" Button
+    t =     8.40s     Wait for juan-test.cal-macro-tracker to idle
+    t =     8.40s     Find the "Add Food" Button
+    t =     8.44s     Check for interrupting elements affecting "Add Food" Button
+    t =     8.49s     Synthesize event
+    t =     8.97s     Wait for juan-test.cal-macro-tracker to idle
+    t =    10.28s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    11.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    11.32s         Checking existence of `"Search foods and meals" SearchField`
+    t =    11.44s Waiting 10.0s for "food-row-Almonds" Button to exist
+    t =    12.50s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    12.51s         Checking existence of `"food-row-Almonds" Button`
+    t =    12.62s Tap "Search foods and meals" SearchField
+    t =    12.62s     Wait for juan-test.cal-macro-tracker to idle
+    t =    12.62s     Find the "Search foods and meals" SearchField
+    t =    12.68s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    12.75s     Synthesize event
+    t =    13.04s     Wait for juan-test.cal-macro-tracker to idle
+    t =    14.22s Press "food-row-Almonds" Button[0.15, 0.50] for 0.1 seconds, then drag to "food-row-Almonds" Button[0.45, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    14.22s     Wait for juan-test.cal-macro-tracker to idle
+    t =    14.70s     Find the "food-row-Almonds" Button
+    t =    14.89s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    14.96s     Synthesize event
+    t =    14.96s         Find the "food-row-Almonds" Button
+    t =    15.10s         Find the "food-row-Almonds" Button
+    t =    15.23s         Find the "food-row-Almonds" Button
+    t =    15.37s         Find the "food-row-Almonds" Button
+    t =    15.50s         Find the "food-row-Almonds" Button
+    t =    16.17s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.73s Waiting 5.0s for "Log Again" Button to exist
+    t =    17.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Log Again" Button`
+    t =    17.80s         Checking existence of `"Log Again" Button`
+    t =    17.93s Type 'ch' into "Search foods and meals" SearchField
+    t =    17.93s     Wait for juan-test.cal-macro-tracker to idle
+    t =    17.93s     Find the "Search foods and meals" SearchField
+    t =    18.01s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    18.08s     Synthesize event
+    t =    18.32s     Wait for juan-test.cal-macro-tracker to idle
+    t =    18.33s Waiting 10.0s for "food-row-Almonds" Button to not exist
+    t =    19.40s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    19.40s         Checking existence of `"food-row-Almonds" Button`
+    t =    19.58s Waiting 3.0s for "Log Again" Button to not exist
+    t =    20.64s     Checking `Expect predicate `existsNoRetry == 0` for object "Log Again" Button`
+    t =    20.64s         Checking existence of `"Log Again" Button`
+    t =    20.81s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testAnOpenSwipeActionDoesNotMoveToAnotherFood]' passed (21.091 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileDraggingUp]' started.
+    t =     0.00s Start Test at 2026-12-31 19:17:27.013
+    t =     0.02s Set Up
+    t =     0.02s Open juan-test.cal-macro-tracker
+    t =     0.03s     Launch juan-test.cal-macro-tracker
+    t =     0.03s         Terminate juan-test.cal-macro-tracker:91147
+2026-12-31 19:17:28.112 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:17:28.112 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.31s         Setting up automation session
+    t =     3.61s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.46s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.57s         Checking existence of `"Add Food" Button`
+    t =     7.80s Tap "Add Food" Button
+    t =     7.81s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.81s     Find the "Add Food" Button
+    t =     7.88s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.95s     Synthesize event
+    t =     8.31s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.88s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    10.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    10.99s         Checking existence of `"Search foods and meals" SearchField`
+    t =    11.16s Waiting 10.0s for "food-row-Almonds" Button to exist
+    t =    12.24s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    12.24s         Checking existence of `"food-row-Almonds" Button`
+    t =    12.48s Find the "add-food-camera" Button
+    t =    12.65s Find the "add-food-camera" Button
+    t =    12.76s Find the "add-food-camera" Button
+    t =    12.95s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    13.40s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    13.40s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.41s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    13.47s     Check for interrupting elements affecting "MACROS" Application
+    t =    13.55s     Synthesize event
+    t =    13.96s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.28s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    16.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.29s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    16.41s     Check for interrupting elements affecting "MACROS" Application
+    t =    16.52s     Synthesize event
+    t =    16.93s     Wait for juan-test.cal-macro-tracker to idle
+    t =    19.16s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    19.16s     Wait for juan-test.cal-macro-tracker to idle
+    t =    19.18s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    19.26s     Check for interrupting elements affecting "MACROS" Application
+    t =    19.39s     Synthesize event
+    t =    19.81s     Wait for juan-test.cal-macro-tracker to idle
+    t =    22.03s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    22.03s     Wait for juan-test.cal-macro-tracker to idle
+    t =    22.04s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    22.18s     Check for interrupting elements affecting "MACROS" Application
+    t =    22.27s     Synthesize event
+    t =    22.67s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.89s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    24.89s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.89s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    24.95s     Check for interrupting elements affecting "MACROS" Application
+    t =    25.02s     Synthesize event
+    t =    25.43s     Wait for juan-test.cal-macro-tracker to idle
+    t =    27.64s Find the "add-food-camera" Button
+    t =    27.73s Find the "add-food-camera" Button
+    t =    27.81s Find the "add-food-camera" Button
+    t =    27.89s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.11s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    28.11s     Wait for juan-test.cal-macro-tracker to idle
+    t =    28.12s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.18s     Check for interrupting elements affecting "MACROS" Application
+    t =    28.26s     Synthesize event
+    t =    28.27s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.33s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.39s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.44s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.51s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    29.96s     Wait for juan-test.cal-macro-tracker to idle
+    t =    30.29s Find the "add-food-camera" Button
+    t =    30.39s Find the "add-food-camera" Button
+    t =    30.48s Find the "add-food-camera" Button
+    t =    30.57s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    30.75s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    30.75s     Wait for juan-test.cal-macro-tracker to idle
+    t =    30.75s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    30.81s     Check for interrupting elements affecting "MACROS" Application
+    t =    30.88s     Synthesize event
+    t =    30.88s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    30.94s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    31.00s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    31.06s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    31.12s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    32.56s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.57s Find the "add-food-camera" Button
+    t =    32.65s Find the "add-food-camera" Button
+    t =    32.73s Find the "add-food-camera" Button
+    t =    32.81s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    32.98s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    32.98s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.98s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    33.04s     Check for interrupting elements affecting "MACROS" Application
+    t =    33.10s     Synthesize event
+    t =    33.10s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    33.15s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    33.21s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    33.26s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    33.31s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    34.74s     Wait for juan-test.cal-macro-tracker to idle
+    t =    34.75s Find the "add-food-camera" Button
+    t =    34.83s Find the "add-food-camera" Button
+    t =    34.91s Find the "add-food-camera" Button
+    t =    34.99s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.19s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    35.19s     Wait for juan-test.cal-macro-tracker to idle
+    t =    35.19s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.25s     Check for interrupting elements affecting "MACROS" Application
+    t =    35.31s     Synthesize event
+    t =    35.32s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.37s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.42s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.46s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.52s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    36.95s     Wait for juan-test.cal-macro-tracker to idle
+    t =    36.95s Find the "add-food-camera" Button
+    t =    37.03s Find the "add-food-camera" Button
+    t =    37.11s Find the "add-food-camera" Button
+    t =    37.18s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.35s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    37.35s     Wait for juan-test.cal-macro-tracker to idle
+    t =    37.35s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.40s     Check for interrupting elements affecting "MACROS" Application
+    t =    37.47s     Synthesize event
+    t =    37.47s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.52s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.57s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.62s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.67s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.10s     Wait for juan-test.cal-macro-tracker to idle
+    t =    39.11s Find the "add-food-camera" Button
+    t =    39.18s Find the "add-food-camera" Button
+    t =    39.25s Find the "add-food-camera" Button
+    t =    39.33s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.49s Press Target Application 'juan-test.cal-macro-tracker'[0.50, 0.35] for 0.1 seconds, then drag to Target Application 'juan-test.cal-macro-tracker'[0.50, 0.60] with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    39.49s     Wait for juan-test.cal-macro-tracker to idle
+    t =    39.49s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.54s     Check for interrupting elements affecting "MACROS" Application
+    t =    39.60s     Synthesize event
+    t =    39.60s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.65s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.70s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.75s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    39.80s         Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    41.24s     Wait for juan-test.cal-macro-tracker to idle
+    t =    41.24s Find the "add-food-camera" Button
+    t =    41.32s Find the "add-food-camera" Button
+    t =    41.39s Find the "add-food-camera" Button
+    t =    41.46s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    41.63s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    41.63s     Wait for juan-test.cal-macro-tracker to idle
+    t =    41.64s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    41.69s     Check for interrupting elements affecting "MACROS" Application
+    t =    41.74s     Synthesize event
+    t =    42.13s     Wait for juan-test.cal-macro-tracker to idle
+    t =    44.39s Find the "add-food-camera" Button
+    t =    44.47s Find the "add-food-camera" Button
+    t =    44.55s Find the "add-food-camera" Button
+    t =    44.62s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    44.78s Tap "Manual" Button
+    t =    44.78s     Wait for juan-test.cal-macro-tracker to idle
+    t =    44.79s     Find the "Manual" Button
+    t =    44.85s     Check for interrupting elements affecting "Manual" Button
+    t =    44.92s     Synthesize event
+    t =    45.22s     Wait for juan-test.cal-macro-tracker to idle
+    t =    46.63s Tap "Search" Button
+    t =    46.63s     Wait for juan-test.cal-macro-tracker to idle
+    t =    46.64s     Find the "Search" Button
+    t =    46.72s     Check for interrupting elements affecting "Search" Button
+    t =    46.78s     Synthesize event
+    t =    47.07s     Wait for juan-test.cal-macro-tracker to idle
+    t =    48.40s Waiting 5.0s for "add-food-camera" Button to exist
+    t =    49.42s     Checking `Expect predicate `existsNoRetry == 1` for object "add-food-camera" Button`
+    t =    49.43s         Checking existence of `"add-food-camera" Button`
+    t =    49.53s Find the "add-food-camera" Button
+    t =    49.60s Find the "add-food-camera" Button
+    t =    49.68s Find the "add-food-camera" Button
+    t =    49.75s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    49.91s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileDraggingUp]' passed (50.310 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileFlingingUp]' started.
+    t =     0.00s Start Test at 2026-12-31 19:18:17.329
+    t =     0.06s Set Up
+    t =     0.07s Open juan-test.cal-macro-tracker
+    t =     0.07s     Launch juan-test.cal-macro-tracker
+    t =     0.07s         Terminate juan-test.cal-macro-tracker:91493
+2026-12-31 19:18:18.431 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:18:18.431 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.32s         Setting up automation session
+    t =     4.36s         Wait for juan-test.cal-macro-tracker to idle
+    t =     7.73s Waiting 30.0s for "Add Food" Button to exist
+    t =     8.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     8.78s         Checking existence of `"Add Food" Button`
+    t =     9.05s Tap "Add Food" Button
+    t =     9.05s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.05s     Find the "Add Food" Button
+    t =     9.09s     Check for interrupting elements affecting "Add Food" Button
+    t =     9.12s     Synthesize event
+    t =     9.44s     Wait for juan-test.cal-macro-tracker to idle
+    t =    10.77s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    11.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    11.79s         Checking existence of `"Search foods and meals" SearchField`
+    t =    11.91s Waiting 10.0s for "food-row-Almonds" Button to exist
+    t =    12.95s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    12.95s         Checking existence of `"food-row-Almonds" Button`
+    t =    13.06s Find the "add-food-camera" Button
+    t =    13.13s Find the "add-food-camera" Button
+    t =    13.20s Find the "add-food-camera" Button
+    t =    13.27s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    13.44s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    13.44s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.44s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    13.49s     Check for interrupting elements affecting "MACROS" Application
+    t =    13.54s     Synthesize event
+    t =    13.93s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.23s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    16.23s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.23s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    16.30s     Check for interrupting elements affecting "MACROS" Application
+    t =    16.36s     Synthesize event
+    t =    16.75s     Wait for juan-test.cal-macro-tracker to idle
+    t =    18.99s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    18.99s     Wait for juan-test.cal-macro-tracker to idle
+    t =    18.99s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    19.05s     Check for interrupting elements affecting "MACROS" Application
+    t =    19.11s     Synthesize event
+    t =    19.50s     Wait for juan-test.cal-macro-tracker to idle
+    t =    21.73s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    21.73s     Wait for juan-test.cal-macro-tracker to idle
+    t =    21.73s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    21.79s     Check for interrupting elements affecting "MACROS" Application
+    t =    21.86s     Synthesize event
+    t =    22.24s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.48s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    24.48s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.48s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    24.54s     Check for interrupting elements affecting "MACROS" Application
+    t =    24.61s     Synthesize event
+    t =    25.00s     Wait for juan-test.cal-macro-tracker to idle
+    t =    27.29s Find the "add-food-camera" Button
+    t =    27.37s Find the "add-food-camera" Button
+    t =    27.44s Find the "add-food-camera" Button
+    t =    27.50s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    27.66s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    27.66s     Wait for juan-test.cal-macro-tracker to idle
+    t =    27.67s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    27.72s     Check for interrupting elements affecting "MACROS" Application
+    t =    27.77s     Synthesize event
+    t =    28.20s     Wait for juan-test.cal-macro-tracker to idle
+    t =    28.53s Find the "add-food-camera" Button
+    t =    28.60s Find the "add-food-camera" Button
+    t =    28.67s Find the "add-food-camera" Button
+    t =    28.73s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.89s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    28.89s     Wait for juan-test.cal-macro-tracker to idle
+    t =    28.89s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    28.94s     Check for interrupting elements affecting "MACROS" Application
+    t =    28.99s     Synthesize event
+    t =    29.41s     Wait for juan-test.cal-macro-tracker to idle
+    t =    31.51s Find the "add-food-camera" Button
+    t =    31.59s Find the "add-food-camera" Button
+    t =    31.65s Find the "add-food-camera" Button
+    t =    31.72s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    31.88s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    31.88s     Wait for juan-test.cal-macro-tracker to idle
+    t =    31.89s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    31.94s     Check for interrupting elements affecting "MACROS" Application
+    t =    31.99s     Synthesize event
+    t =    32.42s     Wait for juan-test.cal-macro-tracker to idle
+    t =    34.52s Find the "add-food-camera" Button
+    t =    34.59s Find the "add-food-camera" Button
+    t =    34.66s Find the "add-food-camera" Button
+    t =    34.74s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    34.90s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    34.90s     Wait for juan-test.cal-macro-tracker to idle
+    t =    34.91s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    34.96s     Check for interrupting elements affecting "MACROS" Application
+    t =    35.01s     Synthesize event
+    t =    35.43s     Wait for juan-test.cal-macro-tracker to idle
+    t =    37.56s Find the "add-food-camera" Button
+    t =    37.64s Find the "add-food-camera" Button
+    t =    37.72s Find the "add-food-camera" Button
+    t =    37.79s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    37.96s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    37.96s     Wait for juan-test.cal-macro-tracker to idle
+    t =    37.96s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    38.01s     Check for interrupting elements affecting "MACROS" Application
+    t =    38.07s     Synthesize event
+    t =    38.49s     Wait for juan-test.cal-macro-tracker to idle
+    t =    40.60s Find the "add-food-camera" Button
+    t =    40.68s Find the "add-food-camera" Button
+    t =    40.76s Find the "add-food-camera" Button
+    t =    40.83s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    40.99s Swipe down Target Application 'juan-test.cal-macro-tracker'
+    t =    40.99s     Wait for juan-test.cal-macro-tracker to idle
+    t =    41.00s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    41.05s     Check for interrupting elements affecting "MACROS" Application
+    t =    41.11s     Synthesize event
+    t =    41.53s     Wait for juan-test.cal-macro-tracker to idle
+    t =    43.63s Find the "add-food-camera" Button
+    t =    43.71s Find the "add-food-camera" Button
+    t =    43.79s Find the "add-food-camera" Button
+    t =    43.86s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    44.03s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    44.03s     Wait for juan-test.cal-macro-tracker to idle
+    t =    44.03s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    44.08s     Check for interrupting elements affecting "MACROS" Application
+    t =    44.15s     Synthesize event
+    t =    44.54s     Wait for juan-test.cal-macro-tracker to idle
+    t =    46.78s Find the "add-food-camera" Button
+    t =    46.86s Find the "add-food-camera" Button
+    t =    46.93s Find the "add-food-camera" Button
+    t =    47.01s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    47.17s Tap "Manual" Button
+    t =    47.17s     Wait for juan-test.cal-macro-tracker to idle
+    t =    47.17s     Find the "Manual" Button
+    t =    47.24s     Check for interrupting elements affecting "Manual" Button
+    t =    47.30s     Synthesize event
+    t =    47.60s     Wait for juan-test.cal-macro-tracker to idle
+    t =    48.92s Tap "Search" Button
+    t =    48.92s     Wait for juan-test.cal-macro-tracker to idle
+    t =    48.93s     Find the "Search" Button
+    t =    49.00s     Check for interrupting elements affecting "Search" Button
+    t =    49.06s     Synthesize event
+    t =    49.35s     Wait for juan-test.cal-macro-tracker to idle
+    t =    50.67s Waiting 5.0s for "add-food-camera" Button to exist
+    t =    51.73s     Checking `Expect predicate `existsNoRetry == 1` for object "add-food-camera" Button`
+    t =    51.73s         Checking existence of `"add-food-camera" Button`
+    t =    51.83s Find the "add-food-camera" Button
+    t =    51.90s Find the "add-food-camera" Button
+    t =    51.98s Find the "add-food-camera" Button
+    t =    52.04s Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    52.20s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testCameraButtonExpandsOnceWhileFlingingUp]' passed (52.552 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' started.
+    t =     0.00s Start Test at 2026-12-31 19:19:09.877
+    t =     0.03s Set Up
+    t =     0.04s Open juan-test.cal-macro-tracker
+    t =     0.04s     Launch juan-test.cal-macro-tracker
+    t =     0.04s         Terminate juan-test.cal-macro-tracker:92142
+2026-12-31 19:19:10.997 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:19:10.998 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.33s         Setting up automation session
+    t =     3.58s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.30s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.33s         Checking existence of `"Add Food" Button`
+    t =     7.49s Tap "Add Food" Button
+    t =     7.49s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.50s     Find the "Add Food" Button
+    t =     7.53s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.56s     Synthesize event
+    t =     7.88s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.06s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    10.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    10.08s         Checking existence of `"Search foods and meals" SearchField`
+    t =    10.22s Waiting 10.0s for "food-row-Apple" Button to exist
+    t =    11.29s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Apple" Button`
+    t =    11.29s         Checking existence of `"food-row-Apple" Button`
+    t =    11.45s Find the "food-row-Apple" Button
+    t =    11.57s Press "food-row-Apple" Button[0.90, 0.50] for 0.1 seconds, then drag to "food-row-Apple" Button[0.40, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    11.57s     Wait for juan-test.cal-macro-tracker to idle
+    t =    11.57s     Find the "food-row-Apple" Button
+    t =    11.69s     Check for interrupting elements affecting "food-row-Apple" Button
+    t =    11.74s     Synthesize event
+    t =    11.75s         Find the "food-row-Apple" Button
+    t =    11.86s         Find the "food-row-Apple" Button
+    t =    11.98s         Find the "food-row-Apple" Button
+    t =    12.10s         Find the "food-row-Apple" Button
+    t =    12.22s         Find the "food-row-Apple" Button
+    t =    13.03s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.59s Waiting 5.0s for "Delete" Button to exist
+    t =    14.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Delete" Button`
+    t =    14.66s         Checking existence of `"Delete" Button`
+    t =    14.81s Tap "Delete" Button
+    t =    14.81s     Wait for juan-test.cal-macro-tracker to idle
+    t =    14.82s     Find the "Delete" Button
+    t =    14.93s     Check for interrupting elements affecting "trash" Button
+    t =    14.99s     Synthesize event
+    t =    15.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =    15.84s Waiting 5.0s for "food-row-Apple" Button to not exist
+    t =    16.88s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    16.88s         Checking existence of `"food-row-Apple" Button`
+    t =    17.09s Checking existence of `"food-row-Almonds" Button`
+    t =    17.20s Waiting 5.0s for "food-row-Banana" Button to exist
+    t =    18.25s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Banana" Button`
+    t =    18.25s         Checking existence of `"food-row-Banana" Button`
+    t =    18.41s Find the "food-row-Banana" Button
+    t =    18.54s Checking existence of `"Delete" Button`
+    t =    18.60s Tap "Undo" Button
+    t =    18.60s     Wait for juan-test.cal-macro-tracker to idle
+    t =    18.60s     Find the "Undo" Button
+    t =    18.66s     Check for interrupting elements affecting "Undo" Button
+    t =    18.71s     Synthesize event
+    t =    19.00s     Wait for juan-test.cal-macro-tracker to idle
+    t =    19.00s Waiting 5.0s for "food-row-Apple" Button to exist
+    t =    20.05s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Apple" Button`
+    t =    20.05s         Checking existence of `"food-row-Apple" Button`
+    t =    20.19s Find the "food-row-Apple" Button
+    t =    20.32s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testDeletingARowRemovesThatFoodForGoodAndUndoBringsItBack]' passed (20.550 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testOnlineRowsStayInertUntilTheNextAnswer]' started.
+    t =     0.00s Start Test at 2026-12-31 19:19:30.428
+    t =     0.03s Set Up
+    t =     0.04s Open juan-test.cal-macro-tracker
+    t =     0.04s     Launch juan-test.cal-macro-tracker
+    t =     0.04s         Terminate juan-test.cal-macro-tracker:92792
+2026-12-31 19:19:31.527 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:19:31.527 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.31s         Setting up automation session
+    t =     3.46s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.01s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.02s         Checking existence of `"Add Food" Button`
+    t =     7.20s Tap "Add Food" Button
+    t =     7.20s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.20s     Find the "Add Food" Button
+    t =     7.24s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.28s     Synthesize event
+    t =     7.59s     Wait for juan-test.cal-macro-tracker to idle
+    t =     8.72s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =     9.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =     9.77s         Checking existence of `"Search foods and meals" SearchField`
+    t =     9.88s Tap "Search foods and meals" SearchField
+    t =     9.88s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.89s     Find the "Search foods and meals" SearchField
+    t =     9.94s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =     9.99s     Synthesize event
+    t =    10.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =    10.81s Type 'zzq' into "Search foods and meals" SearchField
+    t =    10.81s     Wait for juan-test.cal-macro-tracker to idle
+    t =    11.31s     Find the "Search foods and meals" SearchField
+    t =    11.43s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    11.50s     Synthesize event
+    t =    11.75s     Wait for juan-test.cal-macro-tracker to idle
+    t =    11.75s Waiting 20.0s for "food-row-Greek Wrap" Button to exist
+    t =    12.82s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    12.82s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    13.01s         Capturing element debug description
+    t =    13.76s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    13.76s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    13.95s         Capturing element debug description
+    t =    14.81s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    14.82s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    14.99s         Capturing element debug description
+    t =    15.81s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    15.82s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    15.99s         Capturing element debug description
+    t =    16.81s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    16.82s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    16.98s         Capturing element debug description
+    t =    17.81s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    17.81s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    18.00s         Capturing element debug description
+    t =    18.76s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    18.76s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    18.94s Type 'b' into "Search foods and meals" SearchField
+    t =    18.94s     Wait for juan-test.cal-macro-tracker to idle
+    t =    18.94s     Find the "Search foods and meals" SearchField
+    t =    19.00s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    19.06s     Synthesize event
+    t =    19.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =    19.29s Checking existence of `"food-row-Greek Wrap" Button`
+    t =    19.44s Tap "food-row-Greek Wrap" Button[0.50, 0.50]
+    t =    19.44s     Wait for juan-test.cal-macro-tracker to idle
+    t =    19.45s     Find the "food-row-Greek Wrap" Button
+    t =    19.59s     Check for interrupting elements affecting "food-row-Greek Wrap" Button
+    t =    19.65s     Synthesize event
+    t =    19.65s         Find the "food-row-Greek Wrap" Button
+    t =    19.79s         Find the "food-row-Greek Wrap" Button
+    t =    19.93s         Find the "food-row-Greek Wrap" Button
+    t =    20.36s     Wait for juan-test.cal-macro-tracker to idle
+    t =    20.37s Waiting 1.0s for "Log Food" Button to exist
+    t =    21.37s     Checking `Expect predicate `existsNoRetry == 1` for object "Log Food" Button`
+    t =    21.37s         Checking existence of `"Log Food" Button`
+    t =    21.48s         Capturing element debug description
+    t =    21.48s     Checking existence of `"Log Food" Button`
+    t =    21.55s Collecting debug information to assist test failure triage
+    t =    21.55s     Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    21.67s Checking existence of `"food-row-Greek Wrap" Button`
+    t =    21.82s Waiting 15.0s for "No results found." StaticText to exist
+    t =    22.84s     Checking `Expect predicate `existsNoRetry == 1` for object "No results found." StaticText`
+    t =    22.84s         Checking existence of `"No results found." StaticText`
+    t =    22.94s         Capturing element debug description
+    t =    23.89s     Checking `Expect predicate `existsNoRetry == 1` for object "No results found." StaticText`
+    t =    23.89s         Checking existence of `"No results found." StaticText`
+    t =    23.99s         Capturing element debug description
+    t =    24.82s     Checking `Expect predicate `existsNoRetry == 1` for object "No results found." StaticText`
+    t =    24.83s         Checking existence of `"No results found." StaticText`
+    t =    24.93s         Capturing element debug description
+    t =    25.87s     Checking `Expect predicate `existsNoRetry == 1` for object "No results found." StaticText`
+    t =    25.87s         Checking existence of `"No results found." StaticText`
+    t =    25.97s Checking existence of `"food-row-Greek Wrap" Button`
+    t =    26.14s Type '' into "Search foods and meals" SearchField
+    t =    26.14s     Wait for juan-test.cal-macro-tracker to idle
+    t =    26.14s     Find the "Search foods and meals" SearchField
+    t =    26.20s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    26.26s     Synthesize event
+    t =    26.48s     Wait for juan-test.cal-macro-tracker to idle
+    t =    26.49s Checking existence of `"No results found." StaticText`
+    t =    26.55s Waiting 15.0s for "food-row-Greek Wrap" Button to exist
+    t =    27.58s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    27.58s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    27.78s         Capturing element debug description
+    t =    27.78s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    27.88s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    27.97s             Find: Descendants matching type Button
+    t =    27.97s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    27.98s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    28.07s             Find: Descendants matching type Button
+    t =    28.07s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    28.56s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    28.56s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    28.75s         Capturing element debug description
+    t =    28.75s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    28.85s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    28.94s             Find: Descendants matching type Button
+    t =    28.95s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    28.95s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    29.04s             Find: Descendants matching type Button
+    t =    29.05s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    29.65s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    29.65s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    29.83s         Capturing element debug description
+    t =    29.83s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    29.94s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    30.03s             Find: Descendants matching type Button
+    t =    30.03s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    30.04s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    30.13s             Find: Descendants matching type Button
+    t =    30.13s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    30.61s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    30.62s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    30.81s         Capturing element debug description
+    t =    30.81s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    30.91s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    31.01s             Find: Descendants matching type Button
+    t =    31.01s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    31.01s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    31.11s             Find: Descendants matching type Button
+    t =    31.11s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    31.60s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    31.60s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    31.77s         Capturing element debug description
+    t =    31.77s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    31.88s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    31.97s             Find: Descendants matching type Button
+    t =    31.97s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    31.98s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    32.08s             Find: Descendants matching type Button
+    t =    32.08s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    32.56s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    32.56s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    32.76s         Capturing element debug description
+    t =    32.76s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    32.86s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    32.96s             Find: Descendants matching type Button
+    t =    32.96s             Find: Elements matching predicate '"food-row-Greek Wrap" IN identifiers'
+    t =    32.96s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    33.06s             Find: Descendants matching type Button
+    t =    33.06s             Requesting snapshot of accessibility hierarchy for app with pid 93335
+    t =    33.62s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Greek Wrap" Button`
+    t =    33.62s         Checking existence of `"food-row-Greek Wrap" Button`
+    t =    33.80s Type '' into "Search foods and meals" SearchField
+    t =    33.80s     Wait for juan-test.cal-macro-tracker to idle
+    t =    33.80s     Find the "Search foods and meals" SearchField
+    t =    33.86s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    33.92s     Synthesize event
+    t =    34.15s     Wait for juan-test.cal-macro-tracker to idle
+    t =    34.15s Checking existence of `"Type 3 or more characters to search online." StaticText`
+    t =    34.24s Checking existence of `"food-row-Greek Wrap" Button`
+    t =    34.39s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testOnlineRowsStayInertUntilTheNextAnswer]' passed (34.663 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testRowsForTheOldQueryDoNotRespond]' started.
+    t =     0.00s Start Test at 2026-12-31 19:20:05.090
+    t =     0.02s Set Up
+    t =     0.02s Open juan-test.cal-macro-tracker
+    t =     0.02s     Launch juan-test.cal-macro-tracker
+    t =     0.02s         Terminate juan-test.cal-macro-tracker:93335
+2026-12-31 19:20:06.191 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:20:06.191 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.31s         Setting up automation session
+    t =     3.47s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.09s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.12s         Checking existence of `"Add Food" Button`
+    t =     7.36s Tap "Add Food" Button
+    t =     7.36s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.36s     Find the "Add Food" Button
+    t =     7.40s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.43s     Synthesize event
+    t =     7.75s     Wait for juan-test.cal-macro-tracker to idle
+    t =     8.90s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =     9.96s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =     9.96s         Checking existence of `"Search foods and meals" SearchField`
+    t =    10.05s Waiting 30.0s for "food-row-Almonds" Button to exist
+    t =    11.11s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    11.11s         Checking existence of `"food-row-Almonds" Button`
+    t =    11.26s         Capturing element debug description
+    t =    12.10s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    12.10s         Checking existence of `"food-row-Almonds" Button`
+    t =    12.25s         Capturing element debug description
+    t =    13.08s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    13.08s         Checking existence of `"food-row-Almonds" Button`
+    t =    13.23s         Capturing element debug description
+    t =    14.08s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    14.08s         Checking existence of `"food-row-Almonds" Button`
+    t =    14.23s         Capturing element debug description
+    t =    15.05s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    15.05s         Checking existence of `"food-row-Almonds" Button`
+    t =    15.20s         Capturing element debug description
+    t =    16.12s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    16.12s         Checking existence of `"food-row-Almonds" Button`
+    t =    16.27s         Capturing element debug description
+    t =    17.10s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    17.10s         Checking existence of `"food-row-Almonds" Button`
+    t =    17.26s         Capturing element debug description
+    t =    18.10s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    18.10s         Checking existence of `"food-row-Almonds" Button`
+    t =    18.25s         Capturing element debug description
+    t =    19.10s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    19.10s         Checking existence of `"food-row-Almonds" Button`
+    t =    19.25s         Capturing element debug description
+    t =    20.09s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    20.09s         Checking existence of `"food-row-Almonds" Button`
+    t =    20.23s         Capturing element debug description
+    t =    21.08s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    21.08s         Checking existence of `"food-row-Almonds" Button`
+    t =    21.23s         Capturing element debug description
+    t =    22.05s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    22.05s         Checking existence of `"food-row-Almonds" Button`
+    t =    22.22s         Capturing element debug description
+    t =    23.06s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    23.06s         Checking existence of `"food-row-Almonds" Button`
+    t =    23.22s         Capturing element debug description
+    t =    24.05s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    24.05s         Checking existence of `"food-row-Almonds" Button`
+    t =    24.23s Tap "Search foods and meals" SearchField
+    t =    24.23s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.23s     Find the "Search foods and meals" SearchField
+    t =    24.30s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    24.36s     Synthesize event
+    t =    24.65s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.86s Type 'alm' into "Search foods and meals" SearchField
+    t =    24.86s     Wait for juan-test.cal-macro-tracker to idle
+    t =    25.36s     Find the "Search foods and meals" SearchField
+    t =    25.49s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    25.57s     Synthesize event
+    t =    25.82s     Wait for juan-test.cal-macro-tracker to idle
+    t =    25.82s Checking existence of `"food-row-Almonds" Button`
+    t =    25.98s Find the "food-row-Almonds" Button
+    t =    26.14s Find the Keyboard (First Match)
+    t =    26.15s Tap "food-row-Almonds" Button[0.50, 0.50]
+    t =    26.15s     Wait for juan-test.cal-macro-tracker to idle
+    t =    26.16s     Find the "food-row-Almonds" Button
+    t =    26.31s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    26.37s     Synthesize event
+    t =    26.38s         Find the "food-row-Almonds" Button
+    t =    26.53s         Find the "food-row-Almonds" Button
+    t =    26.69s         Find the "food-row-Almonds" Button
+    t =    27.12s     Wait for juan-test.cal-macro-tracker to idle
+    t =    27.13s Waiting 1.0s for "Log Food" Button to exist
+    t =    28.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Log Food" Button`
+    t =    28.14s         Checking existence of `"Log Food" Button`
+    t =    28.26s         Capturing element debug description
+    t =    28.26s     Checking existence of `"Log Food" Button`
+    t =    28.34s Collecting debug information to assist test failure triage
+    t =    28.34s     Requesting snapshot of accessibility hierarchy for app with pid 94645
+    t =    28.48s Press "food-row-Almonds" Button[0.15, 0.50] for 0.1 seconds, then drag to "food-row-Almonds" Button[0.45, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    28.48s     Wait for juan-test.cal-macro-tracker to idle
+    t =    28.49s     Find the "food-row-Almonds" Button
+    t =    28.64s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    28.71s     Synthesize event
+    t =    28.73s         Find the "food-row-Almonds" Button
+    t =    28.88s         Find the "food-row-Almonds" Button
+    t =    29.04s         Find the "food-row-Almonds" Button
+    t =    29.20s         Find the "food-row-Almonds" Button
+    t =    29.35s         Find the "food-row-Almonds" Button
+    t =    30.05s     Wait for juan-test.cal-macro-tracker to idle
+    t =    30.62s Checking existence of `"Log Again" Button`
+    t =    30.73s Press "food-row-Almonds" Button[0.90, 0.50] for 0.1 seconds, then drag to "food-row-Almonds" Button[0.40, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    30.73s     Wait for juan-test.cal-macro-tracker to idle
+    t =    31.03s     Find the "food-row-Almonds" Button
+    t =    31.23s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    31.29s     Synthesize event
+    t =    31.31s         Find the "food-row-Almonds" Button
+    t =    31.47s         Find the "food-row-Almonds" Button
+    t =    31.62s         Find the "food-row-Almonds" Button
+    t =    31.78s         Find the "food-row-Almonds" Button
+    t =    31.93s         Find the "food-row-Almonds" Button
+    t =    32.79s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.80s Checking existence of `"Delete" Button`
+    t =    32.91s Press "food-row-Almonds" Button[0.50, 0.50] for 1.0 seconds
+    t =    32.91s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.91s     Find the "food-row-Almonds" Button
+    t =    33.07s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    33.13s     Synthesize event
+    t =    33.15s         Find the "food-row-Almonds" Button
+    t =    33.31s         Find the "food-row-Almonds" Button
+    t =    33.47s         Find the "food-row-Almonds" Button
+    t =    34.85s     Wait for juan-test.cal-macro-tracker to idle
+    t =    34.86s Checking existence of `"Log Again (1 serving)" Button`
+    t =    34.97s Checking existence of `"food-row-Apple" Button`
+    t =    35.12s Find the "Search foods and meals" SearchField
+    t =    35.20s Waiting 20.0s for "food-row-Apple" Button to not exist
+    t =    36.23s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    36.23s         Checking existence of `"food-row-Apple" Button`
+    t =    36.42s         Capturing element debug description
+    t =    37.23s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    37.23s         Checking existence of `"food-row-Apple" Button`
+    t =    37.42s         Capturing element debug description
+    t =    38.23s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    38.23s         Checking existence of `"food-row-Apple" Button`
+    t =    38.41s         Capturing element debug description
+    t =    39.27s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    39.27s         Checking existence of `"food-row-Apple" Button`
+    t =    39.46s         Capturing element debug description
+    t =    40.20s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    40.20s         Checking existence of `"food-row-Apple" Button`
+    t =    40.39s         Capturing element debug description
+    t =    41.23s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    41.23s         Checking existence of `"food-row-Apple" Button`
+    t =    41.41s         Capturing element debug description
+    t =    42.23s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Apple" Button`
+    t =    42.23s         Checking existence of `"food-row-Apple" Button`
+    t =    42.45s Waiting 5.0s for "food-row-Almonds" Button to exist
+    t =    43.52s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    43.52s         Checking existence of `"food-row-Almonds" Button`
+    t =    43.70s Press "food-row-Almonds" Button[0.15, 0.50] for 0.1 seconds, then drag to "food-row-Almonds" Button[0.45, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    43.70s     Wait for juan-test.cal-macro-tracker to idle
+    t =    43.70s     Find the "food-row-Almonds" Button
+    t =    43.86s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    43.93s     Synthesize event
+    t =    43.95s         Find the "food-row-Almonds" Button
+    t =    44.11s         Find the "food-row-Almonds" Button
+    t =    44.26s         Find the "food-row-Almonds" Button
+    t =    44.41s         Find the "food-row-Almonds" Button
+    t =    44.57s         Find the "food-row-Almonds" Button
+    t =    45.25s     Wait for juan-test.cal-macro-tracker to idle
+    t =    45.84s Waiting 5.0s for "Log Again" Button to exist
+    t =    46.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Log Again" Button`
+    t =    46.89s         Checking existence of `"Log Again" Button`
+    t =    47.11s Press "food-row-Almonds" Button[0.60, 0.50] for 0.1 seconds, then drag to "food-row-Almonds" Button[0.20, 0.50] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    47.11s     Wait for juan-test.cal-macro-tracker to idle
+    t =    47.11s     Find the "food-row-Almonds" Button
+    t =    47.27s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    47.34s     Synthesize event
+    t =    47.37s         Find the "food-row-Almonds" Button
+    t =    47.52s         Find the "food-row-Almonds" Button
+    t =    47.68s         Find the "food-row-Almonds" Button
+    t =    47.84s         Find the "food-row-Almonds" Button
+    t =    47.99s         Find the "food-row-Almonds" Button
+    t =    48.76s     Wait for juan-test.cal-macro-tracker to idle
+    t =    49.21s Waiting 5.0s for "Log Again" Button to not exist
+    t =    50.25s     Checking `Expect predicate `existsNoRetry == 0` for object "Log Again" Button`
+    t =    50.25s         Checking existence of `"Log Again" Button`
+    t =    50.48s Tap "food-row-Almonds" Button[0.50, 0.50]
+    t =    50.48s     Wait for juan-test.cal-macro-tracker to idle
+    t =    50.48s     Find the "food-row-Almonds" Button
+    t =    50.64s     Check for interrupting elements affecting "food-row-Almonds" Button
+    t =    50.70s     Synthesize event
+    t =    50.72s         Find the "food-row-Almonds" Button
+    t =    50.88s         Find the "food-row-Almonds" Button
+    t =    51.03s         Find the "food-row-Almonds" Button
+    t =    51.47s     Wait for juan-test.cal-macro-tracker to idle
+    t =    51.70s Waiting 10.0s for "Log Food" Button to exist
+    t =    52.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Log Food" Button`
+    t =    52.74s         Checking existence of `"Log Food" Button`
+    t =    52.88s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testRowsForTheOldQueryDoNotRespond]' passed (53.142 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTheNextAnswerStartsAtTheTopOfTheList]' started.
+    t =     0.00s Start Test at 2026-12-31 19:20:58.234
+    t =     0.04s Set Up
+    t =     0.04s Open juan-test.cal-macro-tracker
+    t =     0.05s     Launch juan-test.cal-macro-tracker
+    t =     0.05s         Terminate juan-test.cal-macro-tracker:94645
+2026-12-31 19:20:59.382 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:20:59.382 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.36s         Setting up automation session
+    t =     3.57s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.29s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.33s         Checking existence of `"Add Food" Button`
+    t =     7.55s Tap "Add Food" Button
+    t =     7.55s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.55s     Find the "Add Food" Button
+    t =     7.59s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.62s     Synthesize event
+    t =     7.94s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.10s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    10.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    10.12s         Checking existence of `"Search foods and meals" SearchField`
+    t =    10.27s Waiting 10.0s for "food-row-Almonds" Button to exist
+    t =    11.30s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    11.30s         Checking existence of `"food-row-Almonds" Button`
+    t =    11.45s Tap "Search foods and meals" SearchField
+    t =    11.45s     Wait for juan-test.cal-macro-tracker to idle
+    t =    11.45s     Find the "Search foods and meals" SearchField
+    t =    11.51s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    11.58s     Synthesize event
+    t =    11.87s     Wait for juan-test.cal-macro-tracker to idle
+    t =    12.08s Type 'c' into "Search foods and meals" SearchField
+    t =    12.08s     Wait for juan-test.cal-macro-tracker to idle
+    t =    12.57s     Find the "Search foods and meals" SearchField
+    t =    12.70s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    12.77s     Synthesize event
+    t =    12.99s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.00s Waiting 10.0s for "food-row-Almonds" Button to not exist
+    t =    14.06s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    14.06s         Checking existence of `"food-row-Almonds" Button`
+    t =    14.29s Get all elements bound by index for: Elements matching predicate 'identifier BEGINSWITH "food-row-"'
+    t =    14.36s Find the Button (Element at index 0)
+    t =    14.42s Find the Button (Element at index 1)
+    t =    14.48s Find the Button (Element at index 2)
+    t =    14.54s Find the Button (Element at index 3)
+    t =    14.61s Find the Button (Element at index 4)
+    t =    14.67s Find the Button (Element at index 5)
+    t =    14.74s Find the Button (Element at index 6)
+    t =    14.81s Find the Button (Element at index 7)
+    t =    14.88s Find the "food-row-Bean Chips" Button
+    t =    14.95s Find the "food-row-Bean Cake" Button
+    t =    15.01s Find the "food-row-Beef Curry" Button
+    t =    15.08s Find the "food-row-Bean Cake" Button
+    t =    15.15s Find the "food-row-Apple Cider" Button
+    t =    15.22s Find the "food-row-Bean Cake" Button
+    t =    15.29s Find the "food-row-Bagel Chips" Button
+    t =    15.36s Find the "food-row-Bean Cake" Button
+    t =    15.43s Find the "food-row-Banana Chips" Button
+    t =    15.50s Find the "food-row-Bean Cake" Button
+    t =    15.57s Find the "food-row-Almond Chicken" Button
+    t =    15.64s Find the "food-row-Bean Cake" Button
+    t =    15.70s Find the "food-row-Barbecue Chicken" Button
+    t =    15.77s Find the "food-row-Bean Cake" Button
+    t =    15.84s Find the "food-row-Bean Cake" Button
+    t =    15.91s Terminate juan-test.cal-macro-tracker:95727
+    t =    16.98s Open juan-test.cal-macro-tracker
+    t =    16.99s     Launch juan-test.cal-macro-tracker
+2026-12-31 19:21:15.225 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:21:15.225 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.21s         Setting up automation session
+    t =    19.34s         Wait for juan-test.cal-macro-tracker to idle
+    t =    21.90s Waiting 30.0s for "Add Food" Button to exist
+    t =    22.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =    22.94s         Checking existence of `"Add Food" Button`
+    t =    23.15s Tap "Add Food" Button
+    t =    23.15s     Wait for juan-test.cal-macro-tracker to idle
+    t =    23.15s     Find the "Add Food" Button
+    t =    23.19s     Check for interrupting elements affecting "Add Food" Button
+    t =    23.23s     Synthesize event
+    t =    23.54s     Wait for juan-test.cal-macro-tracker to idle
+    t =    24.70s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    25.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    25.73s         Checking existence of `"Search foods and meals" SearchField`
+    t =    25.87s Waiting 10.0s for "food-row-Almonds" Button to exist
+    t =    26.94s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    26.94s         Checking existence of `"food-row-Almonds" Button`
+    t =    27.10s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    27.10s     Wait for juan-test.cal-macro-tracker to idle
+    t =    27.10s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    27.15s     Check for interrupting elements affecting "MACROS" Application
+    t =    27.20s     Synthesize event
+    t =    27.59s     Wait for juan-test.cal-macro-tracker to idle
+    t =    29.89s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    29.89s     Wait for juan-test.cal-macro-tracker to idle
+    t =    29.90s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    29.97s     Check for interrupting elements affecting "MACROS" Application
+    t =    30.04s     Synthesize event
+    t =    30.43s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.65s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    32.65s     Wait for juan-test.cal-macro-tracker to idle
+    t =    32.66s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    32.72s     Check for interrupting elements affecting "MACROS" Application
+    t =    32.78s     Synthesize event
+    t =    33.17s     Wait for juan-test.cal-macro-tracker to idle
+    t =    35.41s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    35.41s     Wait for juan-test.cal-macro-tracker to idle
+    t =    35.41s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    35.49s     Check for interrupting elements affecting "MACROS" Application
+    t =    35.56s     Synthesize event
+    t =    35.95s     Wait for juan-test.cal-macro-tracker to idle
+    t =    38.19s Tap "Search foods and meals" SearchField
+    t =    38.19s     Wait for juan-test.cal-macro-tracker to idle
+    t =    38.19s     Find the "Search foods and meals" SearchField
+    t =    38.31s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    38.37s     Synthesize event
+    t =    38.67s     Wait for juan-test.cal-macro-tracker to idle
+    t =    38.95s Type 'c' into "Search foods and meals" SearchField
+    t =    38.95s     Wait for juan-test.cal-macro-tracker to idle
+    t =    39.44s     Find the "Search foods and meals" SearchField
+    t =    39.55s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    39.63s     Synthesize event
+    t =    39.84s     Wait for juan-test.cal-macro-tracker to idle
+    t =    39.85s Waiting 10.0s for "food-row-Bean Cake" Button to exist
+    t =    40.88s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Bean Cake" Button`
+    t =    40.88s         Checking existence of `"food-row-Bean Cake" Button`
+    t =    41.07s Find the "food-row-Bean Cake" Button
+    t =    41.23s Find the "food-row-Bean Cake" Button
+    t =    41.38s Find the "Search foods and meals" SearchField
+    t =    41.46s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    41.46s     Wait for juan-test.cal-macro-tracker to idle
+    t =    41.46s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    41.51s     Check for interrupting elements affecting "MACROS" Application
+    t =    41.58s     Synthesize event
+    t =    41.96s     Wait for juan-test.cal-macro-tracker to idle
+    t =    44.21s Swipe up Target Application 'juan-test.cal-macro-tracker'
+    t =    44.21s     Wait for juan-test.cal-macro-tracker to idle
+    t =    44.21s     Find the Target Application 'juan-test.cal-macro-tracker'
+    t =    44.28s     Check for interrupting elements affecting "MACROS" Application
+    t =    44.36s     Synthesize event
+    t =    44.75s     Wait for juan-test.cal-macro-tracker to idle
+    t =    46.97s Tap "Search foods and meals" SearchField
+    t =    46.97s     Wait for juan-test.cal-macro-tracker to idle
+    t =    46.98s     Find the "Search foods and meals" SearchField
+    t =    47.07s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    47.15s     Synthesize event
+    t =    47.45s     Wait for juan-test.cal-macro-tracker to idle
+    t =    47.46s Type '' into "Search foods and meals" SearchField
+    t =    47.46s     Wait for juan-test.cal-macro-tracker to idle
+    t =    47.46s     Find the "Search foods and meals" SearchField
+    t =    47.56s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    47.63s     Synthesize event
+    t =    47.85s     Wait for juan-test.cal-macro-tracker to idle
+    t =    47.86s Waiting 10.0s for Button (First Match) to exist
+    t =    48.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    48.93s         Checking existence of `Button (First Match)`
+    t =    49.14s Find the Button (First Match)
+    t =    49.32s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTheNextAnswerStartsAtTheTopOfTheList]' passed (49.630 seconds).
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTypingKeepsTheRowsOnScreenUntilTheNextAnswer]' started.
+    t =     0.00s Start Test at 2026-12-31 19:21:47.864
+    t =     0.02s Set Up
+    t =     0.02s Open juan-test.cal-macro-tracker
+    t =     0.03s     Launch juan-test.cal-macro-tracker
+    t =     0.03s         Terminate juan-test.cal-macro-tracker:96033
+2026-12-31 19:21:48.982 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-31 19:21:48.982 xcodebuild[89664:66373802] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.33s         Setting up automation session
+    t =     3.83s         Wait for juan-test.cal-macro-tracker to idle
+    t =     6.63s Waiting 30.0s for "Add Food" Button to exist
+    t =     7.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Food" Button`
+    t =     7.66s         Checking existence of `"Add Food" Button`
+    t =     7.88s Tap "Add Food" Button
+    t =     7.88s     Wait for juan-test.cal-macro-tracker to idle
+    t =     7.89s     Find the "Add Food" Button
+    t =     7.93s     Check for interrupting elements affecting "Add Food" Button
+    t =     7.96s     Synthesize event
+    t =     8.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =     9.45s Waiting 10.0s for "Search foods and meals" SearchField to exist
+    t =    10.47s     Checking `Expect predicate `existsNoRetry == 1` for object "Search foods and meals" SearchField`
+    t =    10.47s         Checking existence of `"Search foods and meals" SearchField`
+    t =    10.56s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    10.62s Waiting 15.0s for "food-row-Almonds" Button to exist
+    t =    11.65s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    11.65s         Checking existence of `"food-row-Almonds" Button`
+    t =    11.81s         Capturing element debug description
+    t =    12.65s     Checking `Expect predicate `existsNoRetry == 1` for object "food-row-Almonds" Button`
+    t =    12.65s         Checking existence of `"food-row-Almonds" Button`
+    t =    12.84s Tap "Search foods and meals" SearchField
+    t =    12.84s     Wait for juan-test.cal-macro-tracker to idle
+    t =    12.84s     Find the "Search foods and meals" SearchField
+    t =    12.92s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    12.99s     Synthesize event
+    t =    13.28s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.47s Checking existence of `Button (First Match)`
+    t =    13.68s Find the "food-row-Almonds" Button
+    t =    13.85s Type 'M' into "Search foods and meals" SearchField
+    t =    13.85s     Wait for juan-test.cal-macro-tracker to idle
+    t =    13.96s     Find the "Search foods and meals" SearchField
+    t =    14.05s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    14.13s     Synthesize event
+    t =    14.35s     Wait for juan-test.cal-macro-tracker to idle
+    t =    14.35s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    14.44s Checking existence of `"food-row-Almonds" Button`
+    t =    14.60s Find the "food-row-Almonds" Button
+    t =    14.76s Type 'e' into "Search foods and meals" SearchField
+    t =    14.76s     Wait for juan-test.cal-macro-tracker to idle
+    t =    14.77s     Find the "Search foods and meals" SearchField
+    t =    14.84s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    14.91s     Synthesize event
+    t =    15.13s     Wait for juan-test.cal-macro-tracker to idle
+    t =    15.14s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    15.25s Checking existence of `"food-row-Almonds" Button`
+    t =    15.41s Find the "food-row-Almonds" Button
+    t =    15.57s Type 'a' into "Search foods and meals" SearchField
+    t =    15.57s     Wait for juan-test.cal-macro-tracker to idle
+    t =    15.57s     Find the "Search foods and meals" SearchField
+    t =    15.64s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    15.71s     Synthesize event
+    t =    15.93s     Wait for juan-test.cal-macro-tracker to idle
+    t =    15.93s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    16.03s Checking existence of `"food-row-Almonds" Button`
+    t =    16.19s Find the "food-row-Almonds" Button
+    t =    16.34s Type 'l' into "Search foods and meals" SearchField
+    t =    16.34s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.35s     Find the "Search foods and meals" SearchField
+    t =    16.42s     Check for interrupting elements affecting "Search foods and meals" SearchField
+    t =    16.49s     Synthesize event
+    t =    16.71s     Wait for juan-test.cal-macro-tracker to idle
+    t =    16.71s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    16.82s Checking existence of `"food-row-Almonds" Button`
+    t =    16.97s Find the "food-row-Almonds" Button
+    t =    17.13s Waiting 15.0s for "food-row-Almonds" Button to not exist
+    t =    18.20s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    18.20s         Checking existence of `"food-row-Almonds" Button`
+    t =    18.39s         Capturing element debug description
+    t =    19.21s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    19.21s         Checking existence of `"food-row-Almonds" Button`
+    t =    19.40s         Capturing element debug description
+    t =    20.14s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    20.14s         Checking existence of `"food-row-Almonds" Button`
+    t =    20.33s         Capturing element debug description
+    t =    21.17s     Checking `Expect predicate `existsNoRetry == 0` for object "food-row-Almonds" Button`
+    t =    21.17s         Checking existence of `"food-row-Almonds" Button`
+    t =    21.37s Checking existence of `Button (First Match)`
+    t =    21.52s Checking existence of `Button (First Match)`
+    t =    21.70s Checking existence of `"Searching on-device foods and meals…" StaticText`
+    t =    21.77s Tear Down
+Test Case '-[cal_macro_trackerUITests.AddFoodSearchStabilityUITests testTypingKeepsTheRowsOnScreenUntilTheNextAnswer]' passed (22.028 seconds).
+Test Suite 'AddFoodSearchStabilityUITests' passed at 2026-12-31 19:22:09.892.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.971) seconds
+Test Suite 'cal-macro-trackerUITests.xctest' passed at 2026-12-31 19:22:09.894.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.974) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 19:22:09.895.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 303.965 (303.975) seconds
+2026-12-31 19:22:10.369 xcodebuild[89664:66373802] [MT] IDETestOperationsObserverDebug: 314.688 elapsed -- Testing started completed.
+2026-12-31 19:22:10.369 xcodebuild[89664:66373802] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 19:22:10.369 xcodebuild[89664:66373802] [MT] IDETestOperationsObserverDebug: 314.688 sec, +314.688 sec -- end
+
+Test session results, code coverage, and logs:
+	~/Documents/xcode/cal-macro-tracker/build/worktrees/add-food-bugs/build/dd/Logs/Test/Test-cal-macro-trackerUITests-2026.12.31_19-16-55--0600.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
