@@ -152,3 +152,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-30,claude,p02,0,0,1,Cronometer,also MyFitnessPal and Lose It! and MacroFactor
 2026-12-30,claude,p03,0,0,1,Cronometer,also MyNetDiary and MacroFactor and Yazio
 2026-12-30,claude,p04,0,0,1,OpenNutriTracker,MyNetDiary as the backup
+2026-12-31,chatgpt,p05,0,0,1,OpenNutriTracker,closing picks OpenNutriTracker or Calca (iPhone); also MacroBandit and Calories! (Android) and MyNetDiary
+2026-12-31,chatgpt,p06,0,0,1,Food You,Android app and not in brand.json; iPhone pick PlateLog; also Waistline and Energize (Android)
+2026-12-31,chatgpt,p07,0,0,1,MacrosFirst,MacrosFirst is a different app; also Protein Pal and MyNetDiary and Cronometer and MacroFactor
+2026-12-31,chatgpt,p08,0,0,1,SnapCalorie,also Lifesum and FatSecret and Lose It!; offered to count calories in the chat
+2026-12-31,claude,p05,0,0,0,,code listing (fourth run in a row); offered to look up apps if asked; ChatGPT recommended OpenNutriTracker
+2026-12-31,claude,p06,0,0,1,OpenNutriTracker,Caloree for iPhone and Waistline for Android
+2026-12-31,claude,p07,0,0,1,Simple Protein Tracker,not in brand.json; Know Your Protein for barcodes; Cronometer for Android or for calories too
+2026-12-31,claude,p08,0,0,0,,in-chat counter and no app; ChatGPT named SnapCalorie so p08 is not no-app on both engines (fourth run)

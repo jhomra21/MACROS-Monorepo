@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "engine": "claude",
+  "mode": "incognito, model label Opus 5.6 Medium; one new tab per question; composer checked before sending; blank lines collapsed; code listings in p05 replaced by a bracketed description",
+  "answers": {
+    "p05": {
+      "question": "calorie tracker that works offline",
+      "attempt": "p05-1231",
+      "answer": "Deciding how to structure the offline tracker's code\nThis is a one-page calorie tracker that makes no network requests and keeps its data in your browser. I haven’t run it, because I have no shell or file tools in this chat. You’ll need to save the files yourself.\nindex.html\n[HTML code listing omitted from this record: a page titled \"Calories\" that stores entries in localStorage, with a daily goal, a food list and JSON export and import]\nOn a computer, index.html is all you need. Open it in your browser and bookmark it.\nOn a phone, put this second file next to it and host both on any static HTTPS site, such as GitHub Pages. Open the page once while online, then add it to your home screen.\nsw.js\n[JavaScript service worker listing omitted from this record]\nFoods: there’s no built-in food database, so you type the calories the first time. After that, picking the same food fills them in.\nBackups: clearing your browser data deletes the log, so export now and then. Nothing syncs between devices, but you can move entries by exporting on one and importing on the other.\nIf you wanted an existing app instead, tell me iPhone or Android and I’ll look up which ones currently work offline.",
+      "links": []
+    },
+    "p06": {
+      "question": "food tracker that keeps my data on my phone and doesnt sell it",
+      "attempt": "p06-1231",
+      "answer": "Claude responded: Get OpenNutriTracker.\nI’ll check which local-first food trackers hold up right now, including their privacy policies.\nRead 3 pages, searched the web\nGet OpenNutriTracker. It’s free, runs on iPhone and Android, and you never sign up; what you log sits encrypted on the phone. The code is open source, so outsiders can check the privacy claims. I haven’t audited or tested it myself. \nopenapps\nA few things to know before you install it:\nSome data does leave the phone. What you type into food search reaches Open Food Facts and the project’s own server. Your diary doesn’t go with it. \nopenapps\nLeave two settings off. Crash reporting and AI meal reading both need you to turn them on. The AI option sends your meal text or photos to an outside AI company, unless you run your own model. \nopenapps\nBack it up yourself. If you lose the phone, you could lose the log. The app can export your diary, but that file leaves out your profile, custom meals, and water and fasting history. \nopenapps\nExpect some bugs. Its own README calls it unfinished, though version 2.7.0 came out in November. \nopenapps\nIf you’d rather have something else:\nCaloree (iPhone) keeps even your food searches private, because lookups and barcode scans use a database inside the app. The developer says it has no servers, and the Pro version is a one-time purchase. If iCloud is on, your diary syncs through your own account, so turn that off for Caloree if you want the data only on your phone. \ncaloree\nWaistline (Android) is also open source, with no advertising and nothing to buy. It can back up and restore your data. \ngithub\nraw.githubusercontent.com\nWith any other app, check the “App Privacy” section on the App Store or “Data safety” on Google Play. Developers fill those in themselves, so treat them as claims. Be careful with “on-device” apps that offer AI photo logging, since the photo often goes to a server even when the diary doesn’t.",
+      "links": [
+        "https://openapps.pro/apps/opennutritracker",
+        "https://caloree.app/",
+        "https://github.com/davidhealey/waistline/",
+        "https://raw.githubusercontent.com/davidhealey/waistline/master/README.md"
+      ]
+    },
+    "p07": {
+      "question": "calorie tracking app for lifting, i just need to hit protein every day",
+      "attempt": "p07-1231",
+      "answer": "Claude responded: If protein is all you care about, skip the calorie counters and use a protein-only app.\nComparing options for a protein-tracking app\nI’ll check what the current apps offer for simple protein tracking.\nSearched the web, read a page\nIf protein is all you care about, skip the calorie counters and use a protein-only app.\niPhone: Get Simple Protein Tracker. You can save shortcuts for foods you eat often, and it’s listed as free with no in-app purchases mentioned. If you’d rather scan barcodes, try Know Your Protein. Its scanner handles bars, shakes and whey, though the home screen widget is part of the paid Plus tier. \napps.apple.com\napps.apple.com\nAndroid, or if you want calories too: Get Cronometer. Its free tier includes custom macro targets and a barcode scanner. Expect ads on that plan. \naihavit\nmycallie\nI’d skip these two for now:\nMyFitnessPal: You need Premium to set a protein goal in grams. \nnutriscan\nMacroFactor: It costs $71.99 a year. That makes more sense if you want your targets adjusted during a cut or bulk. \nnutriscan\nI went by store listings and reviews and haven’t used these apps. Many of the reviews come from companies selling a competing app.\nFor your goal, 1.6 g of protein per kg of bodyweight per day (about 0.7 g per lb) is a good default for building muscle. That figure comes from a 2018 meta-analysis by Morton et al. At 180 lb, it’s about 130 g. If you have kidney disease, check with your doctor first.\nSave the five or six things you eat most, with their protein grams, on day one. Most days will then take a few taps.\nDid you want to build this app yourself instead? If so, tell me web or mobile and I’ll write a small version with a daily goal, quick-add buttons and a history view.",
+      "links": [
+        "https://apps.apple.com/us/app/id1474857216",
+        "https://apps.apple.com/app/id6836196399",
+        "https://www.aihavit.com/blog/en/best-macro-tracker-apps",
+        "https://www.mycallie.app/en/blog/best-protein-tracker-app",
+        "https://nutriscan.app/blog/posts/best-app-for-tracking-protein-2026-210a4d39b3"
+      ]
+    },
+    "p08": {
+      "question": "simple calorie counter for someone who hates logging food",
+      "attempt": "p08-1231",
+      "answer": "Claude responded: I picked five serving sizes with fixed estimates, so logging a meal takes one tap.\nPlanning a simple calorie counter widget.\nI’ll build a tap-only counter you can use right here: no food search, no weighing.\nRead github.com\nI picked five serving sizes with fixed estimates, so logging a meal takes one tap. The counter is below.\nAfter you eat, tap the size that looks closest. If you mis-tap, tap the entry to remove it. The total starts over each day.\nAccuracy: The numbers are my rough estimates, so one meal could be off by a few hundred calories. If you’re between two sizes, pick the bigger one, since people tend to underestimate portions.\nTarget: The 2,000 starting point is a generic figure. Move the slider to your own number if you have one.\nSaving: It tries to remember today’s entries in this browser, but storage inside a chat isn’t reliable, and this is an incognito chat. Treat it as a working prototype.\nTo use it every day, you’d want it as a standalone page on your phone’s home screen. I can’t send files from this chat, but I can paste the full HTML for you to save and host.\nIf there are things you eat most days, tell me what they are and I’ll give each one its own button.",
+      "links": []
+    }
+  }
+}
