@@ -62,6 +62,8 @@ struct UITestFixture {
     let keepsHomeScreenGuideState: Bool
     /// Stands in for the Worker image route and food search: photos named by key, plus an optional `search.json`.
     let foodImages: FoodImageFixture?
+    /// Holds every food search this long, so a test can check what stays on screen while one runs.
+    let searchDelay: Duration?
     /// Today's history is a streak of this many days ending today (for example 3), instead of the 90-day demo history.
     let streakDays: Int?
     /// No food ever logged: empty history and an empty Today, to log a first food through the real screens.
@@ -119,6 +121,7 @@ struct UITestFixture {
             showsHomeScreenGuide: environment["MACROS_FIXTURE_HOME_GUIDE"] != nil,
             keepsHomeScreenGuideState: environment["MACROS_FIXTURE_HOME_GUIDE"] == "keep",
             foodImages: FoodImageFixture(environment: environment),
+            searchDelay: environment["MACROS_FIXTURE_SEARCH_DELAY_MS"].flatMap(Int.init).map { .milliseconds($0) },
             streakDays: environment["MACROS_FIXTURE_STREAK_DAYS"].flatMap(Int.init),
             firstLogEver: environment["MACROS_FIXTURE_FIRST_LOG"] == "1",
             brokenStreak: environment["MACROS_FIXTURE_BROKEN_STREAK"] == "1",
@@ -132,6 +135,10 @@ struct UITestFixture {
             keepsRetentionState: environment["MACROS_FIXTURE_KEEP_RETENTION"] == "1"
         )
     }()
+
+    func holdSearch() async {
+        if let searchDelay { try? await Task.sleep(for: searchDelay) }
+    }
 
     /// Call first in app init, before anything reads `hasCompletedGoalSetup`.
     func resetFirstRunStateIfNeeded() {

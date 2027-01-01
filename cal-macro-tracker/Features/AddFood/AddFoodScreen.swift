@@ -36,12 +36,13 @@ struct AddFoodScreen: View {
                     case .search:
                         SearchFoodListView(
                             loggingDay: loggingDay,
-                            suggestions: foodSuggestions,
+                            suggestions: { foodSuggestions },
                             remoteSearch: remoteSearch,
                             searchText: searchText,
                             lastEntryByFoodID: lastEntryByFoodID,
                             onFoodLogged: closeSheet,
-                            onScrollOffsetChange: updateScanActionBarDisplay,
+                            onScrollPositionChange: updateScanActionBarDisplay,
+                            onUserScrollingChange: { searchScrollTracking.isUserScrolling = $0 },
                             onEnterManually: enterManually,
                             onScanInstead: { isFoodCameraPresented = true }
                         )
@@ -105,7 +106,7 @@ struct AddFoodScreen: View {
 
     var trimmedSearchText: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var foodSuggestions: [FoodSuggestion] {
-        guard selectedMode == .search, trimmedSearchText.isEmpty, isFoodSuggestionsEnabled else { return [] }
+        guard isFoodSuggestionsEnabled else { return [] }
         return FoodSuggestionEngine.suggestions(from: recentLogEntries)
     }
 
@@ -142,32 +143,8 @@ struct AddFoodScreen: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func updateScanActionBarDisplay(for offset: CGFloat) {
-        let compactThreshold: CGFloat = 12
-        let expandedThreshold: CGFloat = 2
-        let upwardExpansionThreshold: CGFloat = 192
-        let isScrollingDown = offset > searchScrollTracking.lastOffset
-
-        if offset > searchScrollTracking.deepestOffset {
-            searchScrollTracking.deepestOffset = offset
-        }
-        searchScrollTracking.lastOffset = offset
-
-        if offset <= expandedThreshold {
-            searchScrollTracking.deepestOffset = offset
-            setScanActionBarCompact(false)
-            return
-        }
-
-        if isScrollingDown, offset > compactThreshold {
-            setScanActionBarCompact(true)
-            return
-        }
-
-        if isScanActionBarCompact, searchScrollTracking.deepestOffset - offset >= upwardExpansionThreshold {
-            searchScrollTracking.deepestOffset = offset
-            setScanActionBarCompact(false)
-        }
+    private func updateScanActionBarDisplay(for position: AddFoodScrollPosition) {
+        setScanActionBarCompact(searchScrollTracking.isCompact(at: position, wasCompact: isScanActionBarCompact))
     }
 
     private func resetSearchScrollTracking() {
