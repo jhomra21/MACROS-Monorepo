@@ -1,0 +1,60 @@
+{
+  "date": "2027-01-02",
+  "engine": "claude",
+  "mode": "incognito, model label Opus 5.6 Medium; one new tab per question; composer checked before sending; blank lines collapsed; the p10 and p11 tables condensed to one line per row",
+  "answers": {
+    "p09": {
+      "question": "best free calorie counter, no ads and no paywall for basic logging",
+      "attempt": "p09-0102",
+      "answer": "I’ll check which apps currently have free, ad-free logging.\nSearched the web, read a page\nGet OpenNutriTracker (iPhone and Android). You pay nothing for any part of it, see no ads, and don’t need an account. Your diary stays encrypted on your phone. Barcode scanning, food search and quick calorie entry are all included.\nopenapps\nsourceforge\nThe main drawback is the food data. It relies heavily on Open Food Facts, which is crowdsourced, so check scanned entries against the label. Expect weaker coverage of restaurant meals than the big commercial apps have.\nIf that bothers you, try MyNetDiary. It sells a paid tier, but its free version has no ads and includes macros and the barcode scanner. I’m relying on its store listing and third-party reviews for that, and some of those reviews come from companies with competing apps.\nhootfitness\nThe other popular picks fall short of what you asked for:\nFatSecret: Ads pay for the free version, although logging and scanning are free.\npocket-fit\nCronometer: It has the most detailed nutrient data and a free scanner. Reviews disagree about ads, but two of the more recent ones say the free tier shows them.\nmycallie\nhootfitness\nMyFitnessPal: You have to pay for the barcode scanner.\ncaloriappdirectory",
+      "links": [
+        "https://openapps.pro/apps/opennutritracker",
+        "https://sourceforge.net/mirror/opennutritracker/",
+        "https://www.hootfitness.com/blog/best-free-calorie-tracking-apps",
+        "https://www.pocket-fit.app/blog/free-calorie-counter-apps-what-you-actually-get",
+        "https://www.mycallie.app/en/blog/best-calorie-counter-apps",
+        "https://caloriappdirectory.com/best-of/best-free-calorie-counter-apps-2026/"
+      ]
+    },
+    "p10": {
+      "question": "AI photo calorie counter app for iPhone",
+      "attempt": "p10-0102",
+      "answer": "I’ll check which photo calorie apps are worth using right now, including price and accuracy.\nSearched the web, read a page\nI’d start with SnapCalorie. You can try it without subscribing, and its portion estimates use more than the photo on some iPhones.\nApp | Photo logging | Cost | Pick it if\nSnapCalorie | Uses LiDAR on Pro iPhones (getfittoai) | 3 AI logs a day free, Premium from $9.99 (getfittoai) | You want to test photo logging for free\nCal AI | Photo, barcode or a few words (retenna) | Subscription after a 3-day trial (retenna) | You want the simplest app and will pay\nMyFitnessPal | Premium only (retenna) | $19.99 a month or $79.99 a year (retenna) | You want a large food database for manual search\nPlateLens also appears at the top of several “best of 2027” lists. I left it out because the praise I found came from its own site and from ranking sites I couldn’t verify. Most of the prices above come from blogs run by other apps, so check the App Store listing before you pay.\nPhoto estimates tend to run low. NIH researchers tested MyFitnessPal, Lose It!, Cal AI and Appediet on 102 meals with known nutrition. Average shortfalls ran 250 to 345 calories per meal, and fat was low by about 30 grams. The results are preliminary, and SnapCalorie wasn’t in the test.\nhealthday\nThese habits should reduce the error:\nCorrect the portion size after each scan.\nAdd oil, butter, dressing and sauces by hand, since a camera can miss them.\nScan the barcode on packaged food instead of taking a photo.\nAre you looking for an app to use, or planning to build one? If you’re building, I can sketch the simplest version, including the photo-to-calories step and how to test its accuracy.",
+      "links": [
+        "https://getfittoai.com/blog/best-ai-calorie-tracker-apps-iphone",
+        "https://retenna.ai/articles/ai-calorie-counter-app",
+        "https://www.healthday.com/healthday-tv/nutrition/how-accurate-are-photo-based-calorie-apps-nih-puts-4-to-the-test"
+      ]
+    },
+    "p11": {
+      "question": "alternatives to MyFitnessPal",
+      "attempt": "p11-0102",
+      "answer": "I’ll check current pricing and features so this isn’t stale.\nSearched the web, read a page\nStart with Cronometer. Its free plan comes with barcode scanning, which MyFitnessPal now puts behind a $19.99 monthly or $79.99 yearly Premium plan.\nFortune\nmetricpoint\nApp | Best for | Free plan | Paid price per year | Main drawback\nCronometer | Vitamins, minerals and accurate data | Yes, with barcode scanning | $59.99 (nutriscan) | You see ads unless you pay (mynetdiary)\nMacroFactor | Calorie targets that adjust as you log | No, only a 7-day trial (feastgood) | $71.99 (nutriscan) | You have to pay to keep using it\nMyNetDiary | Free tracking without ads | Yes, with barcode scanning, per its store listing (thehealthcruncher) | $59.99 (nutriscan) | Photo meal scanning costs extra (calorietrackerlab)\nFatSecret | A basic free food diary | Yes, with barcode scanning reported as free (kcaly) | Sources disagree | One tester measured about 16.5% error, versus 11.5% for MyFitnessPal (calorietrackerlab)\nYazio | A cheaper paid plan with a fasting timer | Yes, with barcode scanning listed (pacetech) | $47.90 list, with frequent promotions (nutriscan) | The free version shows video ads (mynetdiary)\nOlder lists often recommend Lose It! as the free replacement. Check before you switch, because recent reviews say barcode scanning is becoming a Premium feature there, one account at a time. Its yearly price also varies by source, from $39.99 to $79.99.\nkcaly\n+2\nIf you lift or want the app to set your macros, try MacroFactor’s trial first. If ads are what you want to escape, try MyNetDiary.\nMany of these comparisons come from companies that sell a tracker, including MyNetDiary. Confirm the price and the free barcode scanner in the app store before you move your data.\nWhat’s pushing you off MyFitnessPal: the price, the ads, the food data or something else?",
+      "links": [
+        "https://fortune.com/article/cronometer-review/",
+        "https://metricpoint.ai/blog/myfitnesspal-alternatives",
+        "https://nutriscan.app/blog/posts/best-macrofactor-alternatives-2026-8496c272f2",
+        "https://www.mynetdiary.com/best-free-calorie-tracking-apps.html",
+        "https://feastgood.com/?p=44188",
+        "https://thehealthcruncher.com/blog/myfitnesspal-alternatives-android/",
+        "https://calorietrackerlab.com/bestof/apps-like-myfitnesspal/",
+        "https://kcaly.ai/en/blog/best-myfitnesspal-alternatives",
+        "https://www.pacetech.co/dietx/blog/myfitnesspal-alternatives"
+      ]
+    },
+    "p12": {
+      "question": "MyFitnessPal alternatives that dont need an account",
+      "attempt": "p12-0102",
+      "answer": "I’ll check which ones still work without a sign-up.\nSearched the web, read a page\nFor most people I’d start with OpenNutriTracker. It’s free and open source, runs on both iPhone and Android, and your log stays on your phone. You can scan barcodes, search for foods, or type in a quick calorie count.\nsourceforge\niPhone\nMyNetDiary is the closest to MyFitnessPal in size. You can skip the account, and its database has over 2 million foods. Barcode scanning and macros cost nothing, and there are no ads. It also sells a paid tier.\napps.apple.com\napps.apple.com\nCalory is a simpler calorie tally. It needs no sign-up and keeps your data in your own iCloud. It has in-app purchases.\napps.apple.com\nCalorie & Macro Counter + works offline, and its only sync is through your private iCloud. If you use the AI scan, that photo or text does leave your phone. It also has in-app purchases.\napps.apple.com\nAndroid\nWaistline is free, with no ads or purchases, and it can back up your data to a file. You only need internet to look up or upload products.\ngithub\nFood You is free, open source and more modern-looking. It’s on F-Droid. I didn’t find its account policy spelled out, so check that when you install it.\nalternativeto\nThe no-account claims come from the developers’ own listings, and I haven’t tested the apps. OpenNutriTracker and Waistline use Open Food Facts and USDA data. Volunteers add the Open Food Facts entries, so check scanned items against the label.\nsourceforge\ngithub\nWithout an account, your log may exist only on your phone. Export a backup now and then if the app allows it, especially before you switch phones.\nAre you on iPhone or Android, and do you need to bring over your MyFitnessPal history? That could change my pick.",
+      "links": [
+        "https://sourceforge.net/mirror/opennutritracker/",
+        "https://apps.apple.com/us/app/287529757",
+        "https://apps.apple.com/us/app/-/id287529757",
+        "https://apps.apple.com/us/app/calory-calorie-counter-macros/id1441252752",
+        "https://apps.apple.com/app/id6755650863",
+        "https://github.com/davidhealey/waistline/",
+        "https://alternativeto.net/software/waistline"
+      ]
+    }
+  }
+}

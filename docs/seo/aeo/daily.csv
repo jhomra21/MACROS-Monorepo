@@ -160,3 +160,11 @@ date,engine,id,named,cited,recommended,first_pick,note
 2026-12-31,claude,p06,0,0,1,OpenNutriTracker,Caloree for iPhone and Waistline for Android
 2026-12-31,claude,p07,0,0,1,Simple Protein Tracker,not in brand.json; Know Your Protein for barcodes; Cronometer for Android or for calories too
 2026-12-31,claude,p08,0,0,0,,in-chat counter and no app; ChatGPT named SnapCalorie so p08 is not no-app on both engines (fourth run)
+2027-01-02,chatgpt,p09,0,0,1,MyNetDiary,closing picks MyNetDiary or FitBee (iPhone); Waistline (Android) as the fully free option
+2027-01-02,chatgpt,p10,0,0,1,SnapCalorie,Cal AI second; also Foodvisor and Yazio and Calorie Mama AI
+2027-01-02,chatgpt,p11,0,0,1,Cronometer,closing picks Cronometer and MacroFactor and MyNetDiary; also Lose It! and Yazio and FatSecret
+2027-01-02,chatgpt,p12,0,0,1,MyNetDiary,closing picks OpenNutriTracker or MyNetDiary; also Caloriator and Waistline and CalTrak
+2027-01-02,claude,p09,0,0,1,OpenNutriTracker,MyNetDiary as the backup
+2027-01-02,claude,p10,0,0,1,SnapCalorie,also Cal AI and MyFitnessPal Premium
+2027-01-02,claude,p11,0,0,1,Cronometer,also MacroFactor and MyNetDiary and FatSecret and Yazio
+2027-01-02,claude,p12,0,0,1,OpenNutriTracker,also MyNetDiary and Calory and Calorie & Macro Counter +; Waistline and Food You for Android
